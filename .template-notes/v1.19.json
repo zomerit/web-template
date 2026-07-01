@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.19",
+  "released": "2026-06-27",
+  "title": "Smarter AI coding guidelines",
+  "summary": "This update gives the AI assistant clearer rules for building your app, so new features and pages are generated more consistently and correctly.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "AI assistant now follows stricter standards when building new features and pages"
+    },
+    {
+      "kind": "improvement",
+      "text": "Generated code will more consistently use the shared design system components"
+    },
+    {
+      "kind": "improvement",
+      "text": "AI is better guided on when to create a new feature versus extending an existing one"
+    }
+  ],
+  "breaking": []
+}

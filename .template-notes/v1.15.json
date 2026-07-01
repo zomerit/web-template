@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": "v1.15",
+  "released": "2026-06-20",
+  "title": "Smarter Panels and Mobile Dialogs",
+  "summary": "This update improves how side panels resize on smaller screens, makes dialogs appear as bottom sheets on mobile, and adds a compact single-row chat input option.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Side panel now respects screen size and never overflows on small displays"
+    },
+    {
+      "kind": "feature",
+      "text": "Dialogs automatically appear as a bottom drawer on mobile devices"
+    },
+    {
+      "kind": "feature",
+      "text": "Chat composer now supports a compact single-row input mode"
+    },
+    {
+      "kind": "improvement",
+      "text": "Icons now come from a single managed library, replacing the old icon package"
+    },
+    {
+      "kind": "feature",
+      "text": "New utility formats time differences in plain human-readable text"
+    }
+  ],
+  "breaking": [
+    "Icons previously imported from react-icons (e.g. MdClose, MdDarkMode) must now be imported from the new internal icon registry. The react-icons package has been removed. Update any custom pages or components that import icons directly."
+  ]
+}

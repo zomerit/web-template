@@ -1,0 +1,71 @@
+import { Drawer } from 'vaul'
+import { NavLink } from 'react-router-dom'
+import { Icon, Text } from '../ui'
+import { cn } from '@internal/lib'
+import { groupNavItems } from './lib'
+import type { NavItem } from './types'
+import type { ReactNode } from 'react'
+
+const s = {
+  content:
+    'fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col bg-surface border-r border-border outline-none pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
+  link: (active: boolean) =>
+    cn(
+      'flex items-center gap-3 px-4 py-3 rounded-lg',
+      active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+    ),
+  groupLabel: 'px-4 pt-4 pb-1 uppercase tracking-widest text-muted-foreground select-none',
+}
+
+export function NavDrawer({
+  items,
+  sidebarContent,
+  open,
+  onOpenChange,
+}: {
+  items: NavItem[]
+  sidebarContent?: ReactNode
+  open: boolean
+  onOpenChange: (o: boolean) => void
+}) {
+  return (
+    <Drawer.Root direction="left" open={open} onOpenChange={onOpenChange}>
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-overlay" />
+        <Drawer.Content className={s.content}>
+          {/* Nav list: only for sidebar-mode apps where the bottom bar is absent */}
+          {items.length > 0 && (
+            <nav className="flex flex-col gap-0.5 p-2 shrink-0">
+              {groupNavItems(items).map((group) => (
+                <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
+                  {group.label && (
+                    <Text as="div" role="caption" weight="semibold" className={s.groupLabel}>
+                      {group.label}
+                    </Text>
+                  )}
+                  {group.items.map(({ icon, label, href }) => (
+                    <NavLink
+                      key={href}
+                      to={href}
+                      className={({ isActive }) => s.link(isActive)}
+                      onClick={() => onOpenChange(false)}
+                    >
+                      <Icon icon={icon} size="md" />
+                      <Text role="label">{label}</Text>
+                    </NavLink>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          )}
+          {/* Contextual sidebar content (e.g. file tree, task list) */}
+          {sidebarContent && (
+            <div className={`min-h-0 flex-1 overflow-hidden ${items.length > 0 ? 'border-t border-border' : ''}`}>
+              {sidebarContent}
+            </div>
+          )}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.2",
+  "released": "2026-06-03",
+  "title": "Improved Template Sync Tracking",
+  "summary": "This update adds internal bookkeeping so template maintainers can more easily keep your app up to date with the latest improvements.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Template updates can now be tracked and applied more reliably over time."
+    }
+  ],
+  "breaking": []
+}

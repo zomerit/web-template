@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "version": "v1.13",
+  "released": "2026-06-16",
+  "title": "Table Settings and Layout Polish",
+  "summary": "This update introduces a redesigned table configuration dialog with drag-to-reorder columns and rows-per-page control, plus a more flexible header bar that no longer requires an icon.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Table settings now open in a dialog with drag-and-drop column reordering"
+    },
+    {
+      "kind": "feature",
+      "text": "Product owners can now control how many rows appear per page in tables"
+    },
+    {
+      "kind": "improvement",
+      "text": "Header bar icon is now optional, giving pages more layout flexibility"
+    },
+    {
+      "kind": "improvement",
+      "text": "Side panel action buttons now support icons for a cleaner toolbar look"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar header actions now use icon buttons when an icon is provided"
+    }
+  ],
+  "breaking": [
+    "The table settings button icon and tooltip label have changed — if your app references the old 'Column settings' label or up/down reorder buttons, those will no longer appear.",
+    "The header bar no longer requires an icon to be passed. If your app relied on an icon always being present in the header, review each screen to confirm the layout still looks correct."
+  ]
+}

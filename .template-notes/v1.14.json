@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.14",
+  "released": "2026-06-18",
+  "title": "Drag, Drop, and More Controls",
+  "summary": "This update adds support for drag-and-drop ordering, progress bars, and radio button groups in your app.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Users can now drag and drop items to reorder lists"
+    },
+    {
+      "kind": "feature",
+      "text": "Progress bars are now available to show completion status"
+    },
+    {
+      "kind": "feature",
+      "text": "Radio button groups can now be added to forms and selections"
+    }
+  ],
+  "breaking": []
+}

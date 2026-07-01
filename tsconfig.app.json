@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "paths": {
+      "@/*": ["./src/*"],
+      "@internal/ui": ["./src/_internal/components/ui"],
+      "@internal/ui/*": ["./src/_internal/components/ui/*"],
+      "@internal/components/layout": ["./src/_internal/components/layout"],
+      "@internal/components/layout/*": ["./src/_internal/components/layout/*"],
+      "@internal/*": ["./src/_internal/*"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/_internal/scripts"]
+}

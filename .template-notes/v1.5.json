@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.5",
+  "released": "2026-06-03",
+  "title": "Built-in Toast Notifications",
+  "summary": "Apps built on this template can now show pop-up notification messages to users without any extra setup.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New toast notifications let you show success, error, or info messages to users"
+    },
+    {
+      "kind": "feature",
+      "text": "Notifications disappear automatically after 4 seconds by default"
+    },
+    {
+      "kind": "feature",
+      "text": "Trigger notifications from anywhere in your app, not just from screen components"
+    }
+  ],
+  "breaking": []
+}

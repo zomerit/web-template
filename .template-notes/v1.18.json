@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "version": "v1.18",
+  "released": "2026-06-26",
+  "title": "Cleaner Layout and Navigation Updates",
+  "summary": "This update improves how page headers, side panels, and navigation menus are structured, with a few property renames that require manual updates in your app.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Page titles now truncate cleanly instead of overflowing on narrow screens."
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation groups can now be defined directly on nav items instead of separately."
+    },
+    {
+      "kind": "improvement",
+      "text": "Side panel content area padding is now opt-out instead of opt-in, giving better defaults."
+    },
+    {
+      "kind": "breaking",
+      "text": "The 'padded' option on Page and Main has been renamed to 'flush' with inverted meaning."
+    },
+    {
+      "kind": "breaking",
+      "text": "The 'navGroups' prop has been removed; use the 'group' field on each nav item instead."
+    }
+  ],
+  "breaking": [
+    "The 'padded' prop on Page and Main components has been replaced with 'flush'. If you were using padded={true}, remove it; if you were relying on the default (no padding), add flush={true}.",
+    "The 'navGroups' prop on the Layout component has been removed. Assign a 'group' property directly to each nav item to achieve the same grouping in the sidebar navigation.",
+    "The 'asideNoPad' setting has been renamed to 'asideFlush'. Any code that referenced asideNoPad or setAsideNoPad must be updated to use asideFlush and setAsideFlush."
+  ]
+}

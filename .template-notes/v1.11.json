@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": "v1.11",
+  "released": "2026-06-15",
+  "title": "New Nav Panel & Chat Upgrades",
+  "summary": "This release adds a collapsible sidebar navigation panel, improves AI chat message display with tool activity details and a task creation button, and replaces the AI model picker with a clearer tier selector.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New collapsible sidebar navigation panel with grouped menu items support"
+    },
+    {
+      "kind": "feature",
+      "text": "Chat messages now show a button to turn any AI reply into a task"
+    },
+    {
+      "kind": "improvement",
+      "text": "AI tool activity in chat shows clearer labels and live progress indicator"
+    },
+    {
+      "kind": "improvement",
+      "text": "AI speed selector replaced with Quick, Standard, and Deep tiers"
+    },
+    {
+      "kind": "fix",
+      "text": "Clicking outside an open side panel now correctly closes it"
+    }
+  ],
+  "breaking": [
+    "The ModelPicker component has been removed and replaced with TierPicker. If your app uses ModelPicker directly, switch to TierPicker and update the model values to 'quick', 'standard', or 'deep'."
+  ]
+}

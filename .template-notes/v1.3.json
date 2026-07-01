@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.3",
+  "released": "2026-06-03",
+  "title": "Safer Delete Confirmation Dialog",
+  "summary": "Apps can now show a confirmation dialog that requires users to type a name before permanently deleting something, reducing accidental deletions.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New delete confirmation dialog requires users to type a name before deleting"
+    }
+  ],
+  "breaking": []
+}

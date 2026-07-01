@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "version": "v1.20",
+  "released": "2026-06-29",
+  "title": "User Menu with Theme Toggle",
+  "summary": "The navigation bar now includes a proper user menu that combines the account avatar, theme switching, and custom menu items in one consistent dropdown.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New user menu lets users switch themes and access account options from one place"
+    },
+    {
+      "kind": "improvement",
+      "text": "Theme toggle moved from standalone icon into the user menu for a cleaner layout"
+    },
+    {
+      "kind": "feature",
+      "text": "User menu supports custom items, grouping, and a dedicated sign-out action"
+    }
+  ],
+  "breaking": [
+    "The standalone theme toggle button has been removed from the navigation bar. If your app placed custom content near that button, review your layout to ensure nothing is misaligned."
+  ]
+}

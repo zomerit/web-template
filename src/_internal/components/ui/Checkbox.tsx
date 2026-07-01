@@ -1,0 +1,47 @@
+import { cn } from '@internal/lib'
+import * as Radix from '@radix-ui/react-checkbox'
+import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentPropsWithoutRef } from 'react'
+
+const checkboxVariants = cva(
+  [
+    'rounded border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
+    'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
+    'data-[state=checked]:bg-primary data-[state=checked]:border-primary',
+  ],
+  {
+    variants: {
+      size: {
+        sm: 'w-3.5 h-3.5 text-[9px]',
+        md: 'w-4 h-4 text-[10px]',
+        lg: 'w-5 h-5 text-xs',
+      },
+    },
+    defaultVariants: {
+      size: 'md',
+    },
+  }
+)
+
+export type CheckboxSize = NonNullable<VariantProps<typeof checkboxVariants>['size']>
+
+interface CheckboxProps extends ComponentPropsWithoutRef<typeof Radix.Root>, VariantProps<typeof checkboxVariants> {
+  label?: string
+}
+
+export function Checkbox({ label, size, className, id, ...props }: CheckboxProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <Radix.Root id={id} className={cn(checkboxVariants({ size }), className)} {...props}>
+        <Radix.Indicator className="flex items-center justify-center text-primary-foreground font-bold">
+          ✓
+        </Radix.Indicator>
+      </Radix.Root>
+      {label && (
+        <label htmlFor={id} className="text-sm text-foreground cursor-pointer select-none">
+          {label}
+        </label>
+      )}
+    </div>
+  )
+}

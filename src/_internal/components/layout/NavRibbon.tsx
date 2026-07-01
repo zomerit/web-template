@@ -1,0 +1,102 @@
+import { type ReactNode, useEffect } from 'react'
+import { cn } from '@internal/lib'
+import { Icon } from '../ui'
+import type { NavItem } from './types'
+import { NavLink } from 'react-router-dom'
+import { partitionNav } from './lib'
+import { useLayoutCapabilities } from './use-layout-capabilities'
+const s = {
+  desktop: {
+    root: 'hidden md:flex flex-col w-18 shrink-0 bg-zinc-100 dark:bg-zinc-800 border-r border-zinc-200 dark:border-zinc-700',
+    nav: 'flex flex-col items-center gap-0.5 flex-1 pt-3 px-1',
+    link: (active: boolean) =>
+      cn(
+        'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150',
+        active
+          ? "relative text-blue-500 dark:text-blue-400 before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-blue-500 dark:before:bg-blue-400 before:rounded-r"
+          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ),
+    label: 'text-[10px] font-medium leading-none',
+    bottom: 'flex flex-col items-center gap-2 py-3 shrink-0',
+  },
+
+  mobile: {
+    root: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800',
+    inner: 'flex items-center h-16 w-full px-1 pb-[var(--safe-bottom)]',
+    link: (active: boolean) =>
+      cn(
+        'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
+        active ? 'text-blue-500' : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ),
+    label: 'text-[10px] font-medium leading-none',
+    user: 'flex items-center justify-center min-w-11 h-11 shrink-0',
+  },
+}
+
+interface NavRibbonProps {
+  navItems: NavItem[]
+  /**
+   * Account/user menu. At compact width it receives the overflow nav items so the
+   * app can splice them into its dropdown (RFC 0030 §4.1); at regular width the
+   * overflow list is empty.
+   */
+  userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
+  askSlot?: ReactNode
+}
+
+export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
+  const { primaryNavCount } = useLayoutCapabilities()
+
+  const renderUser = (overflowItems: NavItem[]) =>
+    typeof userSlot === 'function' ? userSlot({ overflowItems }) : userSlot
+
+  // Publish the compact bar's height so content (Main) can clear it (RFC 0030 §5).
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const apply = () => {
+      document.documentElement.style.setProperty('--bottom-nav-height', mq.matches ? '4rem' : '0px')
+    }
+    apply()
+    mq.addEventListener('change', apply)
+    return () => {
+      mq.removeEventListener('change', apply)
+      document.documentElement.style.setProperty('--bottom-nav-height', '0px')
+    }
+  }, [])
+
+  const { bar, overflow } = partitionNav(navItems, primaryNavCount)
+
+  return (
+    <>
+      {/* Desktop: vertical left strip */}
+      <aside className={s.desktop.root}>
+        <nav className={s.desktop.nav}>
+          {navItems.map(({ icon, label, href }) => (
+            <NavLink key={href} to={href} className={({ isActive }) => s.desktop.link(isActive)}>
+              <Icon icon={icon} size="xl" />
+              <span className={s.desktop.label}>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className={s.desktop.bottom}>
+          {askSlot}
+          {renderUser([])}
+        </div>
+      </aside>
+
+      {/* Mobile: fixed bottom bar (primary items + trailing account/overflow menu) */}
+      <nav className={s.mobile.root}>
+        <div className={s.mobile.inner}>
+          {bar.map(({ icon, label, href }) => (
+            <NavLink key={href} to={href} className={({ isActive }) => s.mobile.link(isActive)}>
+              <Icon icon={icon} size="xl" />
+              <span className={s.mobile.label}>{label}</span>
+            </NavLink>
+          ))}
+          {userSlot && <div className={s.mobile.user}>{renderUser(overflow)}</div>}
+        </div>
+      </nav>
+    </>
+  )
+}

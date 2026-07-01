@@ -1,0 +1,87 @@
+/**
+ * Flow — the generic step-stream model (RFC 0024), a ui-kit primitive.
+ *
+ * A Flow is one run of a multi-step process; a FlowStep is a single step within
+ * it. Steps are a discriminated union on `kind` (the content) and always carry a
+ * `status` (the certainty / progress). The `<Flow>` primitive renders the stream
+ * top-down. The data is produced by the consuming app (e.g. a feature store).
+ */
+
+export type StepStatus =
+  | 'anticipated' // predicted; may not materialise — ghost / dotted
+  | 'planned' // committed; shape may be loose — dotted
+  | 'active' // current focus — centred; spinner if working
+  | 'blocked' // suspended, awaiting typed input
+  | 'complete'
+  | 'skipped' // branch not taken
+  | 'failed'
+
+export type StepKind = 'form' | 'markdown' | 'task'
+
+/** The category of work a `task` step represents — drives its big in-box type icon. */
+export type ToolStepType = 'read' | 'edit' | 'preview' | 'run'
+
+export type FlowQuestionOption = {
+  value: string
+  label: string
+}
+
+/** A single question rendered as one of the sub-boxes inside a `form` step. */
+export type FlowQuestion = {
+  id: string
+  label: string
+  type?: 'text' | 'number' | 'select' | 'multiselect'
+  placeholder?: string
+  answer?: string
+  /** Options for `select` / `multiselect` fields. */
+  options?: FlowQuestionOption[]
+}
+
+export type FlowStepBase = {
+  id: string
+  parentId?: string
+  phase?: string
+  order: number
+  status: StepStatus
+  title: string
+  /** Optional tint applied to the step card background, overriding the status surface. */
+  tint?: 'orange'
+}
+
+export type FlowStep = FlowStepBase &
+  (
+    | { kind: 'form'; questions: FlowQuestion[] } // wizard input | agent question | approval gate
+    | { kind: 'markdown'; content: string; streaming?: boolean; role?: 'prompt' | 'reasoning' }
+    | {
+        kind: 'task'
+        progress?: number
+        detail?: string
+        /** What kind of work this is — picks the big in-box icon. */
+        toolType?: ToolStepType
+        /** Aggregated items this step covers, e.g. the file paths read or edited. */
+        items?: string[]
+        /** Markdown body rendered inside the step card (bullet lists, prose, etc.). */
+        body?: string
+      }
+  )
+
+export type StepEventType = 'StepCreated' | 'StatusChanged' | 'ResultSubmitted'
+
+/** An immutable transition record — the drill-down / chat-detail surface. */
+export type StepEvent = {
+  id: string
+  stepId: string
+  type: StepEventType
+  at: string
+  message: string
+}
+
+export type FlowStatus = 'active' | 'blocked' | 'complete' | 'abandoned' | 'superseded'
+
+export type Flow = {
+  id: string
+  title: string
+  status: FlowStatus
+  steps: FlowStep[]
+  events: StepEvent[]
+}

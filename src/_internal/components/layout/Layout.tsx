@@ -1,0 +1,186 @@
+import { type ReactNode } from 'react'
+import { TooltipProvider } from '../ui/Tooltip'
+import { Icon } from '../ui/Icon'
+import { Menu } from '@internal/ui/icons'
+import { Aside } from './Aside'
+import { LayoutProvider, useLayout } from './LayoutContext'
+import { NavDrawer } from './NavDrawer'
+import { NavPanel } from './NavPanel'
+import { NavRibbon } from './NavRibbon'
+import { NavSidebar } from './NavSidebar'
+import type { NavItem, NavMode, SidebarTab } from './types'
+import { partitionNav } from './lib'
+import { useLayoutCapabilities } from './use-layout-capabilities'
+import { Button } from '../ui/Button'
+
+const RIBBON_WIDTH = 16
+
+const s = {
+  outer: 'flex flex-col h-screen w-full overflow-hidden',
+  shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950',
+  body: 'relative flex flex-1 min-w-0 overflow-hidden',
+  content: 'flex flex-col flex-1 min-w-0 overflow-hidden bg-white dark:bg-zinc-950',
+  ribbon:
+    'absolute inset-0 flex items-center justify-center bg-zinc-200 dark:bg-zinc-900 border-r border-l border-zinc-300 cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-800 transition-colors duration-150',
+  // Fallback compact hamburger bar — shown when no PageHeader is on the current page.
+  compactBar: 'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
+  compactBarBtn:
+    'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
+}
+
+function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
+  return (
+    <Button
+      onClick={onExpand}
+      aria-label="Expand sidebar"
+      className={s.ribbon}
+      style={{
+        opacity: visible ? 1 : 0,
+        pointerEvents: visible ? 'auto' : 'none',
+        transition: 'opacity 200ms ease, background-color 150ms',
+      }}
+    >
+      <div className="flex items-center gap-0.75">
+        <span className="w-px h-4 rounded-full bg-zinc-500" />
+        <span className="w-px h-4 rounded-full bg-zinc-500" />
+      </div>
+    </Button>
+  )
+}
+
+export interface LayoutProps {
+  navItems: NavItem[]
+  navMode?: NavMode
+  sidebarTabs?: SidebarTab[]
+  hideSidebar?: boolean
+  userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
+  askSlot?: ReactNode
+  brandSlot?: ReactNode
+  /** Always-on app-level header bar. Omit to hide it (see RFC 0013). */
+  headerSlot?: ReactNode
+  children: ReactNode
+}
+
+function LayoutShell({
+  navItems,
+  navMode = 'ribbon',
+  sidebarTabs,
+  hideSidebar: hideSidebarProp = false,
+  userSlot,
+  askSlot,
+  brandSlot,
+  headerSlot,
+  children,
+}: LayoutProps) {
+  const {
+    hideSidebar: hideSidebarCtx,
+    isSidebarSnapped,
+    expandSidebar,
+    sidebarWidth,
+    sidebarContainerRef,
+    isNavDrawerOpen,
+    setNavDrawerOpen,
+    pageHeaderMounted,
+  } = useLayout()
+  const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities()
+  const hideSidebar = hideSidebarProp || hideSidebarCtx
+  const isRibbon = navMode === 'ribbon'
+  const isNavPanel = navMode === 'sidebar'
+
+  // NavPanel (sidebar mode) has no bottom-bar overflow — resolve a render-prop
+  // userSlot with an empty overflow list so its account menu renders as today.
+  const panelUserSlot = typeof userSlot === 'function' ? userSlot({ overflowItems: [] }) : userSlot
+
+  // At compact width, the contextual sidebar moves into the NavDrawer so it doesn't
+  // take a column beside Main. NavSidebar rendered here becomes the drawer's content
+  // (it sets the portal target that <Sidebar> portals into).
+  const sidebarInDrawer = !isNavPanel && !hideSidebar && sidebarMode === 'drawer'
+  const sidebarInColumn = !isNavPanel && !hideSidebar && sidebarMode === 'column'
+
+  // For ribbon-mode apps, the bottom bar covers navigation — the drawer only needs
+  // to expose contextual sidebar content. For sidebar-mode apps the bottom bar is
+  // absent, so the drawer shows the full nav list.
+  const drawerNavItems = isRibbon ? [] : partitionNav(navItems, primaryNavCount).all
+
+  // Show the drawer when it will have something to display.
+  const drawerHasContent = drawerNavItems.length > 0 || sidebarInDrawer
+
+  return (
+    <div className={s.outer}>
+      {headerSlot}
+      <div className={s.shell}>
+        {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}
+
+        {isNavPanel && <NavPanel navItems={navItems} userSlot={panelUserSlot} brandSlot={brandSlot} />}
+
+        {/* Left-edge drawer: opens on hamburger press at compact width */}
+        {navLeadingDrawer && drawerHasContent && (
+          <NavDrawer
+            items={drawerNavItems}
+            sidebarContent={sidebarInDrawer ? <NavSidebar tabs={sidebarTabs} fluid /> : undefined}
+            open={isNavDrawerOpen}
+            onOpenChange={setNavDrawerOpen}
+          />
+        )}
+
+        {/* Contextual sidebar column — desktop only (hidden at compact, drawer takes over) */}
+        {sidebarInColumn && (
+          <div
+            ref={sidebarContainerRef}
+            className="relative shrink-0 overflow-hidden"
+            style={{
+              width: isSidebarSnapped ? RIBBON_WIDTH : sidebarWidth,
+              transition: 'width 250ms cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+          >
+            <div
+              className="h-full"
+              style={{
+                transform: isSidebarSnapped ? `translateX(${RIBBON_WIDTH - sidebarWidth}px)` : 'translateX(0)',
+                transition: 'transform 250ms cubic-bezier(0.4, 0, 0.2, 1)',
+              }}
+            >
+              <NavSidebar tabs={sidebarTabs} />
+            </div>
+
+            <SidebarRibbon visible={isSidebarSnapped} onExpand={expandSidebar} />
+          </div>
+        )}
+
+        <div className={s.body}>
+          <div className={s.content}>
+            {/* Fallback compact hamburger bar: shown only when there is no headerSlot (which
+                owns the hamburger via HeaderBar's icon slot) and no PageHeader (which owns it
+                in its title row). Both of those take priority. */}
+            {navLeadingDrawer && drawerHasContent && !headerSlot && !pageHeaderMounted && (
+              <div className={s.compactBar}>
+                <Button
+                  type="button"
+                  variant="unstyled"
+                  size="unstyled"
+                  aria-label="Open navigation"
+                  className={s.compactBarBtn}
+                  onClick={() => setNavDrawerOpen(true)}
+                >
+                  <Icon icon={Menu} size="lg" />
+                </Button>
+              </div>
+            )}
+            {children}
+          </div>
+        </div>
+        <Aside />
+      </div>
+    </div>
+  )
+}
+
+export function Layout(props: LayoutProps) {
+  return (
+    <TooltipProvider delayDuration={300}>
+      <LayoutProvider>
+        <LayoutShell {...props} />
+      </LayoutProvider>
+    </TooltipProvider>
+  )
+}

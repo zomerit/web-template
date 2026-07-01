@@ -1,0 +1,18 @@
+import type { SelectRadius, SelectSize } from './types'
+
+export const SIZE: Record<
+  SelectSize,
+  { trigger: string; item: string; icon: 'xs' | 'sm' | 'md'; caret: 'xs' | 'sm' | 'md' }
+> = {
+  sm: { trigger: 'h-8 px-2.5 text-xs', item: 'px-2.5 py-1 text-xs', icon: 'xs', caret: 'sm' },
+  md: { trigger: 'h-9 px-3 text-sm', item: 'px-3 py-1.5 text-sm', icon: 'sm', caret: 'sm' },
+  lg: { trigger: 'h-11 px-3.5 text-base', item: 'px-3.5 py-2 text-base', icon: 'md', caret: 'md' },
+}
+
+export const RADIUS: Record<SelectRadius, string> = {
+  none: 'rounded-none',
+  small: 'rounded',
+  medium: 'rounded-lg',
+  large: 'rounded-xl',
+  full: 'rounded-full',
+}

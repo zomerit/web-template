@@ -1,0 +1,137 @@
+import { InputText } from '../input-text/InputText'
+import { InputNumber } from '../input-number/InputNumber'
+import { InputDate } from '../date/InputDate'
+import { ColorPicker } from '../ColorPicker'
+import { Select } from '../select/Select'
+import type { Field, FieldSize } from './types'
+import { s } from './form-styles'
+
+type FieldInputProps<T> = {
+  field: Field<T>
+  draft: T
+  value: unknown
+  invalid: boolean
+  disabled: boolean
+  size: FieldSize
+  onChange: (value: unknown) => void
+  onBlur: () => void
+}
+
+/**
+ * Maps a `Field.type` to the matching `@internal/ui` primitive (0016–0019).
+ * Never hand-rolls a raw `<input>`/`<select>` — that's the whole point of the
+ * schema: one type → one on-theme, token-bound editor.
+ */
+export function FieldInput<T>({ field, draft, value, invalid, disabled, size, onChange, onBlur }: FieldInputProps<T>) {
+  const type = field.type ?? 'text'
+
+  if (type === 'custom') {
+    return <>{field.input?.({ value, onChange, draft, invalid, disabled })}</>
+  }
+
+  if (type === 'textarea') {
+    return (
+      <textarea
+        className={s.field.textarea(invalid)}
+        rows={4}
+        placeholder={field.placeholder}
+        disabled={disabled}
+        value={(value as string) ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+      />
+    )
+  }
+
+  if (type === 'number') {
+    return (
+      <InputNumber
+        value={(value as number | null) ?? null}
+        onValueChange={(v) => onChange(v)}
+        min={field.min}
+        max={field.max}
+        step={field.step}
+        float={field.float}
+        precision={field.precision}
+        placeholder={field.placeholder}
+        disabled={disabled}
+        invalid={invalid}
+        size={size}
+        className={s.field.control}
+      />
+    )
+  }
+
+  if (type === 'date' || type === 'datetime') {
+    return (
+      <InputDate
+        value={(value as Date | null) ?? null}
+        onValueChange={(v) => onChange(v)}
+        withTime={type === 'datetime'}
+        placeholder={field.placeholder}
+        disabled={disabled}
+        clearable={!field.required}
+        size={size}
+        className={s.field.control}
+      />
+    )
+  }
+
+  if (type === 'color') {
+    return (
+      <ColorPicker
+        value={(value as string) ?? ''}
+        onValueChange={(v) => onChange(v)}
+        onBlur={onBlur}
+        placeholder={field.placeholder ?? '#ffffff'}
+        disabled={disabled}
+        invalid={invalid}
+        className={s.field.control}
+      />
+    )
+  }
+
+  if (type === 'select') {
+    return (
+      <Select
+        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value }))}
+        value={(value as string | undefined) ?? undefined}
+        onValueChange={(v) => onChange(v)}
+        placeholder={field.placeholder ?? 'Select…'}
+        disabled={disabled}
+        clearable={!field.required}
+        size={size}
+        className={s.field.control}
+      />
+    )
+  }
+
+  if (type === 'multi-select') {
+    return (
+      <Select
+        multiple
+        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value }))}
+        value={(value as string[] | undefined) ?? []}
+        onValueChange={(v) => onChange(v)}
+        placeholder={field.placeholder ?? 'Select…'}
+        disabled={disabled}
+        size={size}
+        className={s.field.control}
+      />
+    )
+  }
+
+  // text (default)
+  return (
+    <InputText
+      value={(value as string) ?? ''}
+      onValueChange={(v) => onChange(v)}
+      placeholder={field.placeholder}
+      disabled={disabled}
+      invalid={invalid}
+      size={size}
+      className={s.field.control}
+      onBlur={onBlur}
+    />
+  )
+}

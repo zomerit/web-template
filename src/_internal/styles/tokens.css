@@ -1,0 +1,83 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Token registration — framework-owned, do not edit when branding.
+
+   Registers every semantic token as a Tailwind utility via @theme inline.
+   The var() references are preserved (not inlined), so dark mode switching
+   works at runtime without recompilation.
+
+   To add a new token:
+     1. Add the CSS variable to themes/light.css (and themes/dark.css if it
+        needs a dark override)
+     2. Add the @theme inline entry below
+
+   Generated utility examples:
+     bg-surface              text-foreground          border-border
+     bg-primary              text-muted-foreground    border-input
+     bg-destructive-subtle   text-primary-foreground  ring-ring
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  /* Surface */
+  --color-background:      var(--color-background);
+  --color-surface:         var(--color-surface);
+  --color-surface-raised:  var(--color-surface-raised);
+  --color-surface-sunken:  var(--color-surface-sunken);
+  --color-muted:           var(--color-muted);
+
+  /* Text */
+  --color-foreground:          var(--color-foreground);
+  --color-muted-foreground:    var(--color-muted-foreground);
+  --color-subtle-foreground:   var(--color-subtle-foreground);
+  --color-inverted-foreground: var(--color-inverted-foreground);
+
+  /* Border */
+  --color-border:        var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+
+  /* Primary */
+  --color-primary:                   var(--color-primary);
+  --color-primary-hover:             var(--color-primary-hover);
+  --color-primary-active:            var(--color-primary-active);
+  --color-primary-foreground:        var(--color-primary-foreground);
+  --color-primary-subtle:            var(--color-primary-subtle);
+  --color-primary-subtle-foreground: var(--color-primary-subtle-foreground);
+  --color-primary-border:            var(--color-primary-border);
+
+  /* Destructive */
+  --color-destructive:                   var(--color-destructive);
+  --color-destructive-hover:             var(--color-destructive-hover);
+  --color-destructive-active:            var(--color-destructive-active);
+  --color-destructive-foreground:        var(--color-destructive-foreground);
+  --color-destructive-subtle:            var(--color-destructive-subtle);
+  --color-destructive-subtle-foreground: var(--color-destructive-subtle-foreground);
+  --color-destructive-border:            var(--color-destructive-border);
+
+  /* Success */
+  --color-success:                   var(--color-success);
+  --color-success-foreground:        var(--color-success-foreground);
+  --color-success-subtle:            var(--color-success-subtle);
+  --color-success-subtle-foreground: var(--color-success-subtle-foreground);
+  --color-success-border:            var(--color-success-border);
+
+  /* Warning */
+  --color-warning:                   var(--color-warning);
+  --color-warning-foreground:        var(--color-warning-foreground);
+  --color-warning-subtle:            var(--color-warning-subtle);
+  --color-warning-subtle-foreground: var(--color-warning-subtle-foreground);
+  --color-warning-border:            var(--color-warning-border);
+
+  /* Input */
+  --color-input:    var(--color-input);
+  --color-input-bg: var(--color-input-bg);
+
+  /* Ring */
+  --color-ring: var(--color-ring);
+
+  /* Overlay */
+  --color-overlay: var(--color-overlay);
+
+  /* Tooltip */
+  --color-tooltip:            var(--color-tooltip);
+  --color-tooltip-foreground: var(--color-tooltip-foreground);
+}

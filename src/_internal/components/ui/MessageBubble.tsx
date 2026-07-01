@@ -1,0 +1,170 @@
+import { type ChatMessage, type ToolCall } from '@internal/types'
+import { cn } from '../../lib'
+import { IconButton } from './IconButton'
+import { Markdown } from './Markdown'
+import { Tooltip, TooltipProvider } from './Tooltip'
+import { useState } from 'react'
+import { Check, ContentCopy, AddTask } from '@internal/ui/icons'
+function formatTime(ts: number): string {
+  const d = new Date(ts)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function toolVerb(name: string): string {
+  switch (name) {
+    case 'list_files':
+    case 'LS':
+      return 'Listed'
+    case 'read_file':
+    case 'Read':
+      return 'Read'
+    case 'write_file':
+    case 'Write':
+      return 'Wrote'
+    case 'edit_file':
+    case 'Edit':
+    case 'MultiEdit':
+      return 'Edited'
+    case 'Glob':
+    case 'Grep':
+      return 'Searched'
+    default:
+      return name
+  }
+}
+
+function toolPath(tc: ToolCall): string {
+  if (tc.name === 'list_files') return String(tc.input.dir || '/')
+  if (['read_file', 'write_file', 'edit_file'].includes(tc.name)) return String(tc.input.path ?? '')
+  if (['Read', 'Write', 'Edit', 'MultiEdit'].includes(tc.name)) return String(tc.input.file_path ?? tc.input.path ?? '')
+  if (tc.name === 'LS') return String(tc.input.path ?? '/')
+  if (tc.name === 'Glob') return String(tc.input.pattern ?? '')
+  if (tc.name === 'Grep') return String(tc.input.pattern ?? tc.input.query ?? '')
+  return tc.name
+}
+
+const s = {
+  row: (own: boolean) => cn('group flex flex-col', own ? 'items-start' : 'items-start'),
+  bubble: (own: boolean) =>
+    cn(
+      'text-base leading-relaxed break-words select-text',
+      own
+        ? 'font-mono text-[12px] text-success py-0.5 max-w-[95%] whitespace-pre-wrap'
+        : 'text-zinc-900 dark:text-zinc-100 w-full'
+    ),
+  footer: (own: boolean) =>
+    cn(
+      'flex items-center gap-1 mt-0.5 px-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150',
+      own ? 'justify-start' : 'justify-start'
+    ),
+  time: 'text-[10px] text-zinc-400 dark:text-zinc-500',
+  copyBtn: 'rounded p-0.5 cursor-pointer text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300',
+  cursor: 'inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-zinc-400 dark:bg-zinc-500 animate-pulse',
+  dots: 'flex items-center gap-0.5 mt-2',
+  dot: (delay: string) => cn('w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 animate-bounce', delay),
+  tools: {
+    block:
+      'mb-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 text-xs overflow-hidden',
+    trigger:
+      'flex w-full items-center gap-1.5 px-3 py-2 text-left text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors',
+    summary: 'flex-1 font-medium',
+    liveDot: 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse shrink-0',
+    listBordered: 'border-t border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-700/60',
+    item: 'flex items-center gap-2 px-3 py-1.5 text-zinc-500 dark:text-zinc-400',
+    itemVerb: 'w-12 shrink-0 font-medium text-zinc-600 dark:text-zinc-300',
+    itemPath: 'font-mono text-[11px] truncate text-zinc-500 dark:text-zinc-400',
+  },
+  preview: {
+    box: (status: PreviewBoxStatus) =>
+      cn(
+        'flex flex-col items-center justify-center gap-1.5 w-[100px] h-[100px] rounded-2xl mb-3 text-center transition-colors duration-500',
+        status === 'ready'
+          ? 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400'
+          : status === 'failed'
+            ? 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-400'
+            : 'bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400'
+      ),
+    icon: (building: boolean) => cn(building && 'animate-spin'),
+    label: 'text-[10px] font-medium leading-tight px-1.5',
+  },
+}
+
+type PreviewBoxStatus = 'building' | 'ready' | 'failed'
+
+function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
+  // Render each tool call as a simple one-line log entry (no collapsible block).
+  // Reads and edits show as brief status lines, keeping the chat clean.
+  const lines = toolCalls
+    .filter((tc) => !['Glob', 'Grep'].includes(tc.name)) // Skip search operations
+    .map((tc, i) => {
+      const verb = toolVerb(tc.name)
+      const path = toolPath(tc)
+      return (
+        <div key={i} className="font-mono text-[12px] text-muted-foreground py-0.5">
+          {verb} {path}
+        </div>
+      )
+    })
+
+  if (lines.length === 0) return null
+  return <div className="flex flex-col gap-0 mb-2">{lines}</div>
+}
+
+interface Props {
+  message: ChatMessage & { loading?: boolean; toolCalls?: ToolCall[]; previewStatus?: PreviewBoxStatus }
+  isOwn?: boolean
+  onCreateTask?: (message: ChatMessage) => void
+}
+
+export function MessageBubble({ message, isOwn, onCreateTask }: Props) {
+  const own = isOwn ?? message.sender === 'user'
+  const streaming = message.sender === 'ai' && message.loading
+  const hasTools = (message.toolCalls?.length ?? 0) > 0
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(message.content)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className={s.row(own)}>
+      <div className={s.bubble(own)}>
+        {own ? (
+          message.content
+        ) : (
+          <>
+            {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}
+            {message.content ? <Markdown content={message.content} /> : null}
+          </>
+        )}
+      </div>
+      <TooltipProvider>
+        <div className={s.footer(own)}>
+          <span className={s.time}>{formatTime(message.createdAt)}</span>
+          {!own && onCreateTask && !streaming && message.content && (
+            <Tooltip content="Create task" side="top">
+              <IconButton
+                className={s.copyBtn}
+                onClick={() => onCreateTask(message)}
+                aria-label="Create task from message"
+                icon={AddTask}
+                iconSize="xs"
+              />
+            </Tooltip>
+          )}
+          <Tooltip content={copied ? 'Copied!' : 'Copy'} side="top">
+            <IconButton
+              className={s.copyBtn}
+              onClick={handleCopy}
+              aria-label="Copy message"
+              icon={copied ? Check : ContentCopy}
+              iconSize="xs"
+            />
+          </Tooltip>
+        </div>
+      </TooltipProvider>
+    </div>
+  )
+}

@@ -1,0 +1,282 @@
+import { cn } from '@internal/lib'
+import { Menu, MoreHoriz } from '@internal/ui/icons'
+import { useEffect } from 'react'
+import { Button } from '../ui/Button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
+import { Icon } from '../ui/Icon'
+import { IconButton } from '../ui/IconButton'
+import { Tooltip } from '../ui/Tooltip'
+import { useLayout } from './LayoutContext'
+import type { ActionPlacement, Breadcrumb, HeaderAction } from './types'
+import { useLayoutCapabilities } from './use-layout-capabilities'
+
+const s = {
+  root: 'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
+  leading: 'flex items-center gap-2',
+  hamburger:
+    'flex items-center justify-center w-9 h-9 -ml-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-150 shrink-0 cursor-pointer',
+  overflow: {
+    trigger:
+      'flex items-center justify-center w-9 h-9 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-150 shrink-0 cursor-pointer',
+    item: 'gap-2',
+  },
+  bottomBar:
+    'fixed inset-x-0 bottom-0 z-30 flex md:hidden gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
+  bottomPrimary:
+    'flex-1 h-11 px-4 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors duration-200 cursor-pointer',
+  header: {
+    root: 'flex min-w-0 flex-col gap-1.5',
+    breadcrumb: {
+      root: 'flex items-center flex-wrap gap-1',
+      item: 'flex items-center gap-1',
+      separator: 'text-zinc-400 text-xs',
+      link: 'text-xs text-zinc-400 hover:text-blue-500 transition-colors duration-200',
+      current: 'text-xs text-zinc-400',
+    },
+    contentRow: 'flex items-start justify-between gap-4',
+    titleRow: 'flex min-w-0 items-center gap-2.5',
+    title: 'truncate text-[22px] font-bold text-zinc-900 dark:text-zinc-50 tracking-tight',
+    titleStack: 'flex min-w-0 flex-col gap-1.5',
+  },
+  actions: 'flex items-center gap-2 shrink-0',
+  action: {
+    primary:
+      'h-9 px-4 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer',
+    titleAdjacent:
+      'px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors duration-150 shrink-0 cursor-pointer',
+    titleAdjacentIcon:
+      'flex items-center justify-center w-9 h-9 rounded-md text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-150 shrink-0 cursor-pointer',
+    icon: (danger: boolean) =>
+      cn(
+        'flex items-center justify-center w-9 h-9 rounded-md transition-colors duration-150 cursor-pointer',
+        danger
+          ? 'text-red-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600'
+          : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ),
+  },
+}
+
+function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAction; titleAdjacent?: boolean }) {
+  if (action.custom) return <>{action.custom}</>
+
+  const isDanger = action.modifiers?.includes('danger') ?? false
+  const isLoading = action.loading ?? false
+
+  if (titleAdjacent) {
+    if (action.icon) {
+      const el = (
+        <IconButton
+          type="button"
+          aria-label={action.label ?? action.tooltip}
+          onClick={action.handler}
+          className={s.action.titleAdjacentIcon}
+          icon={action.icon}
+          iconSize="lg"
+          disabled={isLoading}
+        />
+      )
+      const tip = action.tooltip ?? action.label
+      return tip ? (
+        <Tooltip content={tip} side="bottom" sideOffset={6}>
+          {el}
+        </Tooltip>
+      ) : (
+        el
+      )
+    }
+    return (
+      <Button type="button" onClick={action.handler} className={s.action.titleAdjacent} disabled={isLoading}>
+        {action.label}
+      </Button>
+    )
+  }
+
+  if (action.icon) {
+    if (action.label) {
+      return (
+        <Button
+          type="button"
+          onClick={action.handler}
+          className={s.action.primary}
+          startIcon={action.icon}
+          disabled={isLoading}
+        >
+          {action.label}
+        </Button>
+      )
+    }
+
+    const el = (
+      <IconButton
+        type="button"
+        aria-label={action.label ?? action.tooltip}
+        onClick={action.handler}
+        className={s.action.icon(isDanger)}
+        icon={action.icon}
+        iconSize="lg"
+        disabled={isLoading}
+      />
+    )
+    const tip = action.tooltip ?? action.label
+    return tip ? (
+      <Tooltip content={tip} side="bottom" sideOffset={6}>
+        {el}
+      </Tooltip>
+    ) : (
+      el
+    )
+  }
+
+  return (
+    <Button type="button" onClick={action.handler} className={s.action.primary} disabled={isLoading}>
+      {action.label}
+    </Button>
+  )
+}
+
+/** ⋯ dropdown holding actions that don't get their own header button. */
+function OverflowMenu({ actions }: { actions: HeaderAction[] }) {
+  if (actions.length === 0) return null
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={s.overflow.trigger} aria-label="More actions">
+        <Icon icon={MoreHoriz} size="lg" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8}>
+        {actions.map((action, i) => (
+          <DropdownMenuItem
+            key={action.name ?? action.label ?? i}
+            className={s.overflow.item}
+            destructive={action.modifiers?.includes('danger')}
+            disabled={action.loading}
+            onSelect={action.handler}
+          >
+            {action.icon && <Icon icon={action.icon} size="sm" />}
+            {action.label ?? action.tooltip}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+interface PageHeaderProps {
+  title: string
+  breadcrumbs?: Breadcrumb[]
+  actions?: HeaderAction[]
+}
+
+const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'secondary'
+
+export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
+  const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
+  const { setNavDrawerOpen, setPageHeaderMounted } = useLayout()
+  const compact = headerActionMode === 'bottom-bar'
+
+  // Tell the shell a PageHeader is present so it suppresses the fallback hamburger bar.
+  useEffect(() => {
+    setPageHeaderMounted(true)
+    return () => setPageHeaderMounted(false)
+  }, [setPageHeaderMounted])
+
+  const adjacentPrevActions = actions.filter((a) => a.modifiers?.includes('adjacent-prev'))
+  const titleAdjacentActions = actions.filter((a) => a.modifiers?.includes('title-adjacent'))
+  const trailingActions = actions.filter(
+    (a) =>
+      !a.modifiers?.includes('title-adjacent') &&
+      !a.modifiers?.includes('adjacent-prev') &&
+      // legacy desktop-only → hidden at compact width.
+      !(compact && a.modifiers?.includes('desktop-only'))
+  )
+
+  const primaryActions = trailingActions.filter((a) => placementOf(a) === 'primary')
+  const secondaryActions = trailingActions.filter((a) => placementOf(a) === 'secondary')
+  const overflowActions = trailingActions.filter((a) => placementOf(a) === 'overflow')
+
+  const titleRow = (
+    <div className={s.header.titleRow}>
+      {navLeadingDrawer && (
+        <IconButton
+          type="button"
+          icon={Menu}
+          iconSize="lg"
+          aria-label="Open navigation"
+          className={s.hamburger}
+          onClick={() => setNavDrawerOpen(true)}
+        />
+      )}
+      {adjacentPrevActions.map((action, i) => (
+        <PageHeaderAction key={action.name ?? action.label ?? i} action={action} titleAdjacent />
+      ))}
+      <h1 className={s.header.title}>{title}</h1>
+      {titleAdjacentActions.map((action, i) => (
+        <PageHeaderAction key={action.name ?? action.label ?? i} action={action} titleAdjacent />
+      ))}
+    </div>
+  )
+
+  // Regular: primary top-right, secondary inline, overflow in ⋯.
+  // Compact: primary → bottom toolbar, secondary + overflow → ⋯ in the header.
+  const headerTrailing = compact ? [...secondaryActions, ...overflowActions] : []
+
+  return (
+    <div className={s.root} data-component="PageHeader">
+      <div className={s.header.contentRow}>
+        <div className={s.header.titleStack}>
+          {titleRow}
+          {breadcrumbs.length > 0 && (
+            <nav className={s.header.breadcrumb.root} aria-label="Breadcrumb">
+              {breadcrumbs.map((crumb, i) => (
+                <span key={i} className={s.header.breadcrumb.item}>
+                  {i > 0 && <span className={s.header.breadcrumb.separator}>/</span>}
+                  {crumb.href ? (
+                    <a href={crumb.href} className={s.header.breadcrumb.link}>
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span className={s.header.breadcrumb.current}>{crumb.label}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
+          )}
+        </div>
+        {compact
+          ? headerTrailing.length > 0 && (
+              <div className={s.actions}>
+                <OverflowMenu actions={headerTrailing} />
+              </div>
+            )
+          : trailingActions.length > 0 && (
+              <div className={s.actions}>
+                {secondaryActions.map((action, i) => (
+                  <PageHeaderAction key={action.name ?? action.label ?? i} action={action} />
+                ))}
+                {primaryActions.map((action, i) => (
+                  <PageHeaderAction key={action.name ?? action.label ?? i} action={action} />
+                ))}
+                <OverflowMenu actions={overflowActions} />
+              </div>
+            )}
+      </div>
+
+      {/* Compact: primary actions become a fixed full-width bottom toolbar. */}
+      {compact && primaryActions.length > 0 && (
+        <div className={s.bottomBar}>
+          {primaryActions.map((action, i) => (
+            <Button
+              key={action.name ?? action.label ?? i}
+              type="button"
+              onClick={action.handler}
+              className={s.bottomPrimary}
+              startIcon={action.icon}
+              disabled={action.loading}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

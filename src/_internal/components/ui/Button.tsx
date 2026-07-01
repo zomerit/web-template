@@ -1,0 +1,62 @@
+import { cn } from '@internal/lib'
+import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentPropsWithoutRef } from 'react'
+import { Icon } from './Icon'
+import type { AppIcon } from './icons'
+
+const buttonVariants = cva(
+  'inline-flex text-nowrap items-center no-wrap justify-center gap-2 rounded-lg font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none',
+  {
+    variants: {
+      variant: {
+        solid: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active',
+        outline: 'border border-input text-foreground hover:bg-muted',
+        ghost: 'text-foreground hover:bg-muted',
+        destructive:
+          'bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active',
+        unstyled: '',
+      },
+      size: {
+        sm: 'h-8 px-3 text-xs',
+        md: 'h-9 px-4 text-sm',
+        lg: 'h-10 px-5 text-sm',
+        unstyled: '',
+      },
+    },
+  }
+)
+
+type ButtonProps = ComponentPropsWithoutRef<'button'> &
+  VariantProps<typeof buttonVariants> & {
+    startIcon?: AppIcon
+    endIcon?: AppIcon
+    leftIcon?: AppIcon
+    rightIcon?: AppIcon
+  }
+
+export function Button({
+  variant,
+  size,
+  startIcon,
+  endIcon,
+  leftIcon,
+  rightIcon,
+  className,
+  children,
+  ...props
+}: ButtonProps) {
+  const StartIcon = startIcon ?? leftIcon
+  const EndIcon = endIcon ?? rightIcon
+  // Default depends on whether a className override is present, so it can't live
+  // in cva's `defaultVariants` — resolve it here before handing off to cva.
+  const effectiveVariant = variant ?? (className ? 'unstyled' : 'solid')
+  const effectiveSize = size ?? (className ? 'unstyled' : 'md')
+
+  return (
+    <button className={cn(buttonVariants({ variant: effectiveVariant, size: effectiveSize }), className)} {...props}>
+      {StartIcon && <Icon icon={StartIcon} size="sm" />}
+      {children}
+      {EndIcon && <Icon icon={EndIcon} size="sm" />}
+    </button>
+  )
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.1",
+  "released": "2026-06-03",
+  "title": "Cleaner Project Setup Experience",
+  "summary": "The project setup process has been simplified so that unnecessary extra files are no longer added to your workspace during initial creation.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Setup no longer places an unneeded upgrade script outside your project folder"
+    }
+  ],
+  "breaking": []
+}

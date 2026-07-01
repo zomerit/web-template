@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "version": "v1.24",
+  "released": "2026-06-29",
+  "title": "Mobile Navigation & Detail Panels",
+  "summary": "Apps now have a fully adaptive mobile experience, with a slide-in navigation drawer, a bottom sheet for detail panels, and a bottom navigation bar that handles overflow items gracefully on small screens.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "A slide-in drawer replaces the sidebar on mobile, keeping navigation accessible."
+    },
+    {
+      "kind": "feature",
+      "text": "Detail panels now open as a swipeable bottom sheet on small screens."
+    },
+    {
+      "kind": "feature",
+      "text": "New Inspector component makes it easy to show contextual detail panels."
+    },
+    {
+      "kind": "improvement",
+      "text": "Bottom navigation bar handles extra nav items via the account menu on mobile."
+    },
+    {
+      "kind": "improvement",
+      "text": "Page content automatically clears the bottom navigation bar on all screen sizes."
+    }
+  ],
+  "breaking": [
+    "The userSlot prop on Layout and NavRibbon now also accepts a function — existing plain ReactNode values still work, but if your account menu needs to show overflow nav items on mobile, update it to use the new function form: userSlot={({ overflowItems }) => <YourMenu overflow={overflowItems} />}."
+  ]
+}

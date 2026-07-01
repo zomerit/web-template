@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.27",
+  "released": "2026-06-29",
+  "title": "Minor Developer Setup Cleanup",
+  "summary": "This update makes a small correction to the local development configuration example file, with no changes to app features or behavior.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Local development setup example file has a corrected settings order."
+    }
+  ],
+  "breaking": []
+}

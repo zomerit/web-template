@@ -1,0 +1,203 @@
+import { cn } from '@internal/lib'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { NavLink } from 'react-router-dom'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { ScrollArea } from '../ui/ScrollArea'
+import { TooltipProvider } from '../ui/Tooltip'
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_SNAP_THRESHOLD, useLayout } from './LayoutContext'
+import { groupNavItems } from './lib'
+import type { NavItem, SidebarTab } from './types'
+
+const s = {
+  root: cn(
+    'relative flex flex-col h-full overflow-hidden',
+    'bg-zinc-50 dark:bg-zinc-900',
+    'border-r border-zinc-200 dark:border-zinc-700'
+  ),
+  handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group',
+  handleLine:
+    'w-px my-0 mx-auto bg-transparent group-hover:bg-blue-500/40 group-active:bg-blue-500/60 transition-colors duration-150',
+
+  nav: {
+    root: 'flex flex-col gap-0.5 p-2',
+    link: (active: boolean) =>
+      cn(
+        'flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150',
+        active
+          ? 'text-blue-500 dark:text-blue-400'
+          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ),
+    label: 'text-[13px] font-medium truncate',
+    groupLabel:
+      'px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 select-none',
+  },
+
+  tabs: {
+    strip: 'flex items-center gap-0.5 border-b border-zinc-200 dark:border-zinc-800 px-2 pt-2 shrink-0',
+    tab: (active: boolean) =>
+      cn(
+        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[12px] font-medium transition-colors duration-150 cursor-pointer select-none',
+        active
+          ? 'text-zinc-900 dark:text-zinc-100 border-b-2 border-blue-500 -mb-px pb-1.25'
+          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ),
+    content: 'flex-1 overflow-hidden',
+  },
+
+  content: 'flex flex-col flex-1 min-h-0',
+
+  bottom: 'flex items-center shrink-0 px-3 py-3 gap-3 border-t border-zinc-200 dark:border-zinc-800',
+}
+
+function NavLinkItem({ icon, label, href }: NavItem) {
+  return (
+    <NavLink to={href} className={({ isActive }) => s.nav.link(isActive)}>
+      <Icon icon={icon} size="md" />
+      <span className={s.nav.label}>{label}</span>
+    </NavLink>
+  )
+}
+
+interface TabbedSidebarProps {
+  tabs: SidebarTab[]
+}
+
+function TabbedSidebar({ tabs }: TabbedSidebarProps) {
+  const [activeId, setActiveId] = useState(tabs[0]?.id ?? '')
+  const activeTab = tabs.find((t) => t.id === activeId) ?? tabs[0]
+
+  return (
+    <>
+      <div className={s.tabs.strip}>
+        {tabs.map((tab) => {
+          const isActive = tab.id === activeId
+          return (
+            <Button key={tab.id} onClick={() => setActiveId(tab.id)} className={s.tabs.tab(isActive)}>
+              <tab.icon className="w-3.5 h-3.5" />
+              {tab.label}
+            </Button>
+          )
+        })}
+      </div>
+      {activeTab && <ScrollArea className={s.tabs.content}>{activeTab.content}</ScrollArea>}
+    </>
+  )
+}
+
+interface NavSidebarProps {
+  navItems?: NavItem[]
+  tabs?: SidebarTab[]
+  userSlot?: ReactNode
+  brandSlot?: ReactNode
+  /**
+   * When true the sidebar fills its container (no fixed width, no border-r, no
+   * resize handle). Used when NavSidebar is mounted inside NavDrawer.
+   */
+  fluid?: boolean
+}
+
+export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false }: NavSidebarProps) {
+  const { sidebarWidth, setSidebarWidth, sidebarContainerRef, sidebarContent, snapSidebar, setSidebarPortalTarget } =
+    useLayout()
+
+  const contentRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    setSidebarPortalTarget(contentRef.current)
+    return () => setSidebarPortalTarget(null)
+  }, [setSidebarPortalTarget])
+
+  const asideRef = useRef<HTMLElement>(null)
+
+  const onHandleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault()
+
+    const aside = asideRef.current
+    const container = sidebarContainerRef.current
+    const startX = e.clientX
+    const startWidth = sidebarWidth
+    let lastWidth = startWidth
+
+    // Suppress the CSS transition so the sidebar tracks the cursor instantly
+    if (container) container.style.transition = 'none'
+    // Prevent text selection and keep col-resize cursor globally during drag
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+
+    const onMove = (ev: MouseEvent) => {
+      const next = startWidth + (ev.clientX - startX)
+
+      if (next < SIDEBAR_SNAP_THRESHOLD) {
+        cleanup()
+        snapSidebar()
+        return
+      }
+
+      lastWidth = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, next))
+      // Direct DOM writes — no React re-render per pixel
+      if (aside) aside.style.width = `${lastWidth}px`
+      if (container) container.style.width = `${lastWidth}px`
+    }
+
+    const cleanup = () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      // Restore the animated transition now that the drag is done
+      if (container) container.style.transition = ''
+    }
+
+    const onUp = () => {
+      cleanup()
+      setSidebarWidth(lastWidth)
+    }
+
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+  }
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <aside
+        ref={fluid ? undefined : asideRef}
+        className={cn(s.root, fluid && 'w-full border-r-0')}
+        style={fluid ? undefined : { width: sidebarWidth }}
+        data-component="NavSidebar"
+      >
+        {!fluid && (
+          <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden>
+            <div className={s.handleLine} />
+          </div>
+        )}
+
+        {brandSlot}
+
+        {navItems && navItems.length > 0 && (
+          <ScrollArea className="shrink-0 max-h-[50%]">
+            <nav className={s.nav.root}>
+              {groupNavItems(navItems).map((group) => (
+                <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
+                  {group.label && <div className={s.nav.groupLabel}>{group.label}</div>}
+                  {group.items.map((item) => (
+                    <NavLinkItem key={item.href} {...item} />
+                  ))}
+                </div>
+              ))}
+            </nav>
+          </ScrollArea>
+        )}
+
+        {tabs && tabs.length > 0 && <TabbedSidebar tabs={tabs} />}
+
+        {!tabs && (
+          <div data-part="content" ref={contentRef} className={s.content}>
+            {sidebarContent}
+          </div>
+        )}
+
+        {userSlot && <div className={s.bottom}>{userSlot}</div>}
+      </aside>
+    </TooltipProvider>
+  )
+}

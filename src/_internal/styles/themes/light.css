@@ -1,0 +1,78 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Light theme
+
+   This is the PRIMARY CUSTOMIZATION FILE for boilerplate adopters.
+   To brand this product for a company, edit the values below.
+   All values must reference primitive vars from Tailwind's palette
+   (--color-zinc-*, --color-blue-*, etc.) or your own custom primitives
+   defined in styles/primitives.css.
+
+   Do NOT add new token names here — new tokens belong in styles/tokens.css
+   so they are registered as Tailwind utilities.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Surface */
+  --color-background:      var(--color-white);
+  --color-surface:         var(--color-white);
+  --color-surface-raised:  var(--color-white);
+  --color-surface-sunken:  var(--color-zinc-50);
+  --color-muted:           var(--color-zinc-100);
+
+  /* Text */
+  --color-foreground:          var(--color-zinc-900);
+  --color-muted-foreground:    var(--color-zinc-500);
+  --color-subtle-foreground:   var(--color-zinc-400);
+  --color-inverted-foreground: var(--color-white);
+
+  /* Border */
+  --color-border:        var(--color-zinc-200);
+  --color-border-subtle: var(--color-zinc-100);
+  --color-border-strong: var(--color-zinc-300);
+
+  /* Primary — replace with brand color */
+  --color-primary:                   var(--color-blue-500);
+  --color-primary-hover:             var(--color-blue-600);
+  --color-primary-active:            var(--color-blue-700);
+  --color-primary-foreground:        var(--color-white);
+  --color-primary-subtle:            var(--color-blue-50);
+  --color-primary-subtle-foreground: var(--color-blue-700);
+  --color-primary-border:            var(--color-blue-200);
+
+  /* Destructive */
+  --color-destructive:                   var(--color-red-500);
+  --color-destructive-hover:             var(--color-red-600);
+  --color-destructive-active:            var(--color-red-700);
+  --color-destructive-foreground:        var(--color-white);
+  --color-destructive-subtle:            var(--color-red-50);
+  --color-destructive-subtle-foreground: var(--color-red-700);
+  --color-destructive-border:            var(--color-red-200);
+
+  /* Success */
+  --color-success:                   var(--color-emerald-500);
+  --color-success-foreground:        var(--color-white);
+  --color-success-subtle:            var(--color-emerald-50);
+  --color-success-subtle-foreground: var(--color-emerald-700);
+  --color-success-border:            var(--color-emerald-200);
+
+  /* Warning */
+  --color-warning:                   var(--color-amber-500);
+  --color-warning-foreground:        var(--color-white);
+  --color-warning-subtle:            var(--color-amber-50);
+  --color-warning-subtle-foreground: var(--color-amber-700);
+  --color-warning-border:            var(--color-amber-200);
+
+  /* Input */
+  --color-input:    var(--color-zinc-300);
+  --color-input-bg: var(--color-zinc-50);
+
+  /* Ring — usually matches primary */
+  --color-ring: var(--color-blue-500);
+
+  /* Overlay */
+  --color-overlay: color-mix(in srgb, black 40%, transparent);
+
+  /* Tooltip */
+  --color-tooltip:            var(--color-zinc-900);
+  --color-tooltip-foreground: var(--color-white);
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.4",
+  "released": "2026-06-03",
+  "title": "Delete Button Always Visible",
+  "summary": "The delete confirmation button now stays visible at all times, appearing dimmed until the user correctly types the name to confirm deletion.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Delete button no longer disappears; it stays visible but dimmed until confirmed"
+    }
+  ],
+  "breaking": []
+}

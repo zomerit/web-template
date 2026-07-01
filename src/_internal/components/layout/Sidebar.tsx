@@ -1,0 +1,45 @@
+import { cn } from '@internal/lib'
+import { type ReactNode, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { ScrollArea } from '../ui'
+import { useLayout } from './LayoutContext'
+import { SidebarHeader } from './SidebarHeader'
+import type { HeaderAction } from './types'
+
+const s = {
+  inner: (flush: boolean) => cn('flex flex-col gap-0.5', !flush && 'p-2'),
+}
+
+interface SidebarProps {
+  title?: string
+  actions?: HeaderAction[]
+  children: ReactNode
+  scrollable?: boolean
+  /** Remove the default padding around the sidebar body for full-width content. */
+  flush?: boolean
+}
+
+export function Sidebar({ title, actions, children, scrollable = true, flush = false }: SidebarProps) {
+  const { sidebarPortalTarget, setHideSidebar } = useLayout()
+
+  useEffect(() => {
+    setHideSidebar(false)
+    return () => setHideSidebar(true)
+  }, [setHideSidebar])
+
+  if (!sidebarPortalTarget) return null
+
+  return createPortal(
+    <>
+      <SidebarHeader data-part="SidebarHeader" title={title ?? ''} actions={actions} />
+      {scrollable ? (
+        <ScrollArea fit>
+          <div className={s.inner(flush)}>{children}</div>
+        </ScrollArea>
+      ) : (
+        children
+      )}
+    </>,
+    sidebarPortalTarget
+  )
+}

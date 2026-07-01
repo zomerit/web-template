@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "version": "v1.7",
+  "released": "2026-06-03",
+  "title": "Internal Component Structure Reorganized",
+  "summary": "UI and layout building blocks have been reorganized into a cleaner folder structure, requiring a few import path updates in your app.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "UI and layout components are now grouped together for easier navigation"
+    },
+    {
+      "kind": "breaking",
+      "text": "Import paths for layout and UI components must be updated in your app"
+    }
+  ],
+  "breaking": [
+    "Any custom code that imports from '@internal/layout' must be updated to '@internal/components/layout'.",
+    "If your app references layout or UI components by their old folder paths, update them to use the new paths shown in the updated index files."
+  ]
+}

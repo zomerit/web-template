@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "version": "v1.28",
+  "released": "2026-06-29",
+  "title": "Minor Internal Housekeeping Update",
+  "summary": "This update includes only minor internal configuration tidying with no changes that affect your app or its users.",
+  "highlights": [],
+  "breaking": []
+}

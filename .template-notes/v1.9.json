@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": "v1.9",
+  "released": "2026-06-10",
+  "title": "Chat, Markdown & AI Model Picker",
+  "summary": "This update adds ready-to-use chat interface components, markdown rendering for AI responses, and a model speed selector, along with several small UI improvements.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New chat panel with message bubbles, composer, and auto-scroll built in"
+    },
+    {
+      "kind": "feature",
+      "text": "AI responses now render as formatted text with headers, lists, and code"
+    },
+    {
+      "kind": "feature",
+      "text": "New model picker lets users choose between Fast, Normal, and Smart AI modes"
+    },
+    {
+      "kind": "feature",
+      "text": "New multi-step wizard component for guided data-entry flows"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar section titles are smaller and less visually dominant"
+    }
+  ],
+  "breaking": []
+}

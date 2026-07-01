@@ -1,0 +1,238 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useLocation } from 'react-router-dom'
+import type { HeaderAction } from './types'
+
+const ASIDE_DEFAULT_WIDTH = 320
+const ASIDE_MIN_WIDTH = 240
+const ASIDE_MAX_WIDTH_RATIO = 0.9
+
+const SIDEBAR_DEFAULT_WIDTH = 300
+const SIDEBAR_MIN_WIDTH = 240
+const SIDEBAR_MAX_WIDTH = 480
+const SIDEBAR_SNAP_THRESHOLD = 180
+const SIDEBAR_STORAGE_KEY = 'layout:sidebar-width'
+const ASIDE_PINNED_KEY = 'layout:aside-pinned'
+
+function asideKey(pathname: string) {
+  return `layout:aside-width:${pathname}`
+}
+
+function readAsideWidth(pathname: string): number {
+  try {
+    const v = localStorage.getItem(asideKey(pathname))
+    return clampAsideWidth(v ? Number(v) : ASIDE_DEFAULT_WIDTH)
+  } catch {
+    return ASIDE_DEFAULT_WIDTH
+  }
+}
+
+function getAsideMaxWidth(): number {
+  if (typeof window === 'undefined') return 1280
+  return Math.max(ASIDE_MIN_WIDTH, Math.floor(window.innerWidth * ASIDE_MAX_WIDTH_RATIO))
+}
+
+function clampAsideWidth(width: number): number {
+  return Math.max(ASIDE_MIN_WIDTH, Math.min(getAsideMaxWidth(), width))
+}
+
+function readSidebarWidth(): number {
+  try {
+    const v = localStorage.getItem(SIDEBAR_STORAGE_KEY)
+    return v ? Number(v) : SIDEBAR_DEFAULT_WIDTH
+  } catch {
+    return SIDEBAR_DEFAULT_WIDTH
+  }
+}
+
+function readAsidePinned(): boolean {
+  try {
+    return localStorage.getItem(ASIDE_PINNED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export { SIDEBAR_SNAP_THRESHOLD, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH, ASIDE_MIN_WIDTH, getAsideMaxWidth }
+
+interface LayoutContextValue {
+  // Sidebar
+  isSidebarSnapped: boolean
+  snapSidebar: () => void
+  expandSidebar: () => void
+  sidebarWidth: number
+  setSidebarWidth: (width: number) => void
+  sidebarContainerRef: RefObject<HTMLDivElement | null>
+  sidebarContent: ReactNode | null
+  setSidebarContent: (content: ReactNode | null) => void
+  sidebarPortalTarget: HTMLElement | null
+  setSidebarPortalTarget: (el: HTMLElement | null) => void
+  hideSidebar: boolean
+  setHideSidebar: (hidden: boolean) => void
+
+  // Leading nav drawer (compact width — shared by the header hamburger and NavDrawer)
+  isNavDrawerOpen: boolean
+  setNavDrawerOpen: (open: boolean) => void
+  // True while a PageHeader is mounted on the current page (so the shell fallback hamburger stays hidden)
+  pageHeaderMounted: boolean
+  setPageHeaderMounted: (v: boolean) => void
+
+  // Aside
+  isAsideOpen: boolean
+  openAside: () => void
+  closeAside: () => void
+  toggleAside: () => void
+  asideWidth: number
+  setAsideWidth: (width: number) => void
+  asideContent: ReactNode | null
+  setAsideContent: (content: ReactNode | null) => void
+  asidePinned: boolean
+  toggleAsidePinned: () => void
+  asideTitle: string | null
+  setAsideTitle: (title: string | null) => void
+  asideActions: HeaderAction[]
+  setAsideActions: (actions: HeaderAction[]) => void
+  asideFlush: boolean
+  setAsideFlush: (flush: boolean) => void
+  asideId: string | null
+  setAsideId: (id: string | null) => void
+}
+
+const LayoutContext = createContext<LayoutContextValue | null>(null)
+
+export function LayoutProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+
+  const [isSidebarSnapped, setSidebarSnapped] = useState(false)
+  const [sidebarWidth, setSidebarWidthRaw] = useState(readSidebarWidth)
+  const sidebarContainerRef = useRef<HTMLDivElement | null>(null)
+  const [sidebarContent, setSidebarContent] = useState<ReactNode | null>(null)
+  const [sidebarPortalTarget, setSidebarPortalTarget] = useState<HTMLElement | null>(null)
+  const [hideSidebar, setHideSidebar] = useState(true)
+  const [isNavDrawerOpen, setNavDrawerOpen] = useState(false)
+  const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
+  const [isAsideOpen, setAsideOpen] = useState(false)
+  const [asideContent, setAsideContent] = useState<ReactNode | null>(null)
+  const [asideWidth, setAsideWidthRaw] = useState(() => readAsideWidth(pathname))
+  const [asidePinned, setAsidePinned] = useState(readAsidePinned)
+  const [asideTitle, setAsideTitle] = useState<string | null>(null)
+  const [asideActions, setAsideActions] = useState<HeaderAction[]>([])
+  const [asideFlush, setAsideFlush] = useState(false)
+  const [asideId, setAsideId] = useState<string | null>(null)
+
+  // Reload aside width from localStorage when route changes
+  useEffect(() => {
+    setAsideWidthRaw(readAsideWidth(pathname))
+  }, [pathname])
+
+  const setSidebarWidth = (width: number) => {
+    const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
+    setSidebarWidthRaw(clamped)
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(clamped))
+    } catch {}
+  }
+
+  const setAsideWidth = (width: number) => {
+    const clamped = clampAsideWidth(width)
+    setAsideWidthRaw(clamped)
+    try {
+      localStorage.setItem(asideKey(pathname), String(clamped))
+    } catch {}
+  }
+
+  const toggleAsidePinned = () => {
+    setAsidePinned((v) => {
+      const next = !v
+      try {
+        localStorage.setItem(ASIDE_PINNED_KEY, String(next))
+      } catch {}
+      return next
+    })
+  }
+
+  return (
+    <LayoutContext.Provider
+      value={{
+        isSidebarSnapped,
+        snapSidebar: () => setSidebarSnapped(true),
+        expandSidebar: () => setSidebarSnapped(false),
+        sidebarWidth,
+        setSidebarWidth,
+        sidebarContainerRef,
+        sidebarContent,
+        setSidebarContent,
+        sidebarPortalTarget,
+        setSidebarPortalTarget,
+        hideSidebar,
+        setHideSidebar,
+        isNavDrawerOpen,
+        setNavDrawerOpen,
+        pageHeaderMounted,
+        setPageHeaderMounted,
+        isAsideOpen,
+        openAside: () => setAsideOpen(true),
+        closeAside: () => {
+          setAsideOpen(false)
+          setAsideId(null)
+          setAsideFlush(false)
+        },
+        toggleAside: () => setAsideOpen((v) => !v),
+        asideWidth,
+        setAsideWidth,
+        asideContent,
+        setAsideContent,
+        asidePinned,
+        toggleAsidePinned,
+        asideTitle,
+        setAsideTitle,
+        asideActions,
+        setAsideActions,
+        asideFlush,
+        setAsideFlush,
+        asideId,
+        setAsideId,
+      }}
+    >
+      {children}
+    </LayoutContext.Provider>
+  )
+}
+
+export function useLayout(): LayoutContextValue {
+  const ctx = useContext(LayoutContext)
+  if (!ctx) throw new Error('useLayout must be used within LayoutProvider')
+  return ctx
+}
+
+/**
+ * Inject content into the sidebar from any page component.
+ */
+export function useSidebarContent(content: ReactNode) {
+  const { setSidebarContent } = useLayout()
+  const ref = useRef(content)
+  ref.current = content
+
+  useEffect(() => {
+    setSidebarContent(ref.current)
+    return () => setSidebarContent(null)
+  }, [setSidebarContent])
+}
+
+/**
+ * Inject content into the sliding aside from any page component.
+ * Calling this automatically opens the aside on mount and closes it on unmount.
+ */
+export function useAsideContent(content: ReactNode) {
+  const { setAsideContent, openAside, closeAside } = useLayout()
+  const ref = useRef(content)
+  ref.current = content
+
+  useEffect(() => {
+    setAsideContent(ref.current)
+    openAside()
+    return () => {
+      setAsideContent(null)
+      closeAside()
+    }
+  }, [setAsideContent, openAside, closeAside])
+}

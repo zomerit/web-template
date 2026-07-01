@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.12",
+  "released": "2026-06-16",
+  "title": "Radio Components and Header Bar",
+  "summary": "This update adds new radio button components for forms and introduces an optional app-level header bar that sits above the navigation.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New radio button components available for use in app forms"
+    },
+    {
+      "kind": "feature",
+      "text": "Optional top header bar can now be added above the navigation area"
+    },
+    {
+      "kind": "improvement",
+      "text": "Side panel controls now behave more consistently as proper buttons"
+    }
+  ],
+  "breaking": []
+}

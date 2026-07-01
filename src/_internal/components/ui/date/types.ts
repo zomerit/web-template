@@ -1,0 +1,84 @@
+export type DateRange = { from: Date; to: Date | null }
+export type WeekValue = { start: Date; end: Date }
+
+export type DatePickerMode = 'single' | 'multiple' | 'week' | 'range'
+
+export type DatePickerSize = 'sm' | 'md' | 'lg'
+
+type DatePickerBaseProps = {
+  /** Controlled visible month; defaults to value's month or today. */
+  month?: Date
+  defaultMonth?: Date
+  onMonthChange?: (month: Date) => void
+
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  min?: Date
+  max?: Date
+  fromYear?: number
+  toYear?: number
+  disabled?: (date: Date) => boolean
+
+  size?: DatePickerSize
+  className?: string
+  /** Render the listbox into this container instead of a portal. */
+  container?: HTMLElement | null
+}
+
+export type SingleDatePickerProps = DatePickerBaseProps & {
+  mode?: 'single'
+  value?: Date | null
+  defaultValue?: Date | null
+  onValueChange?: (v: Date | null) => void
+}
+
+export type MultipleDatePickerProps = DatePickerBaseProps & {
+  mode: 'multiple'
+  value?: Date[]
+  defaultValue?: Date[]
+  onValueChange?: (v: Date[]) => void
+}
+
+export type WeekDatePickerProps = DatePickerBaseProps & {
+  mode: 'week'
+  value?: WeekValue | null
+  defaultValue?: WeekValue | null
+  onValueChange?: (v: WeekValue | null) => void
+}
+
+export type RangeDatePickerProps = DatePickerBaseProps & {
+  mode: 'range'
+  value?: DateRange | null
+  defaultValue?: DateRange | null
+  onValueChange?: (v: DateRange | null) => void
+}
+
+export type DatePickerProps =
+  | SingleDatePickerProps
+  | MultipleDatePickerProps
+  | WeekDatePickerProps
+  | RangeDatePickerProps
+
+export type InputDateProps = {
+  value?: Date | null
+  defaultValue?: Date | null
+  onValueChange?: (v: Date | null) => void
+
+  /** Include a time component (field + popover time sub-field). */
+  withTime?: boolean
+  /** date-fns format pattern. Defaults: 'yyyy-MM-dd' or 'yyyy-MM-dd HH:mm'. */
+  format?: string
+  /** Placeholder; defaults to the human form of `format`. */
+  placeholder?: string
+
+  min?: Date
+  max?: Date
+  disabled?: boolean
+  clearable?: boolean
+  clearButtonPlacement?: 'before-calendar' | 'replace-calendar'
+  size?: DatePickerSize
+  radius?: 'none' | 'small' | 'medium' | 'large' | 'full'
+  className?: string
+
+  /** Passed through to the embedded DatePicker. */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+}

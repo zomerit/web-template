@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.22",
+  "released": "2026-06-29",
+  "title": "Clearer AI Agent Guidelines",
+  "summary": "This update rewrites the internal guidelines the AI agent follows when building your app, making rules more concise and consistent without changing how your app works.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Agent instructions are shorter and clearer, reducing misinterpretation when generating pages"
+    },
+    {
+      "kind": "improvement",
+      "text": "UI component reference table now covers a wider range of components including new entries"
+    },
+    {
+      "kind": "improvement",
+      "text": "Feature and store patterns are more precisely defined, leading to more consistent code output"
+    }
+  ],
+  "breaking": []
+}

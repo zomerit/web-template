@@ -1,0 +1,125 @@
+import { cn } from '@internal/lib'
+import { ArrowDropDown, Close } from '@internal/ui/icons'
+import * as Radix from '@radix-ui/react-select'
+import { useState, type MouseEvent } from 'react'
+import { Icon } from '../Icon'
+import { SelectSearch } from './SelectSearch'
+import { RADIUS, SIZE } from './style'
+import { isSelectOption, type SingleSelectProps } from './types'
+import { useSelectSearch } from './use-select-search'
+
+const s = {
+  trigger: (tinted: boolean) =>
+    cn(
+      'inline-flex items-center justify-between gap-2 w-full border outline-none transition-colors duration-150 cursor-pointer',
+      tinted
+        ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
+        : 'bg-surface border-input hover:border-border-strong',
+      'focus:border-primary data-[placeholder]:text-subtle-foreground'
+    ),
+  caret: (tinted: boolean) => cn('shrink-0', tinted ? 'text-primary-foreground' : 'text-primary'),
+  clear: (tinted: boolean) =>
+    cn(
+      'absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center cursor-pointer rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+      tinted ? 'text-primary-foreground/70 hover:text-primary-foreground' : 'text-primary/60 hover:text-primary'
+    ),
+  content:
+    'z-50 min-w-[var(--radix-select-trigger-width)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+  item: 'flex items-center gap-2 rounded-md cursor-pointer select-none outline-none transition-colors duration-100 data-[highlighted]:bg-muted data-[state=checked]:text-primary',
+  separator: 'my-1 h-px bg-border',
+  groupLabel: 'px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-subtle-foreground',
+  empty: 'px-3 py-2 text-sm text-muted-foreground',
+}
+
+export function SelectSingle(props: SingleSelectProps) {
+  const {
+    items,
+    placeholder,
+    size = 'md',
+    radius = 'medium',
+    search = 'auto',
+    searchThreshold = 8,
+    searchPlaceholder,
+    tintWhenSelected = false,
+    clearable = false,
+    disabled,
+    loading,
+    className,
+    container,
+    value,
+    defaultValue,
+    onValueChange,
+  } = props
+
+  const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue)
+  const current = value !== undefined ? value : internalValue
+  const { query, setQuery, filtered } = useSelectSearch(items)
+
+  const optionCount = items.filter(isSelectOption).length
+  const showSearch = search === true || (search === 'auto' && optionCount > searchThreshold)
+
+  function handleChange(next: string) {
+    if (value === undefined) setInternalValue(next)
+    onValueChange?.(next)
+  }
+
+  function handleClear(e: MouseEvent) {
+    e.stopPropagation()
+    e.preventDefault()
+    if (value === undefined) setInternalValue(undefined)
+    onValueChange?.(undefined)
+  }
+
+  const showClear = clearable && !!current
+  const tinted = tintWhenSelected && !!current
+
+  return (
+    <Radix.Root value={current ?? ''} onValueChange={handleChange} disabled={disabled || loading}>
+      <div className="relative">
+        <Radix.Trigger
+          className={cn(s.trigger(tinted), SIZE[size].trigger, RADIUS[radius], className, showClear && 'pr-8')}
+        >
+          <Radix.Value placeholder={placeholder} />
+          {!showClear && (
+            <Radix.Icon className={s.caret(tinted)}>
+              <Icon icon={ArrowDropDown} size={SIZE[size].caret} />
+            </Radix.Icon>
+          )}
+        </Radix.Trigger>
+        {showClear && (
+          <button type="button" aria-label="Clear" onClick={handleClear} className={s.clear(tinted)}>
+            <Icon icon={Close} size={SIZE[size].caret} />
+          </button>
+        )}
+      </div>
+      <Radix.Portal container={container}>
+        <Radix.Content position="popper" sideOffset={4} className={s.content}>
+          {showSearch && <SelectSearch query={query} onQueryChange={setQuery} placeholder={searchPlaceholder} />}
+          <Radix.Viewport>
+            {filtered.length === 0 && <div className={s.empty}>No results</div>}
+            {filtered.map((item, i) => {
+              if ('separator' in item) return <Radix.Separator key={i} className={s.separator} />
+              if ('groupLabel' in item)
+                return (
+                  <Radix.Label key={i} className={s.groupLabel}>
+                    {item.groupLabel}
+                  </Radix.Label>
+                )
+              return (
+                <Radix.Item
+                  key={item.value}
+                  value={item.value}
+                  disabled={item.disabled}
+                  className={cn(s.item, SIZE[size].item)}
+                >
+                  {item.icon && <Icon icon={item.icon} size={SIZE[size].icon} />}
+                  <Radix.ItemText>{item.label}</Radix.ItemText>
+                </Radix.Item>
+              )
+            })}
+          </Radix.Viewport>
+        </Radix.Content>
+      </Radix.Portal>
+    </Radix.Root>
+  )
+}

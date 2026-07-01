@@ -1,0 +1,60 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Dark theme
+
+   Overrides for the .dark class. Only tokens that differ from light.css
+   need to appear here — everything else inherits from :root.
+
+   To brand the dark theme, edit values below using the same primitive
+   palette as light.css. The primary/destructive/success/warning action
+   colors are usually kept the same across modes; only their subtle
+   (background) variants change.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.dark {
+  /* Surface */
+  --color-background:      var(--color-zinc-950);
+  --color-surface:         var(--color-zinc-900);
+  --color-surface-raised:  var(--color-zinc-800);
+  --color-surface-sunken:  var(--color-zinc-950);
+  --color-muted:           var(--color-zinc-800);
+
+  /* Text */
+  --color-foreground:        var(--color-zinc-50);
+  --color-muted-foreground:  var(--color-zinc-400);
+  --color-subtle-foreground: var(--color-zinc-500);
+
+  /* Border */
+  --color-border:        var(--color-zinc-800);
+  --color-border-subtle: var(--color-zinc-800);
+  --color-border-strong: var(--color-zinc-700);
+
+  /* Primary subtle (action colors stay the same) */
+  --color-primary-subtle:            var(--color-blue-950);
+  --color-primary-subtle-foreground: var(--color-blue-400);
+  --color-primary-border:            var(--color-blue-800);
+
+  /* Destructive subtle */
+  --color-destructive-subtle:            var(--color-red-950);
+  --color-destructive-subtle-foreground: var(--color-red-400);
+  --color-destructive-border:            var(--color-red-800);
+
+  /* Success subtle */
+  --color-success-subtle:            var(--color-emerald-950);
+  --color-success-subtle-foreground: var(--color-emerald-400);
+  --color-success-border:            var(--color-emerald-800);
+
+  /* Warning subtle */
+  --color-warning-subtle:            var(--color-amber-950);
+  --color-warning-subtle-foreground: var(--color-amber-400);
+  --color-warning-border:            var(--color-amber-800);
+
+  /* Input */
+  --color-input:    var(--color-zinc-700);
+  --color-input-bg: var(--color-zinc-800);
+
+  /* Overlay */
+  --color-overlay: color-mix(in srgb, black 60%, transparent);
+
+  /* Tooltip */
+  --color-tooltip: var(--color-zinc-700);
+}

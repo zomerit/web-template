@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "v1.17",
+  "released": "2026-06-24",
+  "title": "Enhanced User Experience Update",
+  "summary": "This update introduces Feature X to improve the overall user experience and deliver better performance in your app.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Overall app performance has been optimized for a smoother experience"
+    },
+    {
+      "kind": "feature",
+      "text": "New Feature X added to enhance how users interact with your app"
+    }
+  ],
+  "breaking": []
+}

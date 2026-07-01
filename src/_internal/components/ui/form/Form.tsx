@@ -1,0 +1,126 @@
+import { useState } from 'react'
+import { Button } from '../Button'
+import { FormField } from './FormField'
+import { isEmpty, isHexColor } from './format-value'
+import type { Field, FormProps } from './types'
+import { s } from './form-styles'
+
+function isHidden<T>(field: Field<T>, draft: T): boolean {
+  return typeof field.hidden === 'function' ? field.hidden(draft) : Boolean(field.hidden)
+}
+
+/** Run required + per-field validation for one field. Returns an error or ''. */
+function validateField<T>(field: Field<T>, draft: T): string {
+  const value = draft[field.key]
+  if (field.required && isEmpty(value)) return `${field.label} is required`
+  if (field.type === 'color' && !isEmpty(value) && !isHexColor(value)) {
+    return 'Use a 6-digit hex color, e.g. #3b82f6'
+  }
+  return field.validate?.(value, draft) ?? ''
+}
+
+/**
+ * Schema-driven object editor — the form dual of `DataTable` (0015).
+ *
+ * Owns a working draft seeded from `value`, per-field + cross-field
+ * validation, and the submit lifecycle. Each field renders the matching
+ * `@internal/ui` primitive for its `type`. Pass `readOnly` (or use
+ * `ObjectViewer`) for a non-editable render of the same schema.
+ */
+export function Form<T extends Record<string, unknown>>({
+  fields,
+  value,
+  onSubmit,
+  onChange,
+  validate,
+  columns = 1,
+  size = 'md',
+  submitLabel = 'Save changes',
+  submitting = false,
+  error,
+  savedMessage,
+  footer,
+  hideFooter = false,
+  readOnly = false,
+  className,
+}: FormProps<T>) {
+  // Re-seed the draft whenever the parent passes a new `value` reference
+  // (async load, successful save). Stable references never clobber edits.
+  const [seed, setSeed] = useState(value)
+  const [draft, setDraft] = useState(value)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState('')
+
+  if (seed !== value) {
+    setSeed(value)
+    setDraft(value)
+    setErrors({})
+    setFormError('')
+  }
+
+  const visible = fields.filter((f) => !isHidden(f, draft))
+
+  const setFieldValue = (field: Field<T>, fieldValue: unknown) => {
+    const next = { ...draft, [field.key]: fieldValue } as T
+    setDraft(next)
+    if (errors[field.key]) setErrors((prev) => ({ ...prev, [field.key]: '' }))
+    onChange?.(next)
+  }
+
+  const blurField = (field: Field<T>) => {
+    const msg = validateField(field, draft)
+    setErrors((prev) => ({ ...prev, [field.key]: msg }))
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const next: Record<string, string> = {}
+    for (const field of visible) {
+      const msg = validateField(field, draft)
+      if (msg) next[field.key] = msg
+    }
+    setErrors(next)
+    const cross = validate?.(draft) ?? ''
+    setFormError(cross)
+    if (Object.keys(next).length > 0 || cross) return
+    await onSubmit?.(draft)
+  }
+
+  const body = (
+    <div className={s.grid(columns)}>
+      {visible.map((field) => (
+        <div key={field.key} className={s.cell(field.span ?? 1, columns)}>
+          <FormField
+            field={field}
+            draft={draft}
+            value={draft[field.key]}
+            error={errors[field.key] || undefined}
+            readOnly={readOnly}
+            size={size}
+            onChange={(v) => setFieldValue(field, v)}
+            onBlur={() => blurField(field)}
+          />
+        </div>
+      ))}
+    </div>
+  )
+
+  if (readOnly) return <div className={className ?? s.root}>{body}</div>
+
+  return (
+    <form onSubmit={handleSubmit} className={className ?? s.root}>
+      {body}
+
+      {!hideFooter && (
+        <div className={s.footer.wrap}>
+          {footer}
+          <Button type="submit" disabled={submitting}>
+            {submitting ? 'Saving…' : submitLabel}
+          </Button>
+          {(error || formError) && <span className={s.footer.error}>{error || formError}</span>}
+          {savedMessage && <span className={s.footer.saved}>{savedMessage}</span>}
+        </div>
+      )}
+    </form>
+  )
+}

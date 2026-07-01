@@ -1,0 +1,38 @@
+#app-loader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  z-index: 9999;
+  transition: opacity 0.25s ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  #app-loader { background: #18181b; }
+}
+#app-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #3b82f6;
+  border-right-color: #3b82f6;
+  animation: loader-spin 0.7s linear infinite;
+}
+.loader-ring::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-bottom-color: #93c5fd;
+  animation: loader-spin 1.2s linear infinite reverse;
+}
+@keyframes loader-spin {
+  to { transform: rotate(360deg); }
+}

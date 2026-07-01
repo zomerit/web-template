@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "v1.10",
+  "released": "2026-06-10",
+  "title": "Leaner Template, Faster Checks",
+  "summary": "This update removes unused project and task management code from the template and streamlines the internal release check process.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Template is lighter with unused project and task code removed"
+    },
+    {
+      "kind": "fix",
+      "text": "Release checks now run faster by skipping an unnecessary setup step"
+    }
+  ],
+  "breaking": []
+}

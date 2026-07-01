@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "version": "v1.6",
+  "released": "2026-06-03",
+  "title": "Projects, Tasks, and AWS Support",
+  "summary": "This update adds built-in support for managing projects and tasks, plus a full set of AWS deployment actions, so your app can now handle cloud infrastructure workflows out of the box.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Apps can now create, update, and delete projects with file and screenshot support"
+    },
+    {
+      "kind": "feature",
+      "text": "Task management is now available with priority and status tracking"
+    },
+    {
+      "kind": "feature",
+      "text": "Full AWS deployment actions added, including databases, containers, and networking"
+    },
+    {
+      "kind": "improvement",
+      "text": "Template is now automatically smoke-tested before each release to catch issues early"
+    }
+  ],
+  "breaking": []
+}

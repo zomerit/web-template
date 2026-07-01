@@ -1,0 +1,45 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Primitive tokens — the raw design scale.
+
+   Tailwind v4's built-in palette already serves as the primitive layer:
+     --color-zinc-50 … --color-zinc-950
+     --color-blue-50  … --color-blue-950
+     --color-emerald-50 … --color-emerald-950
+     --color-red-50   … --color-red-950
+     --color-amber-50 … --color-amber-950
+     --color-white, --color-black
+     --radius-sm … --radius-3xl
+     --font-sans, --font-mono
+
+   Primitive tokens are NOT used directly in components — only semantic tokens
+   are. This keeps components decoupled from the raw scale.
+
+   Add project-specific primitives below (brand palette, custom steps, etc.).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Brand palette — extend if a custom brand color is needed beyond zinc/blue */
+  /* --color-brand-50:  oklch(97% 0.01 250); */
+  /* --color-brand-500: oklch(55% 0.20 250); */
+  /* --color-brand-900: oklch(25% 0.10 250); */
+
+  /* Topic status colors */
+  --color-topic-overdue:   #ff6f58;
+  --color-topic-planned:   #22c55e;
+  --color-topic-done:      #6b7280;
+  --color-topic-canceled:  #6b7280;
+  --color-topic-started:   #f59e0b;
+  --color-topic-unplanned: #4aabff;
+
+  /* Radius scale — override Tailwind defaults to match the design language */
+  --radius-xs:   2px;
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+
+  /* Typography scale — uncomment to override Tailwind defaults */
+  /* --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif; */
+}

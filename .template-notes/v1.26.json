@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.26",
+  "released": "2026-06-29",
+  "title": "Minor Developer Setup Cleanup",
+  "summary": "This update makes a small tidying change to the local development setup file with no impact on app functionality.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Local development setup file kept tidy and consistent for new team members."
+    }
+  ],
+  "breaking": []
+}

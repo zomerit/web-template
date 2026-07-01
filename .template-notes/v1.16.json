@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "v1.16",
+  "released": "2026-06-23",
+  "title": "Easier Local Development Setup",
+  "summary": "New projects now get a local development configuration file automatically, making it faster to get started without manual setup steps.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Local dev config file is created automatically when setting up a new project"
+    },
+    {
+      "kind": "improvement",
+      "text": "Setup process is more complete out of the box, reducing manual configuration steps"
+    }
+  ],
+  "breaking": []
+}

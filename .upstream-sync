@@ -1,0 +1,30 @@
+# Upstream sync record
+#
+# Tracks the last upstream monorepo commit that was reviewed when updating
+# this template. On the next sync, only commits after `commit` need to be
+# examined for generic improvements worth back-porting.
+#
+# How to sync:
+#   1. Find new commits since the last sync:
+#        git -C /path/to/your-app log <commit>..HEAD --oneline -- web/src/_internal/
+#   2. For each changed file, decide: generic improvement (back-port) or app-specific (skip).
+#   3. Apply the generic changes to this template.
+#   4. Update `commit` and `date` below, then commit + tag a new version.
+#
+# What is intentionally NOT synced (app-specific):
+#   - src/_internal/components/ui/ChatComposer.tsx  — AI chat UI
+#   - src/_internal/components/ui/ChatPanel.tsx     — AI chat UI
+#   - src/_internal/components/ui/MessageBubble.tsx — AI chat UI
+#   - src/_internal/components/ui/ModelPicker.tsx   — AI model selector
+#   - src/_internal/components/ui/wizard/          — project setup wizard
+#   - src/_internal/lib/wizard-types.ts            — wizard types
+#   - src/features/ask/                   — AI ask feature
+#   - src/features/dashboard/             — app-specific dashboard
+#   - src/features/project(s)/            — project management
+#   - src/features/tasks/                 — task management
+#   - index.html title                    — app name
+#   - package.json name/version           — app identity
+
+subdir = web/
+commit = 8301ccb52bfe6a197d67450b7e810222aad8b7b7
+date   = 2026-06-20

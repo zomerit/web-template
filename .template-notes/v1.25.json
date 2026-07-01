@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "version": "v1.25",
+  "released": "2026-06-29",
+  "title": "Controlled Chat Input Support",
+  "summary": "Product owners can now directly control the text in chat and flow composer inputs from their app, and navigation buttons have been made more consistent internally.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Chat composer input can now be controlled directly from your app"
+    },
+    {
+      "kind": "feature",
+      "text": "Flow composer also supports controlled text input and change handling"
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation menu buttons are now more visually consistent across layouts"
+    }
+  ],
+  "breaking": []
+}

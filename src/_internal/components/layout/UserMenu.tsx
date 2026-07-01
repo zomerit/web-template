@@ -1,0 +1,158 @@
+import { Fragment } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useTheme } from '@internal/contexts/ThemeContext'
+import { DarkMode, LightMode } from '@internal/ui/icons'
+import {
+  Avatar,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Icon,
+} from '../ui'
+import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
+
+const s = {
+  trigger: 'rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500',
+  avatar: 'flex w-9 h-9 rounded-full cursor-pointer select-none overflow-hidden',
+  avatarFallback: 'rounded-full bg-blue-500 text-white text-xs font-bold',
+  name: 'min-w-0 truncate text-[13px] font-medium text-zinc-700 dark:text-zinc-300',
+}
+
+interface UserMenuLabels {
+  switchToLight?: string
+  switchToDark?: string
+}
+
+interface UserMenuProps {
+  identity: UserMenuIdentity
+  /** Declarative app items (Profile, Feedback, Log off, …). */
+  items?: UserMenuItem[]
+  /** Responsive nav items folded in at compact width (RFC 0030 §4.1). */
+  overflowItems?: NavItem[]
+  labels?: UserMenuLabels
+  /** Render the identity name alongside the avatar in the trigger. */
+  showName?: boolean
+  side?: 'top' | 'right' | 'bottom' | 'left'
+  align?: 'start' | 'center' | 'end'
+  sideOffset?: number
+  triggerClassName?: string
+  avatarClassName?: string
+  avatarFallbackClassName?: string
+  nameClassName?: string
+}
+
+/** Split a flat item list into contiguous groups so we can separate them. */
+function partitionByGroup(items: UserMenuItem[]): UserMenuItem[][] {
+  const groups: UserMenuItem[][] = []
+  let lastGroup: string | undefined
+  for (const item of items) {
+    if (groups.length === 0 || item.group !== lastGroup) groups.push([])
+    groups[groups.length - 1].push(item)
+    lastGroup = item.group
+  }
+  return groups
+}
+
+/**
+ * Managed user/account menu shown at the end of the nav (RFC 0030 §4.1). Owns the
+ * avatar trigger, the built-in theme toggle, and responsive nav overflow, so the
+ * layout modes no longer hand-roll a standalone theme button or account menu.
+ */
+export function UserMenu({
+  identity,
+  items = [],
+  overflowItems = [],
+  labels = {},
+  showName = false,
+  side,
+  align = 'end',
+  sideOffset = 8,
+  triggerClassName,
+  avatarClassName,
+  avatarFallbackClassName,
+  nameClassName,
+}: UserMenuProps) {
+  const navigate = useNavigate()
+  const { theme, toggle } = useTheme()
+  const themeIsDark = theme === 'dark'
+  const themeLabel = themeIsDark
+    ? (labels.switchToLight ?? 'Switch to light mode')
+    : (labels.switchToDark ?? 'Switch to dark mode')
+
+  const appItems = items.filter((i) => !i.destructive)
+  const destructiveItems = items.filter((i) => i.destructive)
+  const appGroups = partitionByGroup(appItems)
+
+  const runItem = (item: UserMenuItem) => {
+    item.onSelect?.()
+    if (item.href) navigate(item.href)
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={triggerClassName ?? s.trigger}>
+        <Avatar
+          src={identity.photoUrl}
+          className={avatarClassName ?? s.avatar}
+          fallbackClassName={avatarFallbackClassName ?? s.avatarFallback}
+        >
+          {identity.fallback ?? '?'}
+        </Avatar>
+        {showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side={side} align={align} sideOffset={sideOffset}>
+        {/* Responsive nav overflow — only present at compact width. */}
+        {overflowItems.length > 0 && (
+          <>
+            {overflowItems.map((item) => (
+              <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
+                <Icon icon={item.icon} size="sm" />
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+          </>
+        )}
+
+        {/* Declarative app items, separated by group. */}
+        {appGroups.map((group, idx) => (
+          <Fragment key={group[0]?.group ?? idx}>
+            {idx > 0 && <DropdownMenuSeparator />}
+            {group.map((item) => (
+              <DropdownMenuItem key={item.label} onSelect={() => runItem(item)}>
+                {item.icon && <Icon icon={item.icon} size="sm" />}
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+          </Fragment>
+        ))}
+
+        {/* Built-in: theme toggle (kit-owned). */}
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault()
+            toggle()
+          }}
+        >
+          <Icon icon={themeIsDark ? LightMode : DarkMode} size="sm" />
+          {themeLabel}
+        </DropdownMenuItem>
+
+        {/* Destructive items (Log off) pinned to the bottom. */}
+        {destructiveItems.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            {destructiveItems.map((item) => (
+              <DropdownMenuItem key={item.label} destructive onSelect={() => runItem(item)}>
+                {item.icon && <Icon icon={item.icon} size="sm" />}
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

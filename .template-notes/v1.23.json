@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "v1.23",
+  "released": "2026-06-29",
+  "title": "Improved Web Guidance Sharing",
+  "summary": "Web guidance documentation is now included when sharing template updates with your app, ensuring your team always has the latest recommendations.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Web guidance notes are now automatically carried over during template updates."
+    }
+  ],
+  "breaking": []
+}

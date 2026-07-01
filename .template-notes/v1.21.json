@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": "v1.21",
+  "released": "2026-06-29",
+  "title": "Consistent page building rules",
+  "summary": "New pages are now required to follow a consistent visual style by reusing shared building blocks, and layout padding is applied automatically so teams no longer need to add it manually.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "New pages automatically match the look and feel of existing pages"
+    },
+    {
+      "kind": "improvement",
+      "text": "Standard content padding is applied automatically — no manual setup needed"
+    },
+    {
+      "kind": "feature",
+      "text": "Use a single opt-out setting for full-width, edge-to-edge page layouts"
+    },
+    {
+      "kind": "improvement",
+      "text": "Text styles now use a single readable role name instead of separate size settings"
+    }
+  ],
+  "breaking": [
+    "If your app manually added padding to pages, sidebars, or panels, that padding is now applied automatically — remove any manual padding additions to avoid double spacing.",
+    "If your app used 'setAsideNoPad' to remove padding from detail panels, switch to 'setAsideFlush(true)' — the old setting is no longer supported.",
+    "Text and heading components no longer accept a size value — update any custom text styling to use the new role names (such as 'heading' or 'body') instead."
+  ]
+}

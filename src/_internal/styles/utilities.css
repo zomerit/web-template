@@ -1,0 +1,19 @@
+@layer utilities {
+  /* Hide scrollbar while preserving scroll behavior */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Truncate to a fixed number of lines */
+  .line-clamp-2 { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .line-clamp-3 { -webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Tabular numbers — useful for data columns in CRM tables */
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Prevent layout shift from scrollbar appearing/disappearing */
+  .stable-scrollbar { scrollbar-gutter: stable; }
+}
