@@ -11,12 +11,6 @@ export const s = {
     label: 'text-[13px] font-medium text-foreground',
     required: 'text-destructive',
     control: 'w-full',
-    textarea: (invalid: boolean) =>
-      cn(
-        'w-full rounded-md border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground',
-        'focus:outline-none focus:ring-2 focus:ring-ring resize-y min-h-[88px] disabled:opacity-50',
-        invalid ? 'border-destructive' : 'border-border'
-      ),
     comment: 'text-[12px] text-muted-foreground [&_p]:m-0 [&_*]:text-[12px]',
     error: 'text-[12px] text-destructive',
   },

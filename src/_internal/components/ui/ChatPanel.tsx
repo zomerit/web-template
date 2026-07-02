@@ -5,6 +5,8 @@ import { ChatComposer } from './ChatComposer'
 import { MessageBubble } from './MessageBubble'
 import { ScrollArea } from './ScrollArea'
 
+type ForwardTarget = { kind: 'member' } | { kind: 'expert' }
+
 interface Props {
   messages: ChatMessage[]
   onSend: (text: string) => void
@@ -13,6 +15,7 @@ interface Props {
   toolbar?: ReactNode
   showEmoji?: boolean
   onCreateTask?: (message: ChatMessage) => void
+  onForwardTask?: (taskId: string, target: ForwardTarget) => void
 }
 
 const s = {
@@ -30,6 +33,7 @@ export function ChatPanel({
   toolbar,
   showEmoji,
   onCreateTask,
+  onForwardTask,
 }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -45,7 +49,13 @@ export function ChatPanel({
         ) : (
           <div className={s.messageList}>
             {messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} isOwn={msg.sender === 'user'} onCreateTask={onCreateTask} />
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                isOwn={msg.sender === 'user'}
+                onCreateTask={onCreateTask}
+                onForwardTask={onForwardTask}
+              />
             ))}
             <div ref={bottomRef} />
           </div>

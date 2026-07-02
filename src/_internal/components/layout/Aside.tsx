@@ -16,7 +16,8 @@ const s = {
       'flex flex-col overflow-hidden shrink-0',
       'bg-white dark:bg-zinc-900',
       'border-l border-zinc-200 dark:border-zinc-800',
-      pinned ? 'relative' : 'absolute right-0 top-0 bottom-0 z-[60] shadow-2xl',
+      // Below the z-50 overlay tier so Dialogs/Selects opened from inside the aside portal above it.
+      pinned ? 'relative' : 'absolute right-0 top-0 bottom-0 z-40 shadow-2xl',
       open ? 'transition-[width] duration-300 ease-in-out' : 'w-0 border-l-0'
     ),
   handle: 'absolute left-0 top-0 bottom-0 w-3 -ml-1.5 cursor-col-resize z-10 flex items-stretch group',
@@ -32,7 +33,7 @@ const s = {
   ),
   pinActive: 'text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300',
   content: 'flex-1 overflow-hidden',
-  backdrop: 'absolute inset-0 z-[59]',
+  backdrop: 'absolute inset-0 z-30',
   sheet: {
     overlay: 'fixed inset-0 z-50 bg-overlay',
     content:

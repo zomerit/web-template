@@ -23,6 +23,8 @@ export type FieldType =
 export type FieldOption = {
   label: string
   value: string
+  /** Disable selection of this single option (still rendered, greyed out). */
+  disabled?: boolean
 }
 
 /** Context handed to a `type: 'custom'` field's `input` renderer. */
@@ -54,6 +56,9 @@ export type Field<T> = {
 
   /** Options for 'select' / 'multi-select'. */
   options?: FieldOption[]
+
+  /** Initial visible rows for 'textarea'. Default 4. */
+  rows?: number
 
   /** Disable the editor. A predicate receives the working draft. */
   disabled?: boolean | ((draft: T) => boolean)

@@ -1,4 +1,4 @@
-import { type ChatMessage, type ToolCall } from '@internal/types'
+import { type BlockedRecord, type ChatMessage, type HintRecord, type ToolCall } from '@internal/types'
 import { cn } from '../../lib'
 import { IconButton } from './IconButton'
 import { Markdown } from './Markdown'
@@ -87,6 +87,20 @@ const s = {
     icon: (building: boolean) => cn(building && 'animate-spin'),
     label: 'text-[10px] font-medium leading-tight px-1.5',
   },
+  blocked: {
+    card: 'mb-3 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 p-3 flex flex-col gap-2',
+    header: 'flex items-center gap-1.5 text-amber-700 dark:text-amber-400 font-medium text-xs',
+    reason: 'text-xs text-zinc-600 dark:text-zinc-400',
+    domain:
+      'text-[10px] font-mono bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded',
+    actions: 'flex items-center gap-2 flex-wrap',
+    btn: 'text-[11px] font-medium px-2.5 py-1 rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer',
+    expertBtn:
+      'text-[11px] font-medium px-2.5 py-1 rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer',
+  },
+  hint: {
+    pill: 'inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 mb-2',
+  },
 }
 
 type PreviewBoxStatus = 'building' | 'ready' | 'failed'
@@ -110,16 +124,27 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   return <div className="flex flex-col gap-0 mb-2">{lines}</div>
 }
 
+type ForwardTarget = { kind: 'member' } | { kind: 'expert' }
+
 interface Props {
-  message: ChatMessage & { loading?: boolean; toolCalls?: ToolCall[]; previewStatus?: PreviewBoxStatus }
+  message: ChatMessage & {
+    loading?: boolean
+    toolCalls?: ToolCall[]
+    previewStatus?: PreviewBoxStatus
+    blocked?: BlockedRecord[]
+    hints?: HintRecord[]
+  }
   isOwn?: boolean
   onCreateTask?: (message: ChatMessage) => void
+  onForwardTask?: (taskId: string, target: ForwardTarget) => void
 }
 
-export function MessageBubble({ message, isOwn, onCreateTask }: Props) {
+export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: Props) {
   const own = isOwn ?? message.sender === 'user'
   const streaming = message.sender === 'ai' && message.loading
   const hasTools = (message.toolCalls?.length ?? 0) > 0
+  const hasBlocked = (message.blocked?.length ?? 0) > 0
+  const hasHints = (message.hints?.length ?? 0) > 0
   const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
@@ -136,6 +161,37 @@ export function MessageBubble({ message, isOwn, onCreateTask }: Props) {
         ) : (
           <>
             {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}
+            {hasHints &&
+              message.hints!.map((h, i) => (
+                <div key={i} className={s.hint.pill}>
+                  <span className="font-semibold">{h.capability}</span>
+                  {' — '}
+                  {h.message}
+                </div>
+              ))}
+            {hasBlocked &&
+              message.blocked!.map((b, i) => (
+                <div key={i} className={s.blocked.card}>
+                  <div className={s.blocked.header}>
+                    Action blocked — expert needed
+                    <span className={s.blocked.domain}>{b.requiredDomain}</span>
+                  </div>
+                  <div className={s.blocked.reason}>{b.reason}</div>
+                  {onForwardTask && (
+                    <div className={s.blocked.actions}>
+                      <button className={s.blocked.btn} onClick={() => onForwardTask(b.taskId, { kind: 'member' })}>
+                        Forward to colleague
+                      </button>
+                      <button
+                        className={s.blocked.expertBtn}
+                        onClick={() => onForwardTask(b.taskId, { kind: 'expert' })}
+                      >
+                        Contact Sapilon expert
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
             {message.content ? <Markdown content={message.content} /> : null}
           </>
         )}

@@ -16,6 +16,7 @@
      bg-destructive-subtle   text-primary-foreground  ring-ring
    ───────────────────────────────────────────────────────────────────────────── */
 
+/* prettier-ignore */
 @theme inline {
   /* Surface */
   --color-background:      var(--color-background);

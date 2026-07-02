@@ -14,6 +14,15 @@ export type InputTextProps = Omit<ComponentPropsWithoutRef<'input'>, 'size' | 'v
   size?: InputTextSize
   radius?: InputTextRadius
 
+  /**
+   * Render a multi-line field (maps to a resizable <textarea>). The field grows
+   * to `rows` lines tall and keeps the same border/focus/size vocabulary as the
+   * single-line input. `icon` and `clearable` are ignored in multiline mode.
+   */
+  multiline?: boolean
+  /** Initial visible rows when `multiline`. Default 4. */
+  rows?: number
+
   /** Show a trailing ✕ that clears the field when it has a value. Default false. */
   clearable?: boolean
   /** Called when the ✕ is pressed (after the value is cleared to ''). */

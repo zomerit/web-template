@@ -31,13 +31,16 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
 
   if (type === 'textarea') {
     return (
-      <textarea
-        className={s.field.textarea(invalid)}
-        rows={4}
+      <InputText
+        multiline
+        rows={field.rows ?? 4}
+        value={(value as string) ?? ''}
+        onValueChange={(v) => onChange(v)}
         placeholder={field.placeholder}
         disabled={disabled}
-        value={(value as string) ?? ''}
-        onChange={(e) => onChange(e.target.value)}
+        invalid={invalid}
+        size={size}
+        className={s.field.control}
         onBlur={onBlur}
       />
     )
@@ -94,7 +97,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'select') {
     return (
       <Select
-        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value }))}
+        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value, disabled: o.disabled }))}
         value={(value as string | undefined) ?? undefined}
         onValueChange={(v) => onChange(v)}
         placeholder={field.placeholder ?? 'Select…'}
@@ -110,7 +113,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
     return (
       <Select
         multiple
-        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value }))}
+        items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value, disabled: o.disabled }))}
         value={(value as string[] | undefined) ?? []}
         onValueChange={(v) => onChange(v)}
         placeholder={field.placeholder ?? 'Select…'}

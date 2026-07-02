@@ -10,6 +10,7 @@
    (background) variants change.
    ───────────────────────────────────────────────────────────────────────────── */
 
+/* prettier-ignore */
 .dark {
   /* Surface */
   --color-background:      var(--color-zinc-950);

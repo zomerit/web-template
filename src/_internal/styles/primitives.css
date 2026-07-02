@@ -17,6 +17,7 @@
    Add project-specific primitives below (brand palette, custom steps, etc.).
    ───────────────────────────────────────────────────────────────────────────── */
 
+/* prettier-ignore */
 @theme {
   /* Brand palette — extend if a custom brand color is needed beyond zinc/blue */
   /* --color-brand-50:  oklch(97% 0.01 250); */

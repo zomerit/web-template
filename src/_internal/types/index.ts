@@ -15,6 +15,18 @@ export type ToolCall = {
   input: Record<string, unknown>
 }
 
+export type BlockedRecord = {
+  capability: string
+  requiredDomain: string
+  reason: string
+  taskId: string
+}
+
+export type HintRecord = {
+  capability: string
+  message: string
+}
+
 export type DeepReadonly<T> = {
   readonly [K in keyof T]: T[K] extends object ? DeepReadonly<T[K]> : T[K]
 }

@@ -124,26 +124,26 @@
   }
 
   /* Check list */
-  .rich-editor__content .ProseMirror ul[data-type="taskList"] {
+  .rich-editor__content .ProseMirror ul[data-type='taskList'] {
     list-style: none;
     padding-left: 0.25rem;
   }
-  .rich-editor__content .ProseMirror ul[data-type="taskList"] li {
+  .rich-editor__content .ProseMirror ul[data-type='taskList'] li {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
   }
-  .rich-editor__content .ProseMirror ul[data-type="taskList"] li > label {
+  .rich-editor__content .ProseMirror ul[data-type='taskList'] li > label {
     flex-shrink: 0;
     margin-top: 0.1em;
   }
-  .rich-editor__content .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  .rich-editor__content .ProseMirror ul[data-type='taskList'] li > label input[type='checkbox'] {
     width: 0.9rem;
     height: 0.9rem;
     accent-color: #3b82f6; /* blue-500 */
     cursor: pointer;
   }
-  .rich-editor__content .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  .rich-editor__content .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
     color: #a1a1aa; /* zinc-400 */
     text-decoration: line-through;
   }

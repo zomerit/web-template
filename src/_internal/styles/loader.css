@@ -9,7 +9,9 @@
   transition: opacity 0.25s ease-out;
 }
 @media (prefers-color-scheme: dark) {
-  #app-loader { background: #18181b; }
+  #app-loader {
+    background: #18181b;
+  }
 }
 #app-loader.hidden {
   opacity: 0;
@@ -25,7 +27,7 @@
   animation: loader-spin 0.7s linear infinite;
 }
 .loader-ring::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 4px;
   border-radius: 50%;
@@ -34,5 +36,7 @@
   animation: loader-spin 1.2s linear infinite reverse;
 }
 @keyframes loader-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

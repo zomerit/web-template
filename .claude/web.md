@@ -309,3 +309,15 @@ After confirming the "When to introduce a feature" criteria:
 6. Keep feature types in the feature's `types.ts` — never in `src/types/`.
 
 Otherwise add to an existing feature, or to `src/components/` / `src/_internal/` if cross-cutting.
+
+---
+
+## Testing (RFC 0039)
+
+- **Unit tests** cover `lib/` functions, colocated by the feature-keyed path convention:
+  `src/features/<name>/lib/<fn>.test.ts`, run with `npm test` (vitest, node environment).
+  Pure logic only — formatting, calculations, parsers, store-free helpers.
+- **No component tests** in this layer for now: user-visible behaviour is covered by the
+  workspace's Playwright e2e suite (`e2e/<feature>/*.spec.ts` at the workspace root).
+- When you edit a feature that has tests, leave them green — run `npm test` for that
+  feature before finishing the turn.

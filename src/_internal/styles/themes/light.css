@@ -11,6 +11,7 @@
    so they are registered as Tailwind utilities.
    ───────────────────────────────────────────────────────────────────────────── */
 
+/* prettier-ignore */
 :root {
   /* Surface */
   --color-background:      var(--color-white);

@@ -2,7 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { useLocation } from 'react-router-dom'
 import type { HeaderAction } from './types'
 
-const ASIDE_DEFAULT_WIDTH = 320
+export type AsideSize = 'sm' | 'md' | 'lg'
+
+const ASIDE_SIZE_WIDTHS: Record<AsideSize, number> = { sm: 320, md: 480, lg: 640 }
+const ASIDE_DEFAULT_SIZE: AsideSize = 'sm'
 const ASIDE_MIN_WIDTH = 240
 const ASIDE_MAX_WIDTH_RATIO = 0.9
 
@@ -17,12 +20,12 @@ function asideKey(pathname: string) {
   return `layout:aside-width:${pathname}`
 }
 
-function readAsideWidth(pathname: string): number {
+function readAsideWidth(pathname: string, defaultSize: AsideSize): number {
   try {
     const v = localStorage.getItem(asideKey(pathname))
-    return clampAsideWidth(v ? Number(v) : ASIDE_DEFAULT_WIDTH)
+    return clampAsideWidth(v ? Number(v) : ASIDE_SIZE_WIDTHS[defaultSize])
   } catch {
-    return ASIDE_DEFAULT_WIDTH
+    return ASIDE_SIZE_WIDTHS[defaultSize]
   }
 }
 
@@ -95,6 +98,7 @@ interface LayoutContextValue {
   setAsideFlush: (flush: boolean) => void
   asideId: string | null
   setAsideId: (id: string | null) => void
+  setAsideDefaultSize: (size: AsideSize) => void
 }
 
 const LayoutContext = createContext<LayoutContextValue | null>(null)
@@ -112,17 +116,18 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
   const [isAsideOpen, setAsideOpen] = useState(false)
   const [asideContent, setAsideContent] = useState<ReactNode | null>(null)
-  const [asideWidth, setAsideWidthRaw] = useState(() => readAsideWidth(pathname))
+  const [asideDefaultSize, setAsideDefaultSize] = useState<AsideSize>(ASIDE_DEFAULT_SIZE)
+  const [asideWidth, setAsideWidthRaw] = useState(() => readAsideWidth(pathname, ASIDE_DEFAULT_SIZE))
   const [asidePinned, setAsidePinned] = useState(readAsidePinned)
   const [asideTitle, setAsideTitle] = useState<string | null>(null)
   const [asideActions, setAsideActions] = useState<HeaderAction[]>([])
   const [asideFlush, setAsideFlush] = useState(false)
   const [asideId, setAsideId] = useState<string | null>(null)
 
-  // Reload aside width from localStorage when route changes
+  // Reload aside width from localStorage when the route or the page's default size changes
   useEffect(() => {
-    setAsideWidthRaw(readAsideWidth(pathname))
-  }, [pathname])
+    setAsideWidthRaw(readAsideWidth(pathname, asideDefaultSize))
+  }, [pathname, asideDefaultSize])
 
   const setSidebarWidth = (width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
@@ -191,6 +196,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
         setAsideFlush,
         asideId,
         setAsideId,
+        setAsideDefaultSize,
       }}
     >
       {children}
@@ -216,6 +222,20 @@ export function useSidebarContent(content: ReactNode) {
     setSidebarContent(ref.current)
     return () => setSidebarContent(null)
   }, [setSidebarContent])
+}
+
+/**
+ * Declare the page's default aside width preset ('sm' 320 / 'md' 480 / 'lg' 640).
+ * Only the initial width — a width the user has dragged to (persisted per route) always wins.
+ * Reverts to 'sm' on unmount.
+ */
+export function useAsideDefaultSize(size: AsideSize) {
+  const { setAsideDefaultSize } = useLayout()
+
+  useEffect(() => {
+    setAsideDefaultSize(size)
+    return () => setAsideDefaultSize(ASIDE_DEFAULT_SIZE)
+  }, [setAsideDefaultSize, size])
 }
 
 /**
