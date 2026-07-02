@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "version": "v1.29",
+  "released": "2026-07-02",
+  "title": "New Chat and Display Components",
+  "summary": "This update adds a Callout notice component, a description list display, a job progress tracker, and the ability to forward tasks directly from the chat panel.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Chat panel can now forward tasks to other users or queues"
+    },
+    {
+      "kind": "feature",
+      "text": "New Callout component for highlighting important notices in your app"
+    },
+    {
+      "kind": "feature",
+      "text": "New Description List component for displaying labelled details clearly"
+    },
+    {
+      "kind": "feature",
+      "text": "New Job Progress component for showing background task status"
+    }
+  ],
+  "breaking": []
+}
