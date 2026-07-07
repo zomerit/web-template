@@ -4,7 +4,10 @@ import { forLocale } from '@internal/lib'
 
 const en = {
   nav: {
-    account: 'Account',
+    home: 'Home',
+  },
+  userMenu: {
+    logOff: 'Log off',
   },
   breadcrumb: {
     home: 'Home',
@@ -34,7 +37,10 @@ const en = {
 
 const nl: typeof en = {
   nav: {
-    account: 'Account',
+    home: 'Home',
+  },
+  userMenu: {
+    logOff: 'Afmelden',
   },
   breadcrumb: {
     home: 'Home',

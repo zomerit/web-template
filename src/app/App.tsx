@@ -1,8 +1,8 @@
 import { Layout } from '@/components'
-import { AccountPage } from '@/features/account'
+import { HomePage } from '@/features/home'
 import { useOnline } from '@/lib'
 import { OfflineBanner, ToastProvider, ToastViewport, UpdatePrompt } from '@internal/ui'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { useAppInit } from './use-app-init'
 
 export function App() {
@@ -13,8 +13,7 @@ export function App() {
     <ToastProvider>
       <Layout>
         <Routes>
-          <Route path="/" element={<Navigate to="/account" replace />} />
-          <Route path="/account" element={<AccountPage />} />
+          <Route path="/" element={<HomePage />} />
         </Routes>
       </Layout>
       <UpdatePrompt />

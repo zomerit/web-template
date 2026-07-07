@@ -1,11 +1,11 @@
 import { $t } from '@/app/i18n'
 import type { NavItem } from '@internal/components/layout'
-import { Person } from '@/icons'
+import { Home } from '@/icons'
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    icon: Person,
-    label: $t.nav.account,
-    href: '/account',
+    icon: Home,
+    label: $t.nav.home,
+    href: '/',
   },
 ]
