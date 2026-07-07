@@ -1,4 +1,14 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useLocation } from 'react-router-dom'
 import type { HeaderAction } from './types'
 
@@ -10,9 +20,9 @@ const ASIDE_MIN_WIDTH = 240
 const ASIDE_MAX_WIDTH_RATIO = 0.9
 
 const SIDEBAR_DEFAULT_WIDTH = 300
-const SIDEBAR_MIN_WIDTH = 240
+const SIDEBAR_MIN_WIDTH = 180
 const SIDEBAR_MAX_WIDTH = 480
-const SIDEBAR_SNAP_THRESHOLD = 180
+const SIDEBAR_SNAP_THRESHOLD = 120
 const SIDEBAR_STORAGE_KEY = 'layout:sidebar-width'
 const ASIDE_PINNED_KEY = 'layout:aside-pinned'
 
@@ -129,23 +139,26 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     setAsideWidthRaw(readAsideWidth(pathname, asideDefaultSize))
   }, [pathname, asideDefaultSize])
 
-  const setSidebarWidth = (width: number) => {
+  const setSidebarWidth = useCallback((width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
     setSidebarWidthRaw(clamped)
     try {
       localStorage.setItem(SIDEBAR_STORAGE_KEY, String(clamped))
     } catch {}
-  }
+  }, [])
 
-  const setAsideWidth = (width: number) => {
-    const clamped = clampAsideWidth(width)
-    setAsideWidthRaw(clamped)
-    try {
-      localStorage.setItem(asideKey(pathname), String(clamped))
-    } catch {}
-  }
+  const setAsideWidth = useCallback(
+    (width: number) => {
+      const clamped = clampAsideWidth(width)
+      setAsideWidthRaw(clamped)
+      try {
+        localStorage.setItem(asideKey(pathname), String(clamped))
+      } catch {}
+    },
+    [pathname]
+  )
 
-  const toggleAsidePinned = () => {
+  const toggleAsidePinned = useCallback(() => {
     setAsidePinned((v) => {
       const next = !v
       try {
@@ -153,55 +166,84 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       } catch {}
       return next
     })
-  }
+  }, [])
 
-  return (
-    <LayoutContext.Provider
-      value={{
-        isSidebarSnapped,
-        snapSidebar: () => setSidebarSnapped(true),
-        expandSidebar: () => setSidebarSnapped(false),
-        sidebarWidth,
-        setSidebarWidth,
-        sidebarContainerRef,
-        sidebarContent,
-        setSidebarContent,
-        sidebarPortalTarget,
-        setSidebarPortalTarget,
-        hideSidebar,
-        setHideSidebar,
-        isNavDrawerOpen,
-        setNavDrawerOpen,
-        pageHeaderMounted,
-        setPageHeaderMounted,
-        isAsideOpen,
-        openAside: () => setAsideOpen(true),
-        closeAside: () => {
-          setAsideOpen(false)
-          setAsideId(null)
-          setAsideFlush(false)
-        },
-        toggleAside: () => setAsideOpen((v) => !v),
-        asideWidth,
-        setAsideWidth,
-        asideContent,
-        setAsideContent,
-        asidePinned,
-        toggleAsidePinned,
-        asideTitle,
-        setAsideTitle,
-        asideActions,
-        setAsideActions,
-        asideFlush,
-        setAsideFlush,
-        asideId,
-        setAsideId,
-        setAsideDefaultSize,
-      }}
-    >
-      {children}
-    </LayoutContext.Provider>
+  const snapSidebar = useCallback(() => setSidebarSnapped(true), [])
+  const expandSidebar = useCallback(() => setSidebarSnapped(false), [])
+  const openAside = useCallback(() => setAsideOpen(true), [])
+  const closeAside = useCallback(() => {
+    setAsideOpen(false)
+    setAsideId(null)
+    setAsideFlush(false)
+  }, [])
+  const toggleAside = useCallback(() => setAsideOpen((v) => !v), [])
+
+  const value = useMemo<LayoutContextValue>(
+    () => ({
+      isSidebarSnapped,
+      snapSidebar,
+      expandSidebar,
+      sidebarWidth,
+      setSidebarWidth,
+      sidebarContainerRef,
+      sidebarContent,
+      setSidebarContent,
+      sidebarPortalTarget,
+      setSidebarPortalTarget,
+      hideSidebar,
+      setHideSidebar,
+      isNavDrawerOpen,
+      setNavDrawerOpen,
+      pageHeaderMounted,
+      setPageHeaderMounted,
+      isAsideOpen,
+      openAside,
+      closeAside,
+      toggleAside,
+      asideWidth,
+      setAsideWidth,
+      asideContent,
+      setAsideContent,
+      asidePinned,
+      toggleAsidePinned,
+      asideTitle,
+      setAsideTitle,
+      asideActions,
+      setAsideActions,
+      asideFlush,
+      setAsideFlush,
+      asideId,
+      setAsideId,
+      setAsideDefaultSize,
+    }),
+    [
+      isSidebarSnapped,
+      snapSidebar,
+      expandSidebar,
+      sidebarWidth,
+      setSidebarWidth,
+      sidebarContent,
+      sidebarPortalTarget,
+      hideSidebar,
+      isNavDrawerOpen,
+      pageHeaderMounted,
+      isAsideOpen,
+      openAside,
+      closeAside,
+      toggleAside,
+      asideWidth,
+      setAsideWidth,
+      asideContent,
+      asidePinned,
+      toggleAsidePinned,
+      asideTitle,
+      asideActions,
+      asideFlush,
+      asideId,
+    ]
   )
+
+  return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>
 }
 
 export function useLayout(): LayoutContextValue {

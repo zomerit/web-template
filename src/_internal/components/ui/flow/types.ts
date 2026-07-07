@@ -45,12 +45,17 @@ export type FlowStepBase = {
   status: StepStatus
   title: string
   /** Optional tint applied to the step card background, overriding the status surface. */
-  tint?: 'orange'
+  tint?: 'orange' | 'green'
 }
 
 export type FlowStep = FlowStepBase &
   (
-    | { kind: 'form'; questions: FlowQuestion[] } // wizard input | agent question | approval gate
+    | {
+        kind: 'form' // wizard input | agent question | approval gate
+        questions: FlowQuestion[]
+        /** Optional markdown note rendered above the questions (e.g. why input is needed). */
+        body?: string
+      }
     | { kind: 'markdown'; content: string; streaming?: boolean; role?: 'prompt' | 'reasoning' }
     | {
         kind: 'task'

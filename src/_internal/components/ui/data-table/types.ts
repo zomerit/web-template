@@ -91,6 +91,10 @@ export type DataTableProps<Row> = {
   onSelectionChange?: (keys: string[]) => void
   onRowClick?: (row: Row) => void
 
+  // ── drag-and-drop row reordering (intended for unpaginated tables; operates on the rendered page rows) ──
+  reorder?: boolean
+  onReorder?: (rows: Row[]) => void
+
   // ── persistence of column config (optional) ──
   settingsKey?: string
 

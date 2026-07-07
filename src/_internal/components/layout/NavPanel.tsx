@@ -39,7 +39,7 @@ const s = {
 
 function NavLinkItem({ icon, label, href, collapsed }: NavItem & { collapsed: boolean }) {
   const link = (
-    <NavLink to={href} className={({ isActive }) => s.nav.link(isActive)}>
+    <NavLink to={href} end className={({ isActive }) => s.nav.link(isActive)}>
       <Icon icon={icon} size="md" className="shrink-0" />
       {!collapsed && <span className={s.nav.label}>{label}</span>}
     </NavLink>

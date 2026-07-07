@@ -47,7 +47,7 @@ interface NavItemElProps extends NavItem {
 function NavItemEl({ icon, label, href, collapsed }: NavItemElProps) {
   const link = (
     <NavMenuLink asChild>
-      <NavLink to={href} className={({ isActive }) => s.nav.link(isActive)}>
+      <NavLink to={href} end className={({ isActive }) => s.nav.link(isActive)}>
         <Icon icon={icon} size="lg" />
         {!collapsed && <span className={s.nav.label}>{label}</span>}
       </NavLink>

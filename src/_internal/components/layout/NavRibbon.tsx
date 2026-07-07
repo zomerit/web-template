@@ -72,7 +72,7 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
       <aside className={s.desktop.root}>
         <nav className={s.desktop.nav}>
           {navItems.map(({ icon, label, href }) => (
-            <NavLink key={href} to={href} className={({ isActive }) => s.desktop.link(isActive)}>
+            <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
               <Icon icon={icon} size="xl" />
               <span className={s.desktop.label}>{label}</span>
             </NavLink>
@@ -89,7 +89,7 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
       <nav className={s.mobile.root}>
         <div className={s.mobile.inner}>
           {bar.map(({ icon, label, href }) => (
-            <NavLink key={href} to={href} className={({ isActive }) => s.mobile.link(isActive)}>
+            <NavLink key={href} to={href} end className={({ isActive }) => s.mobile.link(isActive)}>
               <Icon icon={icon} size="xl" />
               <span className={s.mobile.label}>{label}</span>
             </NavLink>

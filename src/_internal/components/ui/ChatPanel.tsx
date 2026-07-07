@@ -20,7 +20,7 @@ interface Props {
 
 const s = {
   root: 'flex flex-col h-full',
-  messages: 'flex-1 min-h-0 px-4',
+  messages: 'flex-1 min-h-0 px-4 pb-4',
   messageList: 'flex flex-col gap-2 py-3',
   empty: 'flex items-center justify-center h-full text-sm text-zinc-400 dark:text-zinc-500 px-6 text-center',
 }
@@ -39,7 +39,7 @@ export function ChatPanel({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages.length])
+  }, [messages])
 
   return (
     <div className={s.root}>

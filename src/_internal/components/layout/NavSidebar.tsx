@@ -52,7 +52,7 @@ const s = {
 
 function NavLinkItem({ icon, label, href }: NavItem) {
   return (
-    <NavLink to={href} className={({ isActive }) => s.nav.link(isActive)}>
+    <NavLink to={href} end className={({ isActive }) => s.nav.link(isActive)}>
       <Icon icon={icon} size="md" />
       <span className={s.nav.label}>{label}</span>
     </NavLink>
@@ -129,6 +129,10 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
 
       if (next < SIDEBAR_SNAP_THRESHOLD) {
         cleanup()
+        // Undo the direct DOM writes so the aside matches React state again —
+        // otherwise it stays stuck at the drag width after re-expanding.
+        if (aside) aside.style.width = `${startWidth}px`
+        if (container) container.style.width = ''
         snapSidebar()
         return
       }

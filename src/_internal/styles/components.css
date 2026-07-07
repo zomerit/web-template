@@ -371,4 +371,68 @@
   .tippy-box[data-theme~='slash-menu'] > .tippy-content {
     padding: 0;
   }
+
+  /* ── Flow step pop-in ─────────────────────────────────────────────────── */
+  /* Bubble entrance for step cards: the back-out bezier overshoots to ~110%
+     before settling at 100%. Once per mount; disabled for reduced motion. */
+  .flow-step-pop {
+    animation: flow-step-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-step-pop {
+      animation: none;
+    }
+  }
+
+  /* ── Flow active-step comet ───────────────────────────────────────────── */
+  /* Indeterminate progress along the bottom edge of the active step card:
+     a glowing gradient streak sweeps left→right, trailed by a fainter echo. */
+  .flow-working-comet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 45%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, var(--color-primary) 60%, var(--color-primary));
+    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--color-primary) 60%, transparent);
+    animation: flow-comet 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .flow-working-comet-echo {
+    width: 25%;
+    opacity: 0.35;
+    box-shadow: none;
+    animation-delay: 0.35s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-working-comet {
+      animation: none;
+      left: 0;
+      width: 100%;
+      background: var(--color-primary);
+      opacity: 0.5;
+    }
+    .flow-working-comet-echo {
+      display: none;
+    }
+  }
+}
+
+@keyframes flow-step-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flow-comet {
+  from {
+    left: -45%;
+  }
+  to {
+    left: 100%;
+  }
 }

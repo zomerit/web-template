@@ -15,6 +15,13 @@ export type ToolCall = {
   input: Record<string, unknown>
 }
 
+/**
+ * One ordered entry in an AI turn's log: a run of plain text, or a group of
+ * adjacent tool calls. Rendered in arrival order so the turn reads as an
+ * incremental, append-only log rather than "all tools, then all text".
+ */
+export type MessagePart = { type: 'text'; content: string } | { type: 'tools'; toolCalls: ToolCall[] }
+
 export type BlockedRecord = {
   capability: string
   requiredDomain: string

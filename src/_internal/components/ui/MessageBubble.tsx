@@ -1,10 +1,9 @@
-import { type BlockedRecord, type ChatMessage, type HintRecord, type ToolCall } from '@internal/types'
+import { type BlockedRecord, type ChatMessage, type HintRecord, type MessagePart, type ToolCall } from '@internal/types'
 import { cn } from '../../lib'
 import { IconButton } from './IconButton'
 import { Markdown } from './Markdown'
 import { Tooltip, TooltipProvider } from './Tooltip'
-import { useState } from 'react'
-import { Check, ContentCopy, AddTask } from '@internal/ui/icons'
+import { AddTask } from '@internal/ui/icons'
 function formatTime(ts: number): string {
   const d = new Date(ts)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -25,9 +24,20 @@ function toolVerb(name: string): string {
     case 'Edit':
     case 'MultiEdit':
       return 'Edited'
+    case 'move_file':
+      return 'Moved'
+    case 'delete_file':
+    case 'delete_dir':
+      return 'Deleted'
+    case 'create_dir':
+      return 'Created'
     case 'Glob':
     case 'Grep':
       return 'Searched'
+    case 'bash':
+      return 'Ran'
+    case 'run_sql':
+      return 'Queried'
     default:
       return name
   }
@@ -35,11 +45,23 @@ function toolVerb(name: string): string {
 
 function toolPath(tc: ToolCall): string {
   if (tc.name === 'list_files') return String(tc.input.dir || '/')
-  if (['read_file', 'write_file', 'edit_file'].includes(tc.name)) return String(tc.input.path ?? '')
+  if (['read_file', 'write_file', 'edit_file', 'delete_file', 'create_dir', 'delete_dir'].includes(tc.name))
+    return String(tc.input.path ?? '')
+  if (tc.name === 'move_file') return `${String(tc.input.path ?? '')} → ${String(tc.input.new_path ?? '')}`
   if (['Read', 'Write', 'Edit', 'MultiEdit'].includes(tc.name)) return String(tc.input.file_path ?? tc.input.path ?? '')
   if (tc.name === 'LS') return String(tc.input.path ?? '/')
   if (tc.name === 'Glob') return String(tc.input.pattern ?? '')
   if (tc.name === 'Grep') return String(tc.input.pattern ?? tc.input.query ?? '')
+  if (tc.name === 'bash') {
+    // The chat log is the technical view — show the command; the Flow shows the friendly description.
+    const cmd = String(tc.input.command ?? '')
+    return cmd.length > 80 ? `${cmd.slice(0, 80)}…` : cmd
+  }
+  if (tc.name === 'run_sql') {
+    // Same split as bash: raw SQL in the chat log, friendly description in the Flow.
+    const sql = String(tc.input.sql ?? '').replace(/\s+/g, ' ')
+    return sql.length > 80 ? `${sql.slice(0, 80)}…` : sql
+  }
   return tc.name
 }
 
@@ -109,7 +131,7 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   // Render each tool call as a simple one-line log entry (no collapsible block).
   // Reads and edits show as brief status lines, keeping the chat clean.
   const lines = toolCalls
-    .filter((tc) => !['Glob', 'Grep'].includes(tc.name)) // Skip search operations
+    .filter((tc) => !['Glob', 'Grep', 'glob_files', 'grep_files', 'run_command'].includes(tc.name)) // Skip search/verify operations
     .map((tc, i) => {
       const verb = toolVerb(tc.name)
       const path = toolPath(tc)
@@ -124,12 +146,28 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   return <div className="flex flex-col gap-0 mb-2">{lines}</div>
 }
 
+/** Renders the turn's text/tool-call log in arrival order (true incremental log). */
+function MessageParts({ parts }: { parts: MessagePart[] }) {
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.type === 'tools' ? (
+          <ToolCallBlock key={i} toolCalls={part.toolCalls} />
+        ) : part.content ? (
+          <Markdown key={i} content={part.content} />
+        ) : null
+      )}
+    </>
+  )
+}
+
 type ForwardTarget = { kind: 'member' } | { kind: 'expert' }
 
 interface Props {
   message: ChatMessage & {
     loading?: boolean
     toolCalls?: ToolCall[]
+    parts?: MessagePart[]
     previewStatus?: PreviewBoxStatus
     blocked?: BlockedRecord[]
     hints?: HintRecord[]
@@ -145,13 +183,6 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
   const hasTools = (message.toolCalls?.length ?? 0) > 0
   const hasBlocked = (message.blocked?.length ?? 0) > 0
   const hasHints = (message.hints?.length ?? 0) > 0
-  const [copied, setCopied] = useState(false)
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(message.content)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
 
   return (
     <div className={s.row(own)}>
@@ -160,7 +191,6 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
           message.content
         ) : (
           <>
-            {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}
             {hasHints &&
               message.hints!.map((h, i) => (
                 <div key={i} className={s.hint.pill}>
@@ -192,7 +222,14 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
                   )}
                 </div>
               ))}
-            {message.content ? <Markdown content={message.content} /> : null}
+            {message.parts && message.parts.length > 0 ? (
+              <MessageParts parts={message.parts} />
+            ) : (
+              <>
+                {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}
+                {message.content ? <Markdown content={message.content} /> : null}
+              </>
+            )}
           </>
         )}
       </div>
@@ -210,15 +247,6 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
               />
             </Tooltip>
           )}
-          <Tooltip content={copied ? 'Copied!' : 'Copy'} side="top">
-            <IconButton
-              className={s.copyBtn}
-              onClick={handleCopy}
-              aria-label="Copy message"
-              icon={copied ? Check : ContentCopy}
-              iconSize="xs"
-            />
-          </Tooltip>
         </div>
       </TooltipProvider>
     </div>

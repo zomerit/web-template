@@ -11,9 +11,12 @@ interface BootstrapOptions {
   // Return false to abort mounting silently (use for redirect-and-stop flows).
   // Throw to abort with a fatal error UI.
   appInit?: () => Promise<boolean | void>
+  // Read once at mount time (after appInit resolves) — lets an app prefix every route
+  // with a path segment it only knows once boot has resolved (e.g. a project key).
+  getBasename?: () => string
 }
 
-export function bootstrap({ App, appInit }: BootstrapOptions): void {
+export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void {
   console.debug('Version :', pkg.version)
   const loader = document.getElementById('app-loader')
 
@@ -22,7 +25,7 @@ export function bootstrap({ App, appInit }: BootstrapOptions): void {
       <StrictMode>
         <ThemeProvider>
           <TextScaleProvider>
-            <BrowserRouter>
+            <BrowserRouter basename={getBasename?.()}>
               <App />
             </BrowserRouter>
           </TextScaleProvider>

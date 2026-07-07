@@ -47,6 +47,7 @@ export function NavDrawer({
                     <NavLink
                       key={href}
                       to={href}
+                      end
                       className={({ isActive }) => s.link(isActive)}
                       onClick={() => onOpenChange(false)}
                     >

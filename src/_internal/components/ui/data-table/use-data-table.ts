@@ -41,6 +41,15 @@ function saveSettings(key: string | undefined, settings: PersistedSettings) {
   }
 }
 
+// Persisted order may predate the current column set — keep only known keys and
+// append columns added since it was saved, so new columns aren't silently hidden.
+function mergeOrder<Row>(persistedOrder: string[], columns: Column<Row>[]): string[] {
+  const known = new Set<string>(columns.map((c) => c.key))
+  const order = persistedOrder.filter((key) => known.has(key))
+  for (const c of columns) if (!order.includes(c.key)) order.push(c.key)
+  return order
+}
+
 function defaultVisibility<Row>(columns: Column<Row>[]): Record<string, boolean> {
   const v: Record<string, boolean> = {}
   for (const c of columns) v[c.key] = c.defaultVisible ?? true
@@ -80,7 +89,9 @@ export function useDataTable<Row>({
   const [page, setPage] = useState(1)
   const [pageSize, setPageSizeState] = useState(pageSizeProp)
 
-  const [columnOrder, setColumnOrderState] = useState<string[]>(persisted?.order ?? columns.map((c) => c.key))
+  const [columnOrder, setColumnOrderState] = useState<string[]>(
+    persisted?.order ? mergeOrder(persisted.order, columns) : columns.map((c) => c.key)
+  )
   const [visibility, setVisibilityState] = useState<Record<string, boolean>>(
     persisted?.visibility ?? defaultVisibility(columns)
   )

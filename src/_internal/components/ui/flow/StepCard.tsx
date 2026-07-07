@@ -1,14 +1,12 @@
+import { Edit } from '@internal/ui/icons'
 import { cn } from '../../../lib'
+import { Icon } from '../Icon'
 import { Box } from '../layout/Box'
 import { Flex } from '../layout/Flex'
-import { Icon } from '../Icon'
 import { Markdown } from '../Markdown'
-import { Select } from '../select/Select'
-import { Spinner } from '../Spinner'
 import { Text } from '../typography/Text'
-import { STATUS_BADGE, STATUS_RING, stepGlyph, stepIcon, stepSurface } from './constants'
+import { STATUS_RING, stepSurface } from './constants'
 import { type FlowQuestion, type FlowStep } from './types'
-import { Edit } from '@internal/ui/icons'
 /** Callbacks the consuming app wires up for interactive `form` steps. */
 export type StepCardHandlers = {
   onAnswerQuestion: (stepId: string, questionId: string, answer: string) => void
@@ -20,41 +18,56 @@ export type StepCardHandlers = {
 
 const TINT_SURFACE: Record<string, string> = {
   orange: 'bg-orange-50 border-orange-200 dark:bg-orange-950/20 dark:border-orange-800',
+  green: 'bg-success-subtle border-success-border',
 }
 
 const s = {
   root: (status: FlowStep['status'], tint?: string) =>
     cn(
-      'group relative w-full max-w-[480px] rounded-2xl border px-5 pt-7 pb-4 shadow-sm transition-colors',
+      'group relative w-full max-w-[480px] rounded-2xl border px-5 py-4 shadow-sm transition-colors flow-step-pop',
+      status === 'active' && 'overflow-hidden',
       tint ? (TINT_SURFACE[tint] ?? stepSurface(status)) : stepSurface(status),
       STATUS_RING[status]
     ),
-  badge: (status: FlowStep['status']) =>
-    cn(
-      'absolute -top-4 left-5 flex items-center justify-center w-8 h-8 rounded-full border-4 border-muted shadow-sm',
-      STATUS_BADGE[status]
-    ),
-  glyph: 'flex items-center justify-center w-10 h-10 rounded-xl bg-muted text-muted-foreground shrink-0',
-  title: 'font-semibold text-foreground truncate',
+  working: 'absolute bottom-0 inset-x-0 h-[3px]',
+  title: 'text-foreground truncate',
   editBtn:
     'opacity-0 group-hover:opacity-100 flex items-center justify-center shrink-0 w-7 h-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer',
-  markdown: 'text-sm text-foreground leading-relaxed',
+  markdown: 'text-sm text-foreground leading-relaxed [&>ul]:pl-0',
   task: {
     track: 'h-1.5 w-full rounded-full bg-muted overflow-hidden',
     bar: 'h-full rounded-full bg-primary transition-[width] duration-500',
-    body: 'text-sm text-foreground leading-relaxed [&_ul]:list-[circle] [&_ul]:pl-5 [&_ul]:space-y-1',
+    body: "text-sm text-foreground leading-relaxed [&_ul]:list-none [&_ul]:pl-0 [&_ul]:space-y-1 [&_ul_ul]:mt-1 [&_ul_ul]:pl-1 [&_li]:relative [&_li]:pl-[18px] [&_li::before]:content-[''] [&_li::before]:absolute [&_li::before]:left-0 [&_li::before]:top-[6px] [&_li::before]:size-[10px] [&_li::before]:rounded-full [&_li::before]:border-[1.5px] [&_li::before]:border-muted-foreground",
   },
   form: {
     qLabel: 'font-medium text-foreground',
     input:
       'w-full rounded-lg border border-border bg-surface px-3 py-2 text-[13px] text-foreground placeholder:text-subtle-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30',
     inputNumber: 'max-w-[100px]',
-    select: 'w-full',
+    options: 'flex flex-col gap-1.5',
+    option: (selected: boolean) =>
+      cn(
+        'w-full text-left rounded-lg border px-3 py-2 text-[13px] transition-colors cursor-pointer',
+        selected
+          ? 'border-primary bg-primary/10 text-foreground font-medium'
+          : 'border-border bg-surface text-foreground hover:border-primary/50 hover:bg-muted'
+      ),
     submit:
       'self-start rounded-lg bg-primary text-primary-foreground text-[13px] font-medium px-3.5 py-2 hover:opacity-90 transition-opacity cursor-pointer',
     answerLabel: 'font-medium uppercase tracking-[0.5px] text-subtle-foreground',
     answerValue: 'font-semibold text-foreground',
   },
+}
+
+/** Parse a multiselect answer (JSON string array) defensively. */
+function multiselectValues(answer: string | undefined): string[] {
+  if (!answer) return []
+  try {
+    const parsed: unknown = JSON.parse(answer)
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : []
+  } catch {
+    return []
+  }
 }
 
 function resolveAnswerLabel(q: FlowQuestion): string {
@@ -96,7 +109,9 @@ function FormBody({ step, handlers }: { step: Extract<FlowStep, { kind: 'form' }
     )
   }
 
-  if (!editable || step.questions.length === 0) return null
+  // A blocked form with no questions is a bare confirmation gate — render just
+  // the Continue button (e.g. resuming a turn that hit its step limit).
+  if (!editable) return null
 
   return (
     <Flex direction="column" gap="3" mt="3">
@@ -106,22 +121,42 @@ function FormBody({ step, handlers }: { step: Extract<FlowStep, { kind: 'form' }
             {q.label}
           </Text>
           {q.type === 'select' && q.options ? (
-            <Select
-              className={s.form.select}
-              items={q.options}
-              placeholder={q.placeholder}
-              defaultValue={q.answer}
-              onValueChange={(v) => handlers.onAnswerQuestion(step.id, q.id, v ?? '')}
-            />
+            <div className={s.form.options} role="radiogroup" aria-label={q.label}>
+              {q.options.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={q.answer === o.value}
+                  className={s.form.option(q.answer === o.value)}
+                  onClick={() => handlers.onAnswerQuestion(step.id, q.id, o.value)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
           ) : q.type === 'multiselect' && q.options ? (
-            <Select
-              multiple
-              className={s.form.select}
-              items={q.options}
-              placeholder={q.placeholder}
-              defaultValue={q.answer ? (JSON.parse(q.answer) as string[]) : []}
-              onValueChange={(v) => handlers.onAnswerQuestion(step.id, q.id, JSON.stringify(v))}
-            />
+            <div className={s.form.options} role="group" aria-label={q.label}>
+              {q.options.map((o) => {
+                const selected = multiselectValues(q.answer).includes(o.value)
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={selected}
+                    className={s.form.option(selected)}
+                    onClick={() => {
+                      const vals = multiselectValues(q.answer)
+                      const next = selected ? vals.filter((v) => v !== o.value) : [...vals, o.value]
+                      handlers.onAnswerQuestion(step.id, q.id, JSON.stringify(next))
+                    }}
+                  >
+                    {o.label}
+                  </button>
+                )
+              })}
+            </div>
           ) : (
             <input
               type={q.type === 'number' ? 'number' : 'text'}
@@ -156,21 +191,9 @@ export function StepCard({ step, handlers }: { step: FlowStep; handlers: StepCar
 
   return (
     <div className={s.root(step.status, step.tint)}>
-      <span className={s.badge(step.status)}>
-        {step.status === 'active' ? (
-          <Spinner size="sm" className="text-primary-foreground" />
-        ) : (
-          <Icon icon={stepIcon(step.kind, step.status)} size="sm" />
-        )}
-      </span>
-
       <Flex align="center" gap="3">
-        {/* Big in-box glyph signalling the *type* of step (read, edit, prompt, …). */}
-        <span className={s.glyph}>
-          <Icon icon={stepGlyph(step)} size="md" />
-        </span>
         <Box grow className="min-w-0">
-          <Text role="body" as="div" className={s.title}>
+          <Text role="subheading" as="div" className={s.title}>
             {step.title}
           </Text>
         </Box>
@@ -205,7 +228,20 @@ export function StepCard({ step, handlers }: { step: FlowStep; handlers: StepCar
         </Box>
       )}
 
+      {step.kind === 'form' && step.body && (
+        <Box mt="3" className={s.task.body}>
+          <Markdown content={step.body} />
+        </Box>
+      )}
+
       {step.kind === 'form' && <FormBody step={step} handlers={handlers} />}
+
+      {step.status === 'active' && (
+        <span className={s.working} aria-hidden>
+          <span className="flow-working-comet" />
+          <span className="flow-working-comet flow-working-comet-echo" />
+        </span>
+      )}
     </div>
   )
 }
