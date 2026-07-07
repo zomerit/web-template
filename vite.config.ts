@@ -49,11 +49,43 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 600,
     rollupOptions: {
+      treeshake: {
+        moduleSideEffects(id) {
+          return !id.split(path.sep).join('/').includes('/src/_internal/components/ui/')
+        },
+      },
       output: {
         manualChunks(id) {
-          if (!id.includes('node_modules')) return
-          if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) return 'react-vendor'
-          if (id.includes('@radix-ui')) return 'radix'
+          const normalizedId = id.split(path.sep).join('/')
+
+          if (normalizedId.includes('node_modules')) {
+            if (
+              normalizedId.includes('react-dom') ||
+              normalizedId.includes('react-router') ||
+              normalizedId.includes('/react/')
+            ) {
+              return 'react-vendor'
+            }
+            if (normalizedId.includes('@radix-ui') || normalizedId.includes('/vaul/')) return 'radix'
+            if (normalizedId.includes('@hey-api/client-fetch')) return 'api-client'
+            if (normalizedId.includes('zustand')) return 'state'
+            if (normalizedId.includes('tailwind-merge') || normalizedId.includes('/clsx/')) return 'style-utils'
+            if (normalizedId.includes('date-fns')) return 'date'
+            if (normalizedId.includes('marked')) return 'markdown'
+            if (normalizedId.includes('@tiptap/pm') || normalizedId.includes('/prosemirror-')) return 'prosemirror'
+            if (normalizedId.includes('@tiptap/extension-')) return 'tiptap-extensions'
+            if (normalizedId.includes('@tiptap/')) return 'tiptap'
+            if (normalizedId.includes('tippy.js') || normalizedId.includes('@popperjs')) return 'tippy'
+            return
+          }
+
+          if (normalizedId.includes('/src/generated/')) return 'generated'
+          if (normalizedId.includes('/src/_internal/components/ui/rich-text-editor/')) return 'rich-text-editor'
+          if (normalizedId.includes('/src/_internal/components/ui/data-table/')) return 'data-table'
+          if (normalizedId.includes('/src/_internal/components/ui/flow/')) return 'flow'
+          if (normalizedId.includes('/src/_internal/components/ui/wizard/')) return 'flow'
+          if (normalizedId.includes('/src/_internal/components/ui/date/')) return 'date'
+          if (normalizedId.includes('/src/_internal/components/ui/')) return 'ui'
         },
       },
     },

@@ -11,18 +11,33 @@
      7. utilities        — @layer utilities: custom utility classes
    ───────────────────────────────────────────────────────────────────────────── */
 
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* ─── ui-kit defaults (framework-owned — do not edit) ─────────────────────── */
-@import "../_internal/styles/primitives.css";
-@import "../_internal/styles/tokens.css";
-@import "../_internal/styles/themes/light.css";
-@import "../_internal/styles/themes/dark.css";
-@import "../_internal/styles/base.css";
-@import "../_internal/styles/components.css";
-@import "../_internal/styles/utilities.css";
+@import '../_internal/styles/primitives.css';
+@import '../_internal/styles/tokens.css';
+@import '../_internal/styles/themes/light.css';
+@import '../_internal/styles/themes/dark.css';
+@import '../_internal/styles/base.css';
+@import '../_internal/styles/components.css';
+@import '../_internal/styles/utilities.css';
 
 /* ─── project overrides (add your own imports below this line) ────────────── */
 
 /* Class-based dark mode — toggled by ThemeContext on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Dynamic Type (RFC 0031 §4) + safe-area & bottom-nav insets (RFC 0030 §5) ── */
+:root {
+  /* Dynamic Type — TextScaleContext writes --text-scale; font-size rescales every rem-based text-* class. */
+  --text-scale: 1;
+  font-size: calc(100% * var(--text-scale));
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+
+  /* Safe-area + bottom-nav clearance. NavRibbon's compact bar sets --bottom-nav-height. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-height: 0px;
+  --content-bottom-inset: calc(var(--bottom-nav-height) + var(--safe-bottom));
+}
