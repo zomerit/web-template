@@ -1,50 +1,27 @@
 # Web conventions (shared / boilerplate)
 
-> Normative rules. Rationale lives in the RFCs: `docs/rfc/0011` (layout, features, barrels,
-> Zustand, page shell), `0008` (Radix), `0009` (Tailwind), `0010` (styling/theming),
-> `0015`–`0023`/`0031` (ui-kit component vocabulary). Read the relevant RFC before reimplementing
-> a primitive's behaviour.
+> Normative rules; rationale lives in the RFCs — `docs/rfc/0011` (layout, features, barrels, Zustand, page shell), `0008` (Radix), `0009` (Tailwind), `0010` (styling/theming), `0015`–`0023`/`0031` (ui-kit vocabulary). Read the relevant RFC before reimplementing a primitive's behaviour.
 
 ## Stack
 
-- **React 19** + **TypeScript** + **Vite 8**
-- **Tailwind CSS v4** via `@tailwindcss/vite` — no `tailwind.config.js`, configured in CSS only
-- **Radix UI** primitives for all interactive/accessible components
-- **React Router v7** for routing
-- `clsx` + `tailwind-merge` via a shared `cn` utility
-- **React Compiler** — do **not** use `useMemo`, `useCallback`, or `React.memo`. The compiler memoizes automatically; manual memoization produces warnings.
-
----
+- **React 19** + **TypeScript** + **Vite 8**, **React Router v7**
+- **Tailwind CSS v4** via `@tailwindcss/vite` — no `tailwind.config.js`; configured in CSS only
+- **Radix UI** primitives for all interactive/accessible components; `clsx` + `tailwind-merge` via shared `cn`
+- **React Compiler** — never use `useMemo`, `useCallback`, or `React.memo`; the compiler memoizes automatically.
 
 ## File structure
 
-### Naming conventions
+**Naming:** folders kebab-case; files exporting a React component/context PascalCase matching the export (`Dashboard.tsx`); everything else kebab-case (`use-theme.ts`). **Never `index.tsx`** — import named files directly.
 
-- **Folders** → kebab-case (`components/layout`, `features/dashboard`)
-- **Files exporting a React component or context** → PascalCase matching the export (`Dashboard.tsx`, `ThemeContext.tsx`)
-- **Everything else** (utilities, hooks, constants, types, config) → kebab-case (`cn.ts`, `use-theme.ts`)
-- **Never** use `index.tsx` — import named files directly.
+**Splitting large components:** split into a kebab-case folder named after the component when it has multiple distinct UI regions _or_ sub-components needing independent props/state — not line count alone. Main export keeps its file (`database-panel/DatabasePanel.tsx`), sub-components sit beside it as private files. Start as one file; promote a sub-component to `components/` (cross-feature) or `features/X/components/` (feature-scoped) only when reused. **Review trigger:** any React file over **250 lines** with a separable sub-section must be split — flag and break it out.
 
-### Splitting large components
-
-Split a component into a folder named after it (kebab-case) when it has **multiple distinct UI regions _or_ sub-components needing independent props/state** — not by line count alone.
-
-```
-components/database-panel/
-  DatabasePanel.tsx     ← main export (unchanged public API)
-  PanelHeader.tsx       ← private sub-component
-  SchemaTree.tsx        ← private sub-component
-```
-
-- No `index.tsx`: `import { DatabasePanel } from './database-panel/DatabasePanel'`.
-- Sub-components are private unless reused; if one grows, nest deeper or promote to `components/` (cross-feature) or `features/X/components/` (feature-scoped).
-- Start as a single file; split only when it helps.
+**Pages too:** break large pages into sibling files in `pages/<page-name>/` (e.g. `pages/experts/Experts.tsx` + `ExpertCard.tsx`) — not a `components/` folder. Move a part to `features/<name>/components/` only when shared by more than one page. Moved siblings import `../../lib` / `../../store` / `../../types`; siblings stay `./Sibling`.
 
 ### Top-level source layout
 
 ```
 src/
-  _internal/   ← ui-kit layer (framework-owned — do not edit): ui/ (Radix wrappers), lib/, styles/
+  _internal/   ← ui-kit layer (framework-owned — consume, don't edit): ui/, lib/, styles/
   core/        ← app wiring you DO edit: App.tsx (routes), i18n.ts
   features/    ← one folder per feature domain
   components/  ← shared UI (no feature dependency), incl. layout/
@@ -54,82 +31,72 @@ src/
   main.tsx
 ```
 
-`_internal/` = ui-kit shared across every fork; treat as a black box, consume don't edit. `core/` = app wiring (routes, app-wide i18n) you are expected to edit.
-
 ### Path aliases
 
-| Alias        | Resolves to      |
-| ------------ | ---------------- |
-| `@/`         | `src/`           |
-| `@internal/` | `src/_internal/` |
-
-Always use aliases for cross-folder imports; never `@/_internal/` (use `@internal/`); never deep relative paths (`../../..`).
-
-```ts
-import { cn } from '@/lib'
-import { Button } from '@internal/ui'
-import { DashboardPage } from '@/features/dashboard'
-```
-
----
+`@/` → `src/`, `@internal/` → `src/_internal/`. Always use aliases for cross-folder imports; never `@/_internal/`; never deep relative paths (`../../..`).
 
 ## `_internal` — the ui-kit layer
 
-Framework-owned: Radix wrappers, utilities, design tokens, base styles.
-
 - **Consume, don't edit** — import from `@internal/ui`, `@internal/lib`, etc.
-- **Override at project level** — CSS: imports in `src/styles/index.css` after the `_internal` block. Components: shadow/wrap in `src/components/`.
-- **New primitives go here only if every fork needs them**; otherwise `src/features/<name>/` or `src/components/`.
+- **Override at project level** — CSS: imports in `src/styles/index.css` after the `_internal` block; components: shadow/wrap in `src/components/`.
+- New primitives go in `_internal` only if every fork needs them; otherwise `src/features/<name>/` or `src/components/`.
 
 ### Compose from ui-kit primitives — don't hand-roll
 
-When writing or cleaning a page/panel, build from `@internal/ui` primitives — the kit is a closed, token-bound vocabulary; using it is what keeps surfaces consistent and on-theme. A raw `<table>`/`<input>`/`<select>`, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect to fix.
+Build pages/panels from `@internal/ui` primitives. A raw `<table>`/`<input>`/`<select>`, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. When generating a page, open a sibling feature's page and mirror its use of `<Page>`, `Text`/`Heading` (semantic `role`), layout, and data/input primitives. `const s` Tailwind is the **last resort for visual details no primitive covers** (one-off color, `truncate`, hover transition) — **never for layout, spacing, or structure**, which `Grid`/`Flex`/`Box`/`Section`/`Card` own. A generated page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` classes is not finished — get this right on the **first** pass.
 
-**Most important when generating a page** — that's where divergence enters. Open a sibling feature's page and mirror how it uses `<Page>`, `Text`/`Heading` (semantic `role`), layout primitives, and data/input components. Default to primitive + existing pattern; fall back to `const s` Tailwind only for what no primitive covers.
+```tsx
+<Grid columns={{ initial: '2', sm: '4' }} gap="4">
+  <Card size="3">
+    <Flex direction="column" gap="1">
+      <Text role="display" className="tabular-nums">
+        {total}
+      </Text>
+      <Text role="caption" className="text-muted-foreground">
+        Total
+      </Text>
+    </Flex>
+  </Card>
+</Grid>
+```
 
-Every routed page renders through the shared `<Page>` layout element from `@internal/components/layout` — pass title, breadcrumbs, and page-level actions to `<Page>`. Use `PageHeader`/`Main` directly only inside layout primitives or when implementing `<Page>`.
+The only Tailwind left is `tabular-nums` and a muted token; all structure, sizing, and spacing is primitives.
+
+Every routed page renders through the shared `<Page>` from `@internal/components/layout` — pass title, breadcrumbs, and page-level actions to it. Use `PageHeader`/`Main` directly only inside layout primitives or when implementing `<Page>`.
 
 **Refactor trigger:** when you touch a page that hand-rolls any of the below, replace it with the primitive.
 
-| Intent                                                                       | Use                                                              | RFC  |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---- |
-| A full data grid (sort, filter bar, pagination, column show/hide, selection) | `DataTable`                                                      | 0015 |
-| A plain styled table (not a full grid)                                       | `Table`                                                          | 0022 |
-| Any dropdown / single- or multi-select / filter select                       | `Select`                                                         | 0016 |
-| A free-type text field, search box, filter input                             | `InputText`                                                      | 0018 |
-| A numeric field (range, step, integer/float)                                 | `InputNumber`                                                    | 0019 |
-| A date / date-time field, or a calendar                                      | `InputDate` / `DatePicker`                                       | 0017 |
-| Layout _inside_ the page (stacks, rows, card grids, spacing)                 | `Box` / `Flex` / `Grid` / `Section` / `Container`                | 0020 |
-| Any text or heading                                                          | `Text` / `Heading`                                               | 0021 |
-| Status pill, content card, image bleed, progress, loading                    | `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` | 0022 |
-| Grouped controls (radios, checkbox group, segmented toggle)                  | `RadioGroup` / `CheckboxGroup` / `SegmentedControl`              | 0022 |
-| An object-editing form (create/edit dialog, settings page, profile)          | `Form` (schema-driven, takes `Field<T>[]`)                       | 0023 |
-| A read-only object display (detail panel, summary view)                      | `ObjectViewer` (same `Field<T>[]` schema as `Form`)              | 0023 |
+| Intent                                                        | Use                                                              | RFC  |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- | ---- |
+| Full data grid (sort, filter, pagination, columns, selection) | `DataTable`                                                      | 0015 |
+| Plain styled table                                            | `Table`                                                          | 0022 |
+| Any dropdown / single- or multi-select                        | `Select`                                                         | 0016 |
+| Free-type text field, search box, filter input                | `InputText`                                                      | 0018 |
+| Numeric field (range, step, integer/float)                    | `InputNumber`                                                    | 0019 |
+| Date / date-time field, calendar                              | `InputDate` / `DatePicker`                                       | 0017 |
+| Layout inside the page (stacks, rows, card grids, spacing)    | `Box` / `Flex` / `Grid` / `Section` / `Container`                | 0020 |
+| Any text or heading                                           | `Text` / `Heading`                                               | 0021 |
+| Status pill, card, image bleed, progress, loading             | `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` | 0022 |
+| Grouped controls (radios, checkbox group, segmented toggle)   | `RadioGroup` / `CheckboxGroup` / `SegmentedControl`              | 0022 |
+| Object-editing form (create/edit dialog, settings, profile)   | `Form` (schema-driven, takes `Field<T>[]`)                       | 0023 |
+| Read-only object display (detail panel, summary)              | `ObjectViewer` (same `Field<T>[]` schema as `Form`)              | 0023 |
 
-These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) so layout lands on the grid by construction — prefer them over `const s`. `Text`/`Heading` take no `size`; pick visual style via semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`), which bakes in size + line-height + weight.
+These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick visual style via semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
 
 ### Icons
 
-Render icons via `<Icon>` from `@internal/ui` with an icon constant as `icon` — never render an icon as JSX directly.
+Render via `<Icon icon={Storage} size="sm" />` from `@internal/ui` with an icon constant — never render an icon as JSX directly (`<Storage size={15} />` ❌).
 
-```tsx
-import { Icon } from '@internal/ui'
-import { Storage } from '@/icons'
-
-<Icon icon={Storage} size="sm" className="text-muted-foreground" />   // ✅
-<Storage size={15} />                                                  // ❌
-```
-
-- **Import all icons from `@/icons`** (`src/icons.ts`) — the project registry (Material Symbols rounded W400, inlined; no runtime package; each a tree-shakeable named export). Never import from `@internal/ui/icons` (the kit's private set) in feature code.
-- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from `web-project/`). It scans usage and regenerates both `src/icons.ts` and the kit's `icons.ts` — never hand-edit either. The name must exist in Material Symbols (rounded).
-- `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or a raw px number.
-- For interactive icons, wrap in a `<button>` rather than `onClick` on the icon.
+- **Import all icons from `@/icons`** (`src/icons.ts` — Material Symbols rounded W400, inlined, tree-shakeable). Never import from `@internal/ui/icons` in feature code.
+- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from `web-studio/`) — regenerates both registries; never hand-edit either. Name must exist in Material Symbols (rounded).
+- `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or raw px.
+- Interactive icons: wrap in a `<button>`, no `onClick` on the icon.
 
 ### Dark mode
 
-Class-based (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/index.css`). `ThemeContext` toggles `dark` on `<html>`, persists to `localStorage`, defaults from `prefers-color-scheme`.
+Class-based (`@custom-variant dark` in `src/styles/index.css`); `ThemeContext` toggles `dark` on `<html>`, persists to `localStorage`, defaults from `prefers-color-scheme`.
 
-**Style with semantic tokens, not raw palette + `dark:` pairs** — tokens flip per mode automatically from the theme file.
+**Style with semantic tokens, not raw palette + `dark:` pairs** — tokens flip per mode automatically:
 
 | Raw palette (avoid)                       | Semantic token (use)                               |
 | ----------------------------------------- | -------------------------------------------------- |
@@ -141,30 +108,26 @@ Class-based (`@custom-variant dark (&:where(.dark, .dark *))` in `src/styles/ind
 | `bg-blue-500 text-white`                  | `bg-primary text-primary-foreground`               |
 | `text-emerald-500` / `text-red-500`       | `text-success` / `text-destructive`                |
 
-Raw palette + explicit `dark:` pairs are the exception, for genuinely one-off non-themed colors no token covers — and must still carry the `dark:` variant.
+Raw palette is the exception for genuinely one-off non-themed colors — and must still carry the `dark:` variant.
 
 ### `type` vs `interface`
 
-Use `type` for all feature code (object shapes, unions, store state). Reserve `interface` for `_internal` (props that `extends ComponentPropsWithoutRef<...>`) — so `interface` reliably signals a primitive wrapper.
-
----
+`type` for all feature code. `interface` reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`) — so `interface` signals a primitive wrapper.
 
 ## Features
 
-A **feature** is a vertical slice of the product, visible as a folder (`src/features/<name>/`) and a URL segment (`/<name>`, `/api/<name>`). It owns its pages, i18n, state (Zustand), lib (utilities), and types.
+A **feature** is a vertical slice: a folder (`src/features/<name>/`) and a URL segment (`/<name>`, `/api/<name>`) owning its pages, i18n, Zustand state, lib, and types.
 
-### When to introduce a new feature
+**When to introduce one — two or more true → feature**; only one → inside an existing feature or `src/components/`:
 
-**If two or more are true, it's a feature**; if only one, it belongs inside an existing feature or in `src/components/`:
-
-- distinct backend entity with CRUD (`POST/GET/GET :id/PATCH/DELETE /api/<name>`)
+- distinct backend entity with CRUD (`/api/<name>`)
 - a top-level nav item
 - its own pages (list / detail / create-edit)
 - its own i18n namespace
-- its own client state (Zustand store)
+- its own Zustand store
 - a non-technical user would name it as a thing the product "has"
 
-**Rule of thumb:** if you'd say "this **is** a Foo" (noun) → feature. If "this **adjusts** Foo" or "is used **by** Foo" → inside an existing feature or shared code. (E.g. a date-range picker → `components/`; "show last login on profile" → existing feature; dark-mode toggle → `core/`.)
+**Rule of thumb:** "this **is** a Foo" (noun) → feature; "this **adjusts** / is used **by** Foo" → existing feature or shared code (date-range picker → `components/`; dark-mode toggle → `core/`).
 
 ### Feature anatomy
 
@@ -173,18 +136,18 @@ features/invoices/
   pages/
     invoices/Invoices.tsx              ← list page (folder kebab, file PascalCase)
     invoice-detail/InvoiceDetail.tsx   ← detail/edit page
-  components/        ← sub-components used only inside this feature
+  components/        ← used only inside this feature
   lib/               ← one file per utility function + index.ts barrel
   i18n/              ← en.json, fa.json
   store.ts           ← Zustand store(s)
-  types.ts           ← Invoice, InvoiceStatus, ...
+  types.ts
   constants.ts       ← STATUS_STYLES, BREADCRUMBS, defaults
   index.ts           ← public API barrel
 ```
 
 - **Pages:** always `pages/<page-name>/<PageName>.tsx` — never directly under `pages/`.
-- **lib:** one function per kebab-case file, re-exported from `lib/index.ts`; pages/store import from `./lib`, never individual files. No flat `actions.ts`.
-- **By need, not ceremony** — no `store.ts`/`lib/` if the feature doesn't need them; no empty placeholders.
+- **lib:** one function per kebab-case file, re-exported from `lib/index.ts`; import from `./lib`, never individual files. No flat `actions.ts`.
+- **By need, not ceremony** — no empty placeholders.
 
 ### The barrel (`index.ts`) is the public API
 
@@ -196,22 +159,13 @@ export { useInvoicesStore } from './store'
 export type { Invoice, InvoiceStatus } from './types'
 ```
 
-- Consumers import only from the barrel; never reach into internals (`@/features/invoices/store` ❌).
-- Features never import another feature's internals — only its barrel. To share, promote to `src/components/`, `src/types/`, or `_internal/`.
+Never reach into internals (`@/features/invoices/store` ❌). To share across features, promote to `src/components/`, `src/types/`, or `_internal/`.
 
 ### State management — Zustand
 
-One `store.ts` per feature that needs state; no global store. Hook `use<Name>Store`, state type `<Name>State`. Shape: data fields, then `loading`/`error`, then actions.
+One `store.ts` per feature that needs state; no global store. Hook `use<Name>Store`, state type `<Name>State`. Shape: data fields, then `loading`/`error`, then actions (direct-update setters like `invoicesLoaded` + async actions).
 
 ```ts
-type InvoiceState = {
-  invoices: Invoice[]
-  loading: boolean
-  error: string | null
-  invoicesLoaded: (invoices: Invoice[]) => void // direct-update setter (e.g. websocket push)
-  init: () => Promise<void>
-}
-
 export const useInvoiceStore = create<InvoiceState>((set, get) => ({
   invoices: [],
   loading: false,
@@ -222,10 +176,7 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
     set({ loading: true, error: null })
     try {
       const { data, error: err } = await apiGetInvoices()
-      if (err) {
-        set({ error: String(err) })
-        return
-      }
+      if (err) return set({ error: String(err) })
       set({ invoices: data ?? [] })
     } catch (e) {
       set({ error: String(e) })
@@ -236,49 +187,22 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 }))
 ```
 
-- **Consume with a selector:** `useInvoiceStore((s) => s.invoices)` — avoids over-rendering.
-- **Outside React:** `useInvoiceStore.getState()` from `lib/` or non-component handlers.
-- State + actions together in `store.ts` (don't split). `lib/` must not import the store — the store calls `lib/`, passing data in and out. Derived values go in selectors or `lib/`, not extra state fields.
-
----
+- **Consume with a selector:** `useInvoiceStore((s) => s.invoices)`. Outside React: `useInvoiceStore.getState()`.
+- State + actions together in `store.ts`. `lib/` must not import the store — the store calls `lib/`. Derived values go in selectors or `lib/`, not extra state fields.
 
 ## Layout & styling
 
-### Shared layout components
+**Shared layout components** in `components/layout/`: `Layout.tsx` (Sidebar + AppBar + content), `Sidebar.tsx`, `AppBar.tsx`, `Brand.tsx`, `PageHeader.tsx`, `Main.tsx`, `Aside.tsx`.
 
-`components/layout/`: `Layout.tsx` (shell: Sidebar + AppBar + content), `Sidebar.tsx`, `AppBar.tsx`, `Brand.tsx`, `PageHeader.tsx`, `Main.tsx`, `Aside.tsx`.
+**Page layout pattern:** root `flex flex-col gap-5 h-full` → `PageHeader` (title, breadcrumbs) → body `flex gap-5 flex-1 min-h-0` containing `<Main>` and optional `<Aside>`.
 
-### Page layout pattern
+**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — don't add `padded` or inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout.
 
-```tsx
-export function FooPage() {
-  return (
-    <div className={s.root}>
-      {' '}
-      {/* flex flex-col gap-5 h-full */}
-      <PageHeader title="..." breadcrumbs={BREADCRUMBS} />
-      <div className={s.body}>
-        {' '}
-        {/* flex gap-5 flex-1 min-h-0 */}
-        <Main>{/* content */}</Main>
-        <Aside /> {/* optional — omit on full-width */}
-      </div>
-    </div>
-  )
-}
-```
-
-**Padding is on by default.** `Main`, `Sidebar`, `Aside`, and `Page` apply standard inset by default — don't add `padded` or inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas, full-bleed). `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels that manage their own layout.
-
-### Sidebar
-
-- `bg-surface-sunken`, `border-r border-border` in light, borderless in dark.
-- Collapses to icon-only (`w-14`) — show `Tooltip` with label when collapsed.
-- Active nav item: `bg-primary text-primary-foreground` (both modes); uses `NavLink` `isActive`.
+**Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active nav item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
 
 ### `const s` styling
 
-All Tailwind class strings live in a `const s` object at the top of the file (never inline in feature/layout JSX). Group by UI region with nested objects mirroring the DOM — one level per region, two when a region has sub-elements with variants (`menu → wrap/trigger`).
+All Tailwind class strings live in a `const s` object at the top of the file (never inline in feature/layout JSX), grouped by UI region with nested objects mirroring the DOM.
 
 ```ts
 const s = {
@@ -290,34 +214,16 @@ const s = {
 }
 ```
 
-- Extract when long or conditional; short static strings (`cn('shrink-0', className)`) and `_internal/ui/` primitives can stay inline.
-- Put `cn` for predictable variants **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site.
+- Short static strings (`cn('shrink-0', className)`) and `_internal/ui` primitives can stay inline.
+- Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site.
 - Never create a separate `.css` or `styles.ts` file.
-- Variant maps (status colors) stay as typed `Record<Union, string>` in `constants.ts`, using `-subtle` token families; fixed domain palettes no token covers use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
-
----
+- Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families; fixed domain palettes use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
 
 ## Adding a new feature
 
-After confirming the "When to introduce a feature" criteria:
-
-1. Create `src/features/<name>/` with what it needs — minimum `pages/<Name>/<Name>.tsx`, `types.ts`, `index.ts`. Add `store.ts`, `lib/`, `i18n/`, `constants.ts`, `components/` as required. No flat `actions.ts`.
+1. Create `src/features/<name>/` — minimum `pages/<Name>/<Name>.tsx`, `types.ts`, `index.ts`; add `store.ts`, `lib/`, `i18n/`, `constants.ts`, `components/` as required.
 2. Export pages and public types/stores from `index.ts`.
 3. Add a route in `core/App.tsx` (import from the barrel only).
 4. Add a nav item to `NAV_ITEMS` in `src/components/layout/Sidebar.tsx`.
 5. Register the i18n namespace in `core/i18n.ts` if it has translations.
-6. Keep feature types in the feature's `types.ts` — never in `src/types/`.
-
-Otherwise add to an existing feature, or to `src/components/` / `src/_internal/` if cross-cutting.
-
----
-
-## Testing (RFC 0039)
-
-- **Unit tests** cover `lib/` functions, colocated by the feature-keyed path convention:
-  `src/features/<name>/lib/<fn>.test.ts`, run with `npm test` (vitest, node environment).
-  Pure logic only — formatting, calculations, parsers, store-free helpers.
-- **No component tests** in this layer for now: user-visible behaviour is covered by the
-  workspace's Playwright e2e suite (`e2e/<feature>/*.spec.ts` at the workspace root).
-- When you edit a feature that has tests, leave them green — run `npm test` for that
-  feature before finishing the turn.
+6. Feature types stay in the feature's `types.ts` — never `src/types/`.
