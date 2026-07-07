@@ -38,6 +38,7 @@ cleanup() {
     wait "$SERVER_PID" 2>/dev/null || true
   fi
   [[ -n "$ISO_DIR" ]] && rm -rf "$ISO_DIR"
+  true
 }
 trap cleanup EXIT
 
