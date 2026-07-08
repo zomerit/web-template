@@ -260,7 +260,11 @@ export function StepCard({ step, handlers }: { step: FlowStep; handlers: StepCar
       )}
 
       {step.kind === 'task' && step.body && (
-        <Box mt="3" className={s.task.body} onClick={handleBodyClick}>
+        <Box
+          mt="3"
+          className={cn(s.task.body, step.status === 'active' && 'stream-soft-edge')}
+          onClick={handleBodyClick}
+        >
           <Markdown content={step.body} />
         </Box>
       )}

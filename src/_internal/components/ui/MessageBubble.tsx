@@ -147,14 +147,17 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
 }
 
 /** Renders the turn's text/tool-call log in arrival order (true incremental log). */
-function MessageParts({ parts }: { parts: MessagePart[] }) {
+function MessageParts({ parts, streaming }: { parts: MessagePart[]; streaming?: boolean }) {
+  // Only the trailing text part is still growing — fade its words in while the
+  // turn streams; every earlier part is settled and renders as full markdown.
+  const lastTextIdx = parts.reduce((idx, p, i) => (p.type === 'text' && p.content ? i : idx), -1)
   return (
     <>
       {parts.map((part, i) =>
         part.type === 'tools' ? (
           <ToolCallBlock key={i} toolCalls={part.toolCalls} />
         ) : part.content ? (
-          <Markdown key={i} content={part.content} />
+          <Markdown key={i} content={part.content} animate={streaming && i === lastTextIdx} />
         ) : null
       )}
     </>
@@ -223,11 +226,11 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
                 </div>
               ))}
             {message.parts && message.parts.length > 0 ? (
-              <MessageParts parts={message.parts} />
+              <MessageParts parts={message.parts} streaming={streaming} />
             ) : (
               <>
                 {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}
-                {message.content ? <Markdown content={message.content} /> : null}
+                {message.content ? <Markdown content={message.content} animate={streaming} /> : null}
               </>
             )}
           </>

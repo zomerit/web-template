@@ -70,6 +70,7 @@ export type {
   SectionProps,
   Space,
 } from './layout/types'
+export * from './AnimatedText'
 export * from './Link'
 export * from './Markdown'
 export * from './MessageBubble'
