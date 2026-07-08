@@ -1,4 +1,4 @@
-import { Edit } from '@internal/ui/icons'
+import { Check, Edit } from '@internal/ui/icons'
 import { cn } from '../../../lib'
 import { Icon } from '../Icon'
 import { Box } from '../layout/Box'
@@ -44,13 +44,27 @@ const s = {
     input:
       'w-full rounded-lg border border-border bg-surface px-3 py-2 text-[13px] text-foreground placeholder:text-subtle-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30',
     inputNumber: 'max-w-[100px]',
-    options: 'flex flex-col gap-1.5',
+    optionsRow: 'flex flex-wrap gap-2',
+    optionsCol: 'flex flex-col gap-1.5',
+    pill: (selected: boolean) =>
+      cn(
+        'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] transition-colors cursor-pointer',
+        selected
+          ? 'border-primary bg-primary text-primary-foreground font-medium'
+          : 'border-border bg-surface text-foreground hover:border-primary/50 hover:bg-muted'
+      ),
     option: (selected: boolean) =>
       cn(
-        'w-full text-left rounded-lg border px-3 py-2 text-[13px] transition-colors cursor-pointer',
+        'flex w-full items-center gap-2.5 text-left rounded-lg border px-3 py-2 text-[13px] transition-colors cursor-pointer',
         selected
           ? 'border-primary bg-primary/10 text-foreground font-medium'
           : 'border-border bg-surface text-foreground hover:border-primary/50 hover:bg-muted'
+      ),
+    indicator: (selected: boolean, multi: boolean) =>
+      cn(
+        'flex items-center justify-center shrink-0 size-4 border transition-colors',
+        multi ? 'rounded' : 'rounded-full',
+        selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface'
       ),
     submit:
       'self-start rounded-lg bg-primary text-primary-foreground text-[13px] font-medium px-3.5 py-2 hover:opacity-90 transition-opacity cursor-pointer',
@@ -87,6 +101,56 @@ function resolveAnswerLabel(q: FlowQuestion): string {
   return q.answer
 }
 
+/** Short option sets (Yes/No, tiers, …) read best as a compact pill row; long ones as a stacked list. */
+function isCompactOptions(options: { label: string }[]): boolean {
+  return options.length <= 5 && options.every((o) => o.label.length <= 20)
+}
+
+function OptionGroup({
+  question: q,
+  multi,
+  onToggle,
+}: {
+  question: FlowQuestion
+  multi: boolean
+  onToggle: (value: string, selected: boolean) => void
+}) {
+  const options = q.options ?? []
+  const compact = isCompactOptions(options)
+  const isSelected = (value: string) => (multi ? multiselectValues(q.answer).includes(value) : q.answer === value)
+
+  return (
+    <div
+      className={compact ? s.form.optionsRow : s.form.optionsCol}
+      role={multi ? 'group' : 'radiogroup'}
+      aria-label={q.label}
+    >
+      {options.map((o) => {
+        const selected = isSelected(o.value)
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role={multi ? 'checkbox' : 'radio'}
+            aria-checked={selected}
+            className={compact ? s.form.pill(selected) : s.form.option(selected)}
+            onClick={() => onToggle(o.value, selected)}
+          >
+            {compact ? (
+              selected && <Icon icon={Check} size="xs" />
+            ) : (
+              <span className={s.form.indicator(selected, multi)} aria-hidden>
+                {selected && <Icon icon={Check} size="xs" />}
+              </span>
+            )}
+            {o.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function FormBody({ step, handlers }: { step: Extract<FlowStep, { kind: 'form' }>; handlers: StepCardHandlers }) {
   const editable = step.status === 'blocked'
   const hasAnswers = step.questions.some((q) => q.answer)
@@ -121,42 +185,21 @@ function FormBody({ step, handlers }: { step: Extract<FlowStep, { kind: 'form' }
             {q.label}
           </Text>
           {q.type === 'select' && q.options ? (
-            <div className={s.form.options} role="radiogroup" aria-label={q.label}>
-              {q.options.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={q.answer === o.value}
-                  className={s.form.option(q.answer === o.value)}
-                  onClick={() => handlers.onAnswerQuestion(step.id, q.id, o.value)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
+            <OptionGroup
+              question={q}
+              multi={false}
+              onToggle={(value) => handlers.onAnswerQuestion(step.id, q.id, value)}
+            />
           ) : q.type === 'multiselect' && q.options ? (
-            <div className={s.form.options} role="group" aria-label={q.label}>
-              {q.options.map((o) => {
-                const selected = multiselectValues(q.answer).includes(o.value)
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={selected}
-                    className={s.form.option(selected)}
-                    onClick={() => {
-                      const vals = multiselectValues(q.answer)
-                      const next = selected ? vals.filter((v) => v !== o.value) : [...vals, o.value]
-                      handlers.onAnswerQuestion(step.id, q.id, JSON.stringify(next))
-                    }}
-                  >
-                    {o.label}
-                  </button>
-                )
-              })}
-            </div>
+            <OptionGroup
+              question={q}
+              multi
+              onToggle={(value, selected) => {
+                const vals = multiselectValues(q.answer)
+                const next = selected ? vals.filter((v) => v !== value) : [...vals, value]
+                handlers.onAnswerQuestion(step.id, q.id, JSON.stringify(next))
+              }}
+            />
           ) : (
             <input
               type={q.type === 'number' ? 'number' : 'text'}

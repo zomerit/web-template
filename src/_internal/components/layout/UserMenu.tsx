@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@internal/contexts/ThemeContext'
-import { DarkMode, LightMode } from '@internal/ui/icons'
+import { AccountCircle, DarkMode, LightMode } from '@internal/ui/icons'
 import {
   Avatar,
   DropdownMenu,
@@ -98,7 +98,7 @@ export function UserMenu({
           className={avatarClassName ?? s.avatar}
           fallbackClassName={avatarFallbackClassName ?? s.avatarFallback}
         >
-          {identity.fallback ?? '?'}
+          {identity.fallback ?? <Icon icon={AccountCircle} size="md" />}
         </Avatar>
         {showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>}
       </DropdownMenuTrigger>
