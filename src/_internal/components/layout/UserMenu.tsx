@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@internal/contexts/ThemeContext'
-import { AccountCircle, DarkMode, LightMode } from '@internal/ui/icons'
+import { DarkMode, LightMode, Person } from '@internal/ui/icons'
 import {
   Avatar,
   DropdownMenu,
@@ -17,6 +17,8 @@ const s = {
   trigger: 'rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500',
   avatar: 'flex w-9 h-9 rounded-full cursor-pointer select-none overflow-hidden',
   avatarFallback: 'rounded-full bg-blue-500 text-white text-xs font-bold',
+  // No photo and no initials to show: a neutral grey user glyph that fills the avatar.
+  avatarEmpty: 'rounded-full bg-muted text-muted-foreground',
   name: 'min-w-0 truncate text-[13px] font-medium text-zinc-700 dark:text-zinc-300',
 }
 
@@ -96,9 +98,11 @@ export function UserMenu({
         <Avatar
           src={identity.photoUrl}
           className={avatarClassName ?? s.avatar}
-          fallbackClassName={avatarFallbackClassName ?? s.avatarFallback}
+          // Initials keep the caller's coloured chip; the empty state (no photo, no
+          // initials — or a photo that fails to load) gets the neutral grey glyph.
+          fallbackClassName={identity.fallback ? (avatarFallbackClassName ?? s.avatarFallback) : s.avatarEmpty}
         >
-          {identity.fallback ?? <Icon icon={AccountCircle} size="md" />}
+          {identity.fallback ?? <Icon icon={Person} className="h-3/5 w-3/5" />}
         </Avatar>
         {showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>}
       </DropdownMenuTrigger>
