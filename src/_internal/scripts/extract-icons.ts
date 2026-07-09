@@ -26,8 +26,12 @@ const ROOT = path.resolve(__dirname, '../../..')
 const SRC = path.join(ROOT, 'src')
 const INTERNAL_ICONS_FILE = path.join(SRC, '_internal/components/ui/icons.ts')
 const APP_ICONS_FILE = path.join(SRC, 'icons.ts')
-const DIST_DIR = path.resolve(ROOT, '../node_modules/@material-symbols-svg/react/dist/rounded')
-const PRETTIER_BIN = path.resolve(ROOT, '../node_modules/.bin/prettier')
+// Resolved via Node's own (ESM-aware) module resolution rather than a
+// hardcoded relative path, so this works whether node_modules is hoisted to a
+// parent workspace root (sapilon monorepo apps) or local to the project
+// (standalone template repos).
+const DIST_DIR = path.dirname(fileURLToPath(import.meta.resolve('@material-symbols-svg/react/rounded')))
+const PRETTIER_BIN = fileURLToPath(import.meta.resolve('prettier/bin/prettier.cjs'))
 
 const GENERATED_BY = 'src/_internal/scripts/extract-icons.ts (npm run icons:generate)'
 
