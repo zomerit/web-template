@@ -26,12 +26,8 @@ const ROOT = path.resolve(__dirname, '../../..')
 const SRC = path.join(ROOT, 'src')
 const INTERNAL_ICONS_FILE = path.join(SRC, '_internal/components/ui/icons.ts')
 const APP_ICONS_FILE = path.join(SRC, 'icons.ts')
-// node_modules lives in ROOT when the project is standalone, or hoisted to ROOT/.. in a workspace.
-const NODE_MODULES = fs.existsSync(path.join(ROOT, 'node_modules/@material-symbols-svg/react'))
-  ? path.join(ROOT, 'node_modules')
-  : path.resolve(ROOT, '../node_modules')
-const DIST_DIR = path.join(NODE_MODULES, '@material-symbols-svg/react/dist/rounded')
-const PRETTIER_BIN = path.join(NODE_MODULES, '.bin/prettier')
+const DIST_DIR = path.resolve(ROOT, '../node_modules/@material-symbols-svg/react/dist/rounded')
+const PRETTIER_BIN = path.resolve(ROOT, '../node_modules/.bin/prettier')
 
 const GENERATED_BY = 'src/_internal/scripts/extract-icons.ts (npm run icons:generate)'
 
@@ -125,7 +121,6 @@ if (missing.length) {
 const constLine = (name: string) => `export const ${name}: AppIcon = { path: '${paths[name]}' }`
 
 function prettify(files: string[]) {
-  if (!fs.existsSync(PRETTIER_BIN)) return // standalone project without prettier installed
   execFileSync(PRETTIER_BIN, ['--write', ...files], { stdio: 'inherit' })
 }
 
