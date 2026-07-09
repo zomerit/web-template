@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v1.35",
+  "released": "2026-07-09",
+  "impact": "visible",
+  "title": "Streaming Markdown and Avatar Polish",
+  "summary": "AI-generated responses now render full markdown formatting while streaming, and user avatars show a cleaner fallback icon when no photo or initials are available.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Streaming AI responses now render bullets, links, and bold text in real time"
+    },
+    {
+      "kind": "improvement",
+      "text": "User avatar shows a neutral grey person icon when no photo or initials exist"
+    },
+    {
+      "kind": "fix",
+      "text": "Icon generation tool now works reliably in all project setups"
+    }
+  ],
+  "breaking": []
+}
