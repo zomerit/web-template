@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.0",
+  "released": "2026-07-10",
+  "impact": "visible",
+  "title": "Better navigation and clearer login errors",
+  "summary": "This update adds a new header navigation option, fixes a setup issue that could silently leave apps stuck redirecting to login, and improves the error messages shown when login is unavailable.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Navigation can now appear in the top header bar instead of a side panel"
+    },
+    {
+      "kind": "fix",
+      "text": "New apps no longer silently miss the local login bypass, preventing unwanted Cognito redirects"
+    },
+    {
+      "kind": "fix",
+      "text": "Login error messages now clearly explain whether the API is misconfigured or unreachable"
+    },
+    {
+      "kind": "improvement",
+      "text": "Multiple apps in the same workspace no longer share a conflicting package name"
+    }
+  ],
+  "breaking": []
+}
