@@ -18,9 +18,12 @@ git -C "$TMPL" ls-files | while IFS= read -r f; do
   cp "$TMPL/$f" "$TARGET/$f"
 done
 
-# Create .env.development.local from the example if it doesn't already exist
-if [[ ! -f "$TARGET/.env.development.local" && -f "$TMPL/.env.development.local.example" ]]; then
-  cp "$TMPL/.env.development.local.example" "$TARGET/.env.development.local"
+# Create .env.development.local from the example if it doesn't already exist. The example is
+# named with a dash (.env.development.local-example) so it isn't itself picked up as a dotenv
+# file — match that exact name. A ".example" (dot) suffix here never matches, silently skipping
+# the copy and leaving the app with no local auth bypass (the preview then redirects to Cognito).
+if [[ ! -f "$TARGET/.env.development.local" && -f "$TMPL/.env.development.local-example" ]]; then
+  cp "$TMPL/.env.development.local-example" "$TARGET/.env.development.local"
 fi
 
 # Rewrite the package name from the target folder name, so a second web app bootstrapped into
