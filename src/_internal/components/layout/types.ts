@@ -68,4 +68,12 @@ export interface SidebarTab {
   content: ReactNode
 }
 
-export type NavMode = 'ribbon' | 'sidebar'
+/**
+ * How primary navigation is presented:
+ * - `ribbon`  — vertical icon strip on the left (bottom bar at compact width)
+ * - `sidebar` — full labelled NavPanel column on the left
+ * - `header`  — nav folded into the HeaderBar (icon-only, active shows a label);
+ *               the shell renders no left nav, and at compact width the header's
+ *               leading Menu icon opens the NavDrawer.
+ */
+export type NavMode = 'ribbon' | 'sidebar' | 'header'

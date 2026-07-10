@@ -1,5 +1,6 @@
 export * from './Aside'
 export * from './HeaderBar'
+export * from './HeaderNav'
 export * from './Inspector'
 export * from './Layout'
 export * from './LayoutContext'
