@@ -23,6 +23,14 @@ if [[ ! -f "$TARGET/.env.development.local" && -f "$TMPL/.env.development.local.
   cp "$TMPL/.env.development.local.example" "$TARGET/.env.development.local"
 fi
 
+# Rewrite the package name from the target folder name, so a second web app bootstrapped into
+# the same npm workspace (e.g. web-admin/) doesn't collide with @template/web (sapilon RFC 0058).
+if [[ -f "$TARGET/package.json" ]]; then
+  APP_ID="$(basename "$TARGET")"
+  sed -i.bak -E "s#\"name\": \"@template/web\"#\"name\": \"@template/${APP_ID}\"#" "$TARGET/package.json"
+  rm -f "$TARGET/package.json.bak"
+fi
+
 # Record version so upgrade.sh can diff from this point
 echo "$VERSION" > "$TARGET/.base-version"
 
