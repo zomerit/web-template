@@ -23,7 +23,10 @@ export function Main({ children, flush = false, fill = false }: MainProps) {
     return <div className={cn(s.root, 'flex flex-col')}>{children}</div>
   }
   return (
-    <ScrollArea className={s.root}>
+    // `fit` is required: Radix's viewport wraps children in a `display: table` div that sizes
+    // to content, so without it a wide child (e.g. a many-column table) stretches the whole
+    // page past the viewport instead of scrolling inside its own container.
+    <ScrollArea className={s.root} fit>
       <main className={cn(s.content, !flush && s.padded)}>{children}</main>
     </ScrollArea>
   )

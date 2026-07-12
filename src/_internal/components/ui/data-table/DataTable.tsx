@@ -190,7 +190,7 @@ export function DataTable<Row>({
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <div className={className}>
+      <div className={cn('min-w-0', className)}>
         <DataTableControlBar
           filters={filters}
           filterValues={filterState}
@@ -210,78 +210,80 @@ export function DataTable<Row>({
           onVisibleChange={t.setVisible}
           onOverflowChange={t.setOverflow}
         />
-        <table className={s.table}>
-          <thead className={s.thead}>
-            <tr>
-              {reorder && <th className={s.dragHeader} />}
-              {selectionMode === 'multi' && (
-                <th className={s.checkboxHeader}>
-                  <Checkbox
-                    checked={t.allSelected ? true : t.someSelected ? 'indeterminate' : false}
-                    onCheckedChange={() => t.toggleAll()}
-                  />
-                </th>
-              )}
-              {t.visibleColumns.map((column) => {
-                const active = t.sort?.key === column.key
-                const align = defaultAlign(column)
-                const icon = !active ? UnfoldMore : t.sort?.dir === 'asc' ? ArrowUpward : ArrowDownward
-                return (
-                  <th
-                    key={column.key}
-                    style={{ width: column.width }}
-                    className={cn(s.th(active, align), column.sortable && s.thSortable)}
-                    onClick={() => column.sortable && t.toggleSort(column.key)}
-                  >
-                    {column.header ? (
-                      column.header()
-                    ) : (
-                      <span className={s.thInner(align)}>
-                        {column.label}
-                        {column.sortable && <Icon icon={icon} size="xs" className={s.sortIcon(active)} />}
-                      </span>
-                    )}
-                  </th>
-                )
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+        <div className="w-full overflow-x-auto">
+          <table className={s.table}>
+            <thead className={s.thead}>
               <tr>
-                <td className={s.loading} colSpan={t.visibleColumns.length + extraCols}>
-                  Loading…
-                </td>
-              </tr>
-            ) : t.pageRows.length === 0 ? (
-              <tr>
-                <td className={s.empty} colSpan={t.visibleColumns.length + extraCols}>
-                  {emptyMessage}
-                </td>
-              </tr>
-            ) : (
-              <SortableContext items={t.pageRows.map(rowKey)} strategy={verticalListSortingStrategy}>
-                {t.pageRows.map((row) => {
-                  const key = rowKey(row)
-                  return (
-                    <DataTableRow
-                      key={key}
-                      row={row}
-                      rowKeyValue={key}
-                      visibleColumns={t.visibleColumns}
-                      overflow={t.overflow}
-                      selectionMode={selectionMode}
-                      selected={t.selected.includes(key)}
-                      reorder={reorder}
-                      onSelect={() => t.toggleRow(key)}
-                      onRowClick={onRowClick}
+                {reorder && <th className={s.dragHeader} />}
+                {selectionMode === 'multi' && (
+                  <th className={s.checkboxHeader}>
+                    <Checkbox
+                      checked={t.allSelected ? true : t.someSelected ? 'indeterminate' : false}
+                      onCheckedChange={() => t.toggleAll()}
                     />
+                  </th>
+                )}
+                {t.visibleColumns.map((column) => {
+                  const active = t.sort?.key === column.key
+                  const align = defaultAlign(column)
+                  const icon = !active ? UnfoldMore : t.sort?.dir === 'asc' ? ArrowUpward : ArrowDownward
+                  return (
+                    <th
+                      key={column.key}
+                      style={{ width: column.width }}
+                      className={cn(s.th(active, align), column.sortable && s.thSortable)}
+                      onClick={() => column.sortable && t.toggleSort(column.key)}
+                    >
+                      {column.header ? (
+                        column.header()
+                      ) : (
+                        <span className={s.thInner(align)}>
+                          {column.label}
+                          {column.sortable && <Icon icon={icon} size="xs" className={s.sortIcon(active)} />}
+                        </span>
+                      )}
+                    </th>
                   )
                 })}
-              </SortableContext>
-            )}
-          </tbody>
-        </table>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td className={s.loading} colSpan={t.visibleColumns.length + extraCols}>
+                    Loading…
+                  </td>
+                </tr>
+              ) : t.pageRows.length === 0 ? (
+                <tr>
+                  <td className={s.empty} colSpan={t.visibleColumns.length + extraCols}>
+                    {emptyMessage}
+                  </td>
+                </tr>
+              ) : (
+                <SortableContext items={t.pageRows.map(rowKey)} strategy={verticalListSortingStrategy}>
+                  {t.pageRows.map((row) => {
+                    const key = rowKey(row)
+                    return (
+                      <DataTableRow
+                        key={key}
+                        row={row}
+                        rowKeyValue={key}
+                        visibleColumns={t.visibleColumns}
+                        overflow={t.overflow}
+                        selectionMode={selectionMode}
+                        selected={t.selected.includes(key)}
+                        reorder={reorder}
+                        onSelect={() => t.toggleRow(key)}
+                        onRowClick={onRowClick}
+                      />
+                    )
+                  })}
+                </SortableContext>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </DndContext>
   )
