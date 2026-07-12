@@ -31,5 +31,5 @@
     }
   },
   "include": ["src"],
-  "exclude": ["src/_internal/scripts"]
+  "exclude": ["src/_internal/scripts", "src/_internal/**/*.test.tsx", "src/_internal/**/*.test.ts"]
 }
