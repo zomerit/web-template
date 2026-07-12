@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.1",
+  "released": "2026-07-12",
+  "impact": "visible",
+  "title": "Chat notices and layout improvements",
+  "summary": "The chat interface now shows a small notice when earlier conversation history is summarized, and pages can now better support full-screen canvas or diagram views.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Chat now shows a notice when earlier work is summarized to continue the conversation"
+    },
+    {
+      "kind": "feature",
+      "text": "Pages can now stretch to full height for canvas or diagram views"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar no longer shows a visible dividing border on its right edge"
+    }
+  ],
+  "breaking": []
+}
