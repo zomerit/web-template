@@ -10,11 +10,7 @@ import { groupNavItems } from './lib'
 import type { NavItem, SidebarTab } from './types'
 
 const s = {
-  root: cn(
-    'relative flex flex-col h-full overflow-hidden',
-    'bg-zinc-50 dark:bg-zinc-900',
-    'border-r border-zinc-200 dark:border-zinc-700'
-  ),
+  root: cn('relative flex flex-col h-full overflow-hidden', 'bg-zinc-50 dark:bg-zinc-900'),
   handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group',
   handleLine:
     'w-px my-0 mx-auto bg-transparent group-hover:bg-blue-500/40 group-active:bg-blue-500/60 transition-colors duration-150',

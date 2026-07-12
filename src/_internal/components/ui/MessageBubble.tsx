@@ -123,6 +123,13 @@ const s = {
   hint: {
     pill: 'inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 mb-2',
   },
+  notice:
+    'inline-flex items-center text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 my-2',
+}
+
+/** Copy for inline `notice` parts — same register as the preview-status chips (RFC 0059 §3.5). */
+const NOTICE_TEXT: Record<'compaction', string> = {
+  compaction: 'Summarized earlier work to keep going',
 }
 
 type PreviewBoxStatus = 'building' | 'ready' | 'failed'
@@ -156,6 +163,10 @@ function MessageParts({ parts, streaming }: { parts: MessagePart[]; streaming?: 
       {parts.map((part, i) =>
         part.type === 'tools' ? (
           <ToolCallBlock key={i} toolCalls={part.toolCalls} />
+        ) : part.type === 'notice' ? (
+          <div key={i} className={s.notice}>
+            {NOTICE_TEXT[part.notice]}
+          </div>
         ) : part.content ? (
           <Markdown key={i} content={part.content} animate={streaming && i === lastTextIdx} />
         ) : null

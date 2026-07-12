@@ -17,12 +17,14 @@ interface PageProps {
   actions?: HeaderAction[]
   /** Remove the default horizontal padding for edge-to-edge / full-width content. */
   flush?: boolean
+  /** Skip ScrollArea and stretch to full height — for panels that manage their own layout (e.g. canvas/diagram views). */
+  fill?: boolean
   children: ReactNode
 }
 
 const LAYOUT_SLOTS = [Aside, Sidebar]
 
-export function Page({ title, breadcrumbs, actions, flush = false, children }: PageProps) {
+export function Page({ title, breadcrumbs, actions, flush = false, fill = false, children }: PageProps) {
   const childArray = Children.toArray(children)
   const slots = childArray.filter((child) => isValidElement(child) && LAYOUT_SLOTS.some((T) => child.type === T))
   const mainContent = childArray.filter(
@@ -35,7 +37,9 @@ export function Page({ title, breadcrumbs, actions, flush = false, children }: P
         <PageHeader title={title} breadcrumbs={breadcrumbs} actions={actions} />
       </div>
       <div className={s.body}>
-        <Main flush={flush}>{mainContent}</Main>
+        <Main flush={flush} fill={fill}>
+          {mainContent}
+        </Main>
         {slots}
       </div>
     </div>

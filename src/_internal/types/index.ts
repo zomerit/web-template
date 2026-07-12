@@ -20,7 +20,11 @@ export type ToolCall = {
  * adjacent tool calls. Rendered in arrival order so the turn reads as an
  * incremental, append-only log rather than "all tools, then all text".
  */
-export type MessagePart = { type: 'text'; content: string } | { type: 'tools'; toolCalls: ToolCall[] }
+export type MessagePart =
+  | { type: 'text'; content: string }
+  | { type: 'tools'; toolCalls: ToolCall[] }
+  /** Inline status marker, e.g. earlier work was summarized to free context (RFC 0059). */
+  | { type: 'notice'; notice: 'compaction' }
 
 export type BlockedRecord = {
   capability: string
