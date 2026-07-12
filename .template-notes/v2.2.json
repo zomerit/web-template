@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.2",
+  "released": "2026-07-12",
+  "impact": "internal",
+  "title": "Testing tooling maintenance update",
+  "summary": "This release updates internal testing and build tools to their latest versions, with no changes to app features or user-facing behaviour.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Upgraded testing framework to latest version for improved reliability"
+    },
+    {
+      "kind": "fix",
+      "text": "Internal test files no longer interfere with the app build process"
+    }
+  ],
+  "breaking": []
+}
