@@ -165,7 +165,10 @@ function DateRangeFilterControl({
   onChange: (value: DateRangeValue | undefined) => void
 }) {
   const [open, setOpen] = useState(false)
-  const range = value ? { from: new Date(value.from ?? Date.now()), to: value.to ? new Date(value.to) : null } : null
+  // Captured once on mount (lazy initializer) so it stays a stable fallback rather than an
+  // impure Date.now() read on every render.
+  const [openedAt] = useState(() => Date.now())
+  const range = value ? { from: new Date(value.from ?? openedAt), to: value.to ? new Date(value.to) : null } : null
 
   function label() {
     if (!range) return field.label

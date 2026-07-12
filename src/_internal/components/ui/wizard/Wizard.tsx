@@ -30,48 +30,46 @@ type WizardState =
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function Wizard({ mode, onCancel, className }: WizardProps) {
-  const [wizState, setWizState] = useState<WizardState>({ phase: 'loading' })
-  const [formState, setFormState] = useState<StepFormState>({ values: {}, fileValues: {} })
+  const clientSteps = mode.type === 'client' ? mode.steps : []
+  const clientAllData = useRef<Record<string, Record<string, unknown>>>({})
+
+  // For client mode the initial step is known synchronously from props, so it's derived
+  // directly as the initial state (no effect needed). Server mode starts in 'loading' and
+  // is resolved by the fetch effect below.
+  const [wizState, setWizState] = useState<WizardState>(() => {
+    if (mode.type === 'server') return { phase: 'loading' }
+    const step = clientSteps[0]
+    if (!step) return { phase: 'done' }
+    return { phase: 'step', step, progress: { current: 1, total: clientSteps.length }, history: [] }
+  })
+  const [formState, setFormState] = useState<StepFormState>(() => {
+    const step = mode.type === 'client' ? clientSteps[0] : undefined
+    return step ? emptyStepState(step) : { values: {}, fileValues: {} }
+  })
   const [submitting, setSubmitting] = useState(false)
 
   const [clientIndex, setClientIndex] = useState(0)
-  const clientSteps = mode.type === 'client' ? mode.steps : []
-  const clientAllData = useRef<Record<string, Record<string, unknown>>>({})
 
   // Step names for the sidebar — initialised from prop/steps, updated when server sends new ones
   const initialNames = mode.type === 'client' ? mode.steps.map((s) => s.title) : (mode.stepNames ?? [])
   const [sidebarNames, setSidebarNames] = useState<string[]>(initialNames)
 
-  // ── Init ──────────────────────────────────────────────────────────────────
+  // ── Init (server mode only — client mode is derived above) ─────────────────
 
   useEffect(() => {
-    if (mode.type === 'server') {
-      mode
-        .onFetchStep()
-        .then((resp) => {
-          if (resp.stepNames) setSidebarNames(resp.stepNames)
-          if (!resp.step) {
-            setWizState({ phase: 'done' })
-          } else {
-            setWizState({ phase: 'step', step: resp.step, progress: resp.progress, history: [] })
-            setFormState(emptyStepState(resp.step))
-          }
-        })
-        .catch((err) => setWizState({ phase: 'error', message: String(err) }))
-    } else {
-      const step = clientSteps[0]
-      if (!step) {
-        setWizState({ phase: 'done' })
-      } else {
-        setWizState({
-          phase: 'step',
-          step,
-          progress: { current: 1, total: clientSteps.length },
-          history: [],
-        })
-        setFormState(emptyStepState(step))
-      }
-    }
+    if (mode.type !== 'server') return
+    mode
+      .onFetchStep()
+      .then((resp) => {
+        if (resp.stepNames) setSidebarNames(resp.stepNames)
+        if (!resp.step) {
+          setWizState({ phase: 'done' })
+        } else {
+          setWizState({ phase: 'step', step: resp.step, progress: resp.progress, history: [] })
+          setFormState(emptyStepState(resp.step))
+        }
+      })
+      .catch((err) => setWizState({ phase: 'error', message: String(err) }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

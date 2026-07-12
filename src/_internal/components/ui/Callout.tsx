@@ -49,6 +49,7 @@ interface CalloutRootProps extends ComponentPropsWithoutRef<'div'> {
   size?: CalloutSize
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- compound component (Callout.Root/Icon/Text) exported via a single object
 function CalloutRoot({ color = 'primary', variant = 'soft', size = '2', className, ...props }: CalloutRootProps) {
   return (
     <div role="alert" className={cn('flex items-start', VARIANT[variant][color], SIZE[size], className)} {...props} />
@@ -60,6 +61,7 @@ interface CalloutIconProps extends ComponentPropsWithoutRef<'span'> {
   iconSize?: IconProps['size']
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- compound component (Callout.Root/Icon/Text) exported via a single object
 function CalloutIcon({ icon, iconSize = 'sm', className, children, ...props }: CalloutIconProps) {
   return (
     <span className={cn('flex shrink-0 items-center [&>*]:size-[1.2em] mt-px', className)} {...props}>
@@ -68,6 +70,7 @@ function CalloutIcon({ icon, iconSize = 'sm', className, children, ...props }: C
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- compound component (Callout.Root/Icon/Text) exported via a single object
 function CalloutText({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
   return <div className={cn('min-w-0 flex-1 leading-relaxed', className)} {...props} />
 }

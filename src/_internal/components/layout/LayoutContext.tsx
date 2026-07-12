@@ -65,6 +65,7 @@ function readAsidePinned(): boolean {
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- shared constants colocated with LayoutProvider
 export { SIDEBAR_SNAP_THRESHOLD, SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH, ASIDE_MIN_WIDTH, getAsideMaxWidth }
 
 interface LayoutContextValue {
@@ -134,10 +135,14 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const [asideFlush, setAsideFlush] = useState(false)
   const [asideId, setAsideId] = useState<string | null>(null)
 
-  // Reload aside width from localStorage when the route or the page's default size changes
-  useEffect(() => {
+  // Reload aside width from localStorage when the route or the page's default size changes.
+  // Derived-state-during-render (not an effect) so it doesn't trigger an extra commit.
+  const asideWidthKey = `${pathname}:${asideDefaultSize}`
+  const [lastAsideWidthKey, setLastAsideWidthKey] = useState(asideWidthKey)
+  if (asideWidthKey !== lastAsideWidthKey) {
+    setLastAsideWidthKey(asideWidthKey)
     setAsideWidthRaw(readAsideWidth(pathname, asideDefaultSize))
-  }, [pathname, asideDefaultSize])
+  }
 
   const setSidebarWidth = useCallback((width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
@@ -246,6 +251,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
 export function useLayout(): LayoutContextValue {
   const ctx = useContext(LayoutContext)
   if (!ctx) throw new Error('useLayout must be used within LayoutProvider')
@@ -255,13 +261,15 @@ export function useLayout(): LayoutContextValue {
 /**
  * Inject content into the sidebar from any page component.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
 export function useSidebarContent(content: ReactNode) {
   const { setSidebarContent } = useLayout()
-  const ref = useRef(content)
-  ref.current = content
 
   useEffect(() => {
-    setSidebarContent(ref.current)
+    setSidebarContent(content)
+  }, [content, setSidebarContent])
+
+  useEffect(() => {
     return () => setSidebarContent(null)
   }, [setSidebarContent])
 }
@@ -271,6 +279,7 @@ export function useSidebarContent(content: ReactNode) {
  * Only the initial width — a width the user has dragged to (persisted per route) always wins.
  * Reverts to 'sm' on unmount.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
 export function useAsideDefaultSize(size: AsideSize) {
   const { setAsideDefaultSize } = useLayout()
 
@@ -284,17 +293,19 @@ export function useAsideDefaultSize(size: AsideSize) {
  * Inject content into the sliding aside from any page component.
  * Calling this automatically opens the aside on mount and closes it on unmount.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
 export function useAsideContent(content: ReactNode) {
   const { setAsideContent, openAside, closeAside } = useLayout()
-  const ref = useRef(content)
-  ref.current = content
 
   useEffect(() => {
-    setAsideContent(ref.current)
+    setAsideContent(content)
+  }, [content, setAsideContent])
+
+  useEffect(() => {
     openAside()
     return () => {
       setAsideContent(null)
       closeAside()
     }
-  }, [setAsideContent, openAside, closeAside])
+  }, [openAside, closeAside, setAsideContent])
 }

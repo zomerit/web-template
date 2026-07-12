@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { buildMonthGrid, isSameDay, isSameMonth, weekDayLabels } from './date-utils'
+import { buildMonthGrid, isSameMonth, weekDayLabels } from './date-utils'
 import type { DatePickerSize } from './types'
 import { Button } from '../Button'
 
@@ -88,5 +88,3 @@ export function DayGrid({
     </div>
   )
 }
-
-export { isSameDay }

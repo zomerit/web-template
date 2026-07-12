@@ -57,6 +57,7 @@ function useCommandContext(): CommandContextValue {
   return ctx
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its CommandProvider
 export function useCommandPalette(): { open: boolean; setOpen: (open: boolean) => void } {
   const { open, setOpen } = useCommandContext()
   return { open, setOpen }
@@ -72,6 +73,7 @@ export function useCommandPalette(): { open: boolean; setOpen: (open: boolean) =
  * signature (ids/labels/hints/disabled/group), so it only re-registers when what's
  * actually shown or clickable changes.
  */
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its CommandProvider
 export function useCommands(commands: Command[]): void {
   const { register, unregister } = useCommandContext()
   const [id] = useState(() => `cmd-${nextRegistrationId++}`)
@@ -84,6 +86,7 @@ export function useCommands(commands: Command[]): void {
   }, [signature])
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its CommandProvider
 export function useAllCommands(): Command[] {
   return useCommandContext().commands
 }
