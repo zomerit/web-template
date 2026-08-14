@@ -39,6 +39,7 @@ src/
 
 - **Consume, don't edit** — import from `@internal/ui`, `@internal/lib`, etc.
 - **Override at project level** — CSS: imports in `src/styles/index.css` after the `_internal` block; components: shadow/wrap in `src/components/`.
+- **Never copy an `_internal` hook into project code to extend it** — "shadow/wrap" applies to visual components only, not stateful layout hooks (`useLayout`, `useAsideContent`, `useSidebarContent`, …); a forked copy fights the original over shared layout state. The aside is driven **only** via `useAsideContent(content, onClose?)` from `@internal/components`: pass `selected ? <Panel … /> : null` (the aside is open exactly while content is non-null) and use `onClose` to clear the caller's selection when the user dismisses the panel. If a primitive genuinely lacks a capability, flag the gap instead of forking.
 - New primitives go in `_internal` only if every fork needs them; otherwise `src/features/<name>/` or `src/components/`.
 
 ### Compose from ui-kit primitives — don't hand-roll
@@ -88,7 +89,7 @@ These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–002
 Render via `<Icon icon={Storage} size="sm" />` from `@internal/ui` with an icon constant — never render an icon as JSX directly (`<Storage size={15} />` ❌).
 
 - **Import all icons from `@/icons`** (`src/icons.ts` — Material Symbols rounded W400, inlined, tree-shakeable). Never import from `@internal/ui/icons` in feature code.
-- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from `web-studio/`) — regenerates both registries; never hand-edit either. Name must exist in Material Symbols (rounded).
+- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from `web-studio/`) — regenerates both registries; never hand-edit either, and never hand-write an SVG `path` (a wrong path still typechecks and still renders — it just draws the wrong glyph). Name must exist in Material Symbols (rounded); if it doesn't, the generator fails and names the offender. A `PostToolUse` hook (`.claude/hooks/icons.sh`) re-runs the generator after any edit that touches the registries or an icon import, so the paths are always the real ones.
 - `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or raw px.
 - Interactive icons: wrap in a `<button>`, no `onClick` on the icon.
 
@@ -200,6 +201,12 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 
 **Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active nav item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
 
+**App chrome is not page content.** The nav sidebar, app bar, brand, and user menu belong to the shared `Layout` and are rendered once for the whole app — a page never builds its own. No fixed-width bordered `div` acting as a sidebar, no page-level app bar, no second brand; a routed page renders through `<Page>` and nothing above it.
+
+- **A design mock showing a left nav column means the app's existing sidebar** — reproduce it by editing the nav items, not by drawing a sidebar inside the page. Build only the mock's content region.
+- **List-on-the-left / detail-on-the-right inside one page** (master/detail) is `<Main>` + the aside via `useAsideContent(selected ? <Panel … /> : null)`, or a two-column `Grid`/`Flex` of `Card`s in the content area — never a hand-rolled sidebar and never a copy of the framework `Sidebar`.
+- Custom chrome only when the user asks for it in words.
+
 ### `const s` styling
 
 All Tailwind class strings live in a `const s` object at the top of the file (never inline in feature/layout JSX), grouped by UI region with nested objects mirroring the DOM.
@@ -218,6 +225,39 @@ const s = {
 - Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site.
 - Never create a separate `.css` or `styles.ts` file.
 - Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families; fixed domain palettes use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
+
+## File uploads
+
+Browser uploads to the File service (RFC 0073) go through **`uploadFile` from
+`@internal/lib`** — never hand-rolled `fetch`/XHR upload code. Pass it the app api calls
+that wrap the api plugin's `createUpload`/`completeUpload`, plus `onProgress` for the
+progress UI; it PUTs the blob directly to storage (presigned URL), retries once on network
+failure, and finalizes. Give it `maxSizeMb`/`allowedContentTypes` mirroring the server
+config so users get instant feedback; the server still enforces both.
+
+## Error handling
+
+See [RFC 0072](../docs/rfc/0072-frontend-error-handling.md) for the full design. In short — every
+api failure is normalized once, at the client choke point (`src/app/http.ts`), into `ApiError`
+(`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` —
+`'environmental'` (network/5xx — handled by the app-shell `<ConnectivityGate>`, no page wiring
+needed), `'page'` (404/403/other 4xx on a GET), or `'call'` (4xx on a mutation, 401). Pages and
+stores never need to special-case the three raw shapes (`TypeError`, parsed JSON body, string)
+the generated client can produce — `ApiError.toString()` is always readable.
+
+- **Store convention:** `error: string | null`, set from `errorMessage(err, fallback)` /
+  `apiError.message` — never raw `String(err)`. `ApiError extends Error`, so even a stray
+  `String(err)` is readable now, but new code should still read `.message` explicitly.
+- **Page-scoped failures** (failed initial load, 404/403): pass `error`/`onRetry` to `<Page>` —
+  `<Page title="..." error={error} onRetry={init}>`. This renders the shared `ErrorState`
+  primitive centered in the content area **instead of** children; don't hand-roll error ternaries.
+  Only pass `error` for the true initial-load case — a later action/mutation failure on an
+  already-loaded page is call-scoped and stays as an inline banner/toast, not a full replace.
+- **Never render a raw `error` object** in JSX (`{error}` where `error` isn't already a string) —
+  route it through `ApiError.message` / `errorMessage()` first.
+- Environmental failures (api down, 5xx) and render crashes are handled for you — no per-page
+  wiring — by `<ConnectivityGate>` and `<RouteErrorBoundary>`, both mounted once in the shared
+  `_internal/components/layout/Layout.tsx`.
 
 ## Adding a new feature
 
