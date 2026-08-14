@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.3",
+  "released": "2026-08-14",
+  "impact": "visible",
+  "title": "Error handling and file uploads",
+  "summary": "Apps now automatically handle server outages and page errors with clear, built-in messages, and a new file upload utility simplifies adding upload features.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Server outages now show an automatic 'can't reach server' screen with retry"
+    },
+    {
+      "kind": "feature",
+      "text": "Pages can display a friendly error state instead of broken content on load failure"
+    },
+    {
+      "kind": "feature",
+      "text": "New built-in utility handles file uploads with progress tracking and validation"
+    },
+    {
+      "kind": "feature",
+      "text": "File attachments can now display as thumbnail previews or labeled chips"
+    },
+    {
+      "kind": "improvement",
+      "text": "Unexpected page crashes keep the navigation alive instead of going blank"
+    }
+  ],
+  "breaking": []
+}
