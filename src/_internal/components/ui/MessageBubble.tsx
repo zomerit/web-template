@@ -1,9 +1,18 @@
-import { type BlockedRecord, type ChatMessage, type HintRecord, type MessagePart, type ToolCall } from '@internal/types'
+import {
+  type BlockedRecord,
+  type ChatMessage,
+  type HintRecord,
+  type MessagePart,
+  type ToolCall,
+  type UiTip,
+} from '@internal/types'
 import { cn } from '../../lib'
+import { AttachmentChips } from './AttachmentChips'
+import { Icon } from './Icon'
 import { IconButton } from './IconButton'
 import { Markdown } from './Markdown'
 import { Tooltip, TooltipProvider } from './Tooltip'
-import { AddTask } from '@internal/ui/icons'
+import { AddTask, OpenInNew } from '@internal/ui/icons'
 function formatTime(ts: number): string {
   const d = new Date(ts)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -123,8 +132,15 @@ const s = {
   hint: {
     pill: 'inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 mb-2',
   },
+  attachments: 'mb-2',
   notice:
     'inline-flex items-center text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 my-2',
+  tip: {
+    card: 'my-3 rounded-lg border border-border bg-surface-sunken p-3 flex flex-col gap-2',
+    title: 'text-xs font-semibold text-foreground',
+    body: 'text-xs text-muted-foreground',
+    btn: 'self-start inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer',
+  },
 }
 
 /** Copy for inline `notice` parts — same register as the preview-status chips (RFC 0059 §3.5). */
@@ -138,7 +154,8 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   // Render each tool call as a simple one-line log entry (no collapsible block).
   // Reads and edits show as brief status lines, keeping the chat clean.
   const lines = toolCalls
-    .filter((tc) => !['Glob', 'Grep', 'glob_files', 'grep_files', 'run_command'].includes(tc.name)) // Skip search/verify operations
+    // Skip search/verify operations, and suggest_ui_action (it renders as its own tip card).
+    .filter((tc) => !['Glob', 'Grep', 'glob_files', 'grep_files', 'run_command', 'suggest_ui_action'].includes(tc.name))
     .map((tc, i) => {
       const verb = toolVerb(tc.name)
       const path = toolPath(tc)
@@ -153,8 +170,35 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   return <div className="flex flex-col gap-0 mb-2">{lines}</div>
 }
 
+/**
+ * A "do this over there" card. Routing is the app's job — without `onNavigate`
+ * the card still renders (and still explains the step), just without a button.
+ */
+function TipCard({ tip, onNavigate }: { tip: UiTip; onNavigate?: (href: string) => void }) {
+  return (
+    <div className={s.tip.card}>
+      <div className={s.tip.title}>{tip.title}</div>
+      <div className={s.tip.body}>{tip.body}</div>
+      {onNavigate && (
+        <button className={s.tip.btn} onClick={() => onNavigate(tip.href)}>
+          <Icon icon={OpenInNew} size="xs" />
+          {tip.actionLabel}
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** Renders the turn's text/tool-call log in arrival order (true incremental log). */
-function MessageParts({ parts, streaming }: { parts: MessagePart[]; streaming?: boolean }) {
+function MessageParts({
+  parts,
+  streaming,
+  onNavigate,
+}: {
+  parts: MessagePart[]
+  streaming?: boolean
+  onNavigate?: (href: string) => void
+}) {
   // Only the trailing text part is still growing — fade its words in while the
   // turn streams; every earlier part is settled and renders as full markdown.
   const lastTextIdx = parts.reduce((idx, p, i) => (p.type === 'text' && p.content ? i : idx), -1)
@@ -167,6 +211,8 @@ function MessageParts({ parts, streaming }: { parts: MessagePart[]; streaming?: 
           <div key={i} className={s.notice}>
             {NOTICE_TEXT[part.notice]}
           </div>
+        ) : part.type === 'tip' ? (
+          <TipCard key={i} tip={part.tip} onNavigate={onNavigate} />
         ) : part.content ? (
           <Markdown key={i} content={part.content} animate={streaming && i === lastTextIdx} />
         ) : null
@@ -189,18 +235,32 @@ interface Props {
   isOwn?: boolean
   onCreateTask?: (message: ChatMessage) => void
   onForwardTask?: (taskId: string, target: ForwardTarget) => void
+  /** Routes a tip card's action. Omit and tip cards render without their button. */
+  onNavigate?: (href: string) => void
 }
 
-export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: Props) {
+export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask, onNavigate }: Props) {
   const own = isOwn ?? message.sender === 'user'
   const streaming = message.sender === 'ai' && message.loading
   const hasTools = (message.toolCalls?.length ?? 0) > 0
   const hasBlocked = (message.blocked?.length ?? 0) > 0
   const hasHints = (message.hints?.length ?? 0) > 0
+  const attachments = message.attachments ?? []
 
   return (
     <div className={s.row(own)}>
       <div className={s.bubble(own)}>
+        {attachments.length > 0 && (
+          <AttachmentChips
+            className={s.attachments}
+            attachments={attachments.map((a) => ({
+              key: a.id,
+              name: a.name,
+              size: a.size,
+              previewUrl: a.previewUrl,
+            }))}
+          />
+        )}
         {own ? (
           message.content
         ) : (
@@ -237,7 +297,7 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask }: P
                 </div>
               ))}
             {message.parts && message.parts.length > 0 ? (
-              <MessageParts parts={message.parts} streaming={streaming} />
+              <MessageParts parts={message.parts} streaming={streaming} onNavigate={onNavigate} />
             ) : (
               <>
                 {hasTools && <ToolCallBlock toolCalls={message.toolCalls!} />}

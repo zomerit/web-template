@@ -1,0 +1,72 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { useConnectivityStore } from '../../store/connectivity'
+import { ErrorState } from '../ui/ErrorState'
+import { Globe2Cancel } from '@internal/ui/icons'
+
+const BACKOFF_START_MS = 1000
+const BACKOFF_MAX_MS = 15000
+
+function formatRelativeSeconds(from: number): string {
+  const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
+  if (seconds < 5) return 'just now'
+  if (seconds < 60) return `${seconds}s ago`
+  return `${Math.round(seconds / 60)}m ago`
+}
+
+// Layer 2 (RFC 0072 §5.2) — while the connectivity store is `down`, replaces the routed content
+// with a takeover panel and probes /api/health with exponential backoff. Mounted once in the
+// shared Layout content area; Sidebar/AppBar (rendered by the caller) stay interactive.
+export function ConnectivityGate({ children }: { children: ReactNode }) {
+  const down = useConnectivityStore((s) => s.down)
+  const lastAttemptAt = useConnectivityStore((s) => s.lastAttemptAt)
+  const apiRecovered = useConnectivityStore((s) => s.apiRecovered)
+  const delayRef = useRef(BACKOFF_START_MS)
+
+  useEffect(() => {
+    if (!down) {
+      delayRef.current = BACKOFF_START_MS
+      return
+    }
+
+    let cancelled = false
+    let timeoutId: ReturnType<typeof setTimeout>
+
+    async function probe() {
+      try {
+        const response = await fetch('/api/health')
+        if (!cancelled && response.ok) {
+          apiRecovered()
+          return
+        }
+      } catch {
+        // still down — fall through to reschedule
+      }
+      if (cancelled) return
+      delayRef.current = Math.min(delayRef.current * 2, BACKOFF_MAX_MS)
+      timeoutId = setTimeout(probe, delayRef.current)
+    }
+
+    timeoutId = setTimeout(probe, delayRef.current)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timeoutId)
+    }
+  }, [down, apiRecovered])
+
+  if (!down) return children
+
+  return (
+    <ErrorState
+      icon={Globe2Cancel}
+      title="Can't reach the server"
+      message={
+        lastAttemptAt
+          ? `Last attempt ${formatRelativeSeconds(lastAttemptAt)}. Retrying automatically…`
+          : 'Retrying automatically…'
+      }
+      size="4"
+      className="h-full"
+    />
+  )
+}

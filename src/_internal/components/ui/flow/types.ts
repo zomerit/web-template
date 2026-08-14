@@ -7,6 +7,8 @@
  * top-down. The data is produced by the consuming app (e.g. a feature store).
  */
 
+import type { MessageAttachment } from '../../../types'
+
 export type StepStatus =
   | 'anticipated' // predicted; may not materialise — ghost / dotted
   | 'planned' // committed; shape may be loose — dotted
@@ -16,7 +18,7 @@ export type StepStatus =
   | 'skipped' // branch not taken
   | 'failed'
 
-export type StepKind = 'form' | 'markdown' | 'task'
+export type StepKind = 'form' | 'markdown' | 'task' | 'brief'
 
 /** The category of work a `task` step represents — drives its big in-box type icon. */
 export type ToolStepType = 'read' | 'edit' | 'preview' | 'run'
@@ -35,6 +37,28 @@ export type FlowQuestion = {
   answer?: string
   /** Options for `select` / `multiselect` fields. */
   options?: FlowQuestionOption[]
+}
+
+/** RFC 0071 — one option a brief decision can be answered with. */
+export type BriefOption = { label: string; consequence: string }
+
+/** RFC 0071 §4 — a single decision inside a proposed/decided brief. */
+export type BriefDecision = {
+  id: string
+  question: string
+  options: BriefOption[]
+  recommendation: number
+  reversibility: 'cheap' | 'costly' | 'one-way'
+  answer?: { option: number; by: 'user' | 'default' | 'expert' }
+}
+
+/** RFC 0071 §4 — the feature brief a `brief` step carries, presentation-shaped. */
+export type FlowBrief = {
+  briefId: string
+  status: 'proposed' | 'decided' | 'built' | 'superseded'
+  title: string
+  summary: string
+  decisions: BriefDecision[]
 }
 
 export type FlowStepBase = {
@@ -56,7 +80,14 @@ export type FlowStep = FlowStepBase &
         /** Optional markdown note rendered above the questions (e.g. why input is needed). */
         body?: string
       }
-    | { kind: 'markdown'; content: string; streaming?: boolean; role?: 'prompt' | 'reasoning' }
+    | {
+        kind: 'markdown'
+        content: string
+        streaming?: boolean
+        role?: 'prompt' | 'reasoning'
+        /** Files the user attached to this prompt (EDD 0075) — shown as chips/thumbnails under the text. */
+        attachments?: MessageAttachment[]
+      }
     | {
         kind: 'task'
         progress?: number
@@ -68,6 +99,7 @@ export type FlowStep = FlowStepBase &
         /** Markdown body rendered inside the step card (bullet lists, prose, etc.). */
         body?: string
       }
+    | { kind: 'brief'; brief: FlowBrief } // RFC 0071 — a proposed/decided feature brief
   )
 
 export type StepEventType = 'StepCreated' | 'StatusChanged' | 'ResultSubmitted'

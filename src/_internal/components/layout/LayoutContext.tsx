@@ -291,21 +291,38 @@ export function useAsideDefaultSize(size: AsideSize) {
 
 /**
  * Inject content into the sliding aside from any page component.
- * Calling this automatically opens the aside on mount and closes it on unmount.
+ * The aside is open while `content` is non-null and closes when it becomes
+ * null or the page unmounts — pass null to drive the common list+detail
+ * pattern ("open while a row is selected") without extra state.
+ * `onClose` fires only when the aside transitions from open to closed while
+ * content is still present (the user dismissed it via the close button) —
+ * never on mount, and never while openAside()'s state update is still
+ * pending, so it can safely clear the caller's selection state.
  */
 // eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
-export function useAsideContent(content: ReactNode) {
-  const { setAsideContent, openAside, closeAside } = useLayout()
+export function useAsideContent(content: ReactNode, onClose?: () => void) {
+  const { setAsideContent, openAside, closeAside, isAsideOpen } = useLayout()
+  const hasContent = content != null
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
     setAsideContent(content)
   }, [content, setAsideContent])
 
   useEffect(() => {
-    openAside()
+    if (hasContent) openAside()
+    else closeAside()
+  }, [hasContent, openAside, closeAside])
+
+  useEffect(() => {
     return () => {
       setAsideContent(null)
       closeAside()
     }
-  }, [openAside, closeAside, setAsideContent])
+  }, [setAsideContent, closeAside])
+
+  useEffect(() => {
+    if (wasOpenRef.current && !isAsideOpen && hasContent) onClose?.()
+    wasOpenRef.current = isAsideOpen
+  }, [isAsideOpen, hasContent, onClose])
 }

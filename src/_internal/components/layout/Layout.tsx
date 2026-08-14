@@ -1,17 +1,20 @@
-import { type ReactNode } from 'react'
-import { TooltipProvider } from '../ui/Tooltip'
-import { Icon } from '../ui/Icon'
 import { Menu } from '@internal/ui/icons'
+import { type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { TooltipProvider } from '../ui/Tooltip'
 import { Aside } from './Aside'
+import { ConnectivityGate } from './ConnectivityGate'
 import { LayoutProvider, useLayout } from './LayoutContext'
+import { partitionNav } from './lib'
 import { NavDrawer } from './NavDrawer'
 import { NavPanel } from './NavPanel'
 import { NavRibbon } from './NavRibbon'
 import { NavSidebar } from './NavSidebar'
+import { RouteErrorBoundary } from './RouteErrorBoundary'
 import type { NavItem, NavMode, SidebarTab } from './types'
-import { partitionNav } from './lib'
 import { useLayoutCapabilities } from './use-layout-capabilities'
-import { Button } from '../ui/Button'
 
 const RIBBON_WIDTH = 16
 
@@ -21,7 +24,7 @@ const s = {
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'flex flex-col flex-1 min-w-0 overflow-hidden bg-white dark:bg-zinc-950',
   ribbon:
-    'absolute inset-0 flex items-center justify-center bg-zinc-200 dark:bg-zinc-900 border-r border-l border-zinc-300 cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-800 transition-colors duration-150',
+    'absolute inset-0 flex items-center justify-center rounded-none bg-zinc-200 dark:bg-zinc-900 border-zinc-300 cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-800 transition-colors duration-150',
   // Fallback compact hamburger bar — shown when no PageHeader is on the current page.
   compactBar: 'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
   compactBarBtn:
@@ -83,6 +86,7 @@ function LayoutShell({
     pageHeaderMounted,
   } = useLayout()
   const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities()
+  const { pathname } = useLocation()
   const hideSidebar = hideSidebarProp || hideSidebarCtx
   const isRibbon = navMode === 'ribbon'
   const isNavPanel = navMode === 'sidebar'
@@ -166,7 +170,9 @@ function LayoutShell({
                 </Button>
               </div>
             )}
-            {children}
+            <RouteErrorBoundary key={pathname}>
+              <ConnectivityGate>{children}</ConnectivityGate>
+            </RouteErrorBoundary>
           </div>
         </div>
         <Aside />

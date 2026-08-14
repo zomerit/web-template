@@ -31,14 +31,15 @@
   --color-border-subtle: var(--color-zinc-100);
   --color-border-strong: var(--color-zinc-300);
 
-  /* Primary — replace with brand color */
-  --color-primary:                   var(--color-blue-500);
-  --color-primary-hover:             var(--color-blue-600);
-  --color-primary-active:            var(--color-blue-700);
+  /* Primary — driven by the brand ramp (primitives.css). To rebrand, override
+     --color-brand-* at project level; don't repoint these tokens. */
+  --color-primary:                   var(--color-brand-600);
+  --color-primary-hover:             var(--color-brand-700);
+  --color-primary-active:            var(--color-brand-800);
   --color-primary-foreground:        var(--color-white);
-  --color-primary-subtle:            var(--color-blue-50);
-  --color-primary-subtle-foreground: var(--color-blue-700);
-  --color-primary-border:            var(--color-blue-200);
+  --color-primary-subtle:            var(--color-brand-50);
+  --color-primary-subtle-foreground: var(--color-brand-700);
+  --color-primary-border:            var(--color-brand-200);
 
   /* Destructive */
   --color-destructive:                   var(--color-red-500);
@@ -68,7 +69,7 @@
   --color-input-bg: var(--color-zinc-50);
 
   /* Ring — usually matches primary */
-  --color-ring: var(--color-blue-500);
+  --color-ring: var(--color-brand-600);
 
   /* Overlay */
   --color-overlay: color-mix(in srgb, black 40%, transparent);

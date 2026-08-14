@@ -1,5 +1,6 @@
 export * from './Accordion'
 export * from './AlertDialog'
+export * from './AttachmentChips'
 export * from './Avatar'
 export * from './Badge'
 export * from './Button'
@@ -17,6 +18,7 @@ export type { Command } from './command-palette/types'
 export * from './ConfirmDeleteDialog'
 export * from './ContextMenu'
 export { DescriptionList } from './DescriptionList'
+export * from './ErrorState'
 export { DataTable } from './data-table/DataTable'
 export type {
   Column,

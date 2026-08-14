@@ -34,4 +34,5 @@ export function TextScaleProvider({ children }: { children: ReactNode }) {
   return <TextScaleContext.Provider value={{ scale, setScale: setScaleState }}>{children}</TextScaleContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its provider
 export const useTextScale = () => useContext(TextScaleContext)

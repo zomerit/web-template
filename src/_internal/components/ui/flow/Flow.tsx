@@ -48,9 +48,24 @@ export function Flow({
   onEditStep,
   onClear,
   onLinkClick,
+  onOpenPreview,
+  onAnswerBriefDecision,
+  onConfirmBrief,
+  onDiscardBrief,
+  onForwardBrief,
 }: FlowProps) {
   const ordered = [...steps].sort((a, b) => a.order - b.order)
-  const handlers: StepCardHandlers = { onAnswerQuestion, onSubmitForm, onEditStep, onLinkClick }
+  const handlers: StepCardHandlers = {
+    onAnswerQuestion,
+    onSubmitForm,
+    onEditStep,
+    onLinkClick,
+    onOpenPreview,
+    onAnswerBriefDecision,
+    onConfirmBrief,
+    onDiscardBrief,
+    onForwardBrief,
+  }
 
   // The active focus — the box we keep centred as the run advances.
   const activeStep = [...ordered].reverse().find((st) => st.status === 'active' || st.status === 'blocked')

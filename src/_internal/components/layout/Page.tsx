@@ -1,4 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react'
+import type { ApiError } from '../../lib/api-error'
+import { ErrorState } from '../ui/ErrorState'
 import { Aside } from './Aside'
 import { Main } from './Main'
 import { PageHeader } from './PageHeader'
@@ -19,17 +21,30 @@ interface PageProps {
   flush?: boolean
   /** Skip ScrollArea and stretch to full height — for panels that manage their own layout (e.g. canvas/diagram views). */
   fill?: boolean
+  /** Page-scoped failure (RFC 0072 §5.3) — renders ErrorState instead of children when set. */
+  error?: ApiError | string | null
+  onRetry?: () => void
   children: ReactNode
 }
 
 const LAYOUT_SLOTS = [Aside, Sidebar]
 
-export function Page({ title, breadcrumbs, actions, flush = false, fill = false, children }: PageProps) {
+export function Page({
+  title,
+  breadcrumbs,
+  actions,
+  flush = false,
+  fill = false,
+  error,
+  onRetry,
+  children,
+}: PageProps) {
   const childArray = Children.toArray(children)
   const slots = childArray.filter((child) => isValidElement(child) && LAYOUT_SLOTS.some((T) => child.type === T))
   const mainContent = childArray.filter(
     (child) => !isValidElement(child) || !LAYOUT_SLOTS.some((T) => child.type === T)
   )
+  const errorMessage = typeof error === 'string' ? error : error?.message
 
   return (
     <div className={s.root}>
@@ -38,9 +53,13 @@ export function Page({ title, breadcrumbs, actions, flush = false, fill = false,
       </div>
       <div className={s.body}>
         <Main flush={flush} fill={fill}>
-          {mainContent}
+          {errorMessage ? (
+            <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
+          ) : (
+            mainContent
+          )}
         </Main>
-        {slots}
+        {!errorMessage && slots}
       </div>
     </div>
   )

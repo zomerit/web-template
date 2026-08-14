@@ -7,31 +7,31 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const API_ROOT = resolve(__dirname, '../../../../api')
 
-function loadYaml(filePath: string): any {
-  return parse(readFileSync(filePath, 'utf8'))
+type JsonObject = Record<string, unknown>
+
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function deepMerge(target: any, source: any): any {
-  const out = { ...target }
+function loadYaml(filePath: string): JsonObject {
+  return parse(readFileSync(filePath, 'utf8')) as JsonObject
+}
+
+function deepMerge(target: JsonObject, source: JsonObject): JsonObject {
+  const out: JsonObject = { ...target }
   for (const key of Object.keys(source)) {
-    out[key] =
-      typeof source[key] === 'object' &&
-      source[key] !== null &&
-      !Array.isArray(source[key]) &&
-      typeof target[key] === 'object' &&
-      target[key] !== null &&
-      !Array.isArray(target[key])
-        ? deepMerge(target[key], source[key])
-        : source[key]
+    const sourceVal = source[key]
+    const targetVal = target[key]
+    out[key] = isJsonObject(sourceVal) && isJsonObject(targetVal) ? deepMerge(targetVal, sourceVal) : sourceVal
   }
   return out
 }
 
 // Load a spec and recursively merge any x-include files into it.
 // The URL prefix is applied once at the call site, not during recursion.
-function loadWithIncludes(yamlPath: string): any {
+function loadWithIncludes(yamlPath: string): JsonObject {
   const spec = loadYaml(yamlPath)
-  const includes: string[] = spec['x-include'] ?? []
+  const includes = (spec['x-include'] as string[] | undefined) ?? []
   const baseDir = dirname(yamlPath)
 
   const result = { ...spec }
@@ -44,14 +44,19 @@ function loadWithIncludes(yamlPath: string): any {
       continue
     }
     const included = loadWithIncludes(absPath)
-    if (included.paths) result.paths = { ...(result.paths ?? {}), ...included.paths }
-    if (included.components) result.components = deepMerge(result.components ?? {}, included.components)
+    if (included.paths)
+      result.paths = { ...((result.paths as JsonObject | undefined) ?? {}), ...(included.paths as JsonObject) }
+    if (included.components)
+      result.components = deepMerge(
+        (result.components as JsonObject | undefined) ?? {},
+        included.components as JsonObject
+      )
   }
 
   return result
 }
 
-function loadApiSpec(): any {
+function loadApiSpec(): JsonObject {
   return loadWithIncludes(resolve(API_ROOT, 'openapi.yaml'))
 }
 

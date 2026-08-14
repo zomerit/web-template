@@ -30,9 +30,9 @@
   --color-border-strong: var(--color-zinc-700);
 
   /* Primary subtle (action colors stay the same) */
-  --color-primary-subtle:            var(--color-blue-950);
-  --color-primary-subtle-foreground: var(--color-blue-400);
-  --color-primary-border:            var(--color-blue-800);
+  --color-primary-subtle:            var(--color-brand-950);
+  --color-primary-subtle-foreground: var(--color-brand-400);
+  --color-primary-border:            var(--color-brand-800);
 
   /* Destructive subtle */
   --color-destructive-subtle:            var(--color-red-950);

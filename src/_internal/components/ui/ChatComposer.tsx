@@ -11,6 +11,8 @@ interface Props {
   singleRow?: boolean
   value?: string
   onChange?: (value: string) => void
+  /** Blocks sending while something the message depends on isn't ready (e.g. an upload in flight). */
+  sendDisabled?: boolean
 }
 
 const s = {
@@ -46,6 +48,7 @@ export function ChatComposer({
   singleRow = false,
   value: externalValue,
   onChange: externalOnChange,
+  sendDisabled = false,
 }: Props) {
   const isControlled = externalValue !== undefined
   const [localText, setLocalText] = useState('')
@@ -67,7 +70,7 @@ export function ChatComposer({
 
   const submit = () => {
     const value = text.trim()
-    if (!value) return
+    if (!value || sendDisabled) return
     onSend(value)
     setText('')
     if (ref.current) {
@@ -98,7 +101,7 @@ export function ChatComposer({
         />
         {singleRow ? (
           <IconButton
-            className={s.send(text.trim().length > 0)}
+            className={s.send(text.trim().length > 0 && !sendDisabled)}
             onClick={submit}
             icon={ArrowUpward}
             iconSize="xs"
@@ -114,7 +117,7 @@ export function ChatComposer({
               <div className={s.spacer} />
               {toolbar}
               <IconButton
-                className={s.send(text.trim().length > 0)}
+                className={s.send(text.trim().length > 0 && !sendDisabled)}
                 onClick={submit}
                 icon={ArrowUpward}
                 iconSize="xs"

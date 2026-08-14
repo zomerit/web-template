@@ -4,6 +4,7 @@ export const KIND_LABEL: Record<StepKind, string> = {
   form: 'Questions',
   markdown: 'Note',
   task: 'Task',
+  brief: 'Brief',
 }
 
 /** Tailwind classes for the step-box outer border/ring, keyed by status. */

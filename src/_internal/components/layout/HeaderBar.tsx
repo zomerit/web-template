@@ -1,5 +1,6 @@
-import { type ReactNode } from 'react'
+import { cn } from '@internal/lib'
 import type { AppIcon } from '@internal/ui/icons'
+import { type ReactNode } from 'react'
 import { Icon, IconButton } from '../ui'
 
 /**
@@ -9,6 +10,12 @@ import { Icon, IconButton } from '../ui'
  *   so it is present regardless of nav mode.
  * - Intentionally near-black in both themes — app chrome, not page content.
  *   This is one of the documented exceptions to the semantic-token rule.
+ *   `className` replaces the default chrome (near-black background + bottom
+ *   border) with app-supplied classes — any per-app identity color. A colorful
+ *   bar usually needs no border; add your own border classes if you want one
+ *   (typically the same color as the background). Keep the background dark:
+ *   the light-on-dark contract HeaderNav and header children rely on is not
+ *   adjustable.
  * - Always shows an icon on the left; arbitrary `children` carry app-level
  *   state and actions to its right.
  *
@@ -17,7 +24,8 @@ import { Icon, IconButton } from '../ui'
  */
 
 const s = {
-  root: 'flex items-center gap-3 h-12 shrink-0 px-3 bg-zinc-950 text-zinc-100 border-b border-zinc-800',
+  root: 'flex items-center gap-3 h-12 shrink-0 px-3 text-zinc-100',
+  chrome: 'bg-zinc-950 border-b border-zinc-800',
   icon: 'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100',
   iconButton:
     'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer',
@@ -30,12 +38,18 @@ interface HeaderBarProps {
   /** Optional click handler that turns the left icon into a button. */
   onIconClick?: () => void
   iconLabel?: string
+  /**
+   * Custom chrome classes (background, and border if wanted). When set, the
+   * default `bg-zinc-950 border-b border-zinc-800` chrome is dropped entirely
+   * and these classes own the bar's look. Must stay a dark, light-on-dark tone.
+   */
+  className?: string
   children?: ReactNode
 }
 
-export function HeaderBar({ icon, onIconClick, iconLabel, children }: HeaderBarProps) {
+export function HeaderBar({ icon, onIconClick, iconLabel, className, children }: HeaderBarProps) {
   return (
-    <header className={s.root} data-component="HeaderBar">
+    <header className={cn(s.root, className || s.chrome)} data-component="HeaderBar">
       {icon &&
         (onIconClick ? (
           <IconButton type="button" className={s.iconButton} onClick={onIconClick} aria-label={iconLabel} icon={icon} />

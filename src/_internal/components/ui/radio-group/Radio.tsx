@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react'
+import { useId } from 'react'
 import * as Radix from '@radix-ui/react-radio-group'
 import { cn } from '@internal/lib'
 import type { RadioSize } from './types'
@@ -21,10 +22,14 @@ interface RadioProps extends ComponentPropsWithoutRef<typeof Radix.Item> {
 }
 
 export function Radio({ label, size = 'md', className, id, ...props }: RadioProps) {
+  // Without an id the label's htmlFor dangles — the radio gets no accessible
+  // name and clicking the label does nothing (RadioGroup never passes ids).
+  const autoId = useId()
+  const resolvedId = id ?? autoId
   return (
     <div className="flex items-center gap-2">
       <Radix.Item
-        id={id}
+        id={resolvedId}
         className={cn(
           'rounded-full border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
           'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
@@ -39,7 +44,7 @@ export function Radio({ label, size = 'md', className, id, ...props }: RadioProp
         </Radix.Indicator>
       </Radix.Item>
       {label && (
-        <label htmlFor={id} className="text-sm text-foreground cursor-pointer select-none">
+        <label htmlFor={resolvedId} className="text-sm text-foreground cursor-pointer select-none">
           {label}
         </label>
       )}

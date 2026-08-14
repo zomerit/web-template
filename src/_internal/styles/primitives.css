@@ -19,10 +19,22 @@
 
 /* prettier-ignore */
 @theme {
-  /* Brand palette — extend if a custom brand color is needed beyond zinc/blue */
-  /* --color-brand-50:  oklch(97% 0.01 250); */
-  /* --color-brand-500: oklch(55% 0.20 250); */
-  /* --color-brand-900: oklch(25% 0.10 250); */
+  /* Brand palette — generic placeholder ramp (blue). The theme's primary tokens
+     reference these stops, so rebranding a project is ONE override: redefine
+     --color-brand-50…950 in the project's src/styles/index.css (after the
+     _internal imports) with the company's brand ramp. Never hardcode a
+     product-specific brand color here — this file ships with the template. */
+  --color-brand-50:  var(--color-blue-50);
+  --color-brand-100: var(--color-blue-100);
+  --color-brand-200: var(--color-blue-200);
+  --color-brand-300: var(--color-blue-300);
+  --color-brand-400: var(--color-blue-400);
+  --color-brand-500: var(--color-blue-500);
+  --color-brand-600: var(--color-blue-600);
+  --color-brand-700: var(--color-blue-700);
+  --color-brand-800: var(--color-blue-800);
+  --color-brand-900: var(--color-blue-900);
+  --color-brand-950: var(--color-blue-950);
 
   /* Topic status colors */
   --color-topic-overdue:   #ff6f58;

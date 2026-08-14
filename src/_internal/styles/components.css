@@ -218,6 +218,11 @@
 
   /* ── Markdown (rendered AI chat responses) ────────────────────────────── */
 
+  .markdown {
+    /* Long unbroken tokens (URLs, file paths, code spans) must wrap instead of
+       overflowing fixed-width containers like flow step cards. */
+    overflow-wrap: anywhere;
+  }
   .markdown > :first-child {
     margin-top: 0;
   }
@@ -447,6 +452,14 @@
 
 /* Graceful step-card entrance: fade + gentle unblur and rise, once per mount.
    Reduced-motion disables it (see the guarded rule above). */
+/* Registered so StepCard's scroll-clip mask height can transition — an
+   unregistered custom property snaps instead of animating. */
+@property --scroll-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0rem;
+}
+
 @keyframes flow-step-pop {
   from {
     opacity: 0;
