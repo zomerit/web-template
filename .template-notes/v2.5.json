@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.5",
+  "released": "2026-08-15",
+  "impact": "visible",
+  "title": "Avatar Display Bug Fixed",
+  "summary": "User avatar images and initials placeholders now display at the correct size instead of collapsing to a tiny dot.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Avatars no longer shrink to a dot when a photo fails to load"
+    }
+  ],
+  "breaking": []
+}
