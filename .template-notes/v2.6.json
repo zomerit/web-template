@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.6",
+  "released": "2026-08-15",
+  "impact": "visible",
+  "title": "Improved User Avatar Appearance",
+  "summary": "The default user avatar icon shown when no profile photo or initials are available has been updated to a cleaner, fuller circle design.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Default user avatar now displays a cleaner, full-size circular profile icon"
+    }
+  ],
+  "breaking": []
+}
