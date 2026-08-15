@@ -13,13 +13,14 @@ const s = {
 function initials(first?: string | null, last?: string | null, email?: string | null) {
   const f = first?.[0] ?? ''
   const l = last?.[0] ?? ''
-  return (f + l).toUpperCase() || (email?.[0] ?? '?').toUpperCase()
+  // Undefined when there's nothing to show — UserMenu falls back to a person icon.
+  return (f + l).toUpperCase() || email?.[0]?.toUpperCase() || undefined
 }
 
 function UserSlot() {
   const account = useAccountStore((s) => s.account)
   const name = account ? [account.firstName, account.lastName].filter(Boolean).join(' ') || account.email : ''
-  const fallback = account ? initials(account.firstName, account.lastName, account.email) : '?'
+  const fallback = account ? initials(account.firstName, account.lastName, account.email) : undefined
 
   const items: UserMenuItem[] = [
     {
