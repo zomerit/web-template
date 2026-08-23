@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.7",
+  "released": "2026-08-23",
+  "impact": "visible",
+  "title": "Smarter forms, attachments, and date picker",
+  "summary": "This update improves how dialogs, date pickers, file attachments, and flow step cards behave, with several user-facing fixes and new customisation options for product owners.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Dialogs no longer close accidentally when interacting with dropdowns inside them"
+    },
+    {
+      "kind": "feature",
+      "text": "Date picker now supports custom colour styling for individual days"
+    },
+    {
+      "kind": "improvement",
+      "text": "Flow composer now supports drag-and-drop file attachment"
+    },
+    {
+      "kind": "improvement",
+      "text": "Flow empty state title and description are now fully customisable"
+    },
+    {
+      "kind": "fix",
+      "text": "Toggle switch thumb is now always white, matching the design spec"
+    }
+  ],
+  "breaking": []
+}
