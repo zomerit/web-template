@@ -154,8 +154,14 @@ function ToolCallBlock({ toolCalls }: { toolCalls: ToolCall[] }) {
   // Render each tool call as a simple one-line log entry (no collapsible block).
   // Reads and edits show as brief status lines, keeping the chat clean.
   const lines = toolCalls
-    // Skip search/verify operations, and suggest_ui_action (it renders as its own tip card).
-    .filter((tc) => !['Glob', 'Grep', 'glob_files', 'grep_files', 'run_command', 'suggest_ui_action'].includes(tc.name))
+    // Skip search/verify operations, suggest_ui_action (its own tip card), and
+    // request_expert (its own Flow box carrying the handoff offer).
+    .filter(
+      (tc) =>
+        !['Glob', 'Grep', 'glob_files', 'grep_files', 'run_command', 'suggest_ui_action', 'request_expert'].includes(
+          tc.name
+        )
+    )
     .map((tc, i) => {
       const verb = toolVerb(tc.name)
       const path = toolPath(tc)

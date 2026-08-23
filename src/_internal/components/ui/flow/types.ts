@@ -5,8 +5,15 @@
  * it. Steps are a discriminated union on `kind` (the content) and always carry a
  * `status` (the certainty / progress). The `<Flow>` primitive renders the stream
  * top-down. The data is produced by the consuming app (e.g. a feature store).
+ *
+ * The kit ships the two universal kinds — `form` (a step awaiting typed input)
+ * and `markdown` (a note). Everything domain-specific is an **app-owned kind**:
+ * the model is generic over an extra content union and `<Flow>` takes a renderer
+ * per custom kind (RFC 0024 §6 — closed engine, open registry). Nothing about a
+ * particular consumer (agents, wizards, briefs) belongs in this file.
  */
 
+import type { ReactNode } from 'react'
 import type { MessageAttachment } from '../../../types'
 
 export type StepStatus =
@@ -17,11 +24,6 @@ export type StepStatus =
   | 'complete'
   | 'skipped' // branch not taken
   | 'failed'
-
-export type StepKind = 'form' | 'markdown' | 'task' | 'brief'
-
-/** The category of work a `task` step represents — drives its big in-box type icon. */
-export type ToolStepType = 'read' | 'edit' | 'preview' | 'run'
 
 export type FlowQuestionOption = {
   value: string
@@ -39,28 +41,6 @@ export type FlowQuestion = {
   options?: FlowQuestionOption[]
 }
 
-/** RFC 0071 — one option a brief decision can be answered with. */
-export type BriefOption = { label: string; consequence: string }
-
-/** RFC 0071 §4 — a single decision inside a proposed/decided brief. */
-export type BriefDecision = {
-  id: string
-  question: string
-  options: BriefOption[]
-  recommendation: number
-  reversibility: 'cheap' | 'costly' | 'one-way'
-  answer?: { option: number; by: 'user' | 'default' | 'expert' }
-}
-
-/** RFC 0071 §4 — the feature brief a `brief` step carries, presentation-shaped. */
-export type FlowBrief = {
-  briefId: string
-  status: 'proposed' | 'decided' | 'built' | 'superseded'
-  title: string
-  summary: string
-  decisions: BriefDecision[]
-}
-
 export type FlowStepBase = {
   id: string
   parentId?: string
@@ -68,39 +48,59 @@ export type FlowStepBase = {
   order: number
   status: StepStatus
   title: string
-  /** Optional tint applied to the step card background, overriding the status surface. */
-  tint?: 'orange' | 'green'
+  /**
+   * Name of a card background tint overriding the status surface. The names and
+   * their classes are app-owned — pass a `tints` map to `<Flow>` / `<StepCard>`;
+   * an unmapped name falls back to the plain status surface.
+   */
+  tint?: string
 }
 
-export type FlowStep = FlowStepBase &
-  (
-    | {
-        kind: 'form' // wizard input | agent question | approval gate
-        questions: FlowQuestion[]
-        /** Optional markdown note rendered above the questions (e.g. why input is needed). */
-        body?: string
-      }
-    | {
-        kind: 'markdown'
-        content: string
-        streaming?: boolean
-        role?: 'prompt' | 'reasoning'
-        /** Files the user attached to this prompt (EDD 0075) — shown as chips/thumbnails under the text. */
-        attachments?: MessageAttachment[]
-      }
-    | {
-        kind: 'task'
-        progress?: number
-        detail?: string
-        /** What kind of work this is — picks the big in-box icon. */
-        toolType?: ToolStepType
-        /** Aggregated items this step covers, e.g. the file paths read or edited. */
-        items?: string[]
-        /** Markdown body rendered inside the step card (bullet lists, prose, etc.). */
-        body?: string
-      }
-    | { kind: 'brief'; brief: FlowBrief } // RFC 0071 — a proposed/decided feature brief
-  )
+/** The content kinds the kit renders itself. */
+export type BuiltinStepContent =
+  | {
+      kind: 'form' // wizard input | clarifying question | approval gate
+      questions: FlowQuestion[]
+      /** Optional markdown note rendered above the questions (e.g. why input is needed). */
+      body?: string
+    }
+  | {
+      kind: 'markdown'
+      content: string
+      streaming?: boolean
+      /**
+       * What produced this note — not rendered, but let consumers find turn
+       * boundaries in a stream ('prompt' = the input that opened the run).
+       */
+      role?: 'prompt' | 'reasoning'
+      /** Files attached to this note (EDD 0075) — shown as chips/thumbnails under the text. */
+      attachments?: MessageAttachment[]
+    }
+
+/** The shape any app-owned step content must have: a `kind` discriminator. */
+export type StepContent = { kind: string }
+
+export type BuiltinStepKind = BuiltinStepContent['kind']
+
+/** Every kind a flow can hold — the builtin ones plus the app's own. */
+export type StepKind<Extra extends StepContent = never> = BuiltinStepKind | Extra['kind']
+
+/**
+ * One step in a flow. `Extra` is the consuming app's own content union, e.g.
+ * `FlowStep<{ kind: 'task'; progress?: number }>`; omit it for builtin kinds only.
+ */
+export type FlowStep<Extra extends StepContent = never> = FlowStepBase & (BuiltinStepContent | Extra)
+
+/**
+ * Body renderer for one app-owned kind: it draws the card's content region, the
+ * kit keeps the card chrome (surface, title, edit affordance, progress bar).
+ */
+export type StepBodyRenderer<S> = (step: S) => ReactNode
+
+/** The kind → renderer registry a consumer hands to `<Flow>` for its own kinds. */
+export type StepRenderers<Extra extends StepContent = never> = {
+  [K in Extra['kind']]?: StepBodyRenderer<FlowStepBase & Extract<Extra, { kind: K }>>
+}
 
 export type StepEventType = 'StepCreated' | 'StatusChanged' | 'ResultSubmitted'
 
@@ -115,10 +115,10 @@ export type StepEvent = {
 
 export type FlowStatus = 'active' | 'blocked' | 'complete' | 'abandoned' | 'superseded'
 
-export type Flow = {
+export type Flow<Extra extends StepContent = never> = {
   id: string
   title: string
   status: FlowStatus
-  steps: FlowStep[]
+  steps: FlowStep<Extra>[]
   events: StepEvent[]
 }

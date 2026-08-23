@@ -22,10 +22,12 @@ export function FormField<T>({ field, draft, value, error, readOnly, size, onCha
 
   return (
     <div className={s.field.wrap}>
-      <div className={s.field.labelRow}>
-        <label className={s.field.label}>{field.label}</label>
-        {field.required && !isReadOnly && <span className={s.field.required}>*</span>}
-      </div>
+      {field.label && (
+        <div className={s.field.labelRow}>
+          <label className={s.field.label}>{field.label}</label>
+          {field.required && !isReadOnly && <span className={s.field.required}>*</span>}
+        </div>
+      )}
 
       {isReadOnly ? (
         isEmpty(value) ? (

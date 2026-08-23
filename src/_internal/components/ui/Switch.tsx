@@ -19,7 +19,7 @@ export function Switch({ label, className, id, ...props }: SwitchProps) {
         )}
         {...props}
       >
-        <Radix.Thumb className="block h-4 w-4 rounded-full bg-inverted-foreground shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
+        <Radix.Thumb className="block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
       </Radix.Root>
       {label && (
         <label htmlFor={id} className="text-sm text-foreground cursor-pointer select-none">

@@ -20,9 +20,10 @@
   --color-muted:           var(--color-zinc-800);
 
   /* Text */
-  --color-foreground:        var(--color-zinc-50);
-  --color-muted-foreground:  var(--color-zinc-400);
-  --color-subtle-foreground: var(--color-zinc-500);
+  --color-foreground:          var(--color-zinc-50);
+  --color-muted-foreground:    var(--color-zinc-400);
+  --color-subtle-foreground:   var(--color-zinc-500);
+  --color-inverted-foreground: var(--color-zinc-900);
 
   /* Border */
   --color-border:        var(--color-zinc-800);

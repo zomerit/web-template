@@ -34,7 +34,7 @@ export type {
 export * from './date/DatePicker'
 export * from './date/InputDate'
 export * from './date/TimePicker'
-export type { DatePickerProps, DateRange, InputDateProps, WeekValue } from './date/types'
+export type { DatePickerProps, DateRange, DayState, InputDateProps, WeekValue } from './date/types'
 export * from './Dialog'
 export * from './DropdownMenu'
 export * from './FileInput'

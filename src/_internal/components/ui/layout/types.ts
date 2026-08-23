@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
+import type { ComponentPropsWithoutRef, ElementType, ReactNode, Ref } from 'react'
 
 /** The shared 0–9 spacing scale (RFC 0020 §3). Closed — no off-scale values. */
 export type Space = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'
@@ -39,6 +39,8 @@ export type BoxProps = Omit<ComponentPropsWithoutRef<'div'>, 'className'> &
     shrink?: Responsive<boolean>
     children?: ReactNode
     className?: string
+    /** React 19 ref-as-prop — forwarded to the rendered element (e.g. portal slots). */
+    ref?: Ref<HTMLDivElement>
   }
 
 export type FlexProps = BoxProps & {

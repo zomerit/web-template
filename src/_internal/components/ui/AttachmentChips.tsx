@@ -1,4 +1,4 @@
-import { cn } from '../../lib'
+import { cn, isImageFileName } from '../../lib'
 import { Icon } from './Icon'
 import { Spinner } from './Spinner'
 import { AttachFile, Close } from '@internal/ui/icons'
@@ -39,14 +39,6 @@ function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'svg']
-
-/** Whether a file name looks like an image — the only signal a persisted attachment ref carries. */
-export function isImageFileName(name: string): boolean {
-  const ext = name.split('.').pop()?.toLowerCase()
-  return !!ext && IMAGE_EXTENSIONS.includes(ext)
 }
 
 /**

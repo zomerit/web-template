@@ -1,15 +1,9 @@
 import { cn } from '@internal/lib'
 import { buildMonthGrid, isSameMonth, weekDayLabels } from './date-utils'
-import type { DatePickerSize } from './types'
+import type { DatePickerSize, DayState } from './types'
 import { Button } from '../Button'
 
-export type DayState = {
-  selected: boolean
-  inRange: boolean
-  today: boolean
-  outsideMonth: boolean
-  disabled: boolean
-}
+export type { DayState }
 
 const SIZE: Record<DatePickerSize, string> = {
   sm: 'h-7 w-7 text-xs',
@@ -22,7 +16,7 @@ const s = {
   weekRow: 'grid grid-cols-7',
   weekDay: 'flex items-center justify-center text-[11px] font-medium text-subtle-foreground',
   grid: 'grid grid-cols-7 gap-0.5',
-  cell: (size: DatePickerSize, state: DayState) =>
+  cell: (size: DatePickerSize, state: DayState, extra?: string) =>
     cn(
       'flex items-center justify-center rounded-md transition-[background-color,color,box-shadow,font-size,font-weight] duration-150',
       SIZE[size],
@@ -32,7 +26,8 @@ const s = {
       state.outsideMonth && !state.selected && 'text-subtle-foreground',
       state.inRange && !state.selected && 'bg-primary-subtle text-primary-subtle-foreground rounded-none',
       state.selected && 'bg-primary text-primary-foreground shadow-none',
-      state.today && !state.selected && 'ring-1 ring-primary ring-inset'
+      state.today && !state.selected && 'ring-1 ring-primary ring-inset',
+      extra
     ),
 }
 
@@ -41,6 +36,7 @@ export function DayGrid({
   weekStartsOn = 1,
   size = 'md',
   getDayState,
+  dayClassName,
   onDayClick,
   onDayHover,
 }: {
@@ -48,6 +44,7 @@ export function DayGrid({
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   size?: DatePickerSize
   getDayState: (date: Date) => DayState
+  dayClassName?: (date: Date, state: DayState) => string | undefined
   onDayClick: (date: Date) => void
   onDayHover?: (date: Date) => void
 }) {
@@ -78,7 +75,7 @@ export function DayGrid({
               disabled={state.disabled}
               onClick={() => onDayClick(day)}
               onMouseEnter={() => onDayHover?.(day)}
-              className={s.cell(size, state)}
+              className={s.cell(size, state, dayClassName?.(day, state))}
             >
               {day.getDate()}
             </Button>

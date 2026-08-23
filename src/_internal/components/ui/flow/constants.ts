@@ -1,11 +1,4 @@
-import type { StepKind, StepStatus } from './types'
-
-export const KIND_LABEL: Record<StepKind, string> = {
-  form: 'Questions',
-  markdown: 'Note',
-  task: 'Task',
-  brief: 'Brief',
-}
+import type { StepStatus } from './types'
 
 /** Tailwind classes for the step-box outer border/ring, keyed by status. */
 export const STATUS_RING: Record<StepStatus, string> = {

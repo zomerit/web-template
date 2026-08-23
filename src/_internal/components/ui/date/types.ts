@@ -5,6 +5,15 @@ export type DatePickerMode = 'single' | 'multiple' | 'week' | 'range'
 
 export type DatePickerSize = 'sm' | 'md' | 'lg'
 
+/** Per-day flags handed to `dayClassName` and to the day-cell renderer. */
+export type DayState = {
+  selected: boolean
+  inRange: boolean
+  today: boolean
+  outsideMonth: boolean
+  disabled: boolean
+}
+
 type DatePickerBaseProps = {
   /** Controlled visible month; defaults to value's month or today. */
   month?: Date
@@ -20,6 +29,11 @@ type DatePickerBaseProps = {
 
   size?: DatePickerSize
   className?: string
+  /**
+   * Extra classes for a single day cell — merged last, so it wins over the
+   * built-in day styling (e.g. tinting past selected days differently).
+   */
+  dayClassName?: (date: Date, state: DayState) => string | undefined
   /** Render the listbox into this container instead of a portal. */
   container?: HTMLElement | null
 }

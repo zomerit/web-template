@@ -1,4 +1,4 @@
-import { Automation, DeleteSweep } from '@internal/ui/icons'
+import { Automation, DeleteSweep, type AppIcon } from '@internal/ui/icons'
 import { useEffect, useRef } from 'react'
 import { Icon } from '../Icon'
 import { ScrollArea } from '../ScrollArea'
@@ -6,7 +6,8 @@ import { Spinner } from '../Spinner'
 import { Text } from '../typography/Text'
 import { StepCard, type StepCardHandlers } from './StepCard'
 import { StepConnector } from './StepConnector'
-import { type FlowStep } from './types'
+import { type FlowStep, type StepContent, type StepRenderers } from './types'
+
 const s = {
   shell: 'relative flex-1 min-h-0',
   root: 'h-full bg-muted',
@@ -14,7 +15,7 @@ const s = {
   stream: 'flex flex-col items-center gap-0 px-4 pt-8 pb-[45vh] mx-auto w-full max-w-[560px]',
   wrap: 'w-full flex flex-col items-center',
   // The working tail (RFC 0024 §12.1 R3): a pulsing dot marking the next step
-  // forming, shown whenever the turn runs with no active box on screen.
+  // forming, shown whenever the run is in flight with no active box on screen.
   tail: 'flex flex-col items-center',
   tailDot: 'size-2.5 rounded-full bg-primary animate-pulse',
   // Big floating action button, bottom-left of the stream — clears the flow.
@@ -28,50 +29,68 @@ const s = {
   },
 }
 
-type FlowProps = StepCardHandlers & {
-  steps: FlowStep[]
+/** Copy for the placeholder shown before a flow has any steps — all app-owned. */
+export type FlowEmptyState = {
+  icon?: AppIcon
+  title?: string
+  description?: string
+  /** Shown instead of `title` while `working` and no step has arrived yet. */
+  workingTitle?: string
+}
+
+const EMPTY_DEFAULTS: Required<Omit<FlowEmptyState, 'description'>> & { description?: string } = {
+  icon: Automation,
+  title: 'Nothing here yet',
+  workingTitle: 'Working…',
+  description: undefined,
+}
+
+type FlowProps<Extra extends StepContent> = StepCardHandlers & {
+  steps: FlowStep<Extra>[]
+  /** Body renderers for the app's own step kinds (RFC 0024 §6 — the open registry). */
+  renderers?: StepRenderers<Extra>
+  /** `tint` name → Tailwind surface classes for step cards that carry a tint. */
+  tints?: Record<string, string>
   /**
-   * A turn is in flight — keeps a progress indicator visible even between
+   * The run is in flight — keeps a progress indicator visible even between
    * boxes (the working tail) and before the first step arrives (R3).
    */
   working?: boolean
   /** When provided, renders a floating Clear button that resets the stream. */
   onClear?: () => void
+  /**
+   * Steps that are being removed (an undo in flight) — rendered with a dashed
+   * outline until the server confirms and they drop out of the stream.
+   */
+  removingStepIds?: string[]
+  /** Placeholder copy for the no-steps state; the kit's defaults are neutral. */
+  empty?: FlowEmptyState
 }
 
 /** The Flow primitive (RFC 0024 §12): a top-down stream of step boxes joined by arrows. */
-export function Flow({
+export function Flow<Extra extends StepContent = never>({
   steps,
+  renderers,
+  tints,
   working = false,
   onAnswerQuestion,
   onSubmitForm,
   onEditStep,
   onClear,
+  removingStepIds,
   onLinkClick,
-  onOpenPreview,
-  onAnswerBriefDecision,
-  onConfirmBrief,
-  onDiscardBrief,
-  onForwardBrief,
-}: FlowProps) {
+  empty,
+}: FlowProps<Extra>) {
   const ordered = [...steps].sort((a, b) => a.order - b.order)
-  const handlers: StepCardHandlers = {
-    onAnswerQuestion,
-    onSubmitForm,
-    onEditStep,
-    onLinkClick,
-    onOpenPreview,
-    onAnswerBriefDecision,
-    onConfirmBrief,
-    onDiscardBrief,
-    onForwardBrief,
-  }
+  const removing = new Set(removingStepIds ?? [])
+  const handlers: StepCardHandlers = { onAnswerQuestion, onSubmitForm, onEditStep, onLinkClick }
+  const placeholder = { ...EMPTY_DEFAULTS, ...empty }
 
   // The active focus — the box we keep centred as the run advances.
   const activeStep = [...ordered].reverse().find((st) => st.status === 'active' || st.status === 'blocked')
   const activeId = activeStep?.id ?? ordered[ordered.length - 1]?.id ?? null
 
-  // Between boxes the turn still runs — show the tail so exactly one live
+  // Between boxes the run still goes on — show the tail so exactly one live
   // indicator is always on screen (the active card's bar, or this).
   const showTail = working && !activeStep
 
@@ -95,20 +114,22 @@ export function Flow({
               <>
                 <Spinner size="md" />
                 <Text role="label" as="div" className={s.empty.title}>
-                  The Agent is working…
+                  {placeholder.workingTitle}
                 </Text>
               </>
             ) : (
               <>
                 <span className={s.empty.icon}>
-                  <Icon icon={Automation} size="md" />
+                  <Icon icon={placeholder.icon} size="md" />
                 </span>
                 <Text role="label" as="div" className={s.empty.title}>
-                  Ready when you are
+                  {placeholder.title}
                 </Text>
-                <Text weight="normal" role="label" as="div" className={s.empty.sub}>
-                  Describe what you want below — the Agent's work shows up here, step by step.
-                </Text>
+                {placeholder.description && (
+                  <Text weight="normal" role="label" as="div" className={s.empty.sub}>
+                    {placeholder.description}
+                  </Text>
+                )}
               </>
             )}
           </div>
@@ -123,12 +144,22 @@ export function Flow({
         <div className={s.stream}>
           {ordered.map((step, i) => (
             <div key={step.id} ref={!showTail && step.id === activeId ? activeRef : undefined} className={s.wrap}>
-              {i > 0 && <StepConnector dim={step.status === 'anticipated' || step.status === 'planned'} />}
-              <StepCard step={step} handlers={handlers} />
+              {i > 0 && (
+                <StepConnector
+                  dim={step.status === 'anticipated' || step.status === 'planned' || removing.has(step.id)}
+                />
+              )}
+              <StepCard
+                step={step}
+                handlers={handlers}
+                renderers={renderers}
+                tints={tints}
+                removing={removing.has(step.id)}
+              />
             </div>
           ))}
           {showTail && (
-            <div className={s.tail} ref={activeRef} aria-label="The Agent is working">
+            <div className={s.tail} ref={activeRef} aria-label={placeholder.workingTitle}>
               <StepConnector dim />
               <span className={s.tailDot} />
             </div>

@@ -108,7 +108,13 @@ for (const name of allNames) {
     missing.push(name)
     continue
   }
-  const m = fs.readFileSync(iconFile, 'utf8').match(/"400":\s*"([^"]+)"/)
+  const src = fs.readFileSync(iconFile, 'utf8')
+  // Each icon module holds two pathData blocks — `regular` first, then `filled`
+  // — and both carry a "400" key. A `*Fill` export (CircleFill) aliases the
+  // filled one, so select the block before matching; otherwise every filled
+  // icon silently renders its outlined twin.
+  const block = name.endsWith('Fill') ? src.split(/\bfilled:/)[1] : src
+  const m = block?.match(/"400":\s*"([^"]+)"/)
   if (!m) {
     missing.push(`${name} (no "400" path)`)
     continue

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { cn } from '@internal/lib'
 import { CalendarHeader } from './CalendarHeader'
 import { MonthYearPanel } from './MonthYearPanel'
-import { DayGrid, type DayState } from './DayGrid'
+import { DayGrid } from './DayGrid'
 import { addMonths, isAfter, isBefore, isInRange, isInWeek, isSameDay, subMonths, weekBounds } from './date-utils'
 import type {
   DatePickerProps,
   DateRange,
+  DayState,
   MultipleDatePickerProps,
   RangeDatePickerProps,
   SingleDatePickerProps,
@@ -177,6 +178,7 @@ export function DatePicker(props: DatePickerProps) {
           weekStartsOn={weekStartsOn}
           size={size}
           getDayState={getDayState}
+          dayClassName={props.dayClassName}
           onDayClick={handleDayClick}
           onDayHover={(d) => setHoverDate(d)}
         />

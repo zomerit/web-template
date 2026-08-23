@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useRef } from 'react'
 import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-dialog'
 import { Drawer } from 'vaul'
@@ -77,8 +77,9 @@ const detentHeight: Record<SheetDetent, string> = {
   full: 'h-[calc(100vh-var(--safe-top))] max-h-[calc(100vh-var(--safe-top))]',
 }
 
-export function DialogContent({ children, className, ...props }: DialogContentProps) {
+export function DialogContent({ children, className, onPointerDownOutside, ...props }: DialogContentProps) {
   const { isMobile, detent } = useContext(MobileContext)
+  const contentRef = useRef<HTMLDivElement>(null)
 
   if (isMobile) {
     return (
@@ -103,12 +104,27 @@ export function DialogContent({ children, className, ...props }: DialogContentPr
     <Radix.Portal>
       <Radix.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <Radix.Content
+        ref={contentRef}
         className={cn(
           'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
           'w-full max-w-lg bg-surface border border-border rounded-xl shadow-xl p-6 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}
+        onPointerDownOutside={(event) => {
+          // Radix defers a dialog's outside-press dismissal to the following `click`.
+          // While a portalled popup (Select, DropdownMenu, Popover) is open it sets the
+          // dialog content to `pointer-events: none`, so a press *inside* the dialog
+          // lands on the overlay and counts as "outside"; by the time the deferred click
+          // resolves, the popup has closed and the dialog dismisses itself. Ignore any
+          // outside press whose coordinates fall within the content box.
+          const { clientX, clientY } = event.detail.originalEvent
+          const rect = contentRef.current?.getBoundingClientRect()
+          const insideContent =
+            !!rect && clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom
+          if (insideContent) event.preventDefault()
+          onPointerDownOutside?.(event)
+        }}
         {...props}
       >
         {children}

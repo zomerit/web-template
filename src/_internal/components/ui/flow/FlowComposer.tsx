@@ -1,42 +1,68 @@
-import { type AiModel, type ComposerAttachment } from '@internal/types'
-import { AttachmentChips, ChatComposer, IconButton, TierPicker } from '../index'
+import { useFileInput } from '@internal/lib'
+import { type ComposerAttachment } from '@internal/types'
 import { Add } from '@internal/ui/icons'
+import { useState } from 'react'
+import { AttachmentChips, ChatComposer, FileInput, IconButton } from '../index'
+
 const s = {
   root: 'shrink-0 bg-muted border-t border-border',
   inner: 'mx-auto w-full max-w-[760px] flex flex-col gap-2 px-4 py-3',
   row: 'flex items-center gap-2',
-  input: 'min-w-0 flex-1',
+  input: (dragging: boolean) =>
+    dragging ? 'min-w-0 flex-1 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-muted' : 'min-w-0 flex-1',
   actions: 'flex items-center gap-2 shrink-0',
   chips: 'px-1',
 }
 
-/** Free-form input with optional model selector at the bottom. */
+/**
+ * The input that drives a flow: free-form text, optional attachments, and an
+ * `actions` slot for whatever controls the host app puts beside the box (a model
+ * picker, a mode toggle, …) — the kit takes no view on what those are.
+ */
 export function FlowComposer({
   onSend,
-  placeholder = 'Message the agent…',
-  model,
-  onModelChange,
+  placeholder = 'Send a message…',
   value,
   onChange,
   attachments = [],
-  onAttachClick,
+  onFiles,
   onRemoveAttachment,
+  allowAttachments = true,
+  actions,
 }: {
   onSend: (text: string) => void
   placeholder?: string
-  model?: AiModel
-  onModelChange?: (model: AiModel) => void
   value?: string
   onChange?: (value: string) => void
   /** Files staged for the next message (EDD 0075) — rendered as removable chips. */
   attachments?: ComposerAttachment[]
-  /** Called by the "+" button. Without it the button stays inert, as before. */
-  onAttachClick?: () => void
+  /**
+   * Called with files picked from the attach button or dropped on the message box.
+   * Without it there is no attach affordance at all.
+   */
+  onFiles?: (files: File[]) => void
   onRemoveAttachment?: (key: string) => void
+  /**
+   * Lets the host app withdraw the attach affordance for the current mode without
+   * unwiring `onFiles` (e.g. a tier that has no use for attachments).
+   */
+  allowAttachments?: boolean
+  /** Controls rendered to the right of the message box. */
+  actions?: React.ReactNode
 }) {
-  // An upload still in flight has no file id yet, so the turn can't reference
+  const { ref, open: browse } = useFileInput()
+  const [dragging, setDragging] = useState(false)
+
+  const canAttach = Boolean(onFiles) && allowAttachments
+
+  // An upload still in flight has no file id yet, so the message can't reference
   // it — hold the send until every chip has settled (Claude Code does the same).
   const uploading = attachments.some((a) => a.status === 'uploading')
+
+  const drop = (files: File[]) => {
+    if (!canAttach || files.length === 0) return
+    onFiles?.(files)
+  }
 
   return (
     <div className={s.root}>
@@ -56,10 +82,27 @@ export function FlowComposer({
           />
         )}
         <div className={s.row}>
-          {model && onModelChange && (
-            <IconButton icon={Add} size="sm" aria-label="Attach files" onClick={onAttachClick} />
+          {canAttach && (
+            <>
+              <IconButton icon={Add} size="sm" aria-label="Attach files" onClick={browse} />
+              <FileInput ref={ref} multiple onFiles={drop} />
+            </>
           )}
-          <div className={s.input}>
+          <div
+            className={s.input(dragging)}
+            onDragOver={(e) => {
+              if (!canAttach) return
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              if (!canAttach) return
+              e.preventDefault()
+              setDragging(false)
+              drop(Array.from(e.dataTransfer.files))
+            }}
+          >
             <ChatComposer
               onSend={onSend}
               showEmoji={false}
@@ -70,11 +113,7 @@ export function FlowComposer({
               sendDisabled={uploading}
             />
           </div>
-          {model && onModelChange && (
-            <div className={s.actions}>
-              <TierPicker value={model} onChange={onModelChange} />
-            </div>
-          )}
+          {actions && <div className={s.actions}>{actions}</div>}
         </div>
       </div>
     </div>
