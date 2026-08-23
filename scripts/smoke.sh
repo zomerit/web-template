@@ -7,7 +7,8 @@
 #      dir outside any npm workspace, npm ci, npm run build. Catches deps that
 #      resolve locally only via leftover/hoisted node_modules.
 #   1. TypeScript compiles and Vite bundles with no errors  (npm run build)
-#   2. Vite dev server starts and responds with HTTP 200    (GET /)
+#   2. Unit tests pass                                      (npm test — vitest)
+#   3. Vite dev server starts and responds with HTTP 200    (GET /)
 #
 # Usage:
 #   bash scripts/smoke.sh
@@ -89,10 +90,22 @@ else
   exit 1
 fi
 
-# ── step 2: start the Vite dev server ──────────────────────────────────────
+# ── step 2: unit tests ─────────────────────────────────────────────────────
 
 bold ""
-bold "━━━ Step 2: Start Vite dev server (port ${PORT}) ━━━━━━━━━━━━━━━━━━━━━"
+bold "━━━ Step 2: Unit tests (vitest) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+if npm test --silent 2>&1; then
+  pass "Unit tests passed"
+else
+  fail "Unit tests failed"
+  exit 1
+fi
+
+# ── step 3: start the Vite dev server ──────────────────────────────────────
+
+bold ""
+bold "━━━ Step 3: Start Vite dev server (port ${PORT}) ━━━━━━━━━━━━━━━━━━━━━"
 
 npx vite --port "$PORT" --strictPort \
   >"$ROOT/.check-server.log" 2>&1 &
@@ -125,10 +138,10 @@ done
 
 pass "Dev server is up (${ELAPSED}s)"
 
-# ── step 3: endpoint check ──────────────────────────────────────────────────
+# ── step 4: endpoint check ──────────────────────────────────────────────────
 
 bold ""
-bold "━━━ Step 3: Endpoint check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+bold "━━━ Step 4: Endpoint check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 STATUS=$(curl -sf -o /dev/null -w "%{http_code}" "${HOST}/")
 if [[ "$STATUS" == "200" ]]; then

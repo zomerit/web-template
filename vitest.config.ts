@@ -8,7 +8,11 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}'],
+    // `_internal` ships mirrored ui-kit tests that need the jsdom harness of the
+    // fork they come from; they are covered there, not here.
     exclude: ['**/node_modules/**', 'src/_internal/**'],
+    // A fresh project has no tests of its own yet — that is not a failure.
+    passWithNoTests: true,
   },
   resolve: {
     alias: {
