@@ -1,13 +1,14 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Dark theme
+   Dark theme — framework defaults
 
-   Overrides for the .dark class. Only tokens that differ from light.css
-   need to appear here — everything else inherits from :root.
+   Overrides for the .dark class. Only tokens that differ from light.css appear
+   here — everything else inherits from :root.
 
-   To brand the dark theme, edit values below using the same primitive
-   palette as light.css. The primary/destructive/success/warning action
-   colors are usually kept the same across modes; only their subtle
-   (background) variants change.
+   Framework-owned, like light.css: to retheme a project, redefine the same
+   token names in a `.dark { … }` block in `src/styles/index.css` below the
+   "project overrides" line, not by editing this file. The primary/destructive/
+   success/warning action colors are usually kept the same across modes; only
+   their subtle (background) variants change.
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* prettier-ignore */

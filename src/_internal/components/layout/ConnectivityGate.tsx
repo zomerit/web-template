@@ -5,6 +5,9 @@ import { Globe2Cancel } from '@internal/ui/icons'
 
 const BACKOFF_START_MS = 1000
 const BACKOFF_MAX_MS = 15000
+// A failure landing this soon after a recovery means we're flapping — /api/health answers while
+// the page's own call keeps failing — so each cycle doubles the backoff instead of restarting at 1s.
+const FLAP_WINDOW_MS = 5000
 
 function formatRelativeSeconds(from: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
@@ -21,12 +24,16 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
   const lastAttemptAt = useConnectivityStore((s) => s.lastAttemptAt)
   const apiRecovered = useConnectivityStore((s) => s.apiRecovered)
   const delayRef = useRef(BACKOFF_START_MS)
+  const recoveredAtRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (!down) {
-      delayRef.current = BACKOFF_START_MS
+      recoveredAtRef.current = Date.now()
       return
     }
+
+    const flapping = recoveredAtRef.current !== null && Date.now() - recoveredAtRef.current < FLAP_WINDOW_MS
+    delayRef.current = flapping ? Math.min(delayRef.current * 2, BACKOFF_MAX_MS) : BACKOFF_START_MS
 
     let cancelled = false
     let timeoutId: ReturnType<typeof setTimeout>

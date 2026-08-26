@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../lib/api-error'
 import { useConnectivityStore } from '../../store/connectivity'
@@ -46,6 +46,29 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/health')
 
     // Second probe backs off to 2s, not another 1s.
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('backs off instead of hammering when the api flaps (health ok, page call still failing)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    useConnectivityStore.getState().apiFailed(ERROR)
+    render(
+      <ConnectivityGate>
+        <div>page content</div>
+      </ConnectivityGate>
+    )
+
+    // Probe succeeds → gate clears → the page refetches and fails again straight away.
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    act(() => useConnectivityStore.getState().apiFailed(ERROR))
+
+    // The next probe waits 2s, not another 1s.
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     await vi.advanceTimersByTimeAsync(1000)

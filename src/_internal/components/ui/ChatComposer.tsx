@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { cn } from '../../lib'
 import { IconButton } from './IconButton'
-import { useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpward, Emoticon } from '@internal/ui/icons'
 interface Props {
   onSend: (text: string) => void
@@ -60,23 +60,38 @@ export function ChatComposer({
     else setLocalText(v)
   }
 
-  const handleInput = () => {
+  // Autosize off the current value rather than off the input event, so the box
+  // also grows for text that never went through the keyboard: a paste, or a
+  // value the host app pushed in (e.g. a task description sent to the agent).
+  // Shrinking back after send is the same code path.
+  const maxHeight = singleRow ? 112 : 160
+  const resize = () => {
     const el = ref.current
     if (!el) return
+    // An empty box is sized by its class. Measuring it instead would be wrong
+    // whenever this runs before the stylesheet has applied — with the flex
+    // parent still stretching, a bare `height: auto` reports the container's
+    // height and locks the empty composer open at max height.
+    if (!el.value) {
+      el.style.height = ''
+      return
+    }
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, singleRow ? 112 : 160)}px`
-    setText(el.value)
+    el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`
   }
+  useLayoutEffect(resize, [text, maxHeight])
+  // Text metrics change when the web font swaps in, after the first layout
+  // pass — re-measure so a box that mounted with content isn't left mis-sized.
+  useEffect(() => {
+    void document.fonts?.ready.then(resize)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const submit = () => {
     const value = text.trim()
     if (!value || sendDisabled) return
     onSend(value)
     setText('')
-    if (ref.current) {
-      ref.current.value = ''
-      ref.current.style.height = 'auto'
-    }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -93,7 +108,6 @@ export function ChatComposer({
           ref={ref}
           rows={1}
           value={text}
-          onInput={handleInput}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}

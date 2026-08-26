@@ -40,9 +40,16 @@ describe('toApiError classification (RFC 0072 §4)', () => {
     expect(err.message).toBe('Failed to fetch')
   })
 
-  it('classifies a 5xx response as environmental regardless of method', () => {
+  it('classifies a gateway 5xx (502/503/504) as environmental regardless of method', () => {
     expect(toApiError({ message: 'oops' }, res(502), req('GET')).kind).toBe('environmental')
-    expect(toApiError({ message: 'oops' }, res(500), req('POST')).kind).toBe('environmental')
+    expect(toApiError({ message: 'oops' }, res(503), req('POST')).kind).toBe('environmental')
+    expect(toApiError({ message: 'oops' }, res(504), req('GET')).kind).toBe('environmental')
+  })
+
+  it('classifies a 500 as page/call — the api answered, so it is not a connectivity failure', () => {
+    expect(toApiError({ message: 'oops' }, res(500), req('GET')).kind).toBe('page')
+    expect(toApiError({ message: 'oops' }, res(500), req('POST')).kind).toBe('call')
+    expect(toApiError({ message: 'oops' }, res(500), req('GET')).code).toBe('API_ERROR')
   })
 
   it('classifies a 401 as call (existing login-redirect path stays separate)', () => {

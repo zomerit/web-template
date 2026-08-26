@@ -1,14 +1,25 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Light theme
+   Light theme — framework defaults
 
-   This is the PRIMARY CUSTOMIZATION FILE for boilerplate adopters.
-   To brand this product for a company, edit the values below.
-   All values must reference primitive vars from Tailwind's palette
-   (--color-zinc-*, --color-blue-*, etc.) or your own custom primitives
-   defined in styles/primitives.css.
+   These are the ui-kit's DEFAULT token values. This file is part of
+   `_internal/` and ships with the template: do NOT edit it to brand or retheme
+   a project — writes here are denied in a user project.
 
-   Do NOT add new token names here — new tokens belong in styles/tokens.css
-   so they are registered as Tailwind utilities.
+   To retheme, redefine the same token names at PROJECT level, in
+   `src/styles/index.css` below the "project overrides" line. Same selector,
+   same specificity, later in the cascade — so the override wins and nothing
+   here has to change:
+
+     :root { --color-surface-sunken: var(--color-neutral-50);  }   [light]
+     .dark { --color-surface-sunken: var(--color-neutral-950); }   [dark]
+
+   Primary/ring follow the brand ramp: rebrand by overriding
+   `--color-brand-50…950` in an `@theme` block at project level, never by
+   repointing --color-primary-* here.
+
+   Read this file to learn the token names and groups — and keep those names
+   identical in the override. New token names belong in styles/tokens.css so
+   they are registered as Tailwind utilities.
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* prettier-ignore */

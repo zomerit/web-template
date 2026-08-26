@@ -4,9 +4,10 @@ import { errorMessage } from './error-message'
 export type ApiErrorCode = 'UNAUTHORIZED' | 'NETWORK_ERROR' | 'API_ERROR'
 
 // Decides which failure layer renders the error — see RFC 0072 §4.
-// - environmental: fetch failure / timeout / 5xx — app-shell connectivity takeover
-// - page: 404/403/409 and other 4xx on a GET (initial load) — <Page error> slot
-// - call: 4xx on a mutation the user triggered — existing toast/inline handling
+// - environmental: fetch failure / timeout / 502-504 (no answer, or a gateway answering for a
+//   dead api) — app-shell connectivity takeover
+// - page: 404/403/409 and other 4xx on a GET (initial load), plus a 500 on a GET — <Page error> slot
+// - call: 4xx/500 on a mutation the user triggered — existing toast/inline handling
 export type ApiErrorKind = 'environmental' | 'page' | 'call'
 
 export class ApiError extends Error {
@@ -29,8 +30,13 @@ export function isUnauthorizedError(response: Response | undefined): boolean {
   return response?.status === StatusCodes.UNAUTHORIZED
 }
 
+// A 500 is NOT environmental: the api answered, so the server is reachable — one handler threw.
+// Routing it to the takeover would flap forever (the gate's /api/health probe succeeds, the gate
+// clears, the page refetches, the same handler 500s again — a retry loop every second). Only a
+// missing answer or a gateway-level 502/503/504 (vite's dev proxy, ALB, CloudFront in front of a
+// dead api) means "can't reach the server".
 function classifyKind(status: number | undefined, method: string | undefined): ApiErrorKind {
-  if (status === undefined || status >= 500) return 'environmental'
+  if (status === undefined || status >= StatusCodes.BAD_GATEWAY) return 'environmental'
   if (status === StatusCodes.UNAUTHORIZED) return 'call'
   return method && method !== 'GET' ? 'call' : 'page'
 }
@@ -42,7 +48,11 @@ export function toApiError(error: unknown, response: Response | undefined, reque
 
   const status = response?.status
   const code: ApiErrorCode =
-    status === StatusCodes.UNAUTHORIZED ? 'UNAUTHORIZED' : !response || status! >= 500 ? 'NETWORK_ERROR' : 'API_ERROR'
+    status === StatusCodes.UNAUTHORIZED
+      ? 'UNAUTHORIZED'
+      : !response || status! >= StatusCodes.BAD_GATEWAY
+        ? 'NETWORK_ERROR'
+        : 'API_ERROR'
   const kind = classifyKind(status, request?.method)
   const fallback = response ? `Request failed (${status})` : "Can't reach the server"
   const message = errorMessage(error, fallback)
