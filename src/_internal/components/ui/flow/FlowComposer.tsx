@@ -28,6 +28,8 @@ export function FlowComposer({
   onFiles,
   onRemoveAttachment,
   allowAttachments = true,
+  allowEmpty = false,
+  banner,
   actions,
 }: {
   onSend: (text: string) => void
@@ -47,6 +49,10 @@ export function FlowComposer({
    * unwiring `onFiles` (e.g. a tier that has no use for attachments).
    */
   allowAttachments?: boolean
+  /** Lets an empty box be sent — for when the turn carries something the host staged instead of text. */
+  allowEmpty?: boolean
+  /** Rendered above the chips, for whatever the host has staged for this turn (e.g. a task card). */
+  banner?: React.ReactNode
   /** Controls rendered to the right of the message box. */
   actions?: React.ReactNode
 }) {
@@ -67,6 +73,7 @@ export function FlowComposer({
   return (
     <div className={s.root}>
       <div className={s.inner}>
+        {banner}
         {attachments.length > 0 && (
           <AttachmentChips
             className={s.chips}
@@ -111,6 +118,7 @@ export function FlowComposer({
               value={value}
               onChange={onChange}
               sendDisabled={uploading}
+              allowEmpty={allowEmpty}
             />
           </div>
           {actions && <div className={s.actions}>{actions}</div>}

@@ -13,6 +13,11 @@ interface Props {
   onChange?: (value: string) => void
   /** Blocks sending while something the message depends on isn't ready (e.g. an upload in flight). */
   sendDisabled?: boolean
+  /**
+   * Lets an empty box be sent, for when the message carries something other
+   * than text (a staged task, a form) and typing is optional.
+   */
+  allowEmpty?: boolean
 }
 
 const s = {
@@ -49,6 +54,7 @@ export function ChatComposer({
   value: externalValue,
   onChange: externalOnChange,
   sendDisabled = false,
+  allowEmpty = false,
 }: Props) {
   const isControlled = externalValue !== undefined
   const [localText, setLocalText] = useState('')
@@ -87,9 +93,11 @@ export function ChatComposer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const canSend = (allowEmpty || text.trim().length > 0) && !sendDisabled
+
   const submit = () => {
     const value = text.trim()
-    if (!value || sendDisabled) return
+    if (!canSend) return
     onSend(value)
     setText('')
   }
@@ -114,13 +122,7 @@ export function ChatComposer({
           className={s.input(singleRow)}
         />
         {singleRow ? (
-          <IconButton
-            className={s.send(text.trim().length > 0 && !sendDisabled)}
-            onClick={submit}
-            icon={ArrowUpward}
-            iconSize="xs"
-            aria-label="Send"
-          />
+          <IconButton className={s.send(canSend)} onClick={submit} icon={ArrowUpward} iconSize="xs" aria-label="Send" />
         ) : (
           <>
             <div className={s.divider} />
@@ -130,12 +132,7 @@ export function ChatComposer({
               </div>
               <div className={s.spacer} />
               {toolbar}
-              <IconButton
-                className={s.send(text.trim().length > 0 && !sendDisabled)}
-                onClick={submit}
-                icon={ArrowUpward}
-                iconSize="xs"
-              />
+              <IconButton className={s.send(canSend)} onClick={submit} icon={ArrowUpward} iconSize="xs" />
             </div>
           </>
         )}

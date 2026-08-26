@@ -23,7 +23,7 @@ export function formatValue<T>(field: Field<T>, value: unknown): ReactNode {
   }
 
   if (type === 'multi-select') {
-    const values = (value as string[] | undefined) ?? []
+    const values = Array.isArray(value) ? (value as string[]) : value == null || value === '' ? [] : [String(value)]
     return values.map((v) => field.options?.find((o) => o.value === v)?.label ?? v).join(', ')
   }
 

@@ -24,7 +24,7 @@ export function FormField<T>({ field, draft, value, error, readOnly, size, onCha
     <div className={s.field.wrap}>
       {field.label && (
         <div className={s.field.labelRow}>
-          <label className={s.field.label}>{field.label}</label>
+          <label className={isReadOnly ? s.view.fieldLabel : s.field.label}>{field.label}</label>
           {field.required && !isReadOnly && <span className={s.field.required}>*</span>}
         </div>
       )}
@@ -33,7 +33,7 @@ export function FormField<T>({ field, draft, value, error, readOnly, size, onCha
         isEmpty(value) ? (
           <span className={s.view.empty}>—</span>
         ) : (
-          <span className={s.view.value}>
+          <span className={s.view.fieldValue}>
             {field.format ? field.format(value as T[keyof T], draft) : formatValue(field, value)}
           </span>
         )

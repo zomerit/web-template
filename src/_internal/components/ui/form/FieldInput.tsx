@@ -114,7 +114,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
       <Select
         multiple
         items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value, disabled: o.disabled }))}
-        value={(value as string[] | undefined) ?? []}
+        value={Array.isArray(value) ? (value as string[]) : value == null || value === '' ? [] : [String(value)]}
         onValueChange={(v) => onChange(v)}
         placeholder={field.placeholder ?? 'Select…'}
         disabled={disabled}

@@ -19,6 +19,12 @@ export const s = {
     label: 'text-[12px] font-medium uppercase tracking-wide text-subtle-foreground',
     value: 'text-sm text-foreground break-words',
     empty: 'text-sm text-muted-foreground italic',
+    /**
+     * A read-only `Form` keeps the question wording as written (no uppercasing), so it
+     * separates question from answer by weight and tone instead: muted label, emphasized value.
+     */
+    fieldLabel: 'text-[13px] font-normal text-muted-foreground',
+    fieldValue: 'text-sm font-medium text-foreground break-words',
   },
 
   footer: {
