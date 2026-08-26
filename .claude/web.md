@@ -111,6 +111,35 @@ Class-based (`@custom-variant dark` in `src/styles/index.css`); `ThemeContext` t
 
 Raw palette is the exception for genuinely one-off non-themed colors — and must still carry the `dark:` variant.
 
+### Theming — override tokens at project level
+
+Token **values** are defined in `src/_internal/styles/themes/light.css` and `dark.css`. Those are framework defaults: read them for the token names and groups, **never edit them to retheme**. A retheme is always a project-level override appended to `src/styles/index.css`, below the `project overrides` line — same selector, same specificity, later in the cascade, so it wins:
+
+```css
+/* project overrides */
+:root {
+  --color-surface-sunken: var(--color-neutral-50);
+  --color-foreground: var(--color-neutral-900);
+  --color-border: var(--color-neutral-200);
+}
+.dark {
+  --color-surface-sunken: var(--color-neutral-950);
+  --color-foreground: var(--color-neutral-50);
+  --color-border: var(--color-neutral-800);
+}
+```
+
+Primary/ring follow the **brand ramp**, so the accent color is one override — redefine `--color-brand-50…950` in an `@theme { … }` block rather than repointing `--color-primary-*`:
+
+```css
+@theme {
+  --color-brand-600: var(--color-orange-600);
+  /* …the rest of the 50…950 stops */
+}
+```
+
+Token **names** never change — only values. A new token name has to be registered in the framework's `tokens.css`, so reuse an existing token instead.
+
 ### `type` vs `interface`
 
 `type` for all feature code. `interface` reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`) — so `interface` signals a primitive wrapper.
@@ -240,8 +269,8 @@ config so users get instant feedback; the server still enforces both.
 See [RFC 0072](../docs/rfc/0072-frontend-error-handling.md) for the full design. In short — every
 api failure is normalized once, at the client choke point (`src/app/http.ts`), into `ApiError`
 (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` —
-`'environmental'` (network/5xx — handled by the app-shell `<ConnectivityGate>`, no page wiring
-needed), `'page'` (404/403/other 4xx on a GET), or `'call'` (4xx on a mutation, 401). Pages and
+`'environmental'` (network/502-504 — handled by the app-shell `<ConnectivityGate>`, no page wiring
+needed), `'page'` (404/403/other 4xx or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and
 stores never need to special-case the three raw shapes (`TypeError`, parsed JSON body, string)
 the generated client can produce — `ApiError.toString()` is always readable.
 
@@ -255,7 +284,7 @@ the generated client can produce — `ApiError.toString()` is always readable.
   already-loaded page is call-scoped and stays as an inline banner/toast, not a full replace.
 - **Never render a raw `error` object** in JSX (`{error}` where `error` isn't already a string) —
   route it through `ApiError.message` / `errorMessage()` first.
-- Environmental failures (api down, 5xx) and render crashes are handled for you — no per-page
+- Environmental failures (api unreachable, 502/503/504) and render crashes are handled for you — no per-page
   wiring — by `<ConnectivityGate>` and `<RouteErrorBoundary>`, both mounted once in the shared
   `_internal/components/layout/Layout.tsx`.
 
