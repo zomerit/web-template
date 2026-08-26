@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.8",
+  "released": "2026-08-26",
+  "impact": "visible",
+  "title": "Smarter Error Handling and Theming",
+  "summary": "The app now handles server errors more precisely, showing the right message for the right situation, and the chat input box resizes more reliably when content is pasted or pre-filled.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Server errors no longer incorrectly trigger the 'connection lost' screen"
+    },
+    {
+      "kind": "fix",
+      "text": "Chat input box now resizes correctly when text is pasted or pre-filled by the app"
+    },
+    {
+      "kind": "improvement",
+      "text": "Connection recovery is smarter and avoids rapid repeated retries when the server is unstable"
+    },
+    {
+      "kind": "improvement",
+      "text": "Branding and color customization now has a clear, safe pattern that won't be overwritten by template updates"
+    }
+  ],
+  "breaking": []
+}
