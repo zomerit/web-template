@@ -9,23 +9,37 @@ function trimmedPath() {
 }
 
 export async function appInit(): Promise<boolean | void> {
+  // Dev-only auth bypass: set VITE_DEV_BYPASS_AUTH=true in .env.development.local
+  // to skip Cognito. Calls /api/auth/test (requires NODE_ENV=dev on the API) to get
+  // a real signed JWT — never ships to production.
+  //
+  // Checked *before* VITE_MOCK on purpose: both flags travel together in the bootstrapped
+  // .env.development.local, and the moment there is a real API to answer, a live JWT is the
+  // right answer. Mock mode first would park `mock-token` in localStorage and turn every
+  // call to that API into a 401 "Invalid token".
+  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
+    const email = import.meta.env.VITE_DEV_EMAIL
+    const { data, error } = await apiTest({ body: { email } })
+    const token = (data as { token?: string } | undefined)?.token
+    if (!error && token) {
+      localStorage.setItem(STORAGE_KEY__TOKEN, token)
+      return
+    }
+    // Nothing answered. With mock mode also on that's the expected state — fall through to
+    // it; otherwise there's no backend to fall back to, so surface the failure.
+    if (import.meta.env.VITE_MOCK !== 'true') {
+      throw new Error(
+        error
+          ? 'Dev auth bypass failed — could not reach the API. Is the API server running?'
+          : 'Dev auth bypass failed — no token returned from /api/auth/test.'
+      )
+    }
+  }
+
   // Preview mode (VITE_MOCK=true) — the Sapilon platform builds with this flag so
   // the app renders inside its preview iframe without a live backend or Cognito.
   if (import.meta.env.VITE_MOCK === 'true') {
     localStorage.setItem(STORAGE_KEY__TOKEN, 'mock-token')
-    return
-  }
-
-  // Dev-only auth bypass: set VITE_DEV_BYPASS_AUTH=true in .env.development.local
-  // to skip Cognito. Calls /api/auth/test (requires NODE_ENV=dev on the API) to get
-  // a real signed JWT — never ships to production.
-  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
-    const email = import.meta.env.VITE_DEV_EMAIL
-    const { data, error } = await apiTest({ body: { email } })
-    if (error) throw new Error('Dev auth bypass failed — could not reach the API. Is the API server running?')
-    const token = (data as { token?: string } | undefined)?.token
-    if (!token) throw new Error('Dev auth bypass failed — no token returned from /api/auth/test.')
-    localStorage.setItem(STORAGE_KEY__TOKEN, token)
     return
   }
 
