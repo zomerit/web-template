@@ -5,6 +5,9 @@ export type DatePickerMode = 'single' | 'multiple' | 'week' | 'range'
 
 export type DatePickerSize = 'sm' | 'md' | 'lg'
 
+/** First day of the week, date-fns numbering: 0 = Sunday … 6 = Saturday. */
+export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
 /** Per-day flags handed to `dayClassName` and to the day-cell renderer. */
 export type DayState = {
   selected: boolean
@@ -20,7 +23,8 @@ type DatePickerBaseProps = {
   defaultMonth?: Date
   onMonthChange?: (month: Date) => void
 
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  /** Defaults to the browser locale's first day; see `setDefaultWeekStart`. */
+  weekStartsOn?: WeekStart
   min?: Date
   max?: Date
   fromYear?: number
@@ -94,5 +98,5 @@ export type InputDateProps = {
   className?: string
 
   /** Passed through to the embedded DatePicker. */
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  weekStartsOn?: WeekStart
 }

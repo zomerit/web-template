@@ -4,6 +4,7 @@ import { CalendarHeader } from './CalendarHeader'
 import { MonthYearPanel } from './MonthYearPanel'
 import { DayGrid } from './DayGrid'
 import { addMonths, isAfter, isBefore, isInRange, isInWeek, isSameDay, subMonths, weekBounds } from './date-utils'
+import { defaultWeekStart } from './week-start'
 import type {
   DatePickerProps,
   DateRange,
@@ -40,7 +41,7 @@ function seedMonth(props: DatePickerProps): Date {
 
 export function DatePicker(props: DatePickerProps) {
   const mode = props.mode ?? 'single'
-  const weekStartsOn = props.weekStartsOn ?? 1
+  const weekStartsOn = props.weekStartsOn ?? defaultWeekStart()
   const size = props.size ?? 'md'
   const today = new Date()
   const fromYear = props.fromYear ?? today.getFullYear() - 10

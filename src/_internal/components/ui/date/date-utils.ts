@@ -14,16 +14,18 @@ import {
   startOfWeek,
   subMonths,
 } from 'date-fns'
+import { defaultWeekStart } from './week-start'
+import type { WeekStart } from './types'
 
 export { isSameDay, isSameMonth, isAfter, isBefore, addMonths, subMonths }
 
-export function buildMonthGrid(month: Date, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 1): Date[] {
+export function buildMonthGrid(month: Date, weekStartsOn: WeekStart = defaultWeekStart()): Date[] {
   const first = startOfWeek(startOfMonth(month), { weekStartsOn })
   const last = endOfWeek(endOfMonth(month), { weekStartsOn })
   return eachDayOfInterval({ start: first, end: last })
 }
 
-export function weekBounds(date: Date, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 1): WeekValueLike {
+export function weekBounds(date: Date, weekStartsOn: WeekStart = defaultWeekStart()): WeekValueLike {
   return {
     start: startOfWeek(date, { weekStartsOn }),
     end: endOfWeek(date, { weekStartsOn }),
@@ -40,7 +42,7 @@ export function isInRange(date: Date, from: Date, to: Date): boolean {
   return !isBefore(date, from) && !isAfter(date, to)
 }
 
-export function weekDayLabels(weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 1): string[] {
+export function weekDayLabels(weekStartsOn: WeekStart = defaultWeekStart()): string[] {
   const base = startOfWeek(new Date(2024, 0, 1), { weekStartsOn })
   return Array.from({ length: 7 }, (_, i) => formatDate(addDays(base, i), 'EEEEEE'))
 }

@@ -1,6 +1,7 @@
 import { cn } from '@internal/lib'
 import { buildMonthGrid, isSameMonth, weekDayLabels } from './date-utils'
-import type { DatePickerSize, DayState } from './types'
+import { defaultWeekStart } from './week-start'
+import type { DatePickerSize, DayState, WeekStart } from './types'
 import { Button } from '../Button'
 
 export type { DayState }
@@ -33,7 +34,7 @@ const s = {
 
 export function DayGrid({
   month,
-  weekStartsOn = 1,
+  weekStartsOn = defaultWeekStart(),
   size = 'md',
   getDayState,
   dayClassName,
@@ -41,7 +42,7 @@ export function DayGrid({
   onDayHover,
 }: {
   month: Date
-  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  weekStartsOn?: WeekStart
   size?: DatePickerSize
   getDayState: (date: Date) => DayState
   dayClassName?: (date: Date, state: DayState) => string | undefined
