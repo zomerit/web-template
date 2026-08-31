@@ -3,8 +3,21 @@
   "version": "v2.10",
   "released": "2026-08-31",
   "impact": "visible",
-  "title": "v2.10",
-  "summary": "",
-  "highlights": [],
+  "title": "Locale-Aware Calendars",
+  "summary": "Date pickers now start the week on the day your visitor's region actually uses — Sunday in the US, Monday across Europe, Saturday in Iran — instead of always Monday.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Calendars read the first day of the week from the visitor's browser locale, falling back to Monday"
+    },
+    {
+      "kind": "improvement",
+      "text": "Any individual date picker can still be overridden with the weekStartsOn prop"
+    },
+    {
+      "kind": "improvement",
+      "text": "Pin the whole app to one weekday with setDefaultWeekStart in main.tsx"
+    }
+  ],
   "breaking": []
 }
