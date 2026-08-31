@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.9",
+  "released": "2026-08-31",
+  "impact": "visible",
+  "title": "Mock Mode Auth Fix",
+  "summary": "This update fixes a bug where the app's mock/demo mode could interfere with real user authentication, and improves internal code quality checks.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Demo mode no longer overrides real login once your API is connected"
+    },
+    {
+      "kind": "improvement",
+      "text": "Code checks now catch unused imports and styling rule violations automatically"
+    }
+  ],
+  "breaking": []
+}
