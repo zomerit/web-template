@@ -1,8 +1,10 @@
 import js from '@eslint/js'
+import unusedImports from 'eslint-plugin-unused-imports'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
+import kit from './src/_internal/eslint/kit.js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -17,6 +19,31 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+    plugins: { 'unused-imports': unusedImports, kit },
+    rules: {
+      // A `className` colour on a primitive that paints its own fill (`<Button variant="solid"
+      // |"destructive">`, `AlertDialogAction`) silently *replaces* the kit's ink — `cn` is
+      // tailwind-merge — so the label ends up on an unchecked background (`text-destructive` on
+      // `bg-destructive` is red-on-red). Transparent variants (ghost/outline/unstyled) are exempt.
+      'kit/no-filled-ink-override': 'error',
+      // `@typescript-eslint/no-unused-vars` has no fixer, so an unused import can only ever be
+      // reported. `unused-imports` splits it in two: a fixable import half that `eslint --fix`
+      // (run by lint-staged on pre-commit) deletes on its own, and a var half that keeps the
+      // same options and stays report-only — deleting a variable is never safe to automate.
+      '@typescript-eslint/no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_|^err(or)?$',
+          varsIgnorePattern: '^_',
+        },
+      ],
+      // `_internal` uses `catch {}` for best-effort localStorage access; without this the
+      // template lints red out of the box.
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
 ])
