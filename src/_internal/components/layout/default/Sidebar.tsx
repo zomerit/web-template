@@ -96,6 +96,7 @@ export function Sidebar({
         </ScrollArea>
 
         <Button
+          unstyled
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? expandLabel : collapseLabel}
           className={s.toggle}

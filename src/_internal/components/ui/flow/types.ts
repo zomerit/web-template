@@ -63,6 +63,13 @@ export type BuiltinStepContent =
       questions: FlowQuestion[]
       /** Optional markdown note rendered above the questions (e.g. why input is needed). */
       body?: string
+      /**
+       * Choices offered beside the default submit button, for a gate that can be
+       * answered more than one way (e.g. "Continue on Standard" next to
+       * "Continue"). Each `id` is handed back to `onSubmitForm` so the app can
+       * tell which was pressed; the plain button reports no id.
+       */
+      actions?: { id: string; label: string }[]
     }
   | {
       kind: 'markdown'

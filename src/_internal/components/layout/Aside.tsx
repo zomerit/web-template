@@ -78,7 +78,7 @@ function AsideHeaderActions({
             </Tooltip>
           ) : (
             <Tooltip key={i} content={action.tooltip ?? action.label ?? ''}>
-              <Button onClick={action.handler} className={s.btn} aria-label={action.tooltip ?? action.label}>
+              <Button unstyled onClick={action.handler} className={s.btn} aria-label={action.tooltip ?? action.label}>
                 {action.label}
               </Button>
             </Tooltip>

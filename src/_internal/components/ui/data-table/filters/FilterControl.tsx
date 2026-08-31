@@ -181,7 +181,7 @@ function DateRangeFilterControl({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" className={s.rangeTrigger(!!range)} startIcon={CalendarToday}>
+        <Button unstyled type="button" className={s.rangeTrigger(!!range)} startIcon={CalendarToday}>
           {label()}
         </Button>
       </PopoverTrigger>

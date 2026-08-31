@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 export type WizardFieldType = 'text' | 'textarea' | 'number' | 'select' | 'file'
 
 export type WizardSelectOption = {
@@ -22,6 +24,17 @@ export type WizardStep = {
   title: string
   description?: string
   fields: WizardField[]
+  /**
+   * Client mode only — a custom step body rendered in place of `fields`, for steps that
+   * are not a form (an illustration, prose and a set of outcome buttons). A `ReactNode`
+   * cannot cross the wire, so server mode ignores it.
+   */
+  body?: ReactNode
+  /**
+   * With `body`, the step owns its own validity and gates **Next** on this. Ignored when
+   * the step renders `fields`, which validate themselves.
+   */
+  canAdvance?: boolean
 }
 
 export type WizardProgress = {
@@ -55,6 +68,8 @@ export type WizardServerMode = {
 export type WizardClientMode = {
   type: 'client'
   steps: WizardStep[]
+  /** Label for the final step's advance button. Defaults to 'Complete setup'. */
+  finishLabel?: string
   onComplete?: (allData: Record<string, Record<string, unknown>>) => void
 }
 

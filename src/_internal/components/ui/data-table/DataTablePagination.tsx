@@ -49,7 +49,7 @@ export function DataTablePagination({ page, totalPages, onPageChange }: DataTabl
             …
           </span>
         ) : (
-          <Button key={p} type="button" className={s.page(p === page)} onClick={() => onPageChange(p)}>
+          <Button unstyled key={p} type="button" className={s.page(p === page)} onClick={() => onPageChange(p)}>
             {p}
           </Button>
         )

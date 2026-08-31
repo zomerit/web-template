@@ -28,6 +28,12 @@ const buttonVariants = cva(
 
 type ButtonProps = ComponentPropsWithoutRef<'button'> &
   VariantProps<typeof buttonVariants> & {
+    /**
+     * Opt out of the kit's variant/size styling entirely — the button renders with
+     * only the base layout classes plus whatever `className` you pass. Shorthand for
+     * `variant="unstyled" size="unstyled"`; an explicit `variant`/`size` still wins.
+     */
+    unstyled?: boolean
     startIcon?: AppIcon
     endIcon?: AppIcon
     leftIcon?: AppIcon
@@ -37,6 +43,7 @@ type ButtonProps = ComponentPropsWithoutRef<'button'> &
 export function Button({
   variant,
   size,
+  unstyled,
   startIcon,
   endIcon,
   leftIcon,
@@ -47,10 +54,11 @@ export function Button({
 }: ButtonProps) {
   const StartIcon = startIcon ?? leftIcon
   const EndIcon = endIcon ?? rightIcon
-  // Default depends on whether a className override is present, so it can't live
-  // in cva's `defaultVariants` — resolve it here before handing off to cva.
-  const effectiveVariant = variant ?? (className ? 'unstyled' : 'solid')
-  const effectiveSize = size ?? (className ? 'unstyled' : 'md')
+  // Default depends on the `unstyled` escape hatch, so it can't live in cva's
+  // `defaultVariants` — resolve it here before handing off to cva. Passing a
+  // `className` alone never strips the styling: say `unstyled` when you mean it.
+  const effectiveVariant = variant ?? (unstyled ? 'unstyled' : 'solid')
+  const effectiveSize = size ?? (unstyled ? 'unstyled' : 'md')
 
   return (
     <button className={cn(buttonVariants({ variant: effectiveVariant, size: effectiveSize }), className)} {...props}>

@@ -5,7 +5,7 @@ import { cn } from '../../lib'
 import { IconButton } from './IconButton'
 import { Tooltip } from './Tooltip'
 
-const TIERS: { value: AiModel; icon: AppIcon; label: string }[] = [
+const MODES: { value: AiModel; icon: AppIcon; label: string }[] = [
   { value: 'quick', icon: Bolt, label: 'Quick' },
   { value: 'standard', icon: Memory, label: 'Standard' },
   { value: 'deep', icon: Waves, label: 'Deep' },
@@ -13,13 +13,13 @@ const TIERS: { value: AiModel; icon: AppIcon; label: string }[] = [
 
 const s = {
   root: 'flex items-center gap-1 rounded-full bg-zinc-100 p-1 dark:bg-zinc-800',
-  option: (active: boolean, tier?: 'quick' | 'standard' | 'deep') =>
+  option: (active: boolean, mode?: 'quick' | 'standard' | 'deep') =>
     cn(
       'size-10 flex items-center justify-center rounded-full transition-all duration-150 cursor-pointer',
       active
-        ? tier === 'quick'
+        ? mode === 'quick'
           ? 'bg-blue-500 text-white shadow-sm'
-          : tier === 'deep'
+          : mode === 'deep'
             ? 'bg-green-600 text-white shadow-sm'
             : 'bg-white dark:bg-zinc-600 text-zinc-900 dark:text-zinc-100 shadow-sm'
         : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300'
@@ -28,13 +28,13 @@ const s = {
 
 interface Props {
   value: AiModel
-  onChange: (tier: AiModel) => void
+  onChange: (mode: AiModel) => void
 }
 
-export function TierPicker({ value, onChange }: Props) {
+export function ModePicker({ value, onChange }: Props) {
   return (
     <div className={s.root}>
-      {TIERS.map(({ value: v, icon: Icon, label }) => (
+      {MODES.map(({ value: v, icon: Icon, label }) => (
         <Tooltip key={v} content={label} side="top">
           <IconButton
             icon={Icon}

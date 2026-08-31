@@ -13,13 +13,15 @@ const s = {
 interface SidebarProps {
   title?: string
   actions?: HeaderAction[]
+  /** Rendered before the title in the sidebar header (e.g. a back button). */
+  leading?: ReactNode
   children: ReactNode
   scrollable?: boolean
   /** Remove the default padding around the sidebar body for full-width content. */
   flush?: boolean
 }
 
-export function Sidebar({ title, actions, children, scrollable = true, flush = false }: SidebarProps) {
+export function Sidebar({ title, actions, leading, children, scrollable = true, flush = false }: SidebarProps) {
   const { sidebarPortalTarget, setHideSidebar } = useLayout()
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function Sidebar({ title, actions, children, scrollable = true, flush = f
 
   return createPortal(
     <>
-      <SidebarHeader data-part="SidebarHeader" title={title ?? ''} actions={actions} />
+      <SidebarHeader data-part="SidebarHeader" title={title ?? ''} actions={actions} leading={leading} />
       {scrollable ? (
         <ScrollArea fit>
           <div className={s.inner(flush)}>{children}</div>

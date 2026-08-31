@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, ComponentPropsWithRef } from 'react'
 import { cn } from '@internal/lib'
 import type { TableSize } from './types'
 
@@ -17,7 +17,7 @@ const HEADER_PADDING: Record<TableSize, string> = {
   lg: 'px-5 py-3 text-base',
 }
 
-interface RootProps extends ComponentPropsWithoutRef<'table'> {
+interface RootProps extends ComponentPropsWithRef<'table'> {
   size?: TableSize
   layout?: 'auto' | 'fixed'
 }

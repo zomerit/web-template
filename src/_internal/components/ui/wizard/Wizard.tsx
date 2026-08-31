@@ -50,9 +50,13 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
 
   const [clientIndex, setClientIndex] = useState(0)
 
-  // Step names for the sidebar — initialised from prop/steps, updated when server sends new ones
-  const initialNames = mode.type === 'client' ? mode.steps.map((s) => s.title) : (mode.stepNames ?? [])
-  const [sidebarNames, setSidebarNames] = useState<string[]>(initialNames)
+  // Step names for the sidebar. Server mode holds them in state and updates them as the
+  // server sends new ones; client mode reads them straight off `steps` every render, because
+  // a client wizard can add steps as earlier answers come in (freezing them at mount left
+  // the sidebar showing "Step 3", "Step 4", … for every step derived later).
+  const [serverNames, setServerNames] = useState<string[]>(mode.type === 'server' ? (mode.stepNames ?? []) : [])
+  const sidebarNames = mode.type === 'client' ? mode.steps.map((step) => step.title) : serverNames
+  const setSidebarNames = setServerNames
 
   // ── Init (server mode only — client mode is derived above) ─────────────────
 
@@ -75,9 +79,21 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
+  /**
+   * Client mode renders the step straight from props: the caller can rebuild `steps` as
+   * answers come in (an uploaded file, a chosen outcome), and a copy frozen in state at
+   * navigation time would show none of it. Server mode keeps the state copy — it is the
+   * only place that step lives.
+   */
+  const activeStepOf = (state: WizardState): WizardStep | null => {
+    if (state.phase !== 'step') return null
+    return mode.type === 'client' ? (clientSteps[clientIndex] ?? state.step) : state.step
+  }
+
   const handleNext = async () => {
     if (wizState.phase !== 'step') return
-    const { step, history } = wizState
+    const { history } = wizState
+    const step = activeStepOf(wizState)!
     const stepData = collectStepData(step, formState)
 
     setSubmitting(true)
@@ -175,10 +191,17 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
 
   // ── Active step ───────────────────────────────────────────────────────────
 
-  const { step, progress, history } = wizState
-  const valid = isStepValid(step, formState)
+  const { history } = wizState
+  const step = activeStepOf(wizState)!
+  // Client mode's step count can grow as answers come in, so progress is derived from props
+  // too — a total frozen at mount would trim the sidebar and mislabel the final step.
+  const progress = mode.type === 'client' ? { current: clientIndex + 1, total: clientSteps.length } : wizState.progress
+  // A custom-body step is not a form, so it owns its own validity (`canAdvance`); a field
+  // step validates itself. `body` only ever reaches here in client mode.
+  const valid = step.body ? step.canAdvance !== false : isStepValid(step, formState)
   const isFirst = history.length === 0
   const isLast = progress.current === progress.total
+  const finishLabel = (mode.type === 'client' && mode.finishLabel) || 'Complete setup'
 
   // Pad/trim to match actual total in case names haven't updated yet
   const resolvedSidebarNames =
@@ -199,48 +222,52 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
             {step.description && <p className={s.content.header.desc}>{step.description}</p>}
           </div>
 
-          <div className={s.fields}>
-            {step.fields.map((field) => (
-              <div key={field.id} className={s.field.root}>
-                <label className={s.field.label}>
-                  {field.label}
-                  {field.required && <span className={s.field.required}>*</span>}
-                </label>
-                <FieldRenderer
-                  field={field}
-                  value={formState.values[field.id] ?? ''}
-                  files={formState.fileValues[field.id] ?? []}
-                  onChange={(val) =>
-                    setFormState((prev) => ({
-                      ...prev,
-                      values: { ...prev.values, [field.id]: val },
-                    }))
-                  }
-                  onFilesChange={(files) =>
-                    setFormState((prev) => ({
-                      ...prev,
-                      fileValues: { ...prev.fileValues, [field.id]: files },
-                    }))
-                  }
-                />
-              </div>
-            ))}
-          </div>
+          {step.body ? (
+            <div className={s.fields}>{step.body}</div>
+          ) : (
+            <div className={s.fields}>
+              {step.fields.map((field) => (
+                <div key={field.id} className={s.field.root}>
+                  <label className={s.field.label}>
+                    {field.label}
+                    {field.required && <span className={s.field.required}>*</span>}
+                  </label>
+                  <FieldRenderer
+                    field={field}
+                    value={formState.values[field.id] ?? ''}
+                    files={formState.fileValues[field.id] ?? []}
+                    onChange={(val) =>
+                      setFormState((prev) => ({
+                        ...prev,
+                        values: { ...prev.values, [field.id]: val },
+                      }))
+                    }
+                    onFilesChange={(files) =>
+                      setFormState((prev) => ({
+                        ...prev,
+                        fileValues: { ...prev.fileValues, [field.id]: files },
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Navigation */}
           <div className={s.nav.root}>
             {!isFirst && (
-              <Button type="button" className={s.nav.back} onClick={handleBack} disabled={submitting}>
+              <Button unstyled type="button" className={s.nav.back} onClick={handleBack} disabled={submitting}>
                 Back
               </Button>
             )}
             {onCancel && (
-              <Button type="button" className={s.nav.cancel} onClick={onCancel}>
+              <Button unstyled type="button" className={s.nav.cancel} onClick={onCancel}>
                 Cancel
               </Button>
             )}
-            <Button type="button" className={s.nav.next} onClick={handleNext} disabled={!valid || submitting}>
-              {submitting ? 'Saving…' : isLast ? 'Complete setup' : 'Next'}
+            <Button unstyled type="button" className={s.nav.next} onClick={handleNext} disabled={!valid || submitting}>
+              {submitting ? 'Saving…' : isLast ? finishLabel : 'Next'}
             </Button>
           </div>
         </div>

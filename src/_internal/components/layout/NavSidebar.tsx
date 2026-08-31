@@ -69,7 +69,7 @@ function TabbedSidebar({ tabs }: TabbedSidebarProps) {
         {tabs.map((tab) => {
           const isActive = tab.id === activeId
           return (
-            <Button key={tab.id} onClick={() => setActiveId(tab.id)} className={s.tabs.tab(isActive)}>
+            <Button unstyled key={tab.id} onClick={() => setActiveId(tab.id)} className={s.tabs.tab(isActive)}>
               <tab.icon className="w-3.5 h-3.5" />
               {tab.label}
             </Button>

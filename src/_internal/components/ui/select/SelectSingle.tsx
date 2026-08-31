@@ -1,12 +1,47 @@
 import { cn } from '@internal/lib'
 import { ArrowDropDown, Close } from '@internal/ui/icons'
 import * as Radix from '@radix-ui/react-select'
-import { useState, type MouseEvent } from 'react'
+import { Fragment, useState, type MouseEvent } from 'react'
 import { Icon } from '../Icon'
 import { SelectSearch } from './SelectSearch'
 import { RADIUS, SIZE } from './style'
-import { isSelectOption, type SingleSelectProps } from './types'
+import { isSelectOption, type SelectItem, type SelectOption, type SingleSelectProps } from './types'
 import { useSelectSearch } from './use-select-search'
+
+/**
+ * Chunk a flat item list into the runs Radix needs: a `groupLabel` opens a group that runs
+ * until the next label or separator; loose options before any label stay ungrouped.
+ */
+type ItemChunk =
+  | { kind: 'group'; label: string; items: SelectOption[] }
+  | { kind: 'loose'; items: SelectOption[] }
+  | { kind: 'separator'; items: SelectOption[] }
+
+function groupItems(items: SelectItem[]): ItemChunk[] {
+  const chunks: ItemChunk[] = []
+  let current: ItemChunk | null = null
+
+  for (const item of items) {
+    if ('separator' in item) {
+      chunks.push({ kind: 'separator', items: [] })
+      current = null
+      continue
+    }
+    if ('groupLabel' in item) {
+      current = { kind: 'group', label: item.groupLabel, items: [] }
+      chunks.push(current)
+      continue
+    }
+    if (!current || current.kind === 'separator') {
+      current = { kind: 'loose', items: [] }
+      chunks.push(current)
+    }
+    current.items.push(item)
+  }
+
+  // A label with nothing under it is noise, not a heading.
+  return chunks.filter((chunk) => chunk.kind === 'separator' || chunk.items.length > 0)
+}
 
 const s = {
   trigger: (tinted: boolean) =>
@@ -97,15 +132,11 @@ export function SelectSingle(props: SingleSelectProps) {
           {showSearch && <SelectSearch query={query} onQueryChange={setQuery} placeholder={searchPlaceholder} />}
           <Radix.Viewport>
             {filtered.length === 0 && <div className={s.empty}>No results</div>}
-            {filtered.map((item, i) => {
-              if ('separator' in item) return <Radix.Separator key={i} className={s.separator} />
-              if ('groupLabel' in item)
-                return (
-                  <Radix.Label key={i} className={s.groupLabel}>
-                    {item.groupLabel}
-                  </Radix.Label>
-                )
-              return (
+            {/* Radix requires a Label to live inside a Group, so a `groupLabel` opens a
+                group that runs until the next label or separator. Rendering the label on
+                its own throws "`SelectLabel` must be used within `SelectGroup`". */}
+            {groupItems(filtered).map((chunk, chunkIndex) => {
+              const options = chunk.items.map((item) => (
                 <Radix.Item
                   key={item.value}
                   value={item.value}
@@ -115,7 +146,17 @@ export function SelectSingle(props: SingleSelectProps) {
                   {item.icon && <Icon icon={item.icon} size={SIZE[size].icon} />}
                   <Radix.ItemText>{item.label}</Radix.ItemText>
                 </Radix.Item>
-              )
+              ))
+
+              if (chunk.kind === 'separator') return <Radix.Separator key={chunkIndex} className={s.separator} />
+              if (chunk.kind === 'group')
+                return (
+                  <Radix.Group key={chunkIndex}>
+                    <Radix.Label className={s.groupLabel}>{chunk.label}</Radix.Label>
+                    {options}
+                  </Radix.Group>
+                )
+              return <Fragment key={chunkIndex}>{options}</Fragment>
             })}
           </Radix.Viewport>
         </Radix.Content>

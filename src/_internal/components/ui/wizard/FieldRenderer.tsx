@@ -47,6 +47,7 @@ export function FileField({
               <span className="truncate">{file.name}</span>
               <span className={s.field.fileSize}>{formatBytes(file.size)}</span>
               <Button
+                unstyled
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation()

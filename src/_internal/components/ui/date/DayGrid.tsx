@@ -68,6 +68,7 @@ export function DayGrid({
           }
           return (
             <Button
+              unstyled
               key={day.toISOString()}
               type="button"
               role="gridcell"

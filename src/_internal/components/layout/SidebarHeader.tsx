@@ -56,7 +56,14 @@ function HeaderActionEl({ action }: { action: HeaderAction }) {
       iconSize="md"
     />
   ) : (
-    <Button type="button" name={action.name} aria-label={action.label} onClick={action.handler} className={className}>
+    <Button
+      unstyled
+      type="button"
+      name={action.name}
+      aria-label={action.label}
+      onClick={action.handler}
+      className={className}
+    >
       {inner}
     </Button>
   )
@@ -75,14 +82,17 @@ function HeaderActionEl({ action }: { action: HeaderAction }) {
 interface SidebarHeaderProps {
   title: string
   actions?: HeaderAction[]
+  /** Rendered before the title — a back affordance, a picker, an avatar. */
+  leading?: ReactNode
 }
 
-export function SidebarHeader({ title, actions }: SidebarHeaderProps) {
+export function SidebarHeader({ title, actions, leading }: SidebarHeaderProps) {
   const primaryHeaderActions = actions?.filter((a) => !a.modifiers?.includes('overflow')) ?? []
   const overflowHeaderActions = actions?.filter((a) => a.modifiers?.includes('overflow')) ?? []
 
   return (
     <div className={s.root}>
+      {leading}
       <span className={s.title}>{title}</span>
 
       {(primaryHeaderActions.length > 0 || overflowHeaderActions.length > 0) && (

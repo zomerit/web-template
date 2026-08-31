@@ -34,6 +34,7 @@ const s = {
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
   return (
     <Button
+      unstyled
       onClick={onExpand}
       aria-label="Expand sidebar"
       className={s.ribbon}

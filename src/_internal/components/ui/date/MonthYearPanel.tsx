@@ -59,7 +59,7 @@ export function MonthYearPanel({
       </div>
       <div className={s.monthGrid}>
         {MONTHS.map((label, i) => (
-          <Button key={label} type="button" onClick={() => onMonthPick(i)} className={s.month(i === month)}>
+          <Button unstyled key={label} type="button" onClick={() => onMonthPick(i)} className={s.month(i === month)}>
             {label}
           </Button>
         ))}

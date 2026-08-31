@@ -51,7 +51,7 @@ export function WeekField({ value, placeholder, weekStartsOn = 1, onValueChange 
       />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" className={s.label(!week)}>
+          <Button unstyled type="button" className={s.label(!week)}>
             {week ? weekRangeLabel(week) : placeholder}
           </Button>
         </PopoverTrigger>

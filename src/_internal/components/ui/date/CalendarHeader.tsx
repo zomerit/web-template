@@ -33,7 +33,7 @@ export function CalendarHeader({
         icon={ChevronLeft}
         iconSize="sm"
       />
-      <Button type="button" aria-label="Choose month and year" onClick={onLabelClick} className={s.label}>
+      <Button unstyled type="button" aria-label="Choose month and year" onClick={onLabelClick} className={s.label}>
         {format(month, 'MMMM yyyy')}
       </Button>
       <IconButton

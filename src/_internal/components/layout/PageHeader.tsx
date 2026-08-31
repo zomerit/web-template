@@ -85,7 +85,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
       )
     }
     return (
-      <Button type="button" onClick={action.handler} className={s.action.titleAdjacent} disabled={isLoading}>
+      <Button unstyled type="button" onClick={action.handler} className={s.action.titleAdjacent} disabled={isLoading}>
         {action.label}
       </Button>
     )
@@ -95,6 +95,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
     if (action.label) {
       return (
         <Button
+          unstyled
           type="button"
           onClick={action.handler}
           className={s.action.primary}
@@ -128,7 +129,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
   }
 
   return (
-    <Button type="button" onClick={action.handler} className={s.action.primary} disabled={isLoading}>
+    <Button unstyled type="button" onClick={action.handler} className={s.action.primary} disabled={isLoading}>
       {action.label}
     </Button>
   )
@@ -265,6 +266,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
         <div className={s.bottomBar}>
           {primaryActions.map((action, i) => (
             <Button
+              unstyled
               key={action.name ?? action.label ?? i}
               type="button"
               onClick={action.handler}

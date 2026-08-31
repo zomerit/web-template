@@ -1,5 +1,5 @@
 import { Automation, DeleteSweep, type AppIcon } from '@internal/ui/icons'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from '../Icon'
 import { ScrollArea } from '../ScrollArea'
 import { Spinner } from '../Spinner'
@@ -65,6 +65,12 @@ type FlowProps<Extra extends StepContent> = StepCardHandlers & {
   removingStepIds?: string[]
   /** Placeholder copy for the no-steps state; the kit's defaults are neutral. */
   empty?: FlowEmptyState
+  /**
+   * An app-owned blank canvas, rendered instead of the kit's placeholder (and
+   * instead of the working spinner — the node is given the whole no-steps state,
+   * so the app decides what its `working` variant looks like).
+   */
+  emptyContent?: ReactNode
 }
 
 /** The Flow primitive (RFC 0024 §12): a top-down stream of step boxes joined by arrows. */
@@ -80,6 +86,7 @@ export function Flow<Extra extends StepContent = never>({
   removingStepIds,
   onLinkClick,
   empty,
+  emptyContent,
 }: FlowProps<Extra>) {
   const ordered = [...steps].sort((a, b) => a.order - b.order)
   const removing = new Set(removingStepIds ?? [])
@@ -109,30 +116,32 @@ export function Flow<Extra extends StepContent = never>({
     return (
       <div className={s.shell}>
         <div className={s.root}>
-          <div className={s.empty.root}>
-            {working ? (
-              <>
-                <Spinner size="md" />
-                <Text role="label" as="div" className={s.empty.title}>
-                  {placeholder.workingTitle}
-                </Text>
-              </>
-            ) : (
-              <>
-                <span className={s.empty.icon}>
-                  <Icon icon={placeholder.icon} size="md" />
-                </span>
-                <Text role="label" as="div" className={s.empty.title}>
-                  {placeholder.title}
-                </Text>
-                {placeholder.description && (
-                  <Text weight="normal" role="label" as="div" className={s.empty.sub}>
-                    {placeholder.description}
+          {emptyContent ?? (
+            <div className={s.empty.root}>
+              {working ? (
+                <>
+                  <Spinner size="md" />
+                  <Text role="label" as="div" className={s.empty.title}>
+                    {placeholder.workingTitle}
                   </Text>
-                )}
-              </>
-            )}
-          </div>
+                </>
+              ) : (
+                <>
+                  <span className={s.empty.icon}>
+                    <Icon icon={placeholder.icon} size="md" />
+                  </span>
+                  <Text role="label" as="div" className={s.empty.title}>
+                    {placeholder.title}
+                  </Text>
+                  {placeholder.description && (
+                    <Text weight="normal" role="label" as="div" className={s.empty.sub}>
+                      {placeholder.description}
+                    </Text>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     )

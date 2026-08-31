@@ -78,6 +78,7 @@ export function SelectMulti(props: MultiSelectProps) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          unstyled
           type="button"
           disabled={disabled || loading}
           className={cn(
@@ -127,7 +128,7 @@ export function SelectMulti(props: MultiSelectProps) {
         </div>
         {current.length > 0 && (
           <div className={s.footer}>
-            <Button type="button" className={s.clear} onClick={() => emit([])}>
+            <Button unstyled type="button" className={s.clear} onClick={() => emit([])}>
               Clear
             </Button>
           </div>

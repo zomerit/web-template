@@ -46,7 +46,7 @@ export function FlowComposer({
   onRemoveAttachment?: (key: string) => void
   /**
    * Lets the host app withdraw the attach affordance for the current mode without
-   * unwiring `onFiles` (e.g. a tier that has no use for attachments).
+   * unwiring `onFiles` (e.g. a mode that has no use for attachments).
    */
   allowAttachments?: boolean
   /** Lets an empty box be sent — for when the turn carries something the host staged instead of text. */

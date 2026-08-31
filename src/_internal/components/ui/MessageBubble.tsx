@@ -13,6 +13,7 @@ import { IconButton } from './IconButton'
 import { Markdown } from './Markdown'
 import { Tooltip, TooltipProvider } from './Tooltip'
 import { AddTask, OpenInNew } from '@internal/ui/icons'
+
 function formatTime(ts: number): string {
   const d = new Date(ts)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -243,15 +244,18 @@ interface Props {
   onForwardTask?: (taskId: string, target: ForwardTarget) => void
   /** Routes a tip card's action. Omit and tip cards render without their button. */
   onNavigate?: (href: string) => void
+  /** Show the message's send time under the bubble. Off for logs read as one stream. */
+  showTime?: boolean
 }
 
-export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask, onNavigate }: Props) {
+export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask, onNavigate, showTime = true }: Props) {
   const own = isOwn ?? message.sender === 'user'
   const streaming = message.sender === 'ai' && message.loading
   const hasTools = (message.toolCalls?.length ?? 0) > 0
   const hasBlocked = (message.blocked?.length ?? 0) > 0
   const hasHints = (message.hints?.length ?? 0) > 0
   const attachments = message.attachments ?? []
+  const canCreateTask = Boolean(!own && onCreateTask && !streaming && message.content)
 
   return (
     <div className={s.row(own)}>
@@ -313,22 +317,24 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask, onN
           </>
         )}
       </div>
-      <TooltipProvider>
-        <div className={s.footer(own)}>
-          <span className={s.time}>{formatTime(message.createdAt)}</span>
-          {!own && onCreateTask && !streaming && message.content && (
-            <Tooltip content="Create task" side="top">
-              <IconButton
-                className={s.copyBtn}
-                onClick={() => onCreateTask(message)}
-                aria-label="Create task from message"
-                icon={AddTask}
-                iconSize="xs"
-              />
-            </Tooltip>
-          )}
-        </div>
-      </TooltipProvider>
+      {(showTime || canCreateTask) && (
+        <TooltipProvider>
+          <div className={s.footer(own)}>
+            {showTime && <span className={s.time}>{formatTime(message.createdAt)}</span>}
+            {canCreateTask && (
+              <Tooltip content="Create task" side="top">
+                <IconButton
+                  className={s.copyBtn}
+                  onClick={() => onCreateTask!(message)}
+                  aria-label="Create task from message"
+                  icon={AddTask}
+                  iconSize="xs"
+                />
+              </Tooltip>
+            )}
+          </div>
+        </TooltipProvider>
+      )}
     </div>
   )
 }

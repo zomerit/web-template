@@ -78,7 +78,14 @@ function ColumnDragHandle({
   attributes: DraggableAttributes
 }) {
   return (
-    <Button type="button" className={s.dragHandle} {...listeners} {...attributes} aria-label="Drag to reorder column">
+    <Button
+      unstyled
+      type="button"
+      className={s.dragHandle}
+      {...listeners}
+      {...attributes}
+      aria-label="Drag to reorder column"
+    >
       <Icon icon={DragIndicator} size="md" />
     </Button>
   )
@@ -210,10 +217,16 @@ export function ColumnSettingsPopover<Row>({
           <div className={s.overflow}>
             <span className={s.footerLabel}>Overflow</span>
             <div className={s.segmented}>
-              <Button type="button" className={s.segment(overflow === 'wrap')} onClick={() => onOverflowChange('wrap')}>
+              <Button
+                unstyled
+                type="button"
+                className={s.segment(overflow === 'wrap')}
+                onClick={() => onOverflowChange('wrap')}
+              >
                 Wrap
               </Button>
               <Button
+                unstyled
                 type="button"
                 className={s.segment(overflow === 'ellipsis')}
                 onClick={() => onOverflowChange('ellipsis')}

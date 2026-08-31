@@ -122,6 +122,7 @@ export function NavPanel({ navItems, userSlot, brandSlot }: NavPanelProps) {
         {userSlot && <div className={s.bottom}>{userSlot}</div>}
 
         <Button
+          unstyled
           onClick={() => setCollapsed((v) => !v)}
           aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
           className={s.toggle}
