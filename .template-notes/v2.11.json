@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.11",
+  "released": "2026-09-02",
+  "impact": "visible",
+  "title": "Crash Reporting and Cleaner Navigation",
+  "summary": "App crashes are now automatically reported so issues can be tracked and fixed faster, and navigation landmarks are properly labelled for accessibility tools.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Crashes in live apps are now automatically reported to your Operate dashboard"
+    },
+    {
+      "kind": "feature",
+      "text": "Errors spotted in the studio preview now trigger a 'Fix this' offer instantly"
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation areas are now correctly labelled, improving screen reader support"
+    },
+    {
+      "kind": "improvement",
+      "text": "App regions are consistently named, making bug reports from live sessions easier to read"
+    }
+  ],
+  "breaking": []
+}
