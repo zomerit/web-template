@@ -69,8 +69,8 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
   return (
     <>
       {/* Desktop: vertical left strip */}
-      <aside className={s.desktop.root}>
-        <nav className={s.desktop.nav}>
+      <aside className={s.desktop.root} data-component="NavRibbon">
+        <nav className={s.desktop.nav} aria-label="Primary">
           {navItems.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
               <Icon icon={icon} size="xl" />
@@ -79,14 +79,14 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
           ))}
         </nav>
 
-        <div className={s.desktop.bottom}>
+        <div className={s.desktop.bottom} data-part="bottom">
           {askSlot}
           {renderUser([])}
         </div>
       </aside>
 
       {/* Mobile: fixed bottom bar (primary items + trailing account/overflow menu) */}
-      <nav className={s.mobile.root}>
+      <nav className={s.mobile.root} aria-label="Primary (compact)" data-component="NavRibbon" data-part="bottom-bar">
         <div className={s.mobile.inner}>
           {bar.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.mobile.link(isActive)}>

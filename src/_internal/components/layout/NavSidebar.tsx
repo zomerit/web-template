@@ -166,7 +166,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
         data-component="NavSidebar"
       >
         {!fluid && (
-          <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden>
+          <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden data-part="resize-handle">
             <div className={s.handleLine} />
           </div>
         )}
@@ -175,7 +175,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
 
         {navItems && navItems.length > 0 && (
           <ScrollArea className="shrink-0 max-h-[50%]">
-            <nav className={s.nav.root}>
+            <nav className={s.nav.root} aria-label="Section">
               {groupNavItems(navItems).map((group) => (
                 <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
                   {group.label && <div className={s.nav.groupLabel}>{group.label}</div>}

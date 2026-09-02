@@ -18,6 +18,10 @@ interface ScrollAreaProps {
 
   /** When to reveal the scrollbar. Radix default is `hover`; `always` keeps the thin track permanently visible. */
   scrollbar?: 'auto' | 'always' | 'scroll' | 'hover'
+
+  /** Region-naming tags forwarded to the scroll root — see "Naming layout regions" in web.md. */
+  'data-component'?: string
+  'data-part'?: string
 }
 
 export function ScrollArea({
@@ -28,9 +32,16 @@ export function ScrollArea({
   fit,
   hideScrollbar,
   scrollbar = 'hover',
+  'data-component': dataComponent,
+  'data-part': dataPart,
 }: ScrollAreaProps) {
   return (
-    <Radix.Root type={scrollbar} className={cn(fit && 'flex-1 min-h-0', className)}>
+    <Radix.Root
+      type={scrollbar}
+      className={cn(fit && 'flex-1 min-h-0', className)}
+      data-component={dataComponent}
+      data-part={dataPart}
+    >
       <Radix.Viewport
         data-part="viewport"
         className={cn('h-full w-full', fit && '*:block! *:w-full!', viewportClassName)}

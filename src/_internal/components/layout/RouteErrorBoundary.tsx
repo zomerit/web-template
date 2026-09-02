@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reportBoundaryError, reportPreviewCrash } from '../../lib'
 import { ErrorState } from '../ui/ErrorState'
 
 interface RouteErrorBoundaryProps {
@@ -23,6 +24,11 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
 
   componentDidCatch(error: Error, info: { componentStack: string }) {
     console.error('[RouteErrorBoundary]', error, info.componentStack)
+    // Two audiences, two channels. In the Sapilon preview the crash becomes the studio's
+    // "Fix this" offer; in a deployed app it becomes an incident on the owner's Operate
+    // page. Each is a no-op in the other's context, and both in plain local dev.
+    reportPreviewCrash(error, info.componentStack)
+    reportBoundaryError(error, info.componentStack)
   }
 
   render() {

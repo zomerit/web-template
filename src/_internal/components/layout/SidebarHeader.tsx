@@ -91,7 +91,7 @@ export function SidebarHeader({ title, actions, leading }: SidebarHeaderProps) {
   const overflowHeaderActions = actions?.filter((a) => a.modifiers?.includes('overflow')) ?? []
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-component="SidebarHeader">
       {leading}
       <span className={s.title}>{title}</span>
 

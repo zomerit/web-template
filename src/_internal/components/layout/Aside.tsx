@@ -59,7 +59,7 @@ function AsideHeaderActions({
   toggleAsidePinned: () => void
 }) {
   return (
-    <div className={s.header}>
+    <div className={s.header} data-part="header">
       {asideTitle && <span className={s.title}>{asideTitle}</span>}
 
       <div className={cn(s.actions, !asideTitle && 'flex-1 justify-end')}>
@@ -125,7 +125,7 @@ function AsideSheet({
     <Drawer.Root open={open} onOpenChange={(o) => !o && closeAside()} snapPoints={[0.92]}>
       <Drawer.Portal>
         <Drawer.Overlay className={s.sheet.overlay} />
-        <Drawer.Content className={s.sheet.content} aria-label="Detail panel">
+        <Drawer.Content className={s.sheet.content} aria-label="Detail panel" data-component="Aside" data-part="sheet">
           <div aria-hidden className={s.sheet.grabber} />
           {/* No pin control or resize handle on touch (RFC 0030 §4). */}
           <AsideHeaderActions
@@ -137,9 +137,11 @@ function AsideSheet({
             toggleAsidePinned={closeAside}
           />
           {asideFlush ? (
-            <div className={s.content}>{asideContent}</div>
+            <div className={s.content} data-part="content">
+              {asideContent}
+            </div>
           ) : (
-            <ScrollArea className={s.content}>
+            <ScrollArea className={s.content} data-part="content">
               <div className="p-4">{asideContent}</div>
             </ScrollArea>
           )}
@@ -222,19 +224,22 @@ export function Aside() {
 
   return (
     <>
-      {isAsideOpen && !asidePinned && <div className={s.backdrop} onClick={closeAside} aria-hidden />}
+      {isAsideOpen && !asidePinned && (
+        <div className={s.backdrop} onClick={closeAside} aria-hidden data-component="Aside" data-part="backdrop" />
+      )}
       <aside
         ref={asideRef}
         className={s.root(isAsideOpen, asidePinned)}
         style={isAsideOpen ? { width: asideWidth, maxWidth: '90vw' } : undefined}
         aria-label="Detail panel"
         aria-hidden={!isAsideOpen}
+        data-component="Aside"
       >
         {isAsideOpen && (
           <>
             {/* Resize handle is meaningless on touch (RFC 0030 §4). */}
             {pointer === 'fine' && (
-              <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden>
+              <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden data-part="resize-handle">
                 <div className={s.handleLine} />
               </div>
             )}
@@ -249,9 +254,11 @@ export function Aside() {
             />
 
             {asideFlush ? (
-              <div className={s.content}>{asideContent}</div>
+              <div className={s.content} data-part="content">
+                {asideContent}
+              </div>
             ) : (
-              <ScrollArea className={s.content}>
+              <ScrollArea className={s.content} data-part="content">
                 <div className="p-4">{asideContent}</div>
               </ScrollArea>
             )}

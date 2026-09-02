@@ -33,10 +33,12 @@ export function Sidebar({ title, actions, leading, children, scrollable = true, 
 
   return createPortal(
     <>
-      <SidebarHeader data-part="SidebarHeader" title={title ?? ''} actions={actions} leading={leading} />
+      <SidebarHeader title={title ?? ''} actions={actions} leading={leading} />
       {scrollable ? (
-        <ScrollArea fit>
-          <div className={s.inner(flush)}>{children}</div>
+        <ScrollArea fit data-component="Sidebar">
+          <div className={s.inner(flush)} data-part="body">
+            {children}
+          </div>
         </ScrollArea>
       ) : (
         children

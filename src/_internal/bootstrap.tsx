@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
-import { registerSW } from '@internal/lib'
+import { installMonitorReporter, installPreviewBridge, registerSW } from '@internal/lib'
 import pkg from '../../package.json'
 
 interface BootstrapOptions {
@@ -17,6 +17,12 @@ interface BootstrapOptions {
 }
 
 export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void {
+  // First thing in the boot sequence: from here on every console call and uncaught error
+  // reaches the studio's preview Console. Inert outside the preview iframe.
+  installPreviewBridge()
+  // The deployed-app counterpart: crashes become incidents in Sapilon's Operate page.
+  // Inert unless the build carries an ingest URL + key (so never in dev or in Sapilon's own apps).
+  installMonitorReporter()
   console.debug('Version :', pkg.version)
   const loader = document.getElementById('app-loader')
 

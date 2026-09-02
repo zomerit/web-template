@@ -32,10 +32,10 @@ export function NavDrawer({
     <Drawer.Root direction="left" open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-overlay" />
-        <Drawer.Content className={s.content}>
+        <Drawer.Content className={s.content} aria-label="Navigation" data-component="NavDrawer">
           {/* Nav list: only for sidebar-mode apps where the bottom bar is absent */}
           {items.length > 0 && (
-            <nav className="flex flex-col gap-0.5 p-2 shrink-0">
+            <nav className="flex flex-col gap-0.5 p-2 shrink-0" aria-label="Navigation">
               {groupNavItems(items).map((group) => (
                 <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
                   {group.label && (

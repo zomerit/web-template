@@ -106,7 +106,7 @@ export function NavPanel({ navItems, userSlot, brandSlot }: NavPanelProps) {
 
         {sections.length > 0 && (
           <ScrollArea className="flex-1 overflow-hidden">
-            <nav className={s.nav.root}>
+            <nav className={s.nav.root} aria-label="Primary">
               {sections.map((section) => (
                 <div key={section.label ?? '__top__'}>
                   {section.label && <div className={s.nav.groupLabel(collapsed)}>{section.label}</div>}

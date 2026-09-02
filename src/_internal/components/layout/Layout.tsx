@@ -111,9 +111,9 @@ function LayoutShell({
   const drawerHasContent = drawerNavItems.length > 0 || sidebarInDrawer
 
   return (
-    <div className={s.outer}>
+    <div className={s.outer} data-component="Layout">
       {headerSlot}
-      <div className={s.shell}>
+      <div className={s.shell} data-part="shell">
         {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}
 
         {isNavPanel && <NavPanel navItems={navItems} userSlot={panelUserSlot} brandSlot={brandSlot} />}
@@ -132,6 +132,7 @@ function LayoutShell({
         {sidebarInColumn && (
           <div
             ref={sidebarContainerRef}
+            data-part="sidebar-column"
             className="relative shrink-0 overflow-hidden"
             style={{
               width: isSidebarSnapped ? RIBBON_WIDTH : sidebarWidth,
@@ -152,13 +153,13 @@ function LayoutShell({
           </div>
         )}
 
-        <div className={s.body}>
-          <div className={s.content}>
+        <div className={s.body} data-part="body">
+          <div className={s.content} data-part="content">
             {/* Fallback compact hamburger bar: shown only when there is no headerSlot (which
                 owns the hamburger via HeaderBar's icon slot) and no PageHeader (which owns it
                 in its title row). Both of those take priority. */}
             {navLeadingDrawer && drawerHasContent && !headerSlot && !pageHeaderMounted && (
-              <div className={s.compactBar}>
+              <div className={s.compactBar} data-part="compact-bar">
                 <Button
                   type="button"
                   variant="unstyled"

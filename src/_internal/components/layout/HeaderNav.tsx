@@ -38,7 +38,7 @@ interface HeaderNavProps {
 
 export function HeaderNav({ navItems }: HeaderNavProps) {
   return (
-    <nav className={s.root} data-component="HeaderNav">
+    <nav className={s.root} aria-label="Sections" data-component="HeaderNav">
       {navItems.map(({ icon, label, href }) => (
         <NavLink key={href} to={href} aria-label={label}>
           {({ isActive }) =>

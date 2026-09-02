@@ -195,7 +195,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const overflowActions = trailingActions.filter((a) => placementOf(a) === 'overflow')
 
   const titleRow = (
-    <div className={s.header.titleRow}>
+    <div className={s.header.titleRow} data-part="title-row">
       {navLeadingDrawer && (
         <IconButton
           type="button"
@@ -226,7 +226,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
         <div className={s.header.titleStack}>
           {titleRow}
           {breadcrumbs.length > 0 && (
-            <nav className={s.header.breadcrumb.root} aria-label="Breadcrumb">
+            <nav className={s.header.breadcrumb.root} aria-label="Breadcrumb" data-part="breadcrumbs">
               {breadcrumbs.map((crumb, i) => (
                 <span key={i} className={s.header.breadcrumb.item}>
                   {i > 0 && <span className={s.header.breadcrumb.separator}>/</span>}
@@ -244,12 +244,12 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
         </div>
         {compact
           ? headerTrailing.length > 0 && (
-              <div className={s.actions}>
+              <div className={s.actions} data-part="actions">
                 <OverflowMenu actions={headerTrailing} />
               </div>
             )
           : trailingActions.length > 0 && (
-              <div className={s.actions}>
+              <div className={s.actions} data-part="actions">
                 {secondaryActions.map((action, i) => (
                   <PageHeaderAction key={action.name ?? action.label ?? i} action={action} />
                 ))}
@@ -263,7 +263,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
 
       {/* Compact: primary actions become a fixed full-width bottom toolbar. */}
       {compact && primaryActions.length > 0 && (
-        <div className={s.bottomBar}>
+        <div className={s.bottomBar} data-part="bottom-bar">
           {primaryActions.map((action, i) => (
             <Button
               unstyled

@@ -47,11 +47,11 @@ export function Page({
   const errorMessage = typeof error === 'string' ? error : error?.message
 
   return (
-    <div className={s.root}>
-      <div className={s.header}>
+    <div className={s.root} data-component="Page">
+      <div className={s.header} data-part="header">
         <PageHeader title={title} breadcrumbs={breadcrumbs} actions={actions} />
       </div>
-      <div className={s.body}>
+      <div className={s.body} data-part="body">
         <Main flush={flush} fill={fill}>
           {errorMessage ? (
             <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
