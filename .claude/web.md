@@ -187,6 +187,60 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 - **List-on-the-left / detail-on-the-right inside one page** (master/detail) is `<Main>` + the aside via `useAsideContent(selected ? <Panel … /> : null)`, or a two-column `Grid`/`Flex` of `Card`s in the content area — never a hand-rolled or copied `Sidebar`.
 - Custom chrome only when the user asks for it in words.
 
+### Naming layout regions
+
+Every region of the app shell has **one name**, used identically by the agent, by users describing
+a change ("put the form in the **Aside**"), and by the DOM. The same list appears in three places
+and they must stay in step:
+
+1. this section and the DOM tags below;
+2. `web-studio/src/features/explorer/pages/app-layout/layout-regions.ts` — the in-app guide on the
+   **Layout** page, which shows the regions as a labelled, desktop/mobile wireframe;
+3. the help page [Naming what you see](../docs/help/getting-started/naming-what-you-see.md).
+
+Renaming a region means editing all three.
+
+```
+┌─ Layout ────────────────────────────────────────────────────────────┐
+│ HeaderBar          app-wide bar, optional · HeaderNav sits inside   │
+├──────────┬──────────────┬───────────────────────────────┬───────────┤
+│          │              │ ┌─ Page ────────────────────┐ │           │
+│ NavRibbon│  NavSidebar  │ │ PageHeader                │ │   Aside   │
+│    or    │  (contextual │ │  title-row · breadcrumbs  │ │  (detail  │
+│ NavPanel │   section —  │ │  actions                  │ │   panel,  │
+│          │   the tree,  │ ├─ Main ────────────────────┤ │  pinnable)│
+│ (primary │   the list)  │ │                           │ │           │
+│   nav)   │              │ │      page content         │ │           │
+│          │  Sidebar     │ │                           │ │           │
+│          │  fills it    │ └───────────────────────────┘ │           │
+└──────────┴──────────────┴───────────────────────────────┴───────────┘
+   at compact width: NavRibbon → bottom bar · NavSidebar → NavDrawer · Aside → bottom sheet
+```
+
+`navMode` picks **one** of the two nav shapes, and they are not interchangeable in what else
+they allow: `NavPanel` (`navMode="sidebar"`) _replaces_ the contextual `NavSidebar` rather than
+sitting beside it — `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's
+`<Sidebar>` renders nothing in that mode.
+
+**Tag every chrome component so the DOM reads like that diagram:**
+
+- **`data-component="<ComponentName>"`** on the root element — PascalCase, matching the export.
+- **`data-part="<kebab-region>"`** on meaningful wrappers inside it, mirroring the `const s` keys
+  (`s.body` → `data-part="body"`). Only unique within the parent, so selectors scope:
+  `[data-component="Layout"] [data-part="content"]`.
+- Keep both in production builds — they are what makes a bug report from a live session readable.
+- A component that renders two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel +
+  sheet) tags **both** with the same `data-component` and different `data-part`.
+- A ui-kit primitive standing in as a region root must forward the tags (see `ScrollArea`) —
+  passing `data-part` to a component that doesn't spread props silently drops it.
+
+**These are for debugging and for naming things in conversation — not test selectors.** e2e picks
+elements by role and accessible name (`getByRole('complementary', { name: 'Detail panel' })`), which
+verifies the a11y tree as a side effect; a `data-testid` would let a broken tree pass. So **give
+every landmark an `aria-label`** when more than one of its role can be on screen at once — the two
+`<nav>`s of `NavRibbon` are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`.
+Reach for `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
+
 ### `const s` styling
 
 All Tailwind class strings live in a `const s` object at the top of the file (never inline in feature/layout JSX), grouped by UI region with nested objects mirroring the DOM.
