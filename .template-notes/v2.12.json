@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.12",
+  "released": "2026-09-05",
+  "impact": "visible",
+  "title": "Smarter Actions and File Previews",
+  "summary": "Page action buttons can now be individually disabled, file attachments in documents resolve to viewable links, and the chat composer explains when attachments are unavailable instead of hiding the button.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Markdown content now shows images and opens file links from your storage."
+    },
+    {
+      "kind": "feature",
+      "text": "Chat composer explains why attachments are off instead of silently hiding the button."
+    },
+    {
+      "kind": "feature",
+      "text": "A follow-up area can now appear below the last step in a flow, once complete."
+    },
+    {
+      "kind": "improvement",
+      "text": "Page header buttons can be disabled independently from a loading state."
+    },
+    {
+      "kind": "fix",
+      "text": "Error banner now clears correctly after a crash is fixed during development."
+    }
+  ],
+  "breaking": []
+}
