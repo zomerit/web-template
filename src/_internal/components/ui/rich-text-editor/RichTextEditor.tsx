@@ -1,8 +1,7 @@
-import { useEffect } from 'react'
-import { EditorContent, useEditor } from '@tiptap/react'
+import { useEffect, useRef, useState } from 'react'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
-import { Image } from '@tiptap/extension-image'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
@@ -10,7 +9,10 @@ import { Extension } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
 import { marked } from 'marked'
 import { cn } from '@/lib'
-import { SlashCommand } from './SlashCommand'
+import { useFileInput, type FileUrlResolver } from '@internal/lib'
+import { FileInput, Text } from '../index'
+import { SlashCommand, type SlashUploadKind } from './SlashCommand'
+import { ResolvingImage } from './resolving-image'
 
 // Prevents list nesting beyond 2 levels by intercepting Tab in list items.
 const ListIndentLimit = Extension.create({
@@ -45,26 +47,92 @@ export interface RichTextEditorProps {
   onChange?: (markdown: string) => void
   readOnly?: boolean
   placeholder?: string
+  /**
+   * Accessible name for the editing surface. The editor is a contenteditable, so a placeholder
+   * is decorative text inside it, not an attribute a screen reader announces — a field with no
+   * visible label needs this or it is announced as an unnamed text box.
+   */
+  'aria-label'?: string
   className?: string
+  /**
+   * Upload a pasted/dropped/picked file and return the reference to insert. Absent → no upload
+   * affordances (toolbar, slash items, paste/drop handlers) — exactly today's editor.
+   */
+  onUpload?: (file: File) => Promise<{ ref: string; alt?: string }>
+  /**
+   * Turn a `/files/<id>` reference into a readable URL. Absent → references render broken, by
+   * design (RFC 0086 §4.1).
+   */
+  resolveFile?: FileUrlResolver
 }
+
+type UploadStatus = { id: number; filename: string; error?: string }
+
+let nextUploadStatusId = 0
 
 export function RichTextEditor({
   value,
   onChange,
   readOnly = false,
   placeholder = "Type '/' for block types…",
+  'aria-label': ariaLabel,
   className,
+  onUpload,
+  resolveFile,
 }: RichTextEditorProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleUpdate = ({ editor }: any) => {
     onChange?.(editor.getMarkdown())
   }
 
+  // The tiptap extensions below are built once, inside `useEditor` — they must never close
+  // over `onUpload`/`resolveFile` directly, or they would keep using whichever function
+  // identity existed on the first render.
+  const portsRef = useRef({ onUpload, resolveFile })
+  useEffect(() => {
+    portsRef.current = { onUpload, resolveFile }
+  })
+
+  const [uploadStatuses, setUploadStatuses] = useState<UploadStatus[]>([])
+  const imageFile = useFileInput()
+  const anyFile = useFileInput()
+  const pendingPos = useRef<number | null>(null)
+
+  const insertUpload = async (targetEditor: Editor, pos: number, file: File) => {
+    const upload = portsRef.current.onUpload
+    if (!upload) return
+
+    const id = nextUploadStatusId++
+    setUploadStatuses((prev) => [...prev, { id, filename: file.name }])
+
+    try {
+      const { ref, alt } = await upload(file)
+      const { schema, doc } = targetEditor.view.state
+      const isImage = file.type.startsWith('image/')
+      const node = isImage
+        ? schema.nodes.image.create({ src: ref, alt: alt ?? file.name })
+        : schema.text(alt ?? file.name, [schema.marks.link.create({ href: ref })])
+      const insertPos = Math.min(pos, doc.content.size)
+      targetEditor.view.dispatch(targetEditor.view.state.tr.insert(insertPos, node))
+      setUploadStatuses((prev) => prev.filter((s) => s.id !== id))
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Upload failed.'
+      setUploadStatuses((prev) => prev.map((s) => (s.id === id ? { ...s, error: message } : s)))
+      setTimeout(() => setUploadStatuses((prev) => prev.filter((s) => s.id !== id)), 5000)
+    }
+  }
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ link: { autolink: true, openOnClick: false } }),
       Placeholder.configure({ placeholder }),
-      Image,
+      // Not a render-time read: tiptap calls `resolveFile` later, per image, when the node
+      // view resolves — never synchronously here. Extensions are built once (deps=[] below), so
+      // this must go through the ref rather than close over the `resolveFile` prop directly.
+      // eslint-disable-next-line react-hooks/refs
+      ResolvingImage.configure({
+        resolveFile: (fileId: string) => portsRef.current.resolveFile?.(fileId) ?? Promise.resolve(null),
+      }),
       TaskList,
       TaskItem.configure({ nested: false }),
       Table.configure({ resizable: false }),
@@ -73,11 +141,47 @@ export function RichTextEditor({
       TableCell,
       Markdown,
       ListIndentLimit,
-      SlashCommand,
+      // Same as above — `onUpload` here is only invoked from a real slash-menu selection,
+      // never during render.
+      // eslint-disable-next-line react-hooks/refs
+      SlashCommand.configure({
+        onUpload: onUpload
+          ? (kind: SlashUploadKind) => {
+              pendingPos.current = editor?.state.selection.from ?? null
+              if (kind === 'image') imageFile.open()
+              else anyFile.open()
+            }
+          : null,
+      }),
     ],
     content: mdToHtml(value),
     editable: !readOnly,
     onUpdate: handleUpdate,
+    // `attributes` replaces ProseMirror's own set on the editable node, so `role` is restated
+    // here — without it the surface drops out of the a11y tree as an unnamed generic.
+    editorProps: {
+      ...(ariaLabel ? { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': ariaLabel } } : {}),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      handlePaste: (view: any, event: ClipboardEvent) => {
+        const files = Array.from(event.clipboardData?.files ?? [])
+        if (!files.length || !portsRef.current.onUpload) return false
+        event.preventDefault()
+        const pos = view.state.selection.from
+        for (const file of files) void insertUpload(editor!, pos, file)
+        return true
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      handleDrop: (view: any, event: DragEvent, _slice: unknown, moved: boolean) => {
+        if (moved) return false
+        const files = Array.from(event.dataTransfer?.files ?? [])
+        if (!files.length || !portsRef.current.onUpload) return false
+        const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
+        if (coords == null) return false
+        event.preventDefault()
+        for (const file of files) void insertUpload(editor!, coords.pos, file)
+        return true
+      },
+    },
   })
 
   // Re-parse when the value changes externally (e.g. selecting a different task).
@@ -103,12 +207,29 @@ export function RichTextEditor({
     editor?.setEditable(!readOnly)
   }, [readOnly, editor])
 
+  const handlePicked = (files: File[]) => {
+    if (!editor) return
+    const pos = pendingPos.current ?? editor.state.selection.from
+    for (const file of files) void insertUpload(editor, pos, file)
+  }
+
   return (
     <div className={cn('rich-editor', className)}>
       <EditorContent
         editor={editor}
         className={cn('rich-editor__content text-zinc-700 dark:text-zinc-300', !readOnly && 'min-h-32')}
       />
+      {onUpload && (
+        <>
+          <FileInput ref={imageFile.ref} accept="image/*" onFiles={handlePicked} />
+          <FileInput ref={anyFile.ref} onFiles={handlePicked} />
+        </>
+      )}
+      {uploadStatuses.map((status) => (
+        <Text key={status.id} as="p" role="caption" className={status.error ? 'text-destructive' : undefined}>
+          {status.error ? status.error : `Uploading ${status.filename}…`}
+        </Text>
+      ))}
     </div>
   )
 }

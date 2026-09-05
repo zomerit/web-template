@@ -171,6 +171,25 @@
     outline: 2px solid #3b82f6; /* blue-500 */
     outline-offset: 2px;
   }
+  /* RFC 0086 §4.2 — a `/files/<id>` reference while its URL resolves, and if it never does. */
+  .rich-editor__content .ProseMirror img.is-loading {
+    min-width: 3rem;
+    min-height: 3rem;
+    background: #f4f4f5; /* zinc-100 */
+  }
+  .dark .rich-editor__content .ProseMirror img.is-loading {
+    background: #27272a; /* zinc-800 */
+  }
+  .rich-editor__content .ProseMirror img.is-broken {
+    min-width: 3rem;
+    min-height: 3rem;
+    background: #fef2f2; /* red-50 */
+    border: 1px dashed #fca5a5; /* red-300 */
+  }
+  .dark .rich-editor__content .ProseMirror img.is-broken {
+    background: #1f1315;
+    border-color: #7f1d1d; /* red-900 */
+  }
 
   /* Tables */
   .rich-editor__content .ProseMirror table {
@@ -365,6 +384,17 @@
     max-width: 100%;
     height: auto;
     border-radius: 0.375rem;
+  }
+  /* RFC 0086 §4.2 — a `/files/<id>` reference the resolver could not turn into a URL. */
+  .markdown img.is-broken {
+    min-width: 3rem;
+    min-height: 3rem;
+    background: #fef2f2; /* red-50 */
+    border: 1px dashed #fca5a5; /* red-300 */
+  }
+  .dark .markdown img.is-broken {
+    background: #1f1315;
+    border-color: #7f1d1d; /* red-900 */
   }
 
   /* ── Tippy reset for slash menu (theme: 'slash-menu') ─────────────────── */

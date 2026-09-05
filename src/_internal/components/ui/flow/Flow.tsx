@@ -18,6 +18,10 @@ const s = {
   // forming, shown whenever the run is in flight with no active box on screen.
   tail: 'flex flex-col items-center',
   tailDot: 'size-2.5 rounded-full bg-primary animate-pulse',
+  // The turn footer (RFC 0024 R7) — an invitation, not a record: it sits in the
+  // stream's column but wears none of a step card's chrome, and no connector
+  // joins it to the box above.
+  footer: 'w-full max-w-[480px] mt-4',
   // Big floating action button, bottom-left of the stream — clears the flow.
   clear:
     'absolute bottom-4 left-4 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-surface border border-border text-muted-foreground shadow-lg hover:text-destructive hover:border-destructive-border transition-colors cursor-pointer',
@@ -66,6 +70,12 @@ type FlowProps<Extra extends StepContent> = StepCardHandlers & {
   /** Placeholder copy for the no-steps state; the kit's defaults are neutral. */
   empty?: FlowEmptyState
   /**
+   * An app-owned node rendered after the last step — the turn footer (RFC 0024
+   * R7). It is not a step: no card chrome, no connector, never persisted, and
+   * it never appears while the run is in flight.
+   */
+  footer?: ReactNode
+  /**
    * An app-owned blank canvas, rendered instead of the kit's placeholder (and
    * instead of the working spinner — the node is given the whole no-steps state,
    * so the app decides what its `working` variant looks like).
@@ -87,6 +97,7 @@ export function Flow<Extra extends StepContent = never>({
   onLinkClick,
   empty,
   emptyContent,
+  footer,
 }: FlowProps<Extra>) {
   const ordered = [...steps].sort((a, b) => a.order - b.order)
   const removing = new Set(removingStepIds ?? [])
@@ -148,7 +159,7 @@ export function Flow<Extra extends StepContent = never>({
   }
 
   return (
-    <div className={s.shell}>
+    <div className={s.shell} data-component="Flow">
       <ScrollArea className={s.root} scrollbar="always">
         <div className={s.stream}>
           {ordered.map((step, i) => (
@@ -171,6 +182,11 @@ export function Flow<Extra extends StepContent = never>({
             <div className={s.tail} ref={activeRef} aria-label={placeholder.workingTitle}>
               <StepConnector dim />
               <span className={s.tailDot} />
+            </div>
+          )}
+          {footer && !working && (
+            <div className={s.footer} data-part="footer">
+              {footer}
             </div>
           )}
         </div>

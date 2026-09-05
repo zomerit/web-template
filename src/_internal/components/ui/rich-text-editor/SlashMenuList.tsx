@@ -16,6 +16,8 @@ export type SlashItem = {
   desc: string
   icon: AppIcon
   command: CommandFn
+  /** Set for the upload items — the extension opens a file picker after `command` runs. */
+  upload?: 'image' | 'file'
 }
 
 export interface SlashMenuListRef {

@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react'
-import { reportBoundaryError, reportPreviewCrash } from '../../lib'
+import { reportBoundaryError, reportPreviewAlive, reportPreviewCrash } from '../../lib'
 import { ErrorState } from '../ui/ErrorState'
 
 interface RouteErrorBoundaryProps {
@@ -29,6 +29,12 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
     // page. Each is a no-op in the other's context, and both in plain local dev.
     reportPreviewCrash(error, info.componentStack)
     reportBoundaryError(error, info.componentStack)
+  }
+
+  componentDidUpdate(_prevProps: RouteErrorBoundaryProps, prevState: RouteErrorBoundaryState) {
+    // React cleared the caught error — in practice Fast Refresh, after the fix landed. Say so,
+    // or the studio's "This page stopped working" bar outlives the crash it describes.
+    if (prevState.error && !this.state.error) reportPreviewAlive()
   }
 
   render() {

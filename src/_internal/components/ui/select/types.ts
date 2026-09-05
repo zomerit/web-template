@@ -42,6 +42,13 @@ type SelectBaseProps = {
   /** Tint the trigger when a value is selected (filter affordance). */
   tintWhenSelected?: boolean
 
+  /**
+   * Accessible name for the trigger. Without one the trigger is named by whatever is currently
+   * selected, so a filter's name changes as it is used — set this whenever more than one select
+   * can be on screen, and always for a filter.
+   */
+  'aria-label'?: string
+
   disabled?: boolean
   loading?: boolean
   className?: string

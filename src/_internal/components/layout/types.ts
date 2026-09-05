@@ -23,6 +23,8 @@ export interface HeaderAction {
   custom?: ReactNode
   handler?: () => void
   loading?: boolean
+  /** Renders the action inert without the loading semantics (e.g. nothing to act on yet). */
+  disabled?: boolean
 }
 
 export interface NavItem {

@@ -61,6 +61,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
 
   const isDanger = action.modifiers?.includes('danger') ?? false
   const isLoading = action.loading ?? false
+  const isDisabled = isLoading || (action.disabled ?? false)
 
   if (titleAdjacent) {
     if (action.icon) {
@@ -72,7 +73,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
           className={s.action.titleAdjacentIcon}
           icon={action.icon}
           iconSize="lg"
-          disabled={isLoading}
+          disabled={isDisabled}
         />
       )
       const tip = action.tooltip ?? action.label
@@ -85,7 +86,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
       )
     }
     return (
-      <Button unstyled type="button" onClick={action.handler} className={s.action.titleAdjacent} disabled={isLoading}>
+      <Button unstyled type="button" onClick={action.handler} className={s.action.titleAdjacent} disabled={isDisabled}>
         {action.label}
       </Button>
     )
@@ -100,7 +101,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
           onClick={action.handler}
           className={s.action.primary}
           startIcon={action.icon}
-          disabled={isLoading}
+          disabled={isDisabled}
         >
           {action.label}
         </Button>
@@ -115,7 +116,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
         className={s.action.icon(isDanger)}
         icon={action.icon}
         iconSize="lg"
-        disabled={isLoading}
+        disabled={isDisabled}
       />
     )
     const tip = action.tooltip ?? action.label
@@ -129,7 +130,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
   }
 
   return (
-    <Button unstyled type="button" onClick={action.handler} className={s.action.primary} disabled={isLoading}>
+    <Button unstyled type="button" onClick={action.handler} className={s.action.primary} disabled={isDisabled}>
       {action.label}
     </Button>
   )
@@ -149,7 +150,7 @@ function OverflowMenu({ actions }: { actions: HeaderAction[] }) {
             key={action.name ?? action.label ?? i}
             className={s.overflow.item}
             destructive={action.modifiers?.includes('danger')}
-            disabled={action.loading}
+            disabled={action.loading || action.disabled}
             onSelect={action.handler}
           >
             {action.icon && <Icon icon={action.icon} size="sm" />}
@@ -272,7 +273,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
               onClick={action.handler}
               className={s.bottomPrimary}
               startIcon={action.icon}
-              disabled={action.loading}
+              disabled={action.loading || action.disabled}
             >
               {action.label}
             </Button>

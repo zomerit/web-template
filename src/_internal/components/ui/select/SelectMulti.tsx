@@ -45,6 +45,7 @@ export function SelectMulti(props: MultiSelectProps) {
     searchThreshold = 8,
     searchPlaceholder,
     tintWhenSelected = false,
+    'aria-label': ariaLabel,
     disabled,
     loading,
     className,
@@ -80,6 +81,7 @@ export function SelectMulti(props: MultiSelectProps) {
         <Button
           unstyled
           type="button"
+          aria-label={ariaLabel}
           disabled={disabled || loading}
           className={cn(
             s.trigger(tintWhenSelected && current.length > 0),

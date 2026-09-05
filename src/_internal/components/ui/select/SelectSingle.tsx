@@ -76,6 +76,7 @@ export function SelectSingle(props: SingleSelectProps) {
     searchThreshold = 8,
     searchPlaceholder,
     tintWhenSelected = false,
+    'aria-label': ariaLabel,
     clearable = false,
     disabled,
     loading,
@@ -112,6 +113,7 @@ export function SelectSingle(props: SingleSelectProps) {
     <Radix.Root value={current ?? ''} onValueChange={handleChange} disabled={disabled || loading}>
       <div className="relative">
         <Radix.Trigger
+          aria-label={ariaLabel}
           className={cn(s.trigger(tinted), SIZE[size].trigger, RADIUS[radius], className, showClear && 'pr-8')}
         >
           <Radix.Value placeholder={placeholder} />

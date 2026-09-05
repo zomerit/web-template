@@ -108,36 +108,104 @@ function shouldInstall(): boolean {
 }
 
 /**
- * Report a render crash caught by the app's error boundary.
+ * What a signal is telling the user about their app.
  *
- * Separate from the console channel on purpose. A crash is not one more log line — it is the
- * screen the user is looking at, and the studio turns it into a "Fix this" offer, so it needs
- * the parts an agent can act on (message, component stack, route) as fields rather than as
- * prose in a console string. It is also deliberately outside the burst limiter: the render
- * loop that flooded the console is exactly the case where this one message must get through.
+ * `error` is a crash — the page is not usable. `warning` and `hint` are advisory: the page
+ * works, but something about it is worth changing (a request storm on mount, a form with no
+ * validation). They share one surface because they share one shape — something Sapilon
+ * noticed about the screen you are looking at, with a one-click hand-off to the agent — and
+ * because a user reads them the same way.
+ */
+export type PreviewSignalKind = 'error' | 'warning' | 'hint'
+
+export type PreviewSignalInput = {
+  kind: PreviewSignalKind
+  /** Headline, in the user's language rather than a developer's. */
+  title: string
+  /** One supporting line: what specifically is wrong, or worth doing. */
+  message: string
+  /** For `error`, the constructor name. Absent on the advisory kinds. */
+  errorType?: string
+  stack?: string
+  componentStack?: string
+  /**
+   * What to ask the agent when the user takes the action. The studio synthesises this for
+   * crashes (it has the stack); a detector that knows better supplies its own.
+   */
+  prompt?: string
+}
+
+function trim(text: string | undefined): string | undefined {
+  return text ? text.slice(0, MAX_TEXT) : undefined
+}
+
+function currentRoute(): string {
+  return `${window.location.pathname}${window.location.search}`
+}
+
+function postToStudio(message: Record<string, unknown>): void {
+  try {
+    window.parent.postMessage(message, '*')
+  } catch {
+    // A detached parent, or a payload structured clone refused. Never let reporting a
+    // problem become a second one.
+  }
+}
+
+/**
+ * Tell the studio something about the page the user is looking at.
  *
- * Not gated on `__sapilonPreviewBridge` — the legacy API-injected forwarder has no crash
+ * Separate from the console channel on purpose. A signal is not one more log line — it is
+ * about the screen itself, and the studio turns it into a one-click hand-off to the agent,
+ * so it needs the parts an agent can act on (route, error, component stack) as fields
+ * rather than as prose in a console string. It is also deliberately outside the burst
+ * limiter: the render loop that flooded the console is exactly the case where this one
+ * message must get through.
+ *
+ * Not gated on `__sapilonPreviewBridge` — the legacy API-injected forwarder has no signal
  * channel, so this must still fire for projects that predate the in-app bridge.
  */
-export function reportPreviewCrash(error: unknown, componentStack?: string): void {
+export function reportPreviewSignal(signal: PreviewSignalInput): void {
   if (!inPreview()) return
+  postToStudio({
+    __sapilonPreviewSignal: true,
+    kind: signal.kind,
+    title: signal.title.slice(0, MAX_TEXT),
+    message: signal.message.slice(0, MAX_TEXT),
+    errorType: signal.errorType,
+    stack: trim(signal.stack),
+    componentStack: trim(signal.componentStack),
+    prompt: trim(signal.prompt),
+    route: currentRoute(),
+    ts: Date.now(),
+  })
+}
+
+/** Report a render crash caught by the app's error boundary — the `error` signal. */
+export function reportPreviewCrash(error: unknown, componentStack?: string): void {
   const err = isErrorLike(error) ? error : null
-  try {
-    window.parent.postMessage(
-      {
-        __sapilonPreviewCrash: true,
-        message: (err?.message || formatArg(error) || 'The page crashed.').slice(0, MAX_TEXT),
-        errorType: err?.name || 'Error',
-        stack: err?.stack ? err.stack.slice(0, MAX_TEXT) : undefined,
-        componentStack: componentStack ? componentStack.slice(0, MAX_TEXT) : undefined,
-        route: `${window.location.pathname}${window.location.search}`,
-        ts: Date.now(),
-      },
-      '*'
-    )
-  } catch {
-    // Never let reporting a crash cause a second one.
-  }
+  reportPreviewSignal({
+    kind: 'error',
+    title: 'This page stopped working',
+    message: err?.message || formatArg(error) || 'The page crashed.',
+    errorType: err?.name || 'Error',
+    stack: err?.stack,
+    componentStack,
+  })
+}
+
+/**
+ * Tell the studio the preview is rendering again.
+ *
+ * This is what keeps the studio's signal bar honest. Without it the bar clears only when the
+ * user clicks Dismiss or Refresh — so the *common* path, where the agent fixes the bug and
+ * Vite hot-reloads the page back to health, leaves a red bar sitting over a working app.
+ * Sent on boot, on every route change, and by the error boundary when React resets it; the
+ * studio drops any signal older than the moment this arrives.
+ */
+export function reportPreviewAlive(): void {
+  if (!inPreview()) return
+  postToStudio({ __sapilonPreviewAlive: true, route: currentRoute(), ts: Date.now() })
 }
 
 /**
@@ -207,4 +275,27 @@ export function installPreviewBridge(): void {
   window.addEventListener('unhandledrejection', (e) => {
     relay('error', `Unhandled rejection: ${formatArg(e.reason)}`)
   })
+
+  // Route changes are the other half of self-clearing: a signal about the page the user has
+  // just left is stale by definition. Only a real path change counts — routers call
+  // `replaceState` for things that are not navigations (query sync, scroll restoration).
+  let lastPath = window.location.pathname
+  function aliveOnNavigation() {
+    if (window.location.pathname === lastPath) return
+    lastPath = window.location.pathname
+    reportPreviewAlive()
+  }
+  for (const name of ['pushState', 'replaceState'] as const) {
+    const original = history[name]
+    history[name] = function patched(this: History, ...args: Parameters<History['pushState']>) {
+      // After the router commits the URL, so `location.pathname` is already the new one.
+      original.apply(this, args)
+      aliveOnNavigation()
+    }
+  }
+  window.addEventListener('popstate', aliveOnNavigation)
+  window.addEventListener('hashchange', aliveOnNavigation)
+
+  // Boot counts as alive: a full reload after a fix lands here.
+  reportPreviewAlive()
 }

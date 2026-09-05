@@ -2,7 +2,7 @@ import { useFileInput } from '@internal/lib'
 import { type ComposerAttachment } from '@internal/types'
 import { Add } from '@internal/ui/icons'
 import { useState } from 'react'
-import { AttachmentChips, ChatComposer, FileInput, IconButton } from '../index'
+import { AttachmentChips, ChatComposer, FileInput, IconButton, Tooltip, TooltipProvider } from '../index'
 
 const s = {
   root: 'shrink-0 bg-muted border-t border-border',
@@ -12,6 +12,8 @@ const s = {
     dragging ? 'min-w-0 flex-1 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-muted' : 'min-w-0 flex-1',
   actions: 'flex items-center gap-2 shrink-0',
   chips: 'px-1',
+  attachOff: 'opacity-50 hover:bg-transparent dark:hover:bg-transparent hover:text-zinc-400',
+  note: 'px-1 text-xs text-muted-foreground',
 }
 
 /**
@@ -28,6 +30,7 @@ export function FlowComposer({
   onFiles,
   onRemoveAttachment,
   allowAttachments = true,
+  attachmentsDisabledReason,
   allowEmpty = false,
   banner,
   actions,
@@ -49,6 +52,12 @@ export function FlowComposer({
    * unwiring `onFiles` (e.g. a mode that has no use for attachments).
    */
   allowAttachments?: boolean
+  /**
+   * Why attachments are off in the current mode. Given one, the attach button stays
+   * on screen but explains itself instead of disappearing — a control that vanishes
+   * reads as a bug, not as a mode.
+   */
+  attachmentsDisabledReason?: string
   /** Lets an empty box be sent — for when the turn carries something the host staged instead of text. */
   allowEmpty?: boolean
   /** Rendered above the chips, for whatever the host has staged for this turn (e.g. a task card). */
@@ -58,8 +67,11 @@ export function FlowComposer({
 }) {
   const { ref, open: browse } = useFileInput()
   const [dragging, setDragging] = useState(false)
+  const [noteShown, setNoteShown] = useState(false)
 
   const canAttach = Boolean(onFiles) && allowAttachments
+  // Attachments are wired but off for this mode: keep the button, say why.
+  const showsWhyNoAttach = Boolean(onFiles) && !allowAttachments && Boolean(attachmentsDisabledReason)
 
   // An upload still in flight has no file id yet, so the message can't reference
   // it — hold the send until every chip has settled (Claude Code does the same).
@@ -68,6 +80,10 @@ export function FlowComposer({
   const drop = (files: File[]) => {
     if (!canAttach || files.length === 0) return
     onFiles?.(files)
+  }
+
+  const refuse = () => {
+    if (showsWhyNoAttach) setNoteShown(true)
   }
 
   return (
@@ -95,6 +111,20 @@ export function FlowComposer({
               <FileInput ref={ref} multiple onFiles={drop} />
             </>
           )}
+          {showsWhyNoAttach && (
+            <TooltipProvider>
+              <Tooltip content={attachmentsDisabledReason}>
+                <IconButton
+                  icon={Add}
+                  size="sm"
+                  aria-label="Attach files"
+                  aria-disabled
+                  className={s.attachOff}
+                  onClick={refuse}
+                />
+              </Tooltip>
+            </TooltipProvider>
+          )}
           <div
             className={s.input(dragging)}
             onDragOver={(e) => {
@@ -104,7 +134,7 @@ export function FlowComposer({
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
-              if (!canAttach) return
+              if (!canAttach) return refuse()
               e.preventDefault()
               setDragging(false)
               drop(Array.from(e.dataTransfer.files))
@@ -123,6 +153,11 @@ export function FlowComposer({
           </div>
           {actions && <div className={s.actions}>{actions}</div>}
         </div>
+        {showsWhyNoAttach && noteShown && (
+          <p className={s.note} role="status">
+            {attachmentsDisabledReason}
+          </p>
+        )}
       </div>
     </div>
   )

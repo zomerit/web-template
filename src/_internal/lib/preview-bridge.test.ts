@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installPreviewBridge, reportPreviewCrash } from './preview-bridge'
+import { installPreviewBridge, reportPreviewAlive, reportPreviewCrash, reportPreviewSignal } from './preview-bridge'
 
 type Posted = {
   __sapilonConsole?: boolean
-  __sapilonPreviewCrash?: boolean
+  __sapilonPreviewSignal?: boolean
+  __sapilonPreviewAlive?: boolean
+  kind?: string
+  title?: string
+  prompt?: string
   level?: string
   text?: string
   ts?: number
@@ -26,7 +30,19 @@ function frame() {
   return posts
 }
 
+/**
+ * Installing also announces the app is alive (that is what retires a stale signal bar), so
+ * console assertions look past it rather than counting it.
+ */
+function logs(posts: Posted[]): Posted[] {
+  return posts.filter((p) => p.__sapilonConsole)
+}
+
 const original = { ...console }
+// Installing patches `history` to notice route changes. Nothing resets that within a page —
+// and nothing needs to, since a real page installs once — but this file installs per test on
+// one long-lived jsdom window, so restore it or the patches stack.
+const originalHistory = { pushState: history.pushState, replaceState: history.replaceState }
 
 beforeEach(() => {
   vi.stubEnv('DEV', true)
@@ -35,6 +51,9 @@ beforeEach(() => {
 
 afterEach(() => {
   Object.assign(console, original)
+  history.pushState = originalHistory.pushState
+  history.replaceState = originalHistory.replaceState
+  history.replaceState({}, '', '/')
   Object.defineProperty(window, 'parent', { value: window, configurable: true, writable: true })
   delete window.__sapilonPreviewBridge
   vi.unstubAllEnvs()
@@ -53,8 +72,8 @@ describe('installPreviewBridge — activation', () => {
     installPreviewBridge()
     console.log('hello')
     expect(window.__sapilonPreviewBridge).toBe(true)
-    expect(posts).toHaveLength(1)
-    expect(posts[0]).toMatchObject({ __sapilonConsole: true, level: 'log', text: 'hello' })
+    expect(logs(posts)).toHaveLength(1)
+    expect(logs(posts)[0]).toMatchObject({ __sapilonConsole: true, level: 'log', text: 'hello' })
   })
 
   it('stays inert in a production build — a framed Live app must not leak its console', () => {
@@ -63,7 +82,7 @@ describe('installPreviewBridge — activation', () => {
     const posts = frame()
     installPreviewBridge()
     console.log('secret token')
-    expect(posts).toHaveLength(0)
+    expect(logs(posts)).toHaveLength(0)
   })
 
   it('installs in a production preview build (VITE_MOCK)', () => {
@@ -72,7 +91,7 @@ describe('installPreviewBridge — activation', () => {
     const posts = frame()
     installPreviewBridge()
     console.log('hello')
-    expect(posts).toHaveLength(1)
+    expect(logs(posts)).toHaveLength(1)
   })
 
   it('stands down when the API-injected bridge already installed', () => {
@@ -88,7 +107,7 @@ describe('installPreviewBridge — activation', () => {
     installPreviewBridge()
     installPreviewBridge()
     console.log('once')
-    expect(posts).toHaveLength(1)
+    expect(logs(posts)).toHaveLength(1)
   })
 
   it('keeps forwarding to the original console', () => {
@@ -110,22 +129,22 @@ describe('installPreviewBridge — serialisation', () => {
     console.warn('c')
     console.error('d')
     console.debug('e')
-    expect(posts.map((p) => p.level)).toEqual(['log', 'info', 'warn', 'error', 'debug'])
+    expect(logs(posts).map((p) => p.level)).toEqual(['log', 'info', 'warn', 'error', 'debug'])
   })
 
   it('joins multiple arguments and serialises objects', () => {
     const posts = frame()
     installPreviewBridge()
     console.log('count', 42, { a: 1 }, true, null, undefined)
-    expect(posts[0].text).toBe('count 42 {"a":1} true null undefined')
+    expect(logs(posts)[0].text).toBe('count 42 {"a":1} true null undefined')
   })
 
   it('keeps an Error readable instead of stringifying it to {}', () => {
     const posts = frame()
     installPreviewBridge()
     console.error(new Error('Maximum update depth exceeded'))
-    expect(posts[0].text).toContain('Maximum update depth exceeded')
-    expect(posts[0].text).not.toBe('{}')
+    expect(logs(posts)[0].text).toContain('Maximum update depth exceeded')
+    expect(logs(posts)[0].text).not.toBe('{}')
   })
 
   it('keeps a cross-realm Error readable — `instanceof` fails across an iframe boundary', () => {
@@ -140,9 +159,9 @@ describe('installPreviewBridge — serialisation', () => {
     expect(foreign instanceof Error).toBe(false)
 
     console.error('[RouteErrorBoundary]', foreign)
-    expect(posts[0].text).toContain('Maximum update depth exceeded')
-    expect(posts[0].text).toContain('at Topics')
-    expect(posts[0].text).not.toContain('{}')
+    expect(logs(posts)[0].text).toContain('Maximum update depth exceeded')
+    expect(logs(posts)[0].text).toContain('at Topics')
+    expect(logs(posts)[0].text).not.toContain('{}')
   })
 
   it('survives a circular object', () => {
@@ -151,7 +170,7 @@ describe('installPreviewBridge — serialisation', () => {
     const circular: Record<string, unknown> = { name: 'loop' }
     circular.self = circular
     console.log(circular)
-    expect(posts[0].text).toContain('[Circular]')
+    expect(logs(posts)[0].text).toContain('[Circular]')
   })
 
   it('survives an object with a throwing getter', () => {
@@ -162,15 +181,15 @@ describe('installPreviewBridge — serialisation', () => {
         throw new Error('nope')
       },
     })
-    expect(posts).toHaveLength(1)
+    expect(logs(posts)).toHaveLength(1)
   })
 
   it('truncates a very long message', () => {
     const posts = frame()
     installPreviewBridge()
     console.log('x'.repeat(10_000))
-    expect(posts[0].text!.length).toBeLessThan(4200)
-    expect(posts[0].text).toContain('more chars')
+    expect(logs(posts)[0].text!.length).toBeLessThan(4200)
+    expect(logs(posts)[0].text).toContain('more chars')
   })
 })
 
@@ -182,11 +201,11 @@ describe('installPreviewBridge — flood control', () => {
       installPreviewBridge()
       // A render loop: far more than one window's worth of identical errors.
       for (let i = 0; i < 200; i++) console.error('Maximum update depth exceeded')
-      expect(posts.length).toBeLessThan(60)
+      expect(logs(posts).length).toBeLessThan(60)
 
       vi.advanceTimersByTime(1500)
       console.log('after the window')
-      const suppressed = posts.find((p) => p.text?.includes('suppressed'))
+      const suppressed = logs(posts).find((p) => p.text?.includes('suppressed'))
       expect(suppressed).toBeDefined()
       expect(suppressed!.text).toContain('160')
     } finally {
@@ -200,8 +219,8 @@ describe('installPreviewBridge — global error events', () => {
     const posts = frame()
     installPreviewBridge()
     window.dispatchEvent(new ErrorEvent('error', { message: 'Boom', filename: 'app.tsx', lineno: 12, colno: 3 }))
-    expect(posts[0]).toMatchObject({ level: 'error' })
-    expect(posts[0].text).toBe('Boom (app.tsx:12:3)')
+    expect(logs(posts)[0]).toMatchObject({ level: 'error' })
+    expect(logs(posts)[0].text).toBe('Boom (app.tsx:12:3)')
   })
 
   it('prefers the error stack over the browser-prefixed message, without repeating it', () => {
@@ -210,7 +229,7 @@ describe('installPreviewBridge — global error events', () => {
     const error = new Error('boom')
     error.stack = 'Error: boom\n    at Topics (Topics.tsx:14:5)'
     window.dispatchEvent(new ErrorEvent('error', { message: 'Uncaught Error: boom', error }))
-    expect(posts[0].text).toBe('Uncaught Error: boom\n    at Topics (Topics.tsx:14:5)')
+    expect(logs(posts)[0].text).toBe('Uncaught Error: boom\n    at Topics (Topics.tsx:14:5)')
   })
 
   it('relays an unhandled rejection', () => {
@@ -219,8 +238,8 @@ describe('installPreviewBridge — global error events', () => {
     const event = new Event('unhandledrejection') as Event & { reason: unknown }
     event.reason = new Error('promise died')
     window.dispatchEvent(event)
-    expect(posts[0].text).toContain('Unhandled rejection:')
-    expect(posts[0].text).toContain('promise died')
+    expect(logs(posts)[0].text).toContain('Unhandled rejection:')
+    expect(logs(posts)[0].text).toContain('promise died')
   })
 })
 
@@ -233,7 +252,9 @@ describe('reportPreviewCrash', () => {
 
     expect(posts).toHaveLength(1)
     expect(posts[0]).toMatchObject({
-      __sapilonPreviewCrash: true,
+      __sapilonPreviewSignal: true,
+      kind: 'error',
+      title: 'This page stopped working',
       errorType: 'Error',
       message: 'Maximum update depth exceeded',
     })
@@ -248,7 +269,7 @@ describe('reportPreviewCrash', () => {
     installPreviewBridge() // stands down, as designed
     reportPreviewCrash(new Error('still reported'))
     expect(posts).toHaveLength(1)
-    expect(posts[0].__sapilonPreviewCrash).toBe(true)
+    expect(posts[0].__sapilonPreviewSignal).toBe(true)
   })
 
   it('bypasses the console burst limiter — the flood is exactly when this must arrive', () => {
@@ -258,7 +279,7 @@ describe('reportPreviewCrash', () => {
     const beforeCrash = posts.length
     reportPreviewCrash(new Error('the crash itself'))
     expect(posts.length).toBe(beforeCrash + 1)
-    expect(posts[posts.length - 1].__sapilonPreviewCrash).toBe(true)
+    expect(posts[posts.length - 1].__sapilonPreviewSignal).toBe(true)
   })
 
   it('stays silent outside a preview build', () => {
@@ -282,5 +303,65 @@ describe('reportPreviewCrash', () => {
     reportPreviewCrash('a string was thrown')
     expect(posts[0].message).toBe('a string was thrown')
     expect(posts[0].errorType).toBe('Error')
+  })
+})
+
+describe('reportPreviewSignal — the advisory kinds', () => {
+  it('carries a hint with its own ready-made ask', () => {
+    const posts = frame()
+    reportPreviewSignal({
+      kind: 'hint',
+      title: 'This page loads slowly',
+      message: 'It makes 40 API calls when it opens.',
+      prompt: 'Batch the requests on the Topics page.',
+    })
+
+    expect(posts[0]).toMatchObject({
+      __sapilonPreviewSignal: true,
+      kind: 'hint',
+      title: 'This page loads slowly',
+      prompt: 'Batch the requests on the Topics page.',
+    })
+  })
+
+  it('stays silent outside a preview build, like every other channel', () => {
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('VITE_MOCK', '')
+    const posts = frame()
+    reportPreviewSignal({ kind: 'warning', title: 'x', message: 'y' })
+    expect(posts).toHaveLength(0)
+  })
+})
+
+describe('reportPreviewAlive — what retires a stale bar', () => {
+  it('announces on boot, so a reload after the fix clears the bar', () => {
+    const posts = frame()
+    installPreviewBridge()
+    expect(posts.filter((p) => p.__sapilonPreviewAlive)).toHaveLength(1)
+  })
+
+  it('announces on a real route change', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    history.pushState({}, '', '/schedules')
+    expect(posts.slice(before).filter((p) => p.__sapilonPreviewAlive)).toHaveLength(1)
+  })
+
+  it('ignores a same-path replaceState — routers use it for things that are not navigations', () => {
+    const posts = frame()
+    installPreviewBridge()
+    history.pushState({}, '', '/topics')
+    const before = posts.length
+    history.replaceState({}, '', '/topics?tab=2')
+    expect(posts.slice(before)).toHaveLength(0)
+  })
+
+  it('stays silent outside a preview build', () => {
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('VITE_MOCK', '')
+    const posts = frame()
+    reportPreviewAlive()
+    expect(posts).toHaveLength(0)
   })
 })
