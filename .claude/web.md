@@ -54,7 +54,30 @@ Build pages/panels from `@internal/ui` primitives, mirroring a sibling feature's
 </Grid>
 ```
 
-Every routed page renders through the shared `<Page>` from `@internal/components/layout` — title, breadcrumbs, and page-level actions are its props. Use `PageHeader`/`Main` directly only inside layout primitives or when implementing `<Page>`.
+**One header per page — the page never builds a second one.** Every routed page renders through the shared `<Page>` from `@internal/components/layout`, and the `PageHeader` that `<Page>` renders is that page's **only** header. Title, breadcrumbs, and page-level actions are `<Page>` **props**, never JSX in the page body:
+
+```tsx
+<Page
+  title={t('tasks.title')}
+  breadcrumbs={BREADCRUMBS}
+  actions={[
+    { name: 'new', label: 'New task', icon: Add, placement: 'primary', handler: openCreate },
+    { name: 'refresh', icon: Refresh, tooltip: 'Refresh', handler: init },
+  ]}
+>
+  {/* content only — no repeated title, no toolbar row */}
+</Page>
+```
+
+**The defect to avoid** (the most common one): a second header hand-rolled at the top of the content — a `<Flex justify="between">` holding a `<Heading>` and some buttons, a `<Card>` acting as a toolbar, or the page title repeated above the table. It duplicates the title, drifts out of alignment with every other page, and strands the actions outside the responsive rules `PageHeader` owns (compact bottom bar, `⋯` overflow). Delete it and move the pieces into `title` / `breadcrumbs` / `actions`.
+
+- **Page-level actions** — create, import, refresh, export, settings, delete — go in `actions`, ordered by `placement` (`'primary'` | `'secondary'` | `'overflow'`), not by where you put the button.
+- Something the header can't express as a button still goes **through** `actions` as a custom node: `{ name: 'filters', custom: <FilterBar /> }`.
+- **Not a second header:** controls scoped to a section rather than the page — a table's own search/filter row, bulk actions on selected rows, a panel's toolbar in the `Aside`. They belong to the thing they act on.
+- A `<Heading>` **inside** the content (naming a card group or a section) is fine — it names a region, not the page.
+- **Full-bleed tool surfaces** — a chat canvas, an embedded preview, a code editor — may own their chrome entirely and render no `<Page>`, when the page _is_ the tool and a title bar above it would be a second header rather than the first. That is a deliberate, per-page exception, not a fallback: prefer `<Page flush fill>` and reach for it only when the surface's own chrome is the design.
+- Pages rendered **outside** the app shell (a pre-auth landing page, an onboarding wizard shown instead of the `Layout`) are not in the Main area and this rule doesn't reach them.
+- Use `PageHeader` / `Main` directly only inside layout primitives or when implementing `<Page>`. Never nest a `<Main>` inside `<Page>` — `<Page>` already renders one, and a second gives you nested scroll areas, doubled padding, and two `<main>` landmarks.
 
 **Refactor trigger:** when you touch a page that hand-rolls any of the below, replace it with the primitive.
 
@@ -175,7 +198,7 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 
 ## Layout & styling
 
-**Shared layout components** in `components/layout/`: `Layout.tsx` (Sidebar + AppBar + content), `Sidebar.tsx`, `AppBar.tsx`, `Brand.tsx`, `PageHeader.tsx`, `Main.tsx`, `Aside.tsx`. **Page pattern:** root `flex flex-col gap-5 h-full` → `PageHeader` (title, breadcrumbs) → body `flex gap-5 flex-1 min-h-0` containing `<Main>` and optional `<Aside>`.
+**Shared layout components** in `components/layout/`: `Layout.tsx` (Sidebar + AppBar + content), `Sidebar.tsx`, `AppBar.tsx`, `Brand.tsx`, `PageHeader.tsx`, `Main.tsx`, `Aside.tsx`. **Page pattern:** root `flex flex-col gap-5 h-full` → `PageHeader` (title, breadcrumbs) → body `flex gap-5 flex-1 min-h-0` containing `<Main>` and optional `<Aside>`. Feature pages don't assemble this themselves — `<Page>` is that pattern, and its `PageHeader` is the page's only header (see [Compose from ui-kit primitives](#compose-from-ui-kit-primitives--dont-hand-roll)).
 
 **Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — don't add `padded` or inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout.
 
