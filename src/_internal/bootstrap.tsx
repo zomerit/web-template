@@ -48,12 +48,21 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
     loader.innerHTML = `
       <div style="text-align:center;font-family:system-ui,sans-serif;max-width:360px;padding:24px">
         <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:#ef4444">Failed to load</div>
-        <div style="font-size:13px;color:#888;margin-bottom:20px">${msg}</div>
-        <a href="/" style="display:inline-block;font-size:13px;font-weight:500;padding:8px 20px;border-radius:8px;background:#3b82f6;color:#fff;text-decoration:none">
+        <div data-part="message" style="font-size:13px;color:#888;margin-bottom:20px"></div>
+        <button type="button" data-part="retry" style="font-family:inherit;font-size:13px;font-weight:500;padding:8px 20px;border-radius:8px;background:#3b82f6;color:#fff;border:none;cursor:pointer">
           Try again
-        </a>
+        </button>
       </div>
     `
+
+    // The message can carry api response text, so it goes in as text and never as markup.
+    const messageEl = loader.querySelector('[data-part="message"]')
+    if (messageEl) messageEl.textContent = msg
+
+    // Reload, so boot re-runs on the URL the user is actually on. The old `<a href="/">` threw
+    // the route away, and inside an embedded preview pane a hard navigation to another path can
+    // be swallowed entirely — leaving a retry button that visibly does nothing.
+    loader.querySelector('[data-part="retry"]')?.addEventListener('click', () => window.location.reload())
   }
 
   registerSW()

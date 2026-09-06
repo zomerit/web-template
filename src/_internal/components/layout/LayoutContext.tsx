@@ -1,5 +1,6 @@
 import {
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -299,13 +300,37 @@ export function useAsideDefaultSize(size: AsideSize) {
  * never on mount, and never while openAside()'s state update is still
  * pending, so it can safely clear the caller's selection state.
  */
+/**
+ * Whether two aside contents would render the same thing: same element type, same key, and
+ * shallow-equal props — the rule `React.memo` uses.
+ *
+ * Callers are told to pass JSX inline (`selected ? <Panel … /> : null`), so a fresh element
+ * object exists on every render. Pushing that into layout state unconditionally re-renders the
+ * caller, which rebuilds the element, which pushes again — an unbounded update loop. Comparing
+ * by what the element *renders* rather than by identity is what makes the documented pattern
+ * safe, whether or not the app compiles with React Compiler.
+ */
+function sameAsideContent(a: ReactNode, b: ReactNode): boolean {
+  if (a === b) return true
+  if (!isValidElement(a) || !isValidElement(b)) return false
+  if (a.type !== b.type || a.key !== b.key) return false
+  const prevProps = a.props as Record<string, unknown>
+  const nextProps = b.props as Record<string, unknown>
+  const prevKeys = Object.keys(prevProps)
+  if (prevKeys.length !== Object.keys(nextProps).length) return false
+  return prevKeys.every((key) => Object.is(prevProps[key], nextProps[key]))
+}
+
 // eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its LayoutProvider
 export function useAsideContent(content: ReactNode, onClose?: () => void) {
   const { setAsideContent, openAside, closeAside, isAsideOpen } = useLayout()
   const hasContent = content != null
   const wasOpenRef = useRef(false)
+  const contentRef = useRef<ReactNode>(null)
 
   useEffect(() => {
+    if (sameAsideContent(contentRef.current, content)) return
+    contentRef.current = content
     setAsideContent(content)
   }, [content, setAsideContent])
 
@@ -316,6 +341,7 @@ export function useAsideContent(content: ReactNode, onClose?: () => void) {
 
   useEffect(() => {
     return () => {
+      contentRef.current = null
       setAsideContent(null)
       closeAside()
     }

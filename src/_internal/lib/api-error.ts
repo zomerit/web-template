@@ -59,3 +59,30 @@ export function toApiError(error: unknown, response: Response | undefined, reque
 
   return new ApiError(code, message, kind, error, status)
 }
+
+/**
+ * Describes a failed api call for a message a human has to act on.
+ *
+ * An `error` handed back by the generated client means the api ANSWERED with a non-2xx — a
+ * genuine network failure throws out of the call instead (see `fetchWithApiError`). So a caller
+ * that reports "could not reach the API" for every `error` sends the reader off to restart a
+ * server that was never down. Keep the status: it is what separates a rejected request (401)
+ * from a handler that threw (500).
+ */
+export function apiFailureDetail(error: unknown): string {
+  const status = failureStatus(error)
+  const message = errorMessage(error, status ? 'the request was rejected' : "couldn't reach the API")
+  return status ? `${message} (HTTP ${status})` : message
+}
+
+// An app that wires `registerErrorInterceptors` gets an ApiError; one that does not gets the
+// parsed error body straight from the generated client, which carries the status the api put
+// in it. Read both, so the status survives either wiring.
+function failureStatus(error: unknown): number | undefined {
+  if (error instanceof ApiError) return error.status
+  if (error && typeof error === 'object') {
+    const status = (error as { status?: unknown }).status
+    if (typeof status === 'number') return status
+  }
+  return undefined
+}
