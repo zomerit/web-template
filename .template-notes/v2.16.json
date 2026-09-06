@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.16",
+  "released": "2026-09-06",
+  "impact": "visible",
+  "title": "Clearer error and upload messages",
+  "summary": "This update improves the wording of error messages and upload prompts shown to users, making them easier to read and understand.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "File upload error messages are now clearer and easier to understand."
+    },
+    {
+      "kind": "improvement",
+      "text": "Blocked action notices use cleaner, more readable punctuation."
+    },
+    {
+      "kind": "improvement",
+      "text": "Image and file options in the text editor are now labelled more concisely."
+    }
+  ],
+  "breaking": []
+}
