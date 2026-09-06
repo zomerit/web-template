@@ -1,7 +1,7 @@
 import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest } from '@/api'
 import { BootErrorCode, ROUTE_GENERAL_ERROR } from '@/app/constants'
 import { STORAGE_KEY__TOKEN } from '@internal/constants'
-import { isUnauthorizedError } from '@internal/lib/api-error'
+import { apiFailureDetail, isUnauthorizedError } from '@internal/lib/api-error'
 import { resolveLoginRedirect } from '@internal/lib'
 
 function trimmedPath() {
@@ -25,12 +25,15 @@ export async function appInit(): Promise<boolean | void> {
       localStorage.setItem(STORAGE_KEY__TOKEN, token)
       return
     }
-    // Nothing answered. With mock mode also on that's the expected state — fall through to
-    // it; otherwise there's no backend to fall back to, so surface the failure.
+    // The bypass yielded no token. With mock mode also on that's the expected state — fall
+    // through to it; otherwise there's no backend to fall back to, so surface the failure.
     if (import.meta.env.VITE_MOCK !== 'true') {
       throw new Error(
         error
-          ? 'Dev auth bypass failed — could not reach the API. Is the API server running?'
+          ? // An `error` means the api answered and refused — most often an email with no
+            // account. Name the real cause, so the reader isn't sent off to restart a server
+            // that was already up.
+            `Dev auth bypass failed for ${email || '(VITE_DEV_EMAIL is not set)'} — ${apiFailureDetail(error)}`
           : 'Dev auth bypass failed — no token returned from /api/auth/test.'
       )
     }
