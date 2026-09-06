@@ -116,7 +116,7 @@ describe('uploadFile', () => {
   it('gives up after a second network failure', async () => {
     script = [{ fail: 'network' }, { fail: 'network' }]
 
-    await expect(uploadFile(file(), options())).rejects.toThrow(/check your connection/)
+    await expect(uploadFile(file(), options())).rejects.toThrow(/Check your connection/)
     expect(attempts).toHaveLength(2)
   })
 
@@ -125,7 +125,7 @@ describe('uploadFile', () => {
 
     await expect(
       uploadFile(file('big.pdf', 'application/pdf', 30 * 1024 * 1024), { ...opts, maxSizeMb: 25 })
-    ).rejects.toThrow('This file is too large — the maximum file size is 25 MB.')
+    ).rejects.toThrow('This file is too large. The maximum file size is 25 MB.')
     expect(opts.createUpload).not.toHaveBeenCalled()
   })
 

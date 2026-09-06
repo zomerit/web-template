@@ -287,7 +287,7 @@ export function MessageBubble({ message, isOwn, onCreateTask, onForwardTask, onN
               message.blocked!.map((b, i) => (
                 <div key={i} className={s.blocked.card}>
                   <div className={s.blocked.header}>
-                    Action blocked — expert needed
+                    Action blocked: expert needed
                     <span className={s.blocked.domain}>{b.requiredDomain}</span>
                   </div>
                   <div className={s.blocked.reason}>{b.reason}</div>

@@ -62,7 +62,7 @@ export async function uploadFile<TComplete = unknown>(
   const contentType = file.type || 'application/octet-stream'
 
   if (options.maxSizeMb != null && file.size > options.maxSizeMb * 1024 * 1024) {
-    throw new UploadError(`This file is too large — the maximum file size is ${options.maxSizeMb} MB.`)
+    throw new UploadError(`This file is too large. The maximum file size is ${options.maxSizeMb} MB.`)
   }
   if (options.allowedContentTypes != null && !isContentTypeAllowed(contentType, options.allowedContentTypes)) {
     throw new UploadError(`Files of type "${normalizeContentType(contentType)}" are not allowed.`)
@@ -119,11 +119,11 @@ function putBlob(
     }
     xhr.onerror = () => {
       done()
-      reject(new UploadError('Upload failed — check your connection and try again.', true))
+      reject(new UploadError('Upload failed. Check your connection and try again.', true))
     }
     xhr.ontimeout = () => {
       done()
-      reject(new UploadError('The upload timed out — please try again.', true))
+      reject(new UploadError('The upload timed out. Please try again.', true))
     }
     xhr.onabort = () => {
       done()

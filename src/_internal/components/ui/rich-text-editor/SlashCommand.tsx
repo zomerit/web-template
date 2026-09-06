@@ -1,22 +1,22 @@
-import { ReactRenderer } from '@tiptap/react'
-import { Extension } from '@tiptap/core'
-import Suggestion from '@tiptap/suggestion'
-import tippy from 'tippy.js'
 import {
+  AttachFile,
+  CodeBlocks,
   FormatAlignLeft,
   FormatH1,
   FormatH2,
   FormatListBulleted,
   FormatListNumbered,
-  TaskAlt,
   FormatQuote,
-  CodeBlocks,
   HorizontalRule,
-  Table,
   Image,
   Link,
-  AttachFile,
+  Table,
+  TaskAlt,
 } from '@internal/ui/icons'
+import { Extension } from '@tiptap/core'
+import { ReactRenderer } from '@tiptap/react'
+import Suggestion from '@tiptap/suggestion'
+import tippy from 'tippy.js'
 import { SlashMenuList, type SlashItem, type SlashMenuListRef } from './SlashMenuList'
 // ─── Items ────────────────────────────────────────────────────────────────────
 
@@ -25,14 +25,14 @@ export type SlashUploadKind = 'image' | 'file'
 
 const UPLOAD_ITEMS: Record<SlashUploadKind, SlashItem> = {
   image: {
-    title: 'Upload image',
+    title: 'Image',
     desc: 'Add an image from your device',
     icon: Image,
     upload: 'image',
     command: (c) => c,
   },
   file: {
-    title: 'Attach file',
+    title: 'File',
     desc: 'Add a file from your device',
     icon: AttachFile,
     upload: 'file',

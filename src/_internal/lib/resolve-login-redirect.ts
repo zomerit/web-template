@@ -29,19 +29,19 @@ export function resolveLoginRedirect(result: {
   const status = response?.status ?? 0
   const isHtml = (response?.headers.get('content-type') ?? '').includes('text/html')
 
-  let message = 'Login is unavailable — the authorization endpoint did not return a valid URL.'
+  let message = 'Login is unavailable: the authorization endpoint did not return a valid URL.'
   if (status >= 400) {
     message =
       `Login is unavailable: /api/auth/authorize-url failed with HTTP ${status} instead of returning an ` +
-      'authorization URL. The request reached an API but it could not produce one — typically the auth service ' +
+      'authorization URL. The request reached an API but it could not produce one; typically the auth service ' +
       'is misconfigured (e.g. OIDC/Cognito settings missing) or an upstream is down. Check the API logs for the ' +
       'failing request.'
   } else if (isHtml) {
     message =
-      'Login is unavailable: /api/auth/authorize-url returned the web app HTML instead of JSON — the request ' +
+      'Login is unavailable: /api/auth/authorize-url returned the web app HTML instead of JSON; the request ' +
       'never reached the API. If the API is still starting up (local dev or a preview sandbox), wait a moment ' +
       'and retry. In a deployed environment, this usually means CloudFront is serving the SPA fallback for ' +
-      '/api/* instead of routing to the API origin — check the /api/* cache behavior and the distribution-wide ' +
+      '/api/* instead of routing to the API origin; check the /api/* cache behavior and the distribution-wide ' +
       '403/404 custom error responses.'
   }
   return { kind: 'error', message }
