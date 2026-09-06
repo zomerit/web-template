@@ -289,6 +289,8 @@ const s = {
 
 Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@internal/lib`** — never hand-rolled `fetch`/XHR. Pass it the app api calls wrapping the plugin's `createUpload`/`completeUpload`, plus `onProgress`; it PUTs the blob straight to storage (presigned URL), retries once on network failure, and finalizes. Give it `maxSizeMb`/`allowedContentTypes` mirroring the server config for instant feedback; the server still enforces both.
 
+**In a rich text field, uploads are opt-in.** `RichTextEditor` (and the app's `RichTextField` wrapper) takes `uploads` — `['image']`, `['file']`, or both — and offers **nothing** by default, even with the upload port wired: no slash item, no file picker, no paste/drop handling. Add a kind only where the requirement actually asks the field to take a picture or an attachment; a description or a notes field is a plain rich text field. There is deliberately no "image by URL" item — a publicly reachable image URL is the rare case, and it stores an off-site reference the product does not own.
+
 ## Error handling
 
 See [RFC 0072](../docs/rfc/0072-frontend-error-handling.md). Every api failure is normalized once, at the client choke point (`src/app/http.ts`), into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes (`TypeError`, parsed JSON body, string) the generated client can produce.
