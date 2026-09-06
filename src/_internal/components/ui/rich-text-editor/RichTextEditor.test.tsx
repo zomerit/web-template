@@ -42,4 +42,16 @@ describe('RichTextEditor — file references (RFC 0086)', () => {
     // wiring compiles and renders with the port omitted.
     expect(screen.getByRole('textbox', { name: 'Description' })).toBeInTheDocument()
   })
+
+  it('mounts no file picker when the port is wired but no upload kind was opted into', () => {
+    render(<RichTextEditor value="" aria-label="Description" onUpload={vi.fn()} />)
+    expect(document.querySelectorAll('input[type="file"]')).toHaveLength(0)
+  })
+
+  it('mounts only the picker for the kind the field opted into', () => {
+    render(<RichTextEditor value="" aria-label="Description" onUpload={vi.fn()} uploads={['image']} />)
+    const inputs = document.querySelectorAll('input[type="file"]')
+    expect(inputs).toHaveLength(1)
+    expect(inputs[0]).toHaveAttribute('accept', 'image/*')
+  })
 })

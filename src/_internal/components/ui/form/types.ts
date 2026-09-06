@@ -39,6 +39,15 @@ export type FieldInputContext<T> = {
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 
+/**
+ * How a schema's `section` groups are presented:
+ * - `'divided'` — one surface, groups separated by a rule (the default; use
+ *   when the form already sits inside a card).
+ * - `'card'` — each group is its own card, the footer below them all. The
+ *   settings-page shape: give the form no card of its own.
+ */
+export type SectionVariant = 'divided' | 'card'
+
 export type Field<T> = {
   /** Stable identity + accessor key into T. */
   key: keyof T & string
@@ -46,6 +55,14 @@ export type Field<T> = {
   label: string
   /** Drives the editor + default formatter. Default 'text'. */
   type?: FieldType
+
+  /**
+   * Group heading this field belongs to. Consecutive fields sharing a
+   * `section` render together under that heading; fields with no `section`
+   * render ungrouped. A schema where no field sets one renders exactly as
+   * before — a single unlabelled grid.
+   */
+  section?: string
 
   /** Markdown helper text, rendered under the field (and label tooltip). */
   comment?: string
@@ -113,6 +130,8 @@ export type FormProps<T> = {
   /** Grid columns. Default 1. */
   columns?: 1 | 2
   size?: FieldSize
+  /** Presentation for `section` groups. Default 'divided'. */
+  sectionVariant?: SectionVariant
 
   /** Submit button label. Default 'Save changes'. */
   submitLabel?: string
@@ -138,5 +157,7 @@ export type ObjectViewerProps<T> = {
   value: T
   columns?: 1 | 2
   size?: FieldSize
+  /** Presentation for `section` groups. Default 'divided'. */
+  sectionVariant?: SectionVariant
   className?: string
 }

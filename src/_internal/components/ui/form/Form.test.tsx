@@ -74,4 +74,24 @@ describe('Form — schema-driven render + submit (RFC 0069 §5.3)', () => {
     expect(screen.getByText('Ada')).toBeInTheDocument()
     expect(screen.queryByPlaceholderText('Jane Doe')).not.toBeInTheDocument()
   })
+
+  it('groups consecutive fields sharing a `section` under one heading', () => {
+    const sectioned: Field<Draft>[] = [
+      { ...FIELDS[0], section: 'Identity' },
+      { ...FIELDS[1], section: 'Contact' },
+    ]
+    render(<Form fields={sectioned} value={{ name: 'Ada', email: 'ada@example.com' }} />)
+
+    const identity = screen.getByRole('group', { name: 'Identity' })
+    const contact = screen.getByRole('group', { name: 'Contact' })
+
+    expect(identity).toContainElement(screen.getByPlaceholderText('Jane Doe'))
+    expect(contact).toContainElement(screen.getByPlaceholderText('jane@example.com'))
+  })
+
+  it('renders no section chrome when the schema declares none', () => {
+    render(<Form fields={FIELDS} value={{ name: 'Ada', email: '' }} />)
+
+    expect(screen.queryAllByRole('group')).toHaveLength(0)
+  })
 })

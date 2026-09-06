@@ -1,9 +1,26 @@
 import { cn } from '../../../lib'
+import type { SectionVariant } from './types'
 
 export const s = {
   root: 'flex flex-col gap-6',
   grid: (cols: 1 | 2) => cn('grid gap-x-4 gap-y-5', cols === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'),
   cell: (span: 1 | 2, cols: 1 | 2) => cn('min-w-0', span === 2 && cols === 2 && 'sm:col-span-2'),
+
+  sections: (variant: SectionVariant) => cn('flex flex-col', variant === 'card' ? 'gap-5' : 'gap-6'),
+  section: {
+    wrap: (variant: SectionVariant, first: boolean) =>
+      cn(
+        'flex flex-col gap-4 min-w-0',
+        variant === 'card'
+          ? 'bg-surface border border-border rounded-xl p-6'
+          : // Divided: the first group carries no rule — it sits at the form's own top edge.
+            !first && 'border-t border-border pt-6'
+      ),
+    title: (variant: SectionVariant) =>
+      variant === 'card'
+        ? 'text-sm font-semibold text-foreground'
+        : 'text-[12px] font-semibold uppercase tracking-wide text-subtle-foreground',
+  },
 
   field: {
     wrap: 'flex flex-col gap-1.5',

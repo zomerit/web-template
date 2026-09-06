@@ -60,10 +60,26 @@ export interface RichTextEditorProps {
    */
   onUpload?: (file: File) => Promise<{ ref: string; alt?: string }>
   /**
+   * Which upload affordances the field offers — `'image'`, `'file'`, or both. Opt-in on
+   * purpose: the default is none, so a rich text field never invites a picture or an
+   * attachment unless the app asked for one. `onUpload` is still required; without that port
+   * nothing is offered whatever this lists.
+   */
+  uploads?: SlashUploadKind[]
+  /**
    * Turn a `/files/<id>` reference into a readable URL. Absent → references render broken, by
    * design (RFC 0086 §4.1).
    */
   resolveFile?: FileUrlResolver
+}
+
+/**
+ * Paste and drop honour the same opt-in as the slash menu: an image needs `'image'`, anything
+ * else needs `'file'`. Without the matching kind the drop falls through to ProseMirror, which
+ * is the pre-upload behaviour.
+ */
+function uploadable(files: File[], accepts: { acceptsImages: boolean; acceptsFiles: boolean }): File[] {
+  return files.filter((file) => (file.type.startsWith('image/') ? accepts.acceptsImages : accepts.acceptsFiles))
 }
 
 type UploadStatus = { id: number; filename: string; error?: string }
@@ -78,6 +94,7 @@ export function RichTextEditor({
   'aria-label': ariaLabel,
   className,
   onUpload,
+  uploads = [],
   resolveFile,
 }: RichTextEditorProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -88,9 +105,16 @@ export function RichTextEditor({
   // The tiptap extensions below are built once, inside `useEditor` — they must never close
   // over `onUpload`/`resolveFile` directly, or they would keep using whichever function
   // identity existed on the first render.
-  const portsRef = useRef({ onUpload, resolveFile })
+  const acceptsImages = !!onUpload && uploads.includes('image')
+  const acceptsFiles = !!onUpload && uploads.includes('file')
+  const enabledUploads: SlashUploadKind[] = [
+    ...(acceptsImages ? (['image'] as const) : []),
+    ...(acceptsFiles ? (['file'] as const) : []),
+  ]
+
+  const portsRef = useRef({ onUpload, resolveFile, acceptsImages, acceptsFiles })
   useEffect(() => {
-    portsRef.current = { onUpload, resolveFile }
+    portsRef.current = { onUpload, resolveFile, acceptsImages, acceptsFiles }
   })
 
   const [uploadStatuses, setUploadStatuses] = useState<UploadStatus[]>([])
@@ -145,6 +169,7 @@ export function RichTextEditor({
       // never during render.
       // eslint-disable-next-line react-hooks/refs
       SlashCommand.configure({
+        uploads: enabledUploads,
         onUpload: onUpload
           ? (kind: SlashUploadKind) => {
               pendingPos.current = editor?.state.selection.from ?? null
@@ -163,7 +188,7 @@ export function RichTextEditor({
       ...(ariaLabel ? { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': ariaLabel } } : {}),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       handlePaste: (view: any, event: ClipboardEvent) => {
-        const files = Array.from(event.clipboardData?.files ?? [])
+        const files = uploadable(Array.from(event.clipboardData?.files ?? []), portsRef.current)
         if (!files.length || !portsRef.current.onUpload) return false
         event.preventDefault()
         const pos = view.state.selection.from
@@ -173,7 +198,7 @@ export function RichTextEditor({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       handleDrop: (view: any, event: DragEvent, _slice: unknown, moved: boolean) => {
         if (moved) return false
-        const files = Array.from(event.dataTransfer?.files ?? [])
+        const files = uploadable(Array.from(event.dataTransfer?.files ?? []), portsRef.current)
         if (!files.length || !portsRef.current.onUpload) return false
         const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
         if (coords == null) return false
@@ -219,12 +244,8 @@ export function RichTextEditor({
         editor={editor}
         className={cn('rich-editor__content text-zinc-700 dark:text-zinc-300', !readOnly && 'min-h-32')}
       />
-      {onUpload && (
-        <>
-          <FileInput ref={imageFile.ref} accept="image/*" onFiles={handlePicked} />
-          <FileInput ref={anyFile.ref} onFiles={handlePicked} />
-        </>
-      )}
+      {acceptsImages && <FileInput ref={imageFile.ref} accept="image/*" onFiles={handlePicked} />}
+      {acceptsFiles && <FileInput ref={anyFile.ref} onFiles={handlePicked} />}
       {uploadStatuses.map((status) => (
         <Text key={status.id} as="p" role="caption" className={status.error ? 'text-destructive' : undefined}>
           {status.error ? status.error : `Uploading ${status.filename}…`}

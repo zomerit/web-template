@@ -23,26 +23,30 @@ import { SlashMenuList, type SlashItem, type SlashMenuListRef } from './SlashMen
 /** `upload` set on an item means: run `command` (a no-op format-wise), then open the picker. */
 export type SlashUploadKind = 'image' | 'file'
 
-function slashItems(onUpload: ((kind: SlashUploadKind) => void) | null): SlashItem[] {
-  const uploadItems: SlashItem[] = onUpload
-    ? [
-        {
-          title: 'Upload image',
-          desc: 'Add an image from your device',
-          icon: Image,
-          upload: 'image',
-          command: (c) => c,
-        },
-        {
-          title: 'Attach file',
-          desc: 'Add a file from your device',
-          icon: AttachFile,
-          upload: 'file',
-          command: (c) => c,
-        },
-      ]
-    : []
+const UPLOAD_ITEMS: Record<SlashUploadKind, SlashItem> = {
+  image: {
+    title: 'Upload image',
+    desc: 'Add an image from your device',
+    icon: Image,
+    upload: 'image',
+    command: (c) => c,
+  },
+  file: {
+    title: 'Attach file',
+    desc: 'Add a file from your device',
+    icon: AttachFile,
+    upload: 'file',
+    command: (c) => c,
+  },
+}
 
+/**
+ * `uploads` lists the upload kinds the field was explicitly given. Empty (the default) leaves
+ * the menu with block types only — there is deliberately no "image by URL" item, because a
+ * publicly reachable image URL is the rare case, and the one it produces is an off-site
+ * reference nothing in the product owns.
+ */
+export function slashItems(uploads: SlashUploadKind[]): SlashItem[] {
   return [
     { title: 'Text', desc: 'Plain paragraph', icon: FormatAlignLeft, command: (c) => c.setParagraph() },
     { title: 'Heading 1', desc: 'Large section heading', icon: FormatH1, command: (c) => c.setHeading({ level: 1 }) },
@@ -63,16 +67,7 @@ function slashItems(onUpload: ((kind: SlashUploadKind) => void) | null): SlashIt
     },
     { title: 'Quote', desc: 'Callout or citation', icon: FormatQuote, command: (c) => c.toggleBlockquote() },
     { title: 'Code block', desc: 'Monospace code', icon: CodeBlocks, command: (c) => c.toggleCodeBlock() },
-    ...uploadItems,
-    {
-      title: 'Image',
-      desc: 'Embed image by URL',
-      icon: Image,
-      command: (c) => {
-        const url = window.prompt('Image URL')
-        return url ? c.setImage({ src: url }) : c
-      },
-    },
+    ...uploads.map((kind) => UPLOAD_ITEMS[kind]),
     {
       title: 'Link',
       desc: 'Add hyperlink to text',
@@ -93,12 +88,13 @@ export const SlashCommand = Extension.create({
 
   addOptions() {
     return {
+      uploads: [] as SlashUploadKind[],
       onUpload: null as ((kind: SlashUploadKind) => void) | null,
     }
   },
 
   addProseMirrorPlugins() {
-    const items = slashItems(this.options.onUpload)
+    const items = slashItems(this.options.onUpload ? this.options.uploads : [])
 
     return [
       Suggestion({

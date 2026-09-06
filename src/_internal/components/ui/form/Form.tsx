@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Button } from '../Button'
 import { FormField } from './FormField'
 import { isEmpty, isHexColor } from './format-value'
+import { groupFields } from './group-fields'
 import type { Field, FormProps } from './types'
 import { s } from './form-styles'
 
@@ -35,6 +36,7 @@ export function Form<T extends Record<string, unknown>>({
   validate,
   columns = 1,
   size = 'md',
+  sectionVariant = 'divided',
   submitLabel = 'Save changes',
   submitting = false,
   error,
@@ -46,6 +48,7 @@ export function Form<T extends Record<string, unknown>>({
 }: FormProps<T>) {
   // Re-seed the draft whenever the parent passes a new `value` reference
   // (async load, successful save). Stable references never clobber edits.
+  const sectionId = useId()
   const [seed, setSeed] = useState(value)
   const [draft, setDraft] = useState(value)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -86,23 +89,47 @@ export function Form<T extends Record<string, unknown>>({
     await onSubmit?.(draft)
   }
 
-  const body = (
-    <div className={s.grid(columns)}>
-      {visible.map((field) => (
-        <div key={field.key} className={s.cell(field.span ?? 1, columns)}>
-          <FormField
-            field={field}
-            draft={draft}
-            value={draft[field.key]}
-            error={errors[field.key] || undefined}
-            readOnly={readOnly}
-            size={size}
-            onChange={(v) => setFieldValue(field, v)}
-            onBlur={() => blurField(field)}
-          />
-        </div>
-      ))}
+  const renderField = (field: Field<T>) => (
+    <div key={field.key} className={s.cell(field.span ?? 1, columns)}>
+      <FormField
+        field={field}
+        draft={draft}
+        value={draft[field.key]}
+        error={errors[field.key] || undefined}
+        readOnly={readOnly}
+        size={size}
+        onChange={(v) => setFieldValue(field, v)}
+        onBlur={() => blurField(field)}
+      />
     </div>
+  )
+
+  const groups = groupFields(visible)
+  const grouped = groups.length > 1 || Boolean(groups[0]?.section)
+
+  const body = grouped ? (
+    <div className={s.sections(sectionVariant)}>
+      {groups.map((group, i) => {
+        const titleId = `${sectionId}-section-${i}`
+        return (
+          <div
+            key={group.section ?? `_${i}`}
+            role={group.section ? 'group' : undefined}
+            aria-labelledby={group.section ? titleId : undefined}
+            className={s.section.wrap(sectionVariant, i === 0)}
+          >
+            {group.section && (
+              <span id={titleId} className={s.section.title(sectionVariant)}>
+                {group.section}
+              </span>
+            )}
+            <div className={s.grid(columns)}>{group.fields.map(renderField)}</div>
+          </div>
+        )
+      })}
+    </div>
+  ) : (
+    <div className={s.grid(columns)}>{visible.map(renderField)}</div>
   )
 
   if (readOnly) return <div className={className ?? s.root}>{body}</div>
