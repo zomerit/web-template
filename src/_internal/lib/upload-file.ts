@@ -5,7 +5,7 @@
  *
  *     const attachment = await uploadFile(file, {
  *       createUpload: (args) => apiCreateAttachmentUpload({ body: args }),
- *       completeUpload: (fileId) => apiCompleteAttachmentUpload({ path: { fileId } }),
+ *       completeUpload: (fileId) => apiCompleteAttachmentUpload({ path: { fileId }, body: {} }),
  *       onProgress: setProgress,
  *       maxSizeMb: 25,
  *     })
@@ -29,7 +29,11 @@ export type CreateUploadResponse = {
 export type UploadFileOptions<TComplete = unknown> = {
   /** Your endpoint wrapping the plugin's `createUpload`. */
   createUpload: (args: { filename: string; contentType: string; sizeBytes: number }) => Promise<CreateUploadResponse>
-  /** Your endpoint wrapping the plugin's `completeUpload`. */
+  /**
+   * Your endpoint wrapping the plugin's `completeUpload`. Always pass a `body` — `{}` when
+   * there is nothing to send: the generated client drops the `Content-Type` header for an
+   * undefined body, and the api answers 415 to a request that declares no media type.
+   */
   completeUpload: (fileId: string) => Promise<TComplete>
   /** Upload progress as a fraction, 0 to 1. */
   onProgress?: (fraction: number) => void
