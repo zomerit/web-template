@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.13",
+  "released": "2026-09-06",
+  "impact": "visible",
+  "title": "Clearer Errors, Reliable Retry",
+  "summary": "When the app fails to load or a developer login is rejected, users now see a specific reason and a retry button that actually works.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "The 'Try again' button on the failed-to-load screen now properly reloads the app."
+    },
+    {
+      "kind": "fix",
+      "text": "Developer login errors now show the real reason instead of a misleading server-down message."
+    },
+    {
+      "kind": "improvement",
+      "text": "Side panel content updates more reliably without unnecessary screen flickering."
+    }
+  ],
+  "breaking": []
+}
