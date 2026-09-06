@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.14",
+  "released": "2026-09-06",
+  "impact": "visible",
+  "title": "File Uploads Now Complete Reliably",
+  "summary": "Fixed an issue where file uploads would fail at the final step due to a missing content type, causing the server to reject the request.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "File uploads no longer fail with an error at the completion step."
+    }
+  ],
+  "breaking": []
+}
