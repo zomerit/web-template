@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.15",
+  "released": "2026-09-06",
+  "impact": "visible",
+  "title": "Form sections and smarter uploads",
+  "summary": "Forms can now display fields in labeled sections with visual dividers or cards, and rich text fields no longer show image or file upload options unless explicitly enabled.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Form fields can now be grouped under named sections with divider or card styling"
+    },
+    {
+      "kind": "improvement",
+      "text": "Rich text upload options are now opt-in; plain text fields stay clean by default"
+    },
+    {
+      "kind": "fix",
+      "text": "Pasting or dropping images into a rich text field now respects the field's upload settings"
+    },
+    {
+      "kind": "improvement",
+      "text": "The slash menu no longer offers an embed-by-URL image option"
+    }
+  ],
+  "breaking": []
+}
