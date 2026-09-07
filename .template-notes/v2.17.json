@@ -3,8 +3,21 @@
   "version": "v2.17",
   "released": "2026-09-07",
   "impact": "visible",
-  "title": "v2.17",
-  "summary": "",
-  "highlights": [],
+  "title": "Steadier scrolling in the Agent view",
+  "summary": "This update fixes scrolling while the Agent works, so you can read back through what it is doing without being pulled to the latest line.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Scrolling up inside an Agent activity card now stays where you put it instead of snapping back to the bottom."
+    },
+    {
+      "kind": "fix",
+      "text": "Text in an Agent activity card no longer flickers as older lines scroll out of view."
+    },
+    {
+      "kind": "fix",
+      "text": "Reading back through earlier Agent steps is no longer interrupted when a new step arrives."
+    }
+  ],
   "breaking": []
 }
