@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.18",
+  "released": "2026-09-07",
+  "impact": "visible",
+  "title": "Smarter error alerts in preview",
+  "summary": "The preview panel now catches and reports errors that happen outside the main page render, such as failed uploads or editor actions, so you are notified when something goes wrong even if the page appears to keep running.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Preview now shows an alert when background actions or plugins throw errors"
+    },
+    {
+      "kind": "fix",
+      "text": "Streaming text no longer flickers or replays animations when new words arrive"
+    },
+    {
+      "kind": "improvement",
+      "text": "Duplicate error alerts are suppressed so the same issue is not reported twice"
+    }
+  ],
+  "breaking": []
+}
