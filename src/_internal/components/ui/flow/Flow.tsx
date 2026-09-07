@@ -113,9 +113,31 @@ export function Flow<Extra extends StepContent = never>({
   const showTail = working && !activeStep
 
   const activeRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  // Whether to keep following the run. A reader who scrolls back up the stream
+  // is reading something, and re-centring the next box on top of them is the
+  // stream yanking itself out from under them — so follow only while they are
+  // still down at the live end, and pick it up again when they return there.
+  const followRef = useRef(true)
+
   useEffect(() => {
+    if (!followRef.current) return
     activeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, [activeId, ordered.length])
+
+  // A centred active box sits within roughly a viewport of the end (the stream's
+  // deep bottom padding is what it scrolls into), so "still at the live end" is
+  // measured generously rather than as a hard bottom.
+  const hasSteps = ordered.length > 0
+  useEffect(() => {
+    const el = viewportRef.current
+    if (!el) return
+    const onScroll = () => {
+      followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < el.clientHeight
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [hasSteps])
 
   const clearButton = onClear && ordered.length > 0 && (
     <button type="button" className={s.clear} onClick={onClear} title="Clear flow" aria-label="Clear flow">
@@ -160,7 +182,7 @@ export function Flow<Extra extends StepContent = never>({
 
   return (
     <div className={s.shell} data-component="Flow">
-      <ScrollArea className={s.root} scrollbar="always">
+      <ScrollArea className={s.root} scrollbar="always" viewportRef={viewportRef}>
         <div className={s.stream}>
           {ordered.map((step, i) => (
             <div key={step.id} ref={!showTail && step.id === activeId ? activeRef : undefined} className={s.wrap}>

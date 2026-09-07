@@ -14,11 +14,19 @@ const s = {
     ),
 }
 
+/** Slack in px within which the reader counts as parked at the end of the body. */
+const AT_END = 8
+
 /**
  * Height-clamped body for a step card whose content grows while the step runs.
- * New rows animate-scroll into view at the bottom (instant on first mount, so
- * settled cards restored from a saved flow don't animate); the scrollbar is
- * hidden and the clipped top line fades out to signal more content above.
+ * New rows scroll into view at the bottom; the scrollbar is hidden and the
+ * clipped top line fades out to signal more content above.
+ *
+ * Following is *conditional*: it sticks to the end only while the reader is
+ * already parked there, so scrolling up to re-read an earlier row is not undone
+ * by the next streamed token. The jump is instant and coalesced to one per
+ * frame — a smooth scroll restarted on every mutation of a streaming body never
+ * lands, which is what read as flicker.
  *
  * `maxHeight` is a Tailwind max-h class — the default clamps to ~4 text lines.
  */
@@ -31,24 +39,46 @@ export function AutoScrollBody({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
+  // Whether to keep the end pinned. Flipped off the moment the reader scrolls
+  // away from the end, back on when they return to it.
+  const followRef = useRef(true)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const scrollToEnd = (behavior: ScrollBehavior) => el.scrollTo({ top: el.scrollHeight, behavior })
-    scrollToEnd('instant')
-    const observer = new MutationObserver(() => scrollToEnd('smooth'))
+
+    let frame = 0
+    const scrollToEnd = () => {
+      frame = 0
+      if (!followRef.current) return
+      // Assigning the same value fires no scroll event, so a self-scroll can
+      // never be misread as the reader moving: we always land exactly at the
+      // end, which the scroll handler classifies as "still following".
+      el.scrollTop = el.scrollHeight
+    }
+    scrollToEnd()
+
+    // One scroll per frame — a streamed burst fires dozens of mutations.
+    const observer = new MutationObserver(() => {
+      if (frame) return
+      frame = requestAnimationFrame(scrollToEnd)
+    })
     observer.observe(el, { childList: true, subtree: true, characterData: true })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget
+    setScrolled(el.scrollTop > 2)
+    followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < AT_END
+  }
 
   return (
     <div className={s.wrap}>
-      <div
-        ref={ref}
-        className={cn(maxHeight, s.scroller(scrolled))}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 2)}
-      >
+      <div ref={ref} className={cn(maxHeight, s.scroller(scrolled))} onScroll={handleScroll}>
         {children}
       </div>
     </div>

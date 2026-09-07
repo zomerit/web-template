@@ -1,6 +1,6 @@
 import { cn } from '@internal/lib'
 import * as Radix from '@radix-ui/react-scroll-area'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 interface ScrollAreaProps {
   children: ReactNode
@@ -19,6 +19,13 @@ interface ScrollAreaProps {
   /** When to reveal the scrollbar. Radix default is `hover`; `always` keeps the thin track permanently visible. */
   scrollbar?: 'auto' | 'always' | 'scroll' | 'hover'
 
+  /**
+   * The scrolling element itself — the node that owns `scrollTop`, not the
+   * `Root`. For callers that follow streaming content and need to know whether
+   * the reader has scrolled away from it.
+   */
+  viewportRef?: Ref<HTMLDivElement>
+
   /** Region-naming tags forwarded to the scroll root — see "Naming layout regions" in web.md. */
   'data-component'?: string
   'data-part'?: string
@@ -32,6 +39,7 @@ export function ScrollArea({
   fit,
   hideScrollbar,
   scrollbar = 'hover',
+  viewportRef,
   'data-component': dataComponent,
   'data-part': dataPart,
 }: ScrollAreaProps) {
@@ -43,6 +51,7 @@ export function ScrollArea({
       data-part={dataPart}
     >
       <Radix.Viewport
+        ref={viewportRef}
         data-part="viewport"
         className={cn('h-full w-full', fit && '*:block! *:w-full!', viewportClassName)}
       >
