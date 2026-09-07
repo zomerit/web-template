@@ -1,5 +1,5 @@
 import { marked } from 'marked'
-import { createElement, useEffect, useRef, type ReactNode } from 'react'
+import { createElement, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '../../lib'
 
 marked.setOptions({ gfm: true, breaks: true })
@@ -25,26 +25,23 @@ const ATTR_MAP: Record<string, string> = {
   rowspan: 'rowSpan',
 }
 
+/** Marks a word span, so the entrance pass can find them all in document order. */
+const WORD_ATTR = 'data-word'
+/**
+ * Which entrance a word is playing. The fade class can never be *removed* (that
+ * would cut a running fade short and snap the word to full opacity), so it is a
+ * permanent marker that says nothing about replays. This counter does: a word
+ * whose stamp is unchanged did not re-animate.
+ */
+const ENTRANCE_ATTR = 'data-entrance'
+const FADE_CLASS = 'md-fade-word'
+
 function attrsToProps(el: Element): Record<string, unknown> {
   const props: Record<string, unknown> = {}
   for (const attr of Array.from(el.attributes)) {
     props[ATTR_MAP[attr.name] ?? attr.name] = attr.value
   }
   return props
-}
-
-/** Walk the parsed document, collecting every word in render order. */
-function collectWords(nodes: ChildNode[], out: string[]): string[] {
-  for (const node of nodes) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      for (const token of tokenize(node.textContent ?? '')) {
-        if (token !== '' && !/^\s+$/.test(token)) out.push(token)
-      }
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      collectWords(Array.from(node.childNodes), out)
-    }
-  }
-  return out
 }
 
 /**
@@ -73,13 +70,12 @@ function settledCount(prev: string[], next: string[]): number {
 }
 
 /**
- * Render one parsed-markdown DOM node as React. `counter.i` is a document-wide,
- * monotonically-increasing index used as each node's key. Words at or past
- * `settled` are the freshly-arrived tail and get the entrance animation; the
- * ones before it render bare, so a key shift (which remounts them) is invisible
- * instead of replaying every word's fade at once.
+ * Render one parsed-markdown DOM node as React, wrapping every word in a span.
+ * `counter.i` is a document-wide, monotonically-increasing index used as each
+ * node's key. Whether a word animates is decided after commit, not here — see
+ * the entrance pass in `AnimatedText`.
  */
-function renderNode(node: ChildNode, counter: { i: number; word: number }, settled: number): ReactNode {
+function renderNode(node: ChildNode, counter: { i: number }): ReactNode {
   if (node.nodeType === Node.TEXT_NODE) {
     const text = node.textContent ?? ''
     if (!text) return null
@@ -87,9 +83,8 @@ function renderNode(node: ChildNode, counter: { i: number; word: number }, settl
       if (token === '') return null
       // Whitespace runs carry layout between inline elements — emit verbatim.
       if (/^\s+$/.test(token)) return token
-      const isNew = counter.word++ >= settled
       return (
-        <span key={counter.i++} className={isNew ? 'md-fade-word' : undefined}>
+        <span key={counter.i++} {...{ [WORD_ATTR]: '' }}>
           {token}
         </span>
       )
@@ -102,7 +97,7 @@ function renderNode(node: ChildNode, counter: { i: number; word: number }, settl
   const props = attrsToProps(el)
   props.key = `e${counter.i++}`
   if (VOID_TAGS.has(tag)) return createElement(tag, props)
-  const children = Array.from(el.childNodes).map((child) => renderNode(child, counter, settled))
+  const children = Array.from(el.childNodes).map((child) => renderNode(child, counter))
   return createElement(tag, props, children)
 }
 
@@ -110,7 +105,7 @@ function renderNode(node: ChildNode, counter: { i: number; word: number }, settl
  * Render streaming markdown so each newly-arrived word fades and unblurs into
  * place (Claude Code / ChatGPT-style), while keeping full markdown formatting —
  * bullets, links, emphasis all render as they stream. Words already on screen
- * never re-animate as more text arrives; only the freshly-mounted tail plays the
+ * never re-animate as more text arrives; only the freshly-arrived tail plays the
  * entrance once.
  *
  * Meant for the live streaming window. Once a turn settles the caller drops
@@ -121,15 +116,48 @@ export function AnimatedText({ text, className }: AnimatedTextProps) {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const roots = Array.from(doc.body.childNodes)
 
-  // Words carried over from the last commit — anything beyond them is the tail.
+  const containerRef = useRef<HTMLDivElement>(null)
   const prevWords = useRef<string[]>([])
-  const words = collectWords(roots, [])
-  const settled = settledCount(prevWords.current, words)
-  useEffect(() => {
+  const entrances = useRef(0)
+
+  /*
+   * The entrance pass. Which words are new is a function of the *previous*
+   * render, which is state a render may not read, so the class is applied to
+   * the committed DOM instead of rendered.
+   *
+   * Applying it here also decouples the entrance from reconciliation, which is
+   * what was broken: keys are positional, so dropping a row off the front of a
+   * bounded window shifted every following key, remounted whole list items and
+   * replayed the fade across the entire body at once. Layout timing (not
+   * `useEffect`) so a word is never painted at rest before it animates.
+   */
+  useLayoutEffect(() => {
+    const root = containerRef.current
+    if (!root) return
+    const spans = Array.from(root.querySelectorAll<HTMLSpanElement>(`[${WORD_ATTR}]`))
+    const words = spans.map((el) => el.textContent ?? '')
+    const settled = settledCount(prevWords.current, words)
     prevWords.current = words
+
+    for (let i = settled; i < spans.length; i++) {
+      const el = spans[i]
+      // A fresh node just animates. A node React kept and re-texted still
+      // carries the class from its previous word, and re-adding a class it
+      // already has replays nothing — so restart it deliberately.
+      if (el.classList.contains(FADE_CLASS)) {
+        el.classList.remove(FADE_CLASS)
+        void el.offsetWidth
+      }
+      el.classList.add(FADE_CLASS)
+      el.setAttribute(ENTRANCE_ATTR, String((entrances.current += 1)))
+    }
   })
 
-  const counter = { i: 0, word: 0 }
-  const nodes = roots.map((node) => renderNode(node, counter, settled))
-  return <div className={cn('markdown', className)}>{nodes}</div>
+  const counter = { i: 0 }
+  const nodes = roots.map((node) => renderNode(node, counter))
+  return (
+    <div ref={containerRef} className={cn('markdown', className)}>
+      {nodes}
+    </div>
+  )
 }

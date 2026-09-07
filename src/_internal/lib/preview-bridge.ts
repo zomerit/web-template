@@ -181,16 +181,103 @@ export function reportPreviewSignal(signal: PreviewSignalInput): void {
   })
 }
 
+/**
+ * The last crash the error boundary reported, so the promotion below can recognise React
+ * re-throwing it. In development React rethrows an error a boundary already handled, which
+ * reaches `window.onerror` a moment later — without this the same crash would raise a red
+ * "stopped working" bar and then be replaced by an amber "something failed" one.
+ */
+let lastCrash = { message: '', ts: 0 }
+
+/** A window error this soon after a boundary crash of the same message is that echo. */
+const CRASH_ECHO_MS = 2000
+
+/**
+ * Floor on the gap between promoted signals. The signal channel deliberately sits outside the
+ * console burst limiter, which is right for a crash (exactly one message, and it must land)
+ * and wrong for these: a throw inside a render loop fires `window.onerror` thousands of times
+ * a second, and every one of them would be a `postMessage` to the studio.
+ */
+const PROMOTE_MIN_INTERVAL_MS = 2000
+let lastPromotedTs = 0
+
 /** Report a render crash caught by the app's error boundary — the `error` signal. */
 export function reportPreviewCrash(error: unknown, componentStack?: string): void {
   const err = isErrorLike(error) ? error : null
+  const message = err?.message || formatArg(error) || 'The page crashed.'
+  lastCrash = { message, ts: Date.now() }
   reportPreviewSignal({
     kind: 'error',
     title: 'This page stopped working',
-    message: err?.message || formatArg(error) || 'The page crashed.',
+    message,
     errorType: err?.name || 'Error',
     stack: err?.stack,
     componentStack,
+  })
+}
+
+/**
+ * Raise an uncaught error as a `warning` signal — the half of the error→fix loop the error
+ * boundary cannot reach.
+ *
+ * A boundary only sees throws inside React's render tree. Anything thrown from an event
+ * handler, a promise continuation, a timer, or a third-party library's own event loop —
+ * a failed upload inserting a node, a websocket callback, an editor plugin — escapes to
+ * `window.onerror` instead, and until now left the app visibly broken with the studio saying
+ * nothing.
+ *
+ * `warning`, never `error`, and that distinction is the point. A boundary crash is proof the
+ * page is dead, so the red bar can say "This page stopped working". Here all that is known is
+ * that *something threw*; the page may be perfectly usable. Claiming a crash over a working
+ * page would spend the red bar's credibility on false alarms, and the user would learn to
+ * ignore it — including the time it is right.
+ */
+function promoteUncaught(message: string, errorType: string | undefined, stack: string | undefined): void {
+  if (!message) return
+  const now = Date.now()
+  if (message === lastCrash.message && now - lastCrash.ts < CRASH_ECHO_MS) return
+  if (now - lastPromotedTs < PROMOTE_MIN_INTERVAL_MS) return
+  lastPromotedTs = now
+  reportPreviewSignal({
+    kind: 'warning',
+    title: 'Something on this page failed',
+    message,
+    errorType,
+    stack,
+  })
+}
+
+/**
+ * Watch for the throws the boundary never sees.
+ *
+ * Installed separately from the console relay, and gated only on being in a preview: the
+ * legacy API-injected forwarder sets `__sapilonPreviewBridge` and stands the relay down, but
+ * it has no signal channel of its own, so gating this on the same flag would leave older
+ * projects with no promotion at all.
+ */
+let signalsInstalled = false
+
+function installSignalListeners(): void {
+  if (!inPreview() || signalsInstalled) return
+  signalsInstalled = true
+
+  window.addEventListener('error', (e) => {
+    // No error object means a resource that failed to load (an img, a script, a stylesheet)
+    // or a cross-origin script with nothing readable. Neither is a throw in the app's code,
+    // and neither belongs in a bar that offers to go fix something.
+    if (!isErrorLike(e.error)) return
+    promoteUncaught(e.error.message, e.error.name, e.error.stack)
+  })
+
+  window.addEventListener('unhandledrejection', (e) => {
+    const reason = e.reason
+    if (isErrorLike(reason)) {
+      promoteUncaught(reason.message, reason.name, reason.stack)
+      return
+    }
+    // A rejection carrying a plain value — `Promise.reject('nope')`, or a rejected fetch
+    // wrapper. There is no stack to offer, but the value is still what went wrong.
+    promoteUncaught(formatArg(reason), 'UnhandledRejection', undefined)
   })
 }
 
@@ -213,6 +300,9 @@ export function reportPreviewAlive(): void {
  * Safe to call more than once — the second call is a no-op.
  */
 export function installPreviewBridge(): void {
+  // Before the guard below: the signal channel is independent of who wrapped `console`.
+  installSignalListeners()
+
   if (!shouldInstall()) return
   window.__sapilonPreviewBridge = true
 
