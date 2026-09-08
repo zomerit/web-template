@@ -16,6 +16,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      '@internal/ui': path.resolve(__dirname, 'src/_internal/components/ui'),
       '@internal': path.resolve(__dirname, 'src/_internal'),
       '@': path.resolve(__dirname, 'src'),
     },
