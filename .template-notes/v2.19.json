@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.19",
+  "released": "2026-09-08",
+  "impact": "visible",
+  "title": "Smoother streaming and table fixes",
+  "summary": "This update fixes flickering text during AI streaming responses, prevents table columns from stretching too wide, and ensures blank lines in rich text editors are preserved correctly.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "AI response cards no longer flash or blank out while text is streaming in"
+    },
+    {
+      "kind": "feature",
+      "text": "Table columns now cap their width at 500px by default, keeping layouts tidy"
+    },
+    {
+      "kind": "feature",
+      "text": "Individual table columns can set their own maximum width or opt out of the cap"
+    },
+    {
+      "kind": "fix",
+      "text": "Blank lines typed in the rich text editor are no longer lost after saving and reloading"
+    }
+  ],
+  "breaking": []
+}
