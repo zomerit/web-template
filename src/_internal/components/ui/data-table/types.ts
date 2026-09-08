@@ -23,6 +23,12 @@ export type Column<Row> = {
   overflow?: 'wrap' | 'ellipsis'
   /** Fixed/clamp width, e.g. '260px'. */
   width?: string
+  /**
+   * Cap on how wide the column may grow, e.g. '320px'. Defaults to the table's
+   * `maxColumnWidth` (500px) so one long-text cell can't stretch a column
+   * forever. Pass 'none' to let this column size to its content.
+   */
+  maxWidth?: string
   /** Right/left/center; defaults from `type` (number → right). */
   align?: 'left' | 'center' | 'right'
 }
@@ -84,6 +90,11 @@ export type DataTableProps<Row> = {
 
   // ── column overflow default ──
   overflow?: 'wrap' | 'ellipsis'
+  /**
+   * Default cap on column width; per-column `maxWidth` overrides it.
+   * Default '500px'. Pass 'none' to let every column size to its content.
+   */
+  maxColumnWidth?: string
 
   // ── selection ──
   selectionMode?: RowSelectionMode

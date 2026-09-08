@@ -47,6 +47,9 @@ const s = {
   loading: 'py-12 text-center text-sm text-muted-foreground',
 }
 
+/** Columns stop growing here, so one long-text cell can't stretch a column forever. */
+const DEFAULT_MAX_COLUMN_WIDTH = '500px'
+
 function defaultAlign<Row>(column: Column<Row>): 'left' | 'center' | 'right' {
   if (column.align) return column.align
   return column.type === 'number' ? 'right' : 'left'
@@ -66,6 +69,7 @@ type DataTableRowProps<Row> = {
   rowKeyValue: string
   visibleColumns: Column<Row>[]
   overflow: 'wrap' | 'ellipsis'
+  maxColumnWidth: string
   selectionMode: DataTableProps<Row>['selectionMode']
   selected: boolean
   reorder: boolean
@@ -78,6 +82,7 @@ function DataTableRow<Row>({
   rowKeyValue,
   visibleColumns,
   overflow,
+  maxColumnWidth,
   selectionMode,
   selected,
   reorder,
@@ -117,6 +122,7 @@ function DataTableRow<Row>({
         return (
           <td
             key={column.key}
+            style={{ maxWidth: column.maxWidth ?? (column.width ? undefined : maxColumnWidth) }}
             className={s.td(defaultAlign(column), overflowMode)}
             title={overflowMode === 'ellipsis' && typeof value === 'string' ? value : undefined}
           >
@@ -140,6 +146,7 @@ export function DataTable<Row>({
   pageSizeOptions = [25, 50, 100],
   paginate = true,
   overflow = 'ellipsis',
+  maxColumnWidth = DEFAULT_MAX_COLUMN_WIDTH,
   selectionMode = 'none',
   selectedKeys,
   onSelectionChange,
@@ -271,6 +278,7 @@ export function DataTable<Row>({
                         rowKeyValue={key}
                         visibleColumns={t.visibleColumns}
                         overflow={t.overflow}
+                        maxColumnWidth={maxColumnWidth}
                         selectionMode={selectionMode}
                         selected={t.selected.includes(key)}
                         reorder={reorder}

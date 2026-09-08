@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { RichTextEditor } from './RichTextEditor'
 
@@ -53,5 +53,35 @@ describe('RichTextEditor — file references (RFC 0086)', () => {
     const inputs = document.querySelectorAll('input[type="file"]')
     expect(inputs).toHaveLength(1)
     expect(inputs[0]).toHaveAttribute('accept', 'image/*')
+  })
+})
+
+describe('RichTextEditor — markdown round-trip', () => {
+  // Blank lines an author typed with Enter survive save → reload. They used to be parsed via
+  // markdown → HTML (`marked`), which has no representation for an empty paragraph, so every
+  // blank line collapsed the moment the value came back from the store.
+  it('keeps the empty paragraphs a blank line stands for', async () => {
+    render(<RichTextEditor value={'first\n\n\n\n&nbsp;\n\nsecond'} aria-label="Description" />)
+
+    await waitFor(() => expect(document.querySelector('.ProseMirror')).toBeTruthy())
+    const paragraphs = document.querySelectorAll('.ProseMirror > p')
+    expect(paragraphs).toHaveLength(4)
+    expect(paragraphs[0]).toHaveTextContent('first')
+    expect(paragraphs[1]).toHaveTextContent('')
+    expect(paragraphs[2]).toHaveTextContent('')
+    expect(paragraphs[3]).toHaveTextContent('second')
+  })
+
+  it('emits those blank lines back out of onChange, so a save→load cycle is stable', async () => {
+    const onChange = vi.fn()
+    const value = 'first\n\n\n\nsecond'
+    render(<RichTextEditor value={value} onChange={onChange} aria-label="Description" />)
+
+    await waitFor(() => expect(document.querySelector('.ProseMirror')).toBeTruthy())
+    const editor = screen.getByRole('textbox', { name: 'Description' })
+    // Any edit re-serializes the whole document; the blank line must still be in what is saved.
+    fireEvent.input(editor)
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+    expect(onChange.mock.lastCall?.[0]).toBe(value)
   })
 })

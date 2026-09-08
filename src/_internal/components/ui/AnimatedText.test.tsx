@@ -50,3 +50,57 @@ describe('AnimatedText — only the freshly-arrived tail animates', () => {
     expect(entrances(container)[2]).not.toBe(before[2])
   })
 })
+
+/**
+ * How many words played a *fresh* entrance in the last update — stamps above
+ * the high-water mark the previous render left. Counting fresh stamps rather
+ * than diffing them ignores the slots React remounted (positional keys shift
+ * when a row drops), which carry no stamp but are not animating either.
+ */
+const replayed = (before: (string | null)[], after: (string | null)[]) => {
+  const highWater = Math.max(0, ...before.map((v) => Number(v ?? 0)))
+  return after.filter((v) => Number(v ?? 0) > highWater).length
+}
+
+describe('AnimatedText — a chunk landing mid-word', () => {
+  // The reported defect: the Flow's "Analyzing" card blanked on almost every
+  // streamed chunk. Chunks are byte-sized, not word-sized, so most of them
+  // rewrite the last word ("Now I w" → "Now I will"). Alignment used to be
+  // all-or-nothing, so a rewritten tail word left *no* anchor matching and the
+  // whole body replayed its entrance at once — text hidden again and again for
+  // as long as the stream kept arriving.
+  it('leaves the settled words above it alone', () => {
+    const { container, rerender } = render(<AnimatedText text={'- Read: Bar.tsx\n- Now I w'} />)
+    const before = entrances(container)
+
+    rerender(<AnimatedText text={'- Read: Bar.tsx\n- Now I will'} />)
+
+    expect(words(container)).toEqual(['Read:', 'Bar.tsx', 'Now', 'I', 'will'])
+    // Nothing replays — not even the growing word, whose entrance is still
+    // running. Restarting it every few bytes is what made the tail strobe.
+    expect(replayed(before, entrances(container))).toBe(0)
+  })
+
+  it('still animates the next whole word once it arrives', () => {
+    const { container, rerender } = render(<AnimatedText text={'- Now I will'} />)
+    const before = entrances(container)
+
+    rerender(<AnimatedText text={'- Now I will s'} />)
+
+    expect(replayed(before, entrances(container))).toBe(1)
+  })
+
+  it('re-anchors a dropped row and a rewritten tail word in the same update', () => {
+    // Both at once — the bounded window sheds its first row exactly as the next
+    // chunk extends the last word.
+    const { container, rerender } = render(<AnimatedText text={'- one\n- two\n- three fo'} />)
+    const before = entrances(container)
+
+    rerender(<AnimatedText text={'- two\n- three four\n- fi'} />)
+
+    expect(words(container)).toEqual(['two', 'three', 'four', 'fi'])
+    // Only the new row's word animates; the shifted-up rows and the extended
+    // "fo" → "four" stay put.
+    expect(replayed(before, entrances(container))).toBe(1)
+  })
+})

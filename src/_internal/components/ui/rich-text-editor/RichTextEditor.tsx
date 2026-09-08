@@ -7,7 +7,6 @@ import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Extension } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
-import { marked } from 'marked'
 import { cn } from '@/lib'
 import { useFileInput, type FileUrlResolver } from '@internal/lib'
 import { FileInput, Text } from '../index'
@@ -32,15 +31,6 @@ const ListIndentLimit = Extension.create({
     }
   },
 })
-
-// Converts markdown to HTML for TipTap's initial content parser.
-// @tiptap/markdown serializes back to markdown via editor.getMarkdown();
-// marked handles the input direction since it's simpler than configuring
-// the extension's content-type option at construction time.
-function mdToHtml(md: string): string {
-  if (!md?.trim()) return ''
-  return marked(md, { async: false }) as string
-}
 
 export interface RichTextEditorProps {
   value: string
@@ -179,7 +169,13 @@ export function RichTextEditor({
           : null,
       }),
     ],
-    content: mdToHtml(value),
+    content: value,
+    // Parse through @tiptap/markdown, not through HTML. `getMarkdown()` writes the blank lines
+    // an author typed with Enter as empty paragraphs (`a\n\n\n\nb`, then `&nbsp;` for each
+    // further one in a run), but HTML has no empty paragraph for `marked` to produce, so
+    // routing the value back in through it collapsed every blank line on reload. The
+    // extension's own parser restores them, which makes the round-trip stable.
+    contentType: 'markdown',
     editable: !readOnly,
     onUpdate: handleUpdate,
     // `attributes` replaces ProseMirror's own set on the editable node, so `role` is restated
@@ -224,7 +220,7 @@ export function RichTextEditor({
   useEffect(() => {
     if (!editor || editor.isFocused) return
     if (value === editor.getMarkdown()) return
-    editor.commands.setContent(mdToHtml(value), { emitUpdate: false })
+    editor.commands.setContent(value, { emitUpdate: false, contentType: 'markdown' })
   }, [value, editor])
 
   // Keep editable in sync with readOnly prop

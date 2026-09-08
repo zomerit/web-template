@@ -45,28 +45,48 @@ function attrsToProps(el: Element): Record<string, unknown> {
 }
 
 /**
+ * How many words of `prev` still line up with `next` starting at `drop`.
+ *
+ * The trailing word is compared loosely: text arrives mid-word ("w" → "will"),
+ * so a last word the next render only *extends* is the same word still being
+ * typed, not a different one.
+ */
+function alignedFrom(prev: string[], next: string[], drop: number): number {
+  const kept = prev.length - drop
+  let i = 0
+  while (i < kept && i < next.length && prev[drop + i] === next[i]) i += 1
+  const isLastPrevWord = i === kept - 1
+  if (isLastPrevWord && i < next.length && prev[drop + i] && next[i].startsWith(prev[drop + i])) i += 1
+  return i
+}
+
+/**
  * How many leading words of `next` were already on screen last render.
  *
  * Streaming grows the text at the end, so the naive answer is the length of the
  * common prefix. But a caller with a bounded window (the Flow's "Analyzing" box
  * keeps only its last N rows) also drops rows off the *front*, which shifts
- * every remaining word left. So the previous words are re-anchored first: find
- * the smallest number of dropped leading words after which `prev` still lines
- * up with `next`, and treat everything it covers as settled.
+ * every remaining word left. So the previous words are re-anchored first: the
+ * anchor that lines the most of `prev` up with `next` wins, and everything it
+ * covers is settled.
+ *
+ * The match is a *prefix* length, not all-or-nothing. Demanding that the whole
+ * remaining window line up was the whole-body flicker: a chunk that lands
+ * mid-word rewrites the last word ("Now I w" → "Now I will"), no anchor lines
+ * up completely, and every word on screen replayed its entrance at once —
+ * blanking the card on nearly every streamed chunk.
  */
 function settledCount(prev: string[], next: string[]): number {
+  let best = 0
   for (let drop = 0; drop <= prev.length; drop++) {
-    const kept = prev.length - drop
-    let aligned = true
-    for (let i = 0; i < kept; i++) {
-      if (prev[drop + i] !== next[i]) {
-        aligned = false
-        break
-      }
-    }
-    if (aligned) return Math.min(kept, next.length)
+    // Nothing anchored this late can cover more than we already matched.
+    if (prev.length - drop <= best) break
+    const aligned = alignedFrom(prev, next, drop)
+    if (aligned > best) best = aligned
+    // The whole remaining window lined up — no later anchor beats that.
+    if (aligned === prev.length - drop) break
   }
-  return 0
+  return Math.min(best, next.length)
 }
 
 /**
