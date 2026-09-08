@@ -25,6 +25,7 @@ const SIDEBAR_MIN_WIDTH = 180
 const SIDEBAR_MAX_WIDTH = 480
 const SIDEBAR_SNAP_THRESHOLD = 120
 const SIDEBAR_STORAGE_KEY = 'layout:sidebar-width'
+const NAV_PANEL_COLLAPSED_KEY = 'layout:nav-panel-collapsed'
 const ASIDE_PINNED_KEY = 'layout:aside-pinned'
 
 function asideKey(pathname: string) {
@@ -58,6 +59,14 @@ function readSidebarWidth(): number {
   }
 }
 
+function readNavPanelCollapsed(): boolean {
+  try {
+    return localStorage.getItem(NAV_PANEL_COLLAPSED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 function readAsidePinned(): boolean {
   try {
     return localStorage.getItem(ASIDE_PINNED_KEY) === 'true'
@@ -83,6 +92,11 @@ interface LayoutContextValue {
   setSidebarPortalTarget: (el: HTMLElement | null) => void
   hideSidebar: boolean
   setHideSidebar: (hidden: boolean) => void
+
+  // Nav panel (navMode="sidebar") — collapsed to an icon rail. Lives here rather than inside
+  // NavPanel so app-provided slots can render their icon-only form in step with it.
+  isNavPanelCollapsed: boolean
+  toggleNavPanel: () => void
 
   // Leading nav drawer (compact width — shared by the header hamburger and NavDrawer)
   isNavDrawerOpen: boolean
@@ -124,6 +138,7 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const [sidebarContent, setSidebarContent] = useState<ReactNode | null>(null)
   const [sidebarPortalTarget, setSidebarPortalTarget] = useState<HTMLElement | null>(null)
   const [hideSidebar, setHideSidebar] = useState(true)
+  const [isNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
   const [isNavDrawerOpen, setNavDrawerOpen] = useState(false)
   const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
   const [isAsideOpen, setAsideOpen] = useState(false)
@@ -174,6 +189,16 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const toggleNavPanel = useCallback(() => {
+    setNavPanelCollapsed((v) => {
+      const next = !v
+      try {
+        localStorage.setItem(NAV_PANEL_COLLAPSED_KEY, String(next))
+      } catch {}
+      return next
+    })
+  }, [])
+
   const snapSidebar = useCallback(() => setSidebarSnapped(true), [])
   const expandSidebar = useCallback(() => setSidebarSnapped(false), [])
   const openAside = useCallback(() => setAsideOpen(true), [])
@@ -198,6 +223,8 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       setSidebarPortalTarget,
       hideSidebar,
       setHideSidebar,
+      isNavPanelCollapsed,
+      toggleNavPanel,
       isNavDrawerOpen,
       setNavDrawerOpen,
       pageHeaderMounted,
@@ -231,6 +258,8 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       sidebarContent,
       sidebarPortalTarget,
       hideSidebar,
+      isNavPanelCollapsed,
+      toggleNavPanel,
       isNavDrawerOpen,
       pageHeaderMounted,
       isAsideOpen,

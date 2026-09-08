@@ -60,6 +60,8 @@ export interface LayoutProps {
   userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
   askSlot?: ReactNode
   brandSlot?: ReactNode
+  /** Sidebar nav mode only: app-owned custom items at the foot of the NavPanel. */
+  navBottomSlot?: ReactNode
   /** Always-on app-level header bar. Omit to hide it (see RFC 0013). */
   headerSlot?: ReactNode
   children: ReactNode
@@ -73,6 +75,7 @@ function LayoutShell({
   userSlot,
   askSlot,
   brandSlot,
+  navBottomSlot,
   headerSlot,
   children,
 }: LayoutProps) {
@@ -116,7 +119,9 @@ function LayoutShell({
       <div className={s.shell} data-part="shell">
         {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}
 
-        {isNavPanel && <NavPanel navItems={navItems} userSlot={panelUserSlot} brandSlot={brandSlot} />}
+        {isNavPanel && (
+          <NavPanel navItems={navItems} userSlot={panelUserSlot} bottomSlot={navBottomSlot} brandSlot={brandSlot} />
+        )}
 
         {/* Left-edge drawer: opens on hamburger press at compact width */}
         {navLeadingDrawer && drawerHasContent && (
