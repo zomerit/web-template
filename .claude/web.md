@@ -204,6 +204,13 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 
 **Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active nav item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
 
+**NavPanel** (`navMode="sidebar"`): the collapse toggle sits in the brand row, and collapsing hides
+`brandSlot` and `navBottomSlot` and reduces every remaining row to a centred icon with a `Tooltip`
+label. The panel's foot is app-owned — `navBottomSlot` for custom items, `userSlot` for the account
+and notifications — so those rows take their geometry from **`navPanelItemClass({ collapsed })`**
+(`@internal/components/layout`) and read `collapsed` from `useLayout().isNavPanelCollapsed`. Never
+re-type the row classes: a hand-copied nav row keeps its labelled width when the panel collapses.
+
 **App chrome is not page content.** The nav sidebar, app bar, brand, and user menu belong to the shared `Layout`, rendered once for the whole app — a page never builds its own. No fixed-width bordered `div` acting as a sidebar, no page-level app bar, no second brand.
 
 - **A design mock showing a left nav column means the app's existing sidebar** — edit the nav items; build only the mock's content region.
