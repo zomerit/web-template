@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "version": "v2.21",
+  "released": "2026-09-10",
+  "impact": "breaking",
+  "title": "Per-project dev server ports",
+  "summary": "Each project's development server now runs on its own dedicated port and connects only to its own backend, preventing conflicts when multiple projects or the Sapilon platform run at the same time.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Dev server no longer accidentally talks to another project's backend"
+    },
+    {
+      "kind": "feature",
+      "text": "Each project can run on its own port alongside others without conflicts"
+    },
+    {
+      "kind": "breaking",
+      "text": "A new WEB_PORT setting must be added to your local environment file"
+    }
+  ],
+  "breaking": [
+    "A new WEB_PORT variable is required in your project's .env.development.local file. Copy the new example entry from .env.development.local-example (default value: 5173). If you run multiple projects at once, give each one a different port number. The dev server will now refuse to start if its port is already in use, instead of silently switching to a different one."
+  ]
+}
