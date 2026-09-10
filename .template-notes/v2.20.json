@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.20",
+  "released": "2026-09-10",
+  "impact": "visible",
+  "title": "Collapsible Sidebar Navigation Panel",
+  "summary": "The sidebar navigation can now be collapsed to a compact icon-only rail, with the preference remembered across sessions.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Sidebar nav collapses to icons, giving more space to page content"
+    },
+    {
+      "kind": "feature",
+      "text": "Collapsed state is remembered when you return to the app"
+    },
+    {
+      "kind": "feature",
+      "text": "Apps can add custom items above the account row in the sidebar"
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation tooltips show link names when the sidebar is collapsed"
+    },
+    {
+      "kind": "fix",
+      "text": "Collapsed nav links now display correct colours and styles"
+    }
+  ],
+  "breaking": []
+}
