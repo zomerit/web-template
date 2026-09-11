@@ -4,10 +4,10 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import fs from 'fs'
 import type { Plugin, HtmlTagDescriptor } from 'vite'
-import { createProxyConfig, DEFAULT_API_TARGET } from './proxy.config'
+import { createProxyConfig, DEFAULT_API_TARGET } from './proxy.config.ts'
 
 function internalHtml(): Plugin {
-  const loaderCss = fs.readFileSync(path.resolve(__dirname, 'src/_internal/styles/loader.css'), 'utf-8')
+  const loaderCss = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader.css'), 'utf-8')
   return {
     name: 'internal-html',
     transformIndexHtml() {
@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => {
   // is the only way `loadEnv` hands back `WEB_PORT`. Both values are written by the platform
   // when it gives a project its ports, so the app a developer starts by hand and the app the
   // test harness drives are the same app on the same port, talking to their own api.
-  const env = loadEnv(mode, __dirname, '')
+  const env = loadEnv(mode, import.meta.dirname, '')
   const port = Number(env.WEB_PORT) || 5173
 
   return {
@@ -52,9 +52,9 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
-        '@internal/ui': path.resolve(__dirname, './src/_internal/components/ui'),
-        '@internal': path.resolve(__dirname, './src/_internal'),
+        '@': path.resolve(import.meta.dirname, './src'),
+        '@internal/ui': path.resolve(import.meta.dirname, './src/_internal/components/ui'),
+        '@internal': path.resolve(import.meta.dirname, './src/_internal'),
       },
     },
     build: {
