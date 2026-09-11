@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.25",
+  "released": "2026-09-11",
+  "impact": "internal",
+  "title": "Security and Stability Maintenance Update",
+  "summary": "This update upgrades the rich-text editor library to a newer, more secure version and fixes a configuration loading issue, with no visible changes to your app.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Resolved security advisories in the rich-text editor components"
+    },
+    {
+      "kind": "improvement",
+      "text": "Rich-text editor updated to a newer, more stable version"
+    },
+    {
+      "kind": "fix",
+      "text": "Fixed an internal configuration issue that could cause build problems"
+    }
+  ],
+  "breaking": []
+}
