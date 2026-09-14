@@ -160,6 +160,14 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
     setAsideWidthRaw(readAsideWidth(pathname, asideDefaultSize))
   }
 
+  // Compact nav drawer: a navigation is the user's answer to "where to" — close the drawer so
+  // the destination is visible. Same derived-state pattern as above.
+  const [lastDrawerPathname, setLastDrawerPathname] = useState(pathname)
+  if (pathname !== lastDrawerPathname) {
+    setLastDrawerPathname(pathname)
+    setNavDrawerOpen(false)
+  }
+
   const setSidebarWidth = useCallback((width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
     setSidebarWidthRaw(clamped)

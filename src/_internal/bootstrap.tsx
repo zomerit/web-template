@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
-import { installMonitorReporter, installPreviewBridge, registerSW } from '@internal/lib'
+import { installAppViewport, installMonitorReporter, installPreviewBridge, registerSW } from '@internal/lib'
 import pkg from '../../package.json'
 
 interface BootstrapOptions {
@@ -23,10 +23,28 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   // The deployed-app counterpart: crashes become incidents in Sapilon's Operate page.
   // Inert unless the build carries an ingest URL + key (so never in dev or in Sapilon's own apps).
   installMonitorReporter()
+  installAppViewport()
   console.debug('Version :', pkg.version)
   const loader = document.getElementById('app-loader')
 
+  installWarmupOnResume()
+
+  // Shown once and left up until boot ends — boot's later calls are fast once the first has
+  // answered, and taking the message down between them would only make it flicker.
+  const stopBootWaking = subscribeWaking(
+    (visible) => {
+      if (!visible || !loader || loader.querySelector('.loader-message')) return
+      const message = document.createElement('div')
+      message.className = 'loader-message'
+      message.setAttribute('role', 'status')
+      message.textContent = 'Starting up the server…'
+      loader.append(message)
+    },
+    { showDelayMs: BOOT_WAKING_DELAY_MS, minVisibleMs: 0 }
+  )
+
   function mount() {
+    stopBootWaking()
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <ThemeProvider>
@@ -34,6 +52,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
             <BrowserRouter basename={getBasename?.()}>
               <App />
             </BrowserRouter>
+            <WarmupIndicator />
           </TextScaleProvider>
         </ThemeProvider>
       </StrictMode>
@@ -43,6 +62,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   }
 
   function showFatalError(err: unknown) {
+    stopBootWaking()
     if (!loader) return
     const msg = err instanceof Error ? err.message : 'Startup failed.'
     loader.innerHTML = `

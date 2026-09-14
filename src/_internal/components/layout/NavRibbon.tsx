@@ -5,6 +5,7 @@ import type { NavItem } from './types'
 import { NavLink } from 'react-router-dom'
 import { partitionNav } from './lib'
 import { useLayoutCapabilities } from './use-layout-capabilities'
+import { NavSlotPlacementContext } from './nav-slot-placement'
 const s = {
   desktop: {
     root: 'hidden md:flex flex-col w-18 shrink-0 bg-zinc-100 dark:bg-zinc-800 border-r border-zinc-200 dark:border-zinc-700',
@@ -29,7 +30,8 @@ const s = {
         active ? 'text-blue-500' : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
       ),
     label: 'text-[10px] font-medium leading-none',
-    user: 'flex items-center justify-center min-w-11 h-11 shrink-0',
+    // Same cell as a link, so the account item spaces evenly with the nav items beside it.
+    user: 'flex items-stretch justify-center flex-1 min-w-0 h-full',
   },
 }
 
@@ -94,7 +96,11 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
               <span className={s.mobile.label}>{label}</span>
             </NavLink>
           ))}
-          {userSlot && <div className={s.mobile.user}>{renderUser(overflow)}</div>}
+          {userSlot && (
+            <div className={s.mobile.user} data-part="user">
+              <NavSlotPlacementContext value="bottom-bar">{renderUser(overflow)}</NavSlotPlacementContext>
+            </div>
+          )}
         </div>
       </nav>
     </>

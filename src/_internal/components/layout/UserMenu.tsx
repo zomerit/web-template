@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@internal/contexts/ThemeContext'
+import { cn } from '@internal/lib'
 import { AccountCircle, DarkMode, LightMode } from '@internal/ui/icons'
 import {
   Avatar,
@@ -11,6 +12,7 @@ import {
   DropdownMenuTrigger,
   Icon,
 } from '../ui'
+import { useNavSlotPlacement } from './nav-slot-placement'
 import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
 
 const s = {
@@ -21,11 +23,20 @@ const s = {
   // fills the avatar directly rather than sitting on a bg-muted chip.
   avatarEmpty: 'rounded-full text-muted-foreground',
   name: 'min-w-0 truncate text-[13px] font-medium text-zinc-700 dark:text-zinc-300',
+  // Compact bottom bar: mirror NavRibbon's bar links — a full cell, 32px glyph over a 10px label.
+  bar: {
+    trigger:
+      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 data-[state=open]:text-blue-500 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+    avatar: 'w-8 h-8 shrink-0',
+    label: 'text-[10px] font-medium leading-none',
+  },
 }
 
 interface UserMenuLabels {
   switchToLight?: string
   switchToDark?: string
+  /** Label under the avatar in the compact bottom bar. Defaults to "Account". */
+  account?: string
 }
 
 interface UserMenuProps {
@@ -84,6 +95,8 @@ export function UserMenu({
     ? (labels.switchToLight ?? 'Switch to light mode')
     : (labels.switchToDark ?? 'Switch to dark mode')
 
+  const inBar = useNavSlotPlacement() === 'bottom-bar'
+
   const appItems = items.filter((i) => !i.destructive)
   const destructiveItems = items.filter((i) => i.destructive)
   const appGroups = partitionByGroup(appItems)
@@ -95,19 +108,23 @@ export function UserMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={triggerClassName ?? s.trigger}>
+      <DropdownMenuTrigger className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}>
         <Avatar
           src={identity.photoUrl}
-          className={avatarClassName ?? s.avatar}
+          className={inBar ? cn(avatarClassName ?? s.avatar, s.bar.avatar) : (avatarClassName ?? s.avatar)}
           // Initials keep the caller's coloured chip; the empty state (no photo, no
           // initials — or a photo that fails to load) gets the neutral grey glyph.
           fallbackClassName={identity.fallback ? (avatarFallbackClassName ?? s.avatarFallback) : s.avatarEmpty}
         >
           {identity.fallback ?? <Icon icon={AccountCircle} className="h-full w-full" />}
         </Avatar>
-        {showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>}
+        {inBar ? (
+          <span className={s.bar.label}>{labels.account ?? 'Account'}</span>
+        ) : (
+          showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align={align} sideOffset={sideOffset}>
+      <DropdownMenuContent side={side ?? (inBar ? 'top' : undefined)} align={align} sideOffset={sideOffset}>
         {/* Responsive nav overflow — only present at compact width. */}
         {overflowItems.length > 0 && (
           <>

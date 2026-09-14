@@ -39,6 +39,9 @@ const s = {
     content:
       'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[92vh] flex-col outline-none bg-surface border-t border-border rounded-t-xl pb-[var(--safe-bottom)]',
     grabber: 'mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-border',
+    // A plain scroller, as in Dialog's sheet: a ScrollArea's viewport is `h-full`, and a percentage
+    // height never resolves in a sheet sized by max-height, so long content grew instead of scrolling.
+    scroll: 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
   },
 }
 
@@ -121,8 +124,10 @@ function AsideSheet({
   asideContent: React.ReactNode
   asideFlush: boolean
 }) {
+  // No snap point: vaul moves a drawer down by (1 − snap point) of the viewport, which put the
+  // sheet's bottom 8% off-screen. The sheet's max-height already sets how tall it can grow.
   return (
-    <Drawer.Root open={open} onOpenChange={(o) => !o && closeAside()} snapPoints={[0.92]}>
+    <Drawer.Root open={open} onOpenChange={(o) => !o && closeAside()}>
       <Drawer.Portal>
         <Drawer.Overlay className={s.sheet.overlay} />
         <Drawer.Content className={s.sheet.content} aria-label="Detail panel" data-component="Aside" data-part="sheet">
@@ -141,9 +146,9 @@ function AsideSheet({
               {asideContent}
             </div>
           ) : (
-            <ScrollArea className={s.content} data-part="content">
+            <div className={s.sheet.scroll} data-part="content">
               <div className="p-4">{asideContent}</div>
-            </ScrollArea>
+            </div>
           )}
         </Drawer.Content>
       </Drawer.Portal>

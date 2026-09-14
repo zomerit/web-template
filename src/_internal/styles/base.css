@@ -3,6 +3,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* App, not document: no double-tap zoom (pinch is handled by installAppViewport). */
+    touch-action: manipulation;
   }
 
   body {
