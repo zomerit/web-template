@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.26",
+  "released": "2026-09-14",
+  "impact": "visible",
+  "title": "Smarter navigation and server status",
+  "summary": "The mobile navigation drawer now closes automatically when you pick an item, the account button in the mobile bar is properly labelled, and a clear loading indicator appears whenever the server is warming up.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "A loading indicator now appears whenever the server is starting up or waking from idle."
+    },
+    {
+      "kind": "improvement",
+      "text": "On mobile, the navigation drawer closes automatically after selecting an item."
+    },
+    {
+      "kind": "improvement",
+      "text": "The account button in the mobile bottom bar now shows a visible label, matching other nav items."
+    },
+    {
+      "kind": "fix",
+      "text": "Scrollable side panels on mobile no longer expand beyond the screen instead of scrolling."
+    },
+    {
+      "kind": "feature",
+      "text": "Sign-in setup and authentication behaviour are now clearly documented for the team."
+    }
+  ],
+  "breaking": []
+}
