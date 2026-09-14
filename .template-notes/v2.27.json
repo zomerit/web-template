@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.27",
+  "released": "2026-09-14",
+  "impact": "internal",
+  "title": "Faster App Start After Idle",
+  "summary": "Fixed an issue where the app's server wake-up signal was not being sent at the right time during startup, ensuring the loading indicator and wake-up message appear correctly when returning to an idle app.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Loading message now appears correctly when waking a sleeping server"
+    }
+  ],
+  "breaking": []
+}
