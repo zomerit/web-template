@@ -211,6 +211,8 @@ and notifications — so those rows take their geometry from **`navPanelItemClas
 (`@internal/components/layout`) and read `collapsed` from `useLayout().isNavPanelCollapsed`. Never
 re-type the row classes: a hand-copied nav row keeps its labelled width when the panel collapses.
 
+**Compact nav drawer closes itself** — on any route change, and when the user picks an item in the `<Sidebar>` body (a link, button, or `role="button"`/`option`/`treeitem` row). Inputs, menu triggers (`aria-haspopup`), expanders (`aria-expanded`) and controls that `stopPropagation` keep it open. Don't close it from page code; mark a region `data-drawer-keep-open` only when picking there should leave the list visible.
+
 **App chrome is not page content.** The nav sidebar, app bar, brand, and user menu belong to the shared `Layout`, rendered once for the whole app — a page never builds its own. No fixed-width bordered `div` acting as a sidebar, no page-level app bar, no second brand.
 
 - **A design mock showing a left nav column means the app's existing sidebar** — edit the nav items; build only the mock's content region.
@@ -291,6 +293,16 @@ const s = {
 - Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site.
 - Never create a separate `.css` or `styles.ts` file.
 - Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families; fixed domain palettes use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
+
+## Authentication
+
+**Sign-in is already provided.** `src/app/app-init.ts` redirects to the OIDC authorize URL, `login-callback` exchanges the `sid` for a session token, and the api's `_internal/features/auth` validates it on every request. A request to "add login" / "implement authentication" is **never** a new login page, a `users`/password table, or a second token scheme. Build on what exists: which routes need a session, what happens after first sign-in, the app-local `users` row keyed off the session.
+
+**On the Build Server the preview never shows the sign-in screen, and that is by design.** The sandbox sets `VITE_DEV_BYPASS_AUTH=true` with `VITE_DEV_EMAIL` set to the owning user's email. `appInit` then calls `POST /api/auth/test` (served only when the api runs with `NODE_ENV=dev`) and stores the token it gets back. The sandbox api has no OIDC config, so the real redirect cannot work there.
+
+- **Never** set `VITE_DEV_BYPASS_AUTH=false` or remove the bypass to "fix" or "test" login. The preview stops booting.
+- When the user asks how login works, or why they are already signed in, say so plainly. The preview signs them in as themselves. The real sign-in screen, sign-out, and signing back in first run on the Rehearsal Server, so test that journey there (the help page "The servers" explains this for users).
+- The session's `roles` is `[]` in every environment today, including real sign-in. An `x-roles` gate is unreachable for everyone, so don't add one without flagging that gap to the user.
 
 ## File uploads
 
