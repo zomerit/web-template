@@ -3,8 +3,20 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
-import { installAppViewport, installMonitorReporter, installPreviewBridge, registerSW } from '@internal/lib'
+import {
+  installAppViewport,
+  installMonitorReporter,
+  installPreviewBridge,
+  installWarmupOnResume,
+  registerSW,
+  subscribeWaking,
+} from '@internal/lib'
+import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
+
+// Boot is a single blocking wait on appInit, so a server starting up reads as a spinner that
+// never ends. Past this delay the loader says why.
+const BOOT_WAKING_DELAY_MS = 1500
 
 interface BootstrapOptions {
   App: React.ComponentType
@@ -24,10 +36,10 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   // Inert unless the build carries an ingest URL + key (so never in dev or in Sapilon's own apps).
   installMonitorReporter()
   installAppViewport()
+  // Pings the api when the user returns to a long-idle tab, so a scaled-down server starts waking.
+  installWarmupOnResume()
   console.debug('Version :', pkg.version)
   const loader = document.getElementById('app-loader')
-
-  installWarmupOnResume()
 
   // Shown once and left up until boot ends — boot's later calls are fast once the first has
   // answered, and taking the message down between them would only make it flicker.
