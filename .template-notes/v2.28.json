@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.28",
+  "released": "2026-09-14",
+  "impact": "visible",
+  "title": "Server Wake-Up Status Indicator",
+  "summary": "When the app's server takes a moment to start up, users now see a friendly 'Waking up the server…' message instead of a plain loading spinner.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Loading screen now shows a message when the server is starting up"
+    },
+    {
+      "kind": "improvement",
+      "text": "Message appears only if startup is slow, and disappears once ready"
+    }
+  ],
+  "breaking": []
+}
