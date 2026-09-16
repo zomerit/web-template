@@ -2,7 +2,7 @@
 // Project-owned icon registry. Import every icon in app/feature code from here:
 //   import { Add, Storage } from '@/icons'
 // '@internal/ui/icons' is the ui-kit's private set — do not import it directly.
-// Source: @material-symbols-svg/react rounded W400.
+// Source: @material-symbols-svg/react rounded, W400 unless the name ends in a weight (W700).
 
 import type { AppIcon } from '@internal/ui/icons'
 export type { AppIcon }
