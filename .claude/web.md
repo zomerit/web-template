@@ -1,6 +1,6 @@
 # Web conventions (shared / boilerplate)
 
-> Normative rules; rationale lives in the RFCs — `docs/rfc/0011` (layout, features, barrels, Zustand, page shell), `0008` (Radix), `0009` (Tailwind), `0010` (styling/theming), `0015`–`0023`/`0031` (ui-kit vocabulary). Read the relevant RFC before reimplementing a primitive's behaviour.
+> Normative rules. RFC numbers in parentheses (`0016`–`0022`, …) name the design record behind a rule.
 
 ## Stack
 
@@ -86,15 +86,29 @@ Build pages/panels from `@internal/ui` primitives, mirroring a sibling feature's
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
 - **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
 - **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms (0008)
+- **Messages:** `NotificationBar` · `Callout` · toast — see [Messages](#messages--pick-by-where-it-sits)
 
 These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022); layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick visual style via semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
+
+### Messages — pick by where it sits
+
+| Use                   | Where                                                               | For                                                                                                     |
+| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **`NotificationBar`** | **first** in a page, panel, dialog or form                          | what concerns the whole surface: a failed load or submit, a read-only/gated state, a change in progress |
+| **`Callout`**         | **inline**, right beside the field, row, step or button it is about | a note or failure about that one thing                                                                  |
+| **toast**             | floating                                                            | news that comes and goes on its own                                                                     |
+
+- `NotificationBar` — `type` `info` | `success` | `warning` | `error` (fixed bold glyph; `error`/`warning` are `role="alert"`), optional `title` and `actions`, the message as children. It is a solid `notice-*` fill, the loudest thing on screen — so **one** per surface; don't use it for routine hints. Buttons in `actions` take the bar's ink automatically — pass plain `variant="outline"`/`"ghost"`, never a color.
+- `Callout` — soft tint, `Callout.Root color` + `Callout.Text`. Never a substitute for the bar at the top of a surface.
+- A page's **initial** load failure is neither — it is `<Page error>` (see [Error handling](#error-handling)).
+- Never hand-roll one: a tinted/bordered `div`, or a red `Text` holding a message (`className="text-destructive"`), is always one of the three above.
 
 ### Icons
 
 Render via `<Icon icon={Storage} size="sm" />` from `@internal/ui` with an icon constant — never render an icon as JSX directly (`<Storage size={15} />` ❌).
 
-- **Import all icons from `@/icons`** (`src/icons.ts` — Material Symbols rounded W400, inlined, tree-shakeable). Never import from `@internal/ui/icons` in feature code.
-- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from `web-studio/`). Never hand-edit the registries, never hand-write an SVG `path` — a wrong path still typechecks and renders, just as the wrong glyph. The name must exist in Material Symbols (rounded), else the generator fails and names the offender. A `PostToolUse` hook (`.claude/hooks/icons.sh`) re-runs it after any edit touching the registries or an icon import.
+- **Import all icons from `@/icons`** (`src/icons.ts` — Material Symbols rounded, inlined, tree-shakeable). Weight is W400; append `W100`…`W700` to the name for another (`WarningW700`). Never import from `@internal/ui/icons` in feature code.
+- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from the web app's folder). Never hand-edit the registries, never hand-write an SVG `path` — a wrong path still typechecks and renders, just as the wrong glyph. The name must exist in Material Symbols (rounded), else the generator fails and names the offender. A `PostToolUse` hook (`.claude/hooks/icons.sh`) re-runs it after any edit touching the registries or an icon import.
 - `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or raw px.
 - Interactive icons: wrap in a `<button>`, no `onClick` on the icon.
 
@@ -156,6 +170,27 @@ features/invoices/
 ```
 
 Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`; import lib helpers from `./lib`, never individual files (no flat `actions.ts`). Add folders by need, not ceremony — no empty placeholders.
+
+### Every route has its own page folder, named after its path
+
+Every `<Route>` that renders a page (anything except a `<Navigate>` redirect) renders `features/<feature>/pages/<page-name>/<PageName>.tsx`. The `<page-name>` is the page's **own path segment**. It is not the feature's name, and it is not the page's title. Inner routes follow the same rule. A page that hosts its own `<Routes>` (a workspace shell with a tree of inner pages) gives each inner page a folder under `pages/`, whether that page belongs to the shell's feature or to another one.
+
+| Route                               | Page                                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `/invoices`                         | `invoices/pages/invoices/Invoices.tsx`                                                                                         |
+| `/workspace/history` (inner route)  | `workspace/pages/history/History.tsx`, a folder beside the shell's own `workspace/Workspace.tsx`                               |
+| `/workspace/invoices` (inner route) | `invoices/pages/invoices/Invoices.tsx`. The shell imports it from the `invoices` barrel                                        |
+| `/requests`, rendered by `support`  | `support/pages/requests/Requests.tsx`. The feature folder may differ from the path, but the page folder may not                |
+| `/invoices/:id`                     | `invoices/pages/invoice-detail/InvoiceDetail.tsx`. A `:param` segment makes the page the entity's detail page                  |
+| `/invoices/new`                     | `invoices/pages/new-invoice/NewInvoice.tsx`. If one page both creates and edits, it serves `new` and `:id` as `invoice-detail` |
+| `/stores/:storeId/settings/theme`   | `stores/pages/store-theme/StoreTheme.tsx`. Under an entity scope, prefix the entity and drop grouping segments                 |
+
+- **Name the component after its folder.** `invoices/Invoices.tsx` exports `function Invoices()`. The barrel, or the feature's own router, aliases it as `InvoicesPage`. The file never adds a `Page`, `SubPage`, `Screen` or `View` suffix.
+- **Give each page one path.** If the same page needs a second URL (an alias, or an old path kept so saved links still work), make that URL a `<Navigate … replace />` to the main path. Don't add a second `<Route>` that renders the page.
+- **Rename the folder with the route.** When a route's path changes, rename its page folder and export in the same change, and keep the old path as a redirect.
+- **Delete or route orphan page folders.** A `pages/<name>/` that no route renders is dead code. A page the app renders in place of the shell (a landing page, an onboarding gate) is not an orphan: its folder is named after the page, because it has no path. A part of another page (an aside, a tab, a wizard step) is a sibling file of that page, not a page. View state that never reaches the URL, such as the selected table, gets no page folder.
+
+`src/app/page-folders.test.ts` enforces this section. It reads every `<Route>` and follows each one through the barrels to its page folder. Pages that render in place of the shell go in its `SHELL_PAGES` list.
 
 ### The barrel (`index.ts`) is the public API
 
@@ -222,15 +257,8 @@ re-type the row classes: a hand-copied nav row keeps its labelled width when the
 ### Naming layout regions
 
 Every region of the app shell has **one name**, used identically by the agent, by users describing
-a change ("put the form in the **Aside**"), and by the DOM. The same list appears in three places
-and they must stay in step:
-
-1. this section and the DOM tags below;
-2. `web-studio/src/features/explorer/pages/app-layout/layout-regions.ts` — the in-app guide on the
-   **Layout** page, which shows the regions as a labelled, desktop/mobile wireframe;
-3. the help page [Naming what you see](../docs/help/getting-started/naming-what-you-see.md).
-
-Renaming a region means editing all three.
+a change ("put the form in the **Aside**"), and by the DOM. Keep these names; users learn them
+from the product's help and use them verbatim.
 
 ```
 ┌─ Layout ────────────────────────────────────────────────────────────┐
@@ -312,10 +340,10 @@ Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@
 
 ## Error handling
 
-See [RFC 0072](../docs/rfc/0072-frontend-error-handling.md). Every api failure is normalized once, at the client choke point (`src/app/http.ts`), into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes (`TypeError`, parsed JSON body, string) the generated client can produce.
+Every api failure is normalized once (RFC 0072), at the client choke point (`src/app/http.ts`), into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes (`TypeError`, parsed JSON body, string) the generated client can produce.
 
 - **Store convention:** `error: string | null`, set from `errorMessage(err, fallback)` / `apiError.message` — never raw `String(err)`.
-- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — don't hand-roll error ternaries. Initial load only; a later mutation failure on a loaded page is call-scoped and stays an inline banner/toast.
+- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — don't hand-roll error ternaries. Initial load only; a later failure on a loaded page is call-scoped — a `NotificationBar` or `Callout`, by where it sits (see [Messages](#messages--pick-by-where-it-sits)).
 - **Never render a raw `error` object** in JSX — route it through `ApiError.message` / `errorMessage()` first.
 - Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in `_internal/components/layout/Layout.tsx`.
 
