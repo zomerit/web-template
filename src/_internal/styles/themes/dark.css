@@ -51,6 +51,10 @@
   --color-warning-subtle-foreground: var(--color-amber-400);
   --color-warning-border:            var(--color-amber-800);
 
+  /* Notice — only info changes: an inverse (white) bar would glare on a dark page */
+  --color-notice-info:               var(--color-zinc-700);
+  --color-notice-info-foreground:    var(--color-zinc-50);
+
   /* Input */
   --color-input:    var(--color-zinc-700);
   --color-input-bg: var(--color-zinc-800);

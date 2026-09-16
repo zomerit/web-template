@@ -68,6 +68,16 @@
   --color-warning-subtle-foreground: var(--color-warning-subtle-foreground);
   --color-warning-border:            var(--color-warning-border);
 
+  /* Notice — solid NotificationBar fills, each with the ink that passes AA on it */
+  --color-notice-info:               var(--color-notice-info);
+  --color-notice-info-foreground:    var(--color-notice-info-foreground);
+  --color-notice-success:            var(--color-notice-success);
+  --color-notice-success-foreground: var(--color-notice-success-foreground);
+  --color-notice-warning:            var(--color-notice-warning);
+  --color-notice-warning-foreground: var(--color-notice-warning-foreground);
+  --color-notice-error:              var(--color-notice-error);
+  --color-notice-error-foreground:   var(--color-notice-error-foreground);
+
   /* Input */
   --color-input:    var(--color-input);
   --color-input-bg: var(--color-input-bg);

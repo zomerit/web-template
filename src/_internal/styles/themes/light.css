@@ -75,6 +75,18 @@
   --color-warning-subtle-foreground: var(--color-amber-700);
   --color-warning-border:            var(--color-amber-200);
 
+  /* Notice — solid, one step darker than the action color so white ink passes AA.
+     Warning keeps a bright amber and takes dark ink instead: white on amber never passes.
+     Info is inverse-neutral, not brand, so a green brand can't read as success. */
+  --color-notice-info:               var(--color-zinc-800);
+  --color-notice-info-foreground:    var(--color-white);
+  --color-notice-success:            var(--color-emerald-700);
+  --color-notice-success-foreground: var(--color-white);
+  --color-notice-warning:            var(--color-amber-400);
+  --color-notice-warning-foreground: var(--color-zinc-950);
+  --color-notice-error:              var(--color-red-700);
+  --color-notice-error-foreground:   var(--color-white);
+
   /* Input */
   --color-input:    var(--color-zinc-300);
   --color-input-bg: var(--color-zinc-50);

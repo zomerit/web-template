@@ -1,0 +1,108 @@
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { cn } from '../../lib'
+import { Icon } from './Icon'
+import { CheckCircleW700, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
+
+export type NotificationBarType = 'info' | 'success' | 'warning' | 'error'
+
+/**
+ * Solid fills (the `notice-*` tokens), so the bar outranks everything around it — the soft tint
+ * belongs to the inline `Callout`. `glow` is a soft shadow in the bar's own color that lifts it off
+ * the page. `info` is inverse-neutral rather than `primary`: a green brand would read as success.
+ */
+const TYPES: Record<NotificationBarType, { icon: AppIcon; tone: string; glow: string }> = {
+  info: {
+    icon: InfoW700,
+    tone: 'bg-notice-info text-notice-info-foreground',
+    glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-info)]',
+  },
+  success: {
+    icon: CheckCircleW700,
+    tone: 'bg-notice-success text-notice-success-foreground',
+    glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-success)]',
+  },
+  warning: {
+    icon: WarningW700,
+    tone: 'bg-notice-warning text-notice-warning-foreground',
+    glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-warning)]',
+  },
+  error: {
+    icon: ErrorW700,
+    tone: 'bg-notice-error text-notice-error-foreground',
+    glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-error)]',
+  },
+}
+
+const s = {
+  root: (type: NotificationBarType) =>
+    cn(
+      'flex items-stretch overflow-hidden rounded-lg text-sm leading-relaxed',
+      // Links and kit buttons inside take the bar's ink; their own neutral colors vanish on a fill.
+      '[&_a]:underline [&_a]:underline-offset-2',
+      TYPES[type].tone,
+      TYPES[type].glow
+    ),
+  /** A darker band of the fill carrying the glyph — the accent edge a border can't give a solid bar. */
+  rail: 'flex shrink-0 items-start bg-black/15 px-3 py-3',
+  /** One line tall, so the glyph sits on the first line of text however many lines follow. */
+  glyph: 'flex h-[1lh] items-center',
+  /**
+   * Message and actions share a row only while the whole message fits beside them on one line.
+   * The message's basis is its unwrapped width, so a longer message pushes the actions under it
+   * and wraps across the full bar, not in a column squeezed beside the buttons.
+   */
+  body: 'flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3',
+  message: 'flex min-w-0 flex-auto flex-col gap-0.5',
+  title: 'font-semibold',
+  actions: cn(
+    'flex flex-wrap items-center gap-2',
+    // Descendant selectors outrank the Button's own single-class variant colors, hover included.
+    '[&_button]:border-current/40 [&_button]:bg-current/10 [&_button]:text-inherit',
+    '[&_button:hover]:bg-current/20'
+  ),
+}
+
+export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
+  type: NotificationBarType
+  /** A short bold line above the message. */
+  title?: ReactNode
+  /** The bar's own buttons, beside the message. */
+  actions?: ReactNode
+}
+
+/**
+ * The notification at the top of a page, panel or form: what the user should know about the whole
+ * surface before reading it — a failed load, a read-only state, a gate, a change in progress. It
+ * always comes first in its surface; a message about one field, row or step is an inline `Callout`
+ * where it applies, and one that comes and goes on its own is a toast.
+ *
+ * Four types, each with a fixed glyph. `error` and `warning` are `role="alert"`, announced as they
+ * appear; `info` and `success` are `role="status"`. Pass `role` to override.
+ */
+export function NotificationBar({ type, title, actions, children, className, ...props }: NotificationBarProps) {
+  return (
+    <div
+      role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
+      data-component="NotificationBar"
+      className={cn(s.root(type), className)}
+      {...props}
+    >
+      <span className={s.rail} data-part="rail">
+        <span className={s.glyph}>
+          <Icon icon={TYPES[type].icon} size="sm" />
+        </span>
+      </span>
+      <div className={s.body} data-part="body">
+        <div className={s.message} data-part="message">
+          {title && <div className={s.title}>{title}</div>}
+          {children && <div>{children}</div>}
+        </div>
+        {actions && (
+          <div className={s.actions} data-part="actions">
+            {actions}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
