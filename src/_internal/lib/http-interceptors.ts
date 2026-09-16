@@ -1,14 +1,17 @@
 import type { Client } from '@hey-api/client-fetch'
 import { useConnectivityStore } from '../store/connectivity'
 import { toApiError } from './api-error'
+import { isRejectedSession, restartSignIn } from './session-expiry'
 import { trackWarmup } from './warmup'
 
 // Layer 1 (RFC 0072 §5.1) — normalizes every SDK failure into ApiError and, for `environmental`
 // failures, flips the connectivity store so <ConnectivityGate> can take over (§5.2). Call once
 // per app from src/app/http.ts, right after client.setConfig.
 export function registerErrorInterceptors(client: Client): void {
-  client.interceptors.response.use((response) => {
+  client.interceptors.response.use((response, request) => {
     if (response.ok) useConnectivityStore.getState().apiRecovered()
+    // A rejected session is not this page's failure — send the user back to sign in.
+    else if (isRejectedSession(response, request)) restartSignIn()
     return response
   })
 
