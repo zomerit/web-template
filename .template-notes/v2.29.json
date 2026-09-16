@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "version": "v2.29",
+  "released": "2026-09-16",
+  "impact": "breaking",
+  "title": "Notification bar and page folder checks",
+  "summary": "Adds a new notification bar component for surfacing page-level messages, and introduces a test that enforces page folders match their web addresses — older projects may need folder renames.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "New test checks each page's folder matches its web address; older projects may need renames"
+    },
+    {
+      "kind": "feature",
+      "text": "New notification bar for errors, warnings, and status messages at the top of pages"
+    },
+    {
+      "kind": "improvement",
+      "text": "New test checks each page's folder matches its web address; older projects may need renames"
+    }
+  ],
+  "breaking": [
+    "A new automated test now checks that every page's folder name matches its URL path. Projects with mismatched folder names will fail this test and need those folders renamed to match."
+  ]
+}
