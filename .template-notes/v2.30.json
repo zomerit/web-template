@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.30",
+  "released": "2026-09-16",
+  "impact": "visible",
+  "title": "Automatic sign-in on session expiry",
+  "summary": "When a user's session expires, the app now automatically clears their old credentials and redirects them back to sign in, rather than leaving them on a broken page.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Expired sessions automatically send users back to the sign-in page."
+    },
+    {
+      "kind": "improvement",
+      "text": "After signing back in, users are returned to the page they were on."
+    },
+    {
+      "kind": "improvement",
+      "text": "A safety guard prevents the app from looping between sign-in and the app if the server repeatedly rejects fresh credentials."
+    }
+  ],
+  "breaking": []
+}
