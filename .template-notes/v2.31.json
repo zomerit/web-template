@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.31",
+  "released": "2026-09-16",
+  "impact": "visible",
+  "title": "Session Expiry Now Works Reliably",
+  "summary": "A bug was fixed that prevented the app from correctly detecting when a user's session had expired, so users will now be properly signed out when their session ends.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Users are now correctly signed out when their login session expires"
+    }
+  ],
+  "breaking": []
+}
