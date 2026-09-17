@@ -1,12 +1,12 @@
 {
-  "name": "React Bootstrap",
+  "name": "App",
   "short_name": "App",
-  "description": "Your collaborative workspace",
+  "description": "App — built with Sapilon.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
