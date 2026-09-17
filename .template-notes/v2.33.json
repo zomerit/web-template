@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.33",
+  "released": "2026-09-17",
+  "impact": "internal",
+  "title": "Security and sign-in improvements",
+  "summary": "This update strengthens the sign-in process with a more secure authentication method, adds protection against malicious content, and refreshes the API client.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Sign-in now uses a more secure authentication flow automatically"
+    },
+    {
+      "kind": "improvement",
+      "text": "User-generated content is sanitized to protect against malicious scripts"
+    },
+    {
+      "kind": "improvement",
+      "text": "API client regenerated to stay in sync with latest backend changes"
+    }
+  ],
+  "breaking": []
+}
