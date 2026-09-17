@@ -5,39 +5,40 @@
 ## Stack
 
 - **React 19** + **TypeScript** + **Vite 8**, **React Router v7**
-- **Tailwind CSS v4** via `@tailwindcss/vite` — no `tailwind.config.js`; configured in CSS only
+- **Tailwind CSS v4** via `@tailwindcss/vite` — configured in CSS only, no `tailwind.config.js`
 - **Radix UI** primitives for all interactive/accessible components; `clsx` + `tailwind-merge` via shared `cn`
-- **React Compiler** — never use `useMemo`, `useCallback`, or `React.memo`; memoization is automatic
+- **React Compiler** — never `useMemo`, `useCallback` or `React.memo`; memoization is automatic
 
 ## File structure
 
 ```
 src/
-  _internal/   ← ui-kit layer (framework-owned — consume, don't edit): ui/, lib/, styles/
-  core/        ← app wiring you DO edit: App.tsx (routes), i18n.ts
+  _internal/   ← ui-kit layer (framework-owned — consume, don't edit): components/, lib/, styles/
+  app/         ← app wiring you DO edit: App.tsx (routes), nav-items.ts, i18n.ts, app-init.ts
   features/    ← one folder per feature domain
-  components/  ← shared UI (no feature dependency), incl. layout/
+  components/  ← shared UI (no feature dependency), incl. layout/Layout.tsx
   styles/      ← project entry; imports _internal then overrides
   types/       ← shared TS interfaces
   contexts/    ← shared React contexts
+  icons.ts     ← the app's icon set (see Icons)
   main.tsx
 ```
 
 **Naming:** folders kebab-case; files exporting a React component/context PascalCase matching the export (`Dashboard.tsx`); everything else kebab-case (`use-theme.ts`). **Never `index.tsx`** — import named files directly.
 
-**Aliases:** `@/` → `src/`, `@internal/` → `src/_internal/`. Always use aliases across folders; never `@/_internal/`, never deep relative paths (`../../..`).
+**Aliases:** `@/` → `src/`, `@internal/` → `src/_internal/`. Always alias across folders; never `@/_internal/`, never deep relative paths (`../../..`).
 
-**Splitting:** start as one file; split into a kebab-case folder named after the component when it has multiple distinct UI regions _or_ sub-components needing independent props/state — not line count alone. Main export keeps its file (`database-panel/DatabasePanel.tsx`), sub-components sit beside it as private files; promote one to `features/X/components/` or (cross-feature) `components/` only when reused. **Review trigger:** any React file over **250 lines** with a separable sub-section must be split. Pages split the same way, into siblings in `pages/<page-name>/` (`Experts.tsx` + `ExpertCard.tsx`) — never a nested `components/`; moved siblings import `../../lib` / `../../store` / `../../types`, and each other as `./Sibling`.
+**Splitting:** start as one file; split into a kebab-case folder named after the component when it has multiple distinct UI regions _or_ sub-components needing their own props/state — not for line count alone. The main export keeps its file (`database-panel/DatabasePanel.tsx`) with private sub-components beside it; promote one to `features/X/components/` or (cross-feature) `components/` only when reused. **Review trigger:** a React file over **250 lines** with a separable sub-section must be split. Pages split the same way, into siblings in `pages/<page-name>/` (`Experts.tsx` + `ExpertCard.tsx`) — never a nested `components/`; siblings import `../../lib` / `../../store` / `../../types`, and each other as `./Sibling`.
 
 ## `_internal` — the ui-kit layer
 
 - **Consume, don't edit** — import from `@internal/ui`, `@internal/lib`, etc. Override at project level: CSS after the `_internal` block in `src/styles/index.css`; components by shadowing/wrapping in `src/components/`.
-- **Never fork an `_internal` hook** — shadowing is for visual components only, not stateful layout hooks (`useLayout`, `useAsideContent`, `useSidebarContent`, …); a copy fights the original over shared layout state. Drive the aside **only** via `useAsideContent(content, onClose?)` from `@internal/components`: pass `selected ? <Panel … /> : null` (open exactly while content is non-null), and `onClose` to clear the caller's selection. If a primitive lacks a capability, flag the gap instead of forking.
+- **Never fork an `_internal` hook** — shadow visual components only, never stateful layout hooks (`useLayout`, `useAsideContent`, `useSidebarContent`, …); a copy fights the original over shared layout state. Drive the aside **only** via `useAsideContent(content, onClose?)` from `@internal/components`: pass `selected ? <Panel … /> : null` (open exactly while non-null) and `onClose` to clear the selection. If a primitive lacks a capability, flag the gap instead of forking.
 - New primitives go in `_internal` only if every fork needs them; otherwise `src/features/<name>/` or `src/components/`.
 
 ### Compose from ui-kit primitives — don't hand-roll
 
-Build pages/panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing, and structure; `const s` Tailwind is the last resort for visual details no primitive covers (one-off color, `truncate`, hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished — get this right on the **first** pass.
+Build pages and panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing and structure; `const s` Tailwind is the last resort for visual details no primitive covers (a one-off color, `truncate`, a hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished — get it right on the **first** pass.
 
 ```tsx
 <Grid columns={{ initial: '2', sm: '4' }} gap="4">
@@ -54,14 +55,20 @@ Build pages/panels from `@internal/ui` primitives, mirroring a sibling feature's
 </Grid>
 ```
 
-**One header per page — the page never builds a second one.** Every routed page renders through the shared `<Page>` from `@internal/components/layout`, and the `PageHeader` that `<Page>` renders is that page's **only** header. Title, breadcrumbs, and page-level actions are `<Page>` **props**, never JSX in the page body:
+**One header per page.** Every routed page renders through `<Page>` from `@internal/components/layout`, and the `PageHeader` it renders is the page's **only** header. Title, breadcrumbs and page-level actions are `<Page>` **props**, never JSX in the page body:
 
 ```tsx
 <Page
   title={t('tasks.title')}
   breadcrumbs={BREADCRUMBS}
   actions={[
-    { name: 'new', label: 'New task', icon: Add, placement: 'primary', handler: openCreate },
+    {
+      name: 'new',
+      label: 'New task',
+      icon: Add,
+      placement: 'primary',
+      handler: openCreate,
+    },
     { name: 'refresh', icon: Refresh, tooltip: 'Refresh', handler: init },
   ]}
 >
@@ -69,64 +76,54 @@ Build pages/panels from `@internal/ui` primitives, mirroring a sibling feature's
 </Page>
 ```
 
-**The defect to avoid** (the most common one): a second header hand-rolled at the top of the content — a `<Flex justify="between">` holding a `<Heading>` and some buttons, a `<Card>` acting as a toolbar, or the page title repeated above the table. It duplicates the title, drifts out of alignment with every other page, and strands the actions outside the responsive rules `PageHeader` owns (compact bottom bar, `⋯` overflow). Delete it and move the pieces into `title` / `breadcrumbs` / `actions`.
+**The most common defect:** a second header hand-rolled at the top of the content — a `<Flex justify="between">` holding a `<Heading>` and buttons, a `<Card>` acting as a toolbar, or the title repeated above the table. It duplicates the title, drifts out of alignment, and strands the actions outside `PageHeader`'s responsive rules (compact bottom bar, `⋯` overflow). Delete it; move the pieces into `title` / `breadcrumbs` / `actions`.
 
-- **Page-level actions** — create, import, refresh, export, settings, delete — go in `actions`, ordered by `placement` (`'primary'` | `'secondary'` | `'overflow'`), not by where you put the button.
-- Something the header can't express as a button still goes **through** `actions` as a custom node: `{ name: 'filters', custom: <FilterBar /> }`.
-- **Not a second header:** controls scoped to a section rather than the page — a table's own search/filter row, bulk actions on selected rows, a panel's toolbar in the `Aside`. They belong to the thing they act on.
-- A `<Heading>` **inside** the content (naming a card group or a section) is fine — it names a region, not the page.
-- **Full-bleed tool surfaces** — a chat canvas, an embedded preview, a code editor — may own their chrome entirely and render no `<Page>`, when the page _is_ the tool and a title bar above it would be a second header rather than the first. That is a deliberate, per-page exception, not a fallback: prefer `<Page flush fill>` and reach for it only when the surface's own chrome is the design.
-- Pages rendered **outside** the app shell (a pre-auth landing page, an onboarding wizard shown instead of the `Layout`) are not in the Main area and this rule doesn't reach them.
-- Use `PageHeader` / `Main` directly only inside layout primitives or when implementing `<Page>`. Never nest a `<Main>` inside `<Page>` — `<Page>` already renders one, and a second gives you nested scroll areas, doubled padding, and two `<main>` landmarks.
+- **Page-level actions** (create, import, refresh, export, settings, delete) go in `actions`, ordered by `placement` (`'primary'` | `'secondary'` | `'overflow'`), not by where you put the button. What the header can't express as a button still goes **through** `actions` as a custom node: `{ name: 'filters', custom: <FilterBar /> }`.
+- **Not a second header:** controls scoped to a section (a table's own search/filter row, bulk actions on selected rows, a panel's toolbar in the `Aside`), or a `<Heading>` inside the content naming a card group or section.
+- **Full-bleed tool surfaces** (chat canvas, embedded preview, code editor) may own their chrome and render no `<Page>` when the page _is_ the tool — a deliberate per-page exception, not a fallback; prefer `<Page flush fill>`. Pages rendered **outside** the app shell (pre-auth landing, an onboarding wizard shown instead of the `Layout`) are outside this rule.
+- Use `PageHeader` / `Main` directly only inside layout primitives or when implementing `<Page>`. Never nest `<Main>` inside `<Page>` (nested scroll areas, doubled padding, two `<main>` landmarks).
 
-**Refactor trigger:** when you touch a page that hand-rolls any of the below, replace it with the primitive.
+**Refactor trigger:** when you touch a page that hand-rolls any of these, replace it with the primitive.
 
 - **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022)
-- **Inputs:** `Select` any dropdown, single- or multi-select (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
+- **Inputs:** `Select` any dropdown, single or multi (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
 - **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
 - **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms (0008)
 - **Messages:** `NotificationBar` · `Callout` · toast — see [Messages](#messages--pick-by-where-it-sits)
 
-These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022); layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick visual style via semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
+These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick the style by semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
 
 ### Messages — pick by where it sits
 
-| Use                   | Where                                                               | For                                                                                                     |
-| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **`NotificationBar`** | **first** in a page, panel, dialog or form                          | what concerns the whole surface: a failed load or submit, a read-only/gated state, a change in progress |
-| **`Callout`**         | **inline**, right beside the field, row, step or button it is about | a note or failure about that one thing                                                                  |
-| **toast**             | floating                                                            | news that comes and goes on its own                                                                     |
-
-- `NotificationBar` — `type` `info` | `success` | `warning` | `error` (fixed bold glyph; `error`/`warning` are `role="alert"`), optional `title` and `actions`, the message as children. It is a solid `notice-*` fill, the loudest thing on screen — so **one** per surface; don't use it for routine hints. Buttons in `actions` take the bar's ink automatically — pass plain `variant="outline"`/`"ghost"`, never a color.
-- `Callout` — soft tint, `Callout.Root color` + `Callout.Text`. Never a substitute for the bar at the top of a surface.
-- A page's **initial** load failure is neither — it is `<Page error>` (see [Error handling](#error-handling)).
-- Never hand-roll one: a tinted/bordered `div`, or a red `Text` holding a message (`className="text-destructive"`), is always one of the three above.
+- **`NotificationBar`** — **first** in a page, panel, dialog or form, for what concerns the whole surface: a failed load or submit, a read-only/gated state, a change in progress. `type` `info` | `success` | `warning` | `error` (fixed bold glyph; `error`/`warning` are `role="alert"`), optional `title` and `actions`, the message as children. A solid `notice-*` fill, the loudest thing on screen — **one** per surface, never for routine hints. Buttons in `actions` take the bar's ink: pass plain `variant="outline"`/`"ghost"`, never a color.
+- **`Callout`** — **inline**, right beside the field, row, step or button it is about, for a note or failure about that one thing. Soft tint, `Callout.Root color` + `Callout.Text`; never a substitute for the bar at the top of a surface.
+- **toast** — floating, for news that comes and goes on its own.
+- A page's **initial** load failure is none of these — it is `<Page error>` (see [Error handling](#error-handling)). Never hand-roll a message: a tinted/bordered `div`, or a red `Text` (`className="text-destructive"`), is always one of the three.
 
 ### Icons
 
-Render via `<Icon icon={Storage} size="sm" />` from `@internal/ui` with an icon constant — never render an icon as JSX directly (`<Storage size={15} />` ❌).
+Render via `<Icon icon={Storage} size="sm" />` from `@internal/ui` with an icon constant — never an icon as JSX (`<Storage size={15} />` ❌).
 
-- **Import all icons from `@/icons`** (`src/icons.ts` — Material Symbols rounded, inlined, tree-shakeable). Weight is W400; append `W100`…`W700` to the name for another (`WarningW700`). Never import from `@internal/ui/icons` in feature code.
-- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate` (from the web app's folder). Never hand-edit the registries, never hand-write an SVG `path` — a wrong path still typechecks and renders, just as the wrong glyph. The name must exist in Material Symbols (rounded), else the generator fails and names the offender. A `PostToolUse` hook (`.claude/hooks/icons.sh`) re-runs it after any edit touching the registries or an icon import.
-- `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or raw px.
-- Interactive icons: wrap in a `<button>`, no `onClick` on the icon.
+- **Import every icon from `@/icons`** (`src/icons.ts` — Material Symbols rounded, inlined, tree-shakeable), never `@internal/ui/icons` in feature code. Weight is W400; append `W100`…`W700` for another (`WarningW700`).
+- **Adding an icon:** import it from `@/icons`, then run `npm run icons:generate`. Never hand-edit the registries or hand-write an SVG `path` — a wrong path still typechecks and renders the wrong glyph. The name must exist in Material Symbols (rounded), or the generator fails naming the offender.
+- `size`: `'xs'` (12) | `'sm'` (16) | `'md'` (20, default) | `'lg'` (24) | `'xl'` (32), or raw px. Interactive icons: wrap in a `<button>`; no `onClick` on the icon.
 
 ### Dark mode
 
 Class-based (`@custom-variant dark` in `src/styles/index.css`); `ThemeContext` toggles `dark` on `<html>`, persists to `localStorage`, defaults from `prefers-color-scheme`.
 
-**Style with semantic tokens, not raw palette + `dark:` pairs** — tokens flip per mode automatically. Raw palette is the exception for genuinely one-off non-themed colors, and must still carry the `dark:` variant.
+**Style with semantic tokens, not raw palette + `dark:` pairs** — tokens flip per mode. Raw palette only for genuinely one-off non-themed colors, still with its `dark:` variant.
 
 - **Surfaces:** `bg-surface` / `bg-surface-sunken` / `bg-muted` — not `bg-white dark:bg-zinc-900`, `bg-zinc-100 dark:bg-zinc-800`
 - **Ink:** `text-foreground` / `text-muted-foreground` / `text-subtle-foreground` — not `text-zinc-900 dark:text-zinc-50`, `text-zinc-500`, `text-zinc-400`
 - **Lines & accents:** `border-border` · `bg-primary text-primary-foreground` (not `bg-blue-500 text-white`) · `text-success` / `text-destructive` (not `text-emerald-500` / `text-red-500`)
 
-**Every action color is a _pair_: `X` is the fill, `X-foreground` is the ink that sits on that fill.** Pick by what's behind the text, not by the mood you want: `text-destructive-foreground` (white) on a filled `bg-destructive`; `text-destructive` — the fill used as ink — on a neutral surface (`bg-surface`, `bg-muted`, transparent); `text-destructive-subtle-foreground` on a tinted `bg-destructive-subtle`. Same for `primary` / `success` / `warning`. `text-destructive` on `bg-destructive` is red-on-red in **both** modes.
+**Every action color is a _pair_ — `X` is the fill, `X-foreground` the ink on that fill;** pick by what's behind the text. `text-destructive-foreground` (white) on a filled `bg-destructive`; `text-destructive` on a neutral surface (`bg-surface`, `bg-muted`, transparent); `text-destructive-subtle-foreground` on a tinted `bg-destructive-subtle`. Same for `primary` / `success` / `warning`. `text-destructive` on `bg-destructive` is red-on-red in **both** modes.
 
 ### Theming — override tokens at project level
 
-Token **values** live in `src/_internal/styles/themes/light.css` / `dark.css`. Read them for token names and groups, **never edit them to retheme** — a retheme is always a project-level override appended to `src/styles/index.css` below the `project overrides` line (same selector, same specificity, later in the cascade, so it wins). Primary/ring follow the **brand ramp**: recolor the accent by redefining `--color-brand-50…950` in `@theme`, not by repointing `--color-primary-*`.
+Token **values** live in `src/_internal/styles/themes/light.css` / `dark.css` — read them for token names, **never edit them to retheme**. A retheme is a project-level override appended to `src/styles/index.css` below the `project overrides` line (same selector and specificity, later in the cascade). Primary/ring follow the **brand ramp**: recolor the accent by redefining `--color-brand-50…950` in `@theme`, not by repointing `--color-primary-*`.
 
 ```css
 /* project overrides */
@@ -141,19 +138,17 @@ Token **values** live in `src/_internal/styles/themes/light.css` / `dark.css`. R
 }
 ```
 
-Token **names** never change — only values. A new name must be registered in the framework's `tokens.css`, so reuse an existing token instead.
+Token **names** never change — only values; a new name would need registering in the framework's `tokens.css`, so reuse an existing token.
 
 ### `type` vs `interface`
 
-`type` for all feature code. `interface` reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`) — so `interface` signals a primitive wrapper.
+`type` for all feature code. `interface` is reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`), so it signals a primitive wrapper.
 
 ## Features
 
-A **feature** is a vertical slice: a folder (`src/features/<name>/`) and a URL segment (`/<name>`, `/api/<name>`) owning its pages, i18n, Zustand state, lib, and types.
+A **feature** is a vertical slice: a folder (`src/features/<name>/`) and a URL segment (`/<name>`, `/api/<name>`) owning its pages, i18n, Zustand state, lib and types.
 
-**When to introduce one — two or more true → feature**; only one → inside an existing feature or `src/components/`: distinct backend entity with CRUD (`/api/<name>`); a top-level nav item; its own pages (list / detail / create-edit); its own i18n namespace; its own Zustand store; a non-technical user would name it as a thing the product "has".
-
-**Rule of thumb:** "this **is** a Foo" (noun) → feature; "this **adjusts** / is used **by** Foo" → existing feature or shared code (date-range picker → `components/`; dark-mode toggle → `core/`).
+**Introduce one when two or more hold** (only one → an existing feature or `src/components/`): a distinct backend entity with CRUD (`/api/<name>`); a top-level nav item; its own pages (list / detail / create-edit); its own i18n namespace; its own Zustand store; a non-technical user would name it as a thing the product "has". **Rule of thumb:** "this **is** a Foo" → feature; "this **adjusts** / is used **by** Foo" → existing feature or shared code (date-range picker → `components/`; dark-mode toggle → `app/`).
 
 ### Feature anatomy
 
@@ -169,32 +164,27 @@ features/invoices/
   index.ts           ← public API barrel
 ```
 
-Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`; import lib helpers from `./lib`, never individual files (no flat `actions.ts`). Add folders by need, not ceremony — no empty placeholders.
+Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`; import lib helpers from `./lib`, never individual files (no flat `actions.ts`). Add folders by need — no empty placeholders.
 
 ### Every route has its own page folder, named after its path
 
-Every `<Route>` that renders a page (anything except a `<Navigate>` redirect) renders `features/<feature>/pages/<page-name>/<PageName>.tsx`. The `<page-name>` is the page's **own path segment**. It is not the feature's name, and it is not the page's title. Inner routes follow the same rule. A page that hosts its own `<Routes>` (a workspace shell with a tree of inner pages) gives each inner page a folder under `pages/`, whether that page belongs to the shell's feature or to another one.
+Every `<Route>` that renders a page (anything but a `<Navigate>` redirect) renders `features/<feature>/pages/<page-name>/<PageName>.tsx`, where `<page-name>` is the page's **own path segment** — not the feature's name, not its title. Inner routes of a page hosting its own `<Routes>` (a workspace shell) follow the same rule, whichever feature the inner page belongs to:
 
-| Route                               | Page                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `/invoices`                         | `invoices/pages/invoices/Invoices.tsx`                                                                                         |
-| `/workspace/history` (inner route)  | `workspace/pages/history/History.tsx`, a folder beside the shell's own `workspace/Workspace.tsx`                               |
-| `/workspace/invoices` (inner route) | `invoices/pages/invoices/Invoices.tsx`. The shell imports it from the `invoices` barrel                                        |
-| `/requests`, rendered by `support`  | `support/pages/requests/Requests.tsx`. The feature folder may differ from the path, but the page folder may not                |
-| `/invoices/:id`                     | `invoices/pages/invoice-detail/InvoiceDetail.tsx`. A `:param` segment makes the page the entity's detail page                  |
-| `/invoices/new`                     | `invoices/pages/new-invoice/NewInvoice.tsx`. If one page both creates and edits, it serves `new` and `:id` as `invoice-detail` |
-| `/stores/:storeId/settings/theme`   | `stores/pages/store-theme/StoreTheme.tsx`. Under an entity scope, prefix the entity and drop grouping segments                 |
+- `/invoices` → `invoices/pages/invoices/Invoices.tsx`
+- `/workspace/history` (inner) → `workspace/pages/history/History.tsx`, beside the shell's own `workspace/Workspace.tsx`
+- `/workspace/invoices` (inner) → `invoices/pages/invoices/Invoices.tsx`, imported by the shell from the `invoices` barrel
+- `/requests` rendered by `support` → `support/pages/requests/Requests.tsx` (the feature folder may differ from the path; the page folder may not)
+- `/invoices/:id` → `invoices/pages/invoice-detail/InvoiceDetail.tsx` (a `:param` makes it the entity's detail page)
+- `/invoices/new` → `invoices/pages/new-invoice/NewInvoice.tsx`; a page that both creates and edits serves `new` and `:id` as `invoice-detail`
+- `/stores/:storeId/settings/theme` → `stores/pages/store-theme/StoreTheme.tsx` (under an entity scope, prefix the entity and drop grouping segments)
 
-- **Name the component after its folder.** `invoices/Invoices.tsx` exports `function Invoices()`. The barrel, or the feature's own router, aliases it as `InvoicesPage`. The file never adds a `Page`, `SubPage`, `Screen` or `View` suffix.
-- **Give each page one path.** If the same page needs a second URL (an alias, or an old path kept so saved links still work), make that URL a `<Navigate … replace />` to the main path. Don't add a second `<Route>` that renders the page.
-- **Rename the folder with the route.** When a route's path changes, rename its page folder and export in the same change, and keep the old path as a redirect.
-- **Delete or route orphan page folders.** A `pages/<name>/` that no route renders is dead code. A page the app renders in place of the shell (a landing page, an onboarding gate) is not an orphan: its folder is named after the page, because it has no path. A part of another page (an aside, a tab, a wizard step) is a sibling file of that page, not a page. View state that never reaches the URL, such as the selected table, gets no page folder.
+**Name the component after its folder** (`invoices/Invoices.tsx` exports `function Invoices()`; the barrel or feature router aliases it `InvoicesPage`) — never a `Page`/`SubPage`/`Screen`/`View` suffix in the file. **One path per page:** a second URL (an alias, an old path kept for saved links) is a `<Navigate … replace />`, never a second `<Route>`; when a path changes, rename the folder and export in the same change and keep the old path as a redirect. **No orphans:** a `pages/<name>/` no route renders is dead code. A page rendered in place of the shell (landing page, onboarding gate) is not an orphan and is named after the page; part of another page (an aside, a tab, a wizard step) is a sibling file of that page; view state that never reaches the URL gets no page folder.
 
-`src/app/page-folders.test.ts` enforces this section. It reads every `<Route>` and follows each one through the barrels to its page folder. Pages that render in place of the shell go in its `SHELL_PAGES` list.
+`src/app/page-folders.test.ts` enforces this section — run the tests after adding or moving a route; each failure names the folder it expected. Pages rendered in place of the shell go in its `SHELL_PAGES` list.
 
 ### The barrel (`index.ts`) is the public API
 
-The only entry point other features and `core/` may import from; anything not re-exported is private. Never reach into internals (`@/features/invoices/store` ❌) — to share across features, promote to `src/components/`, `src/types/`, or `_internal/`.
+The only entry point other features and `src/app/` may import from; anything not re-exported is private. Never reach into internals (`@/features/invoices/store` ❌) — to share across features, promote to `src/components/`, `src/types/` or `_internal/`.
 
 ```ts
 export { Invoices as InvoicesPage } from './pages/invoices/Invoices'
@@ -228,78 +218,35 @@ export const useInvoiceStore = create<InvoiceState>((set, get) => ({
 }))
 ```
 
-- **Consume with a selector:** `useInvoiceStore((s) => s.invoices)`. Outside React: `useInvoiceStore.getState()`.
-- State + actions together in `store.ts`. `lib/` must not import the store — the store calls `lib/`. Derived values go in selectors or `lib/`, not extra state fields.
+Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React, `useInvoiceStore.getState()`. State + actions together in `store.ts`. `lib/` must not import the store — the store calls `lib/`. Derived values go in selectors or `lib/`, not extra state fields.
 
 ## Layout & styling
 
-**Shared layout components** in `components/layout/`: `Layout.tsx` (Sidebar + AppBar + content), `Sidebar.tsx`, `AppBar.tsx`, `Brand.tsx`, `PageHeader.tsx`, `Main.tsx`, `Aside.tsx`. **Page pattern:** root `flex flex-col gap-5 h-full` → `PageHeader` (title, breadcrumbs) → body `flex gap-5 flex-1 min-h-0` containing `<Main>` and optional `<Aside>`. Feature pages don't assemble this themselves — `<Page>` is that pattern, and its `PageHeader` is the page's only header (see [Compose from ui-kit primitives](#compose-from-ui-kit-primitives--dont-hand-roll)).
+**The shell is shared:** `src/components/layout/Layout.tsx` composes the primitives from `@internal/components/layout` (`Sidebar`, `PageHeader`, `Main`, `Aside`, `Page`, …). `<Page>` is the page pattern — `PageHeader` over `<Main>` plus an optional `<Aside>` — so feature pages never assemble it.
 
-**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — don't add `padded` or inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout.
+**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout.
 
-**Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active nav item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
+**Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
 
-**NavPanel** (`navMode="sidebar"`): the collapse toggle sits in the brand row, and collapsing hides
-`brandSlot` and `navBottomSlot` and reduces every remaining row to a centred icon with a `Tooltip`
-label. The panel's foot is app-owned — `navBottomSlot` for custom items, `userSlot` for the account
-and notifications — so those rows take their geometry from **`navPanelItemClass({ collapsed })`**
-(`@internal/components/layout`) and read `collapsed` from `useLayout().isNavPanelCollapsed`. Never
-re-type the row classes: a hand-copied nav row keeps its labelled width when the panel collapses.
+**NavPanel** (`navMode="sidebar"`): collapsing hides `brandSlot` and `navBottomSlot` and reduces each remaining row to a centred icon with a `Tooltip`. Its app-owned foot rows (`navBottomSlot`, `userSlot`) take their geometry from **`navPanelItemClass({ collapsed })`** (`@internal/components/layout`), with `collapsed` from `useLayout().isNavPanelCollapsed` — never re-typed row classes, which keep their labelled width when the panel collapses.
 
-**Compact nav drawer closes itself** — on any route change, and when the user picks an item in the `<Sidebar>` body (a link, button, or `role="button"`/`option`/`treeitem` row). Inputs, menu triggers (`aria-haspopup`), expanders (`aria-expanded`) and controls that `stopPropagation` keep it open. Don't close it from page code; mark a region `data-drawer-keep-open` only when picking there should leave the list visible.
+**The compact nav drawer closes itself** on any route change and when the user picks an item in the `<Sidebar>` body (a link, button, or `role="button"`/`option`/`treeitem` row); inputs, menu triggers (`aria-haspopup`), expanders (`aria-expanded`) and controls that `stopPropagation` keep it open. Don't close it from page code; mark a region `data-drawer-keep-open` only when picking there should leave the list visible.
 
-**App chrome is not page content.** The nav sidebar, app bar, brand, and user menu belong to the shared `Layout`, rendered once for the whole app — a page never builds its own. No fixed-width bordered `div` acting as a sidebar, no page-level app bar, no second brand.
-
-- **A design mock showing a left nav column means the app's existing sidebar** — edit the nav items; build only the mock's content region.
-- **List-on-the-left / detail-on-the-right inside one page** (master/detail) is `<Main>` + the aside via `useAsideContent(selected ? <Panel … /> : null)`, or a two-column `Grid`/`Flex` of `Card`s in the content area — never a hand-rolled or copied `Sidebar`.
-- Custom chrome only when the user asks for it in words.
+**App chrome is not page content.** The nav sidebar, app bar, brand and user menu belong to the shared `Layout` — a page never builds its own (no fixed-width bordered `div` as a sidebar, no page-level app bar, no second brand). A design mock's left nav column **is** the app's existing sidebar: edit the nav items, build only the content region. Master/detail inside one page is `<Main>` + `useAsideContent(selected ? <Panel … /> : null)`, or a two-column `Grid`/`Flex` of `Card`s — never a hand-rolled or copied `Sidebar`. Custom chrome only when the user asks for it in words.
 
 ### Naming layout regions
 
-Every region of the app shell has **one name**, used identically by the agent, by users describing
-a change ("put the form in the **Aside**"), and by the DOM. Keep these names; users learn them
-from the product's help and use them verbatim.
+Every region of the app shell has **one name**, used identically by the agent, by users ("put the form in the **Aside**") and in the DOM. Users learn the names from the help page _Naming what you see_ (`getting-started/naming-what-you-see` in the docs tool) and use them verbatim — keep them. Left to right:
 
-```
-┌─ Layout ────────────────────────────────────────────────────────────┐
-│ HeaderBar          app-wide bar, optional · HeaderNav sits inside   │
-├──────────┬──────────────┬───────────────────────────────┬───────────┤
-│          │              │ ┌─ Page ────────────────────┐ │           │
-│ NavRibbon│  NavSidebar  │ │ PageHeader                │ │   Aside   │
-│    or    │  (contextual │ │  title-row · breadcrumbs  │ │  (detail  │
-│ NavPanel │   section —  │ │  actions                  │ │   panel,  │
-│          │   the tree,  │ ├─ Main ────────────────────┤ │  pinnable)│
-│ (primary │   the list)  │ │                           │ │           │
-│   nav)   │              │ │      page content         │ │           │
-│          │  Sidebar     │ │                           │ │           │
-│          │  fills it    │ └───────────────────────────┘ │           │
-└──────────┴──────────────┴───────────────────────────────┴───────────┘
-   at compact width: NavRibbon → bottom bar · NavSidebar → NavDrawer · Aside → bottom sheet
-```
+- **Layout** — the whole shell; its optional app-wide top bar is **HeaderBar**, with **HeaderNav** inside.
+- **NavRibbon** (icon rail) or **NavPanel** (labelled panel) — the primary nav, one picked by `navMode`; the NavRibbon becomes a bottom bar at compact width.
+- **NavSidebar** — the contextual section (the tree, the list), filled by `<Sidebar>`; a **NavDrawer** at compact width. `NavPanel` _replaces_ it: `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's `<Sidebar>` renders nothing in that mode.
+- **Page** — **PageHeader** (title row, breadcrumbs, actions) over **Main** (the content).
+- **Aside** — the pinnable detail panel on the right; a bottom sheet at compact width.
 
-`navMode` picks **one** of the two nav shapes, and they are not interchangeable in what else
-they allow: `NavPanel` (`navMode="sidebar"`) _replaces_ the contextual `NavSidebar` rather than
-sitting beside it — `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's
-`<Sidebar>` renders nothing in that mode.
+**Tag every chrome component** so the DOM reads the same way: **`data-component="<ComponentName>"`** (PascalCase, matching the export) on the root; **`data-part="<kebab-region>"`** on meaningful wrappers, mirroring the `const s` keys (`s.body` → `data-part="body"`) and unique within the parent, so selectors scope (`[data-component="Layout"] [data-part="content"]`). Keep both in production builds — they make a live session's bug report readable. A component with two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel + sheet) tags **both** with the same `data-component` and different `data-part`; a primitive standing in as a region root must forward the tags (see `ScrollArea`), or they are silently dropped.
 
-**Tag every chrome component so the DOM reads like that diagram:**
-
-- **`data-component="<ComponentName>"`** on the root element — PascalCase, matching the export.
-- **`data-part="<kebab-region>"`** on meaningful wrappers inside it, mirroring the `const s` keys
-  (`s.body` → `data-part="body"`). Only unique within the parent, so selectors scope:
-  `[data-component="Layout"] [data-part="content"]`.
-- Keep both in production builds — they are what makes a bug report from a live session readable.
-- A component that renders two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel +
-  sheet) tags **both** with the same `data-component` and different `data-part`.
-- A ui-kit primitive standing in as a region root must forward the tags (see `ScrollArea`) —
-  passing `data-part` to a component that doesn't spread props silently drops it.
-
-**These are for debugging and for naming things in conversation — not test selectors.** e2e picks
-elements by role and accessible name (`getByRole('complementary', { name: 'Detail panel' })`), which
-verifies the a11y tree as a side effect; a `data-testid` would let a broken tree pass. So **give
-every landmark an `aria-label`** when more than one of its role can be on screen at once — the two
-`<nav>`s of `NavRibbon` are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`.
-Reach for `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
+The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)). **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
 
 ### `const s` styling
 
@@ -316,39 +263,46 @@ const s = {
 ```
 
 - Short static strings (`cn('shrink-0', className)`) and `_internal/ui` primitives can stay inline.
-- A `className` on a primitive **tweaks** it — `<Button className="w-full">` keeps its variant and size. But `cn` is tailwind-merge: a class in a group the primitive already sets (text color, background, padding, radius) **silently replaces** it, with no type or lint error. So never pass a color class to a primitive that already colors itself — `<Button variant="destructive" className="text-destructive">` (same for `AlertDialogAction`) throws away the white ink and renders red-on-red. Retint by prop or token override, not by `className`.
-- To render a button with no kit styling at all (icon-only affordances, drag handles, card-shaped options), say so: `<Button unstyled className={s.dragHandle}>`.
-- Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site.
-- Never create a separate `.css` or `styles.ts` file.
+- A `className` on a primitive **tweaks** it (`<Button className="w-full">` keeps variant and size) — but `cn` is tailwind-merge, so a class in a group the primitive already sets (text color, background, padding, radius) **silently replaces** it. Never pass a color class to a primitive that colors itself: `<Button variant="destructive" className="text-destructive">` (or `AlertDialogAction`) renders red-on-red. Retint by prop or token override.
+- For no kit styling at all (icon-only affordances, drag handles, card-shaped options), say so: `<Button unstyled className={s.dragHandle}>`.
+- Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site. Never a separate `.css` or `styles.ts` file.
 - Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families; fixed domain palettes use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
 
 ## Authentication
 
-**Sign-in is already provided.** `src/app/app-init.ts` redirects to the OIDC authorize URL, `login-callback` exchanges the `sid` for a session token, and the api's `_internal/features/auth` validates it on every request. A request to "add login" / "implement authentication" is **never** a new login page, a `users`/password table, or a second token scheme. Build on what exists: which routes need a session, what happens after first sign-in, the app-local `users` row keyed off the session.
+**Sign-in is already provided.** `src/app/app-init.ts` starts sign-in with `startLogin` (authorization code + PKCE), `login-callback` finishes it with `completeLogin` for a session token, and the api's `_internal/features/auth` validates that token — signature and expiry — on every request. A session lasts `SESSION_TTL_SECONDS` (12 hours by default); when it lapses the next call answers 401 and the app signs in again by itself. "Add login" / "implement authentication" is **never** a new login page, a `users`/password table or a second token scheme — build on what exists: which routes need a session, what happens after first sign-in, the app-local `users` row keyed off the session.
 
-**On the Build Server the preview never shows the sign-in screen, and that is by design.** The sandbox sets `VITE_DEV_BYPASS_AUTH=true` with `VITE_DEV_EMAIL` set to the owning user's email. `appInit` then calls `POST /api/auth/test` (served only when the api runs with `NODE_ENV=dev`) and stores the token it gets back. The sandbox api has no OIDC config, so the real redirect cannot work there.
+**The Build Server preview never shows the sign-in screen, by design:** the sandbox sets `VITE_DEV_BYPASS_AUTH=true` and `VITE_DEV_EMAIL` (the owning user), so `appInit` gets a token from `POST /api/auth/test` (served only when the api runs with `NODE_ENV=dev`); the sandbox api has no OIDC config for the real redirect.
 
-- **Never** set `VITE_DEV_BYPASS_AUTH=false` or remove the bypass to "fix" or "test" login. The preview stops booting.
-- When the user asks how login works, or why they are already signed in, say so plainly. The preview signs them in as themselves. The real sign-in screen, sign-out, and signing back in first run on the Rehearsal Server, so test that journey there (the help page "The servers" explains this for users).
-- The session's `roles` is `[]` in every environment today, including real sign-in. An `x-roles` gate is unreachable for everyone, so don't add one without flagging that gap to the user.
+- **Never** set `VITE_DEV_BYPASS_AUTH=false` or remove the bypass to "fix" or "test" login — the preview stops booting.
+- Asked how login works or why they're already signed in: the preview signs users in as themselves; the real sign-in, sign-out and signing back in first run on the Rehearsal Server, so test that journey there (help page "The servers").
+- The session's `roles` is `[]` in every environment, real sign-in included, so an `x-roles` gate is unreachable for everyone — don't add one without flagging that gap to the user.
 
 ## File uploads
 
-Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@internal/lib`** — never hand-rolled `fetch`/XHR. Pass it the app api calls wrapping the plugin's `createUpload`/`completeUpload`, plus `onProgress`; it PUTs the blob straight to storage (presigned URL), retries once on network failure, and finalizes. Give it `maxSizeMb`/`allowedContentTypes` mirroring the server config for instant feedback; the server still enforces both.
+Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@internal/lib`** — never hand-rolled `fetch`/XHR. Pass it the app api calls wrapping the plugin's `createUpload`/`completeUpload`, plus `onProgress`, and mirror the server's `maxSizeMb`/`allowedContentTypes` for instant feedback (the server still enforces both); its JSDoc (`src/_internal/lib/upload-file.ts`) shows the full call.
 
-**In a rich text field, uploads are opt-in.** `RichTextEditor` (and the app's `RichTextField` wrapper) takes `uploads` — `['image']`, `['file']`, or both — and offers **nothing** by default, even with the upload port wired: no slash item, no file picker, no paste/drop handling. Add a kind only where the requirement actually asks the field to take a picture or an attachment; a description or a notes field is a plain rich text field. There is deliberately no "image by URL" item — a publicly reachable image URL is the rare case, and it stores an off-site reference the product does not own.
+**In a rich text field, uploads are opt-in:** `RichTextEditor` (and the app's `RichTextField`) takes `uploads` — `['image']`, `['file']` or both — and offers **nothing** by default. Add a kind only where the requirement asks the field to take a picture or an attachment; a description or notes field is plain rich text. There is deliberately no "image by URL" item.
 
 ## Error handling
 
-Every api failure is normalized once (RFC 0072), at the client choke point (`src/app/http.ts`), into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes (`TypeError`, parsed JSON body, string) the generated client can produce.
+Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes the generated client can produce.
 
-- **Store convention:** `error: string | null`, set from `errorMessage(err, fallback)` / `apiError.message` — never raw `String(err)`.
-- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — don't hand-roll error ternaries. Initial load only; a later failure on a loaded page is call-scoped — a `NotificationBar` or `Callout`, by where it sits (see [Messages](#messages--pick-by-where-it-sits)).
-- **Never render a raw `error` object** in JSX — route it through `ApiError.message` / `errorMessage()` first.
-- Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in `_internal/components/layout/Layout.tsx`.
+- **Stores:** `error: string | null`, set from `errorMessage(err, fallback)` / `apiError.message` — never `String(err)`. **Never render a raw `error` object** in JSX.
+- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — no hand-rolled error ternaries. A later failure on a loaded page is call-scoped: a `NotificationBar` or `Callout`, by where it sits ([Messages](#messages--pick-by-where-it-sits)).
+- Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in the shared layout.
+
+## Testing
+
+Tests are keyed to features **by path** (RFC 0039): the Tests page maps each file to a feature and a layer from where it lives, so a test anywhere else counts toward nothing.
+
+- **unit** — `lib/` logic, at `src/features/<name>/lib/<fn>.test.ts` beside the helper, run by `npm test` (vitest, node environment). Pure logic only: formatters, calculations, parsers, store-free helpers. Import `describe`/`it`/`expect` from `vitest`; no DOM, no component rendering, no real network — stub the generated client with `vi.mock('@/generated', () => ({ apiGetThings: vi.fn() }))`.
+- **e2e** — a user journey, at `e2e/<name>/<journey>.spec.ts` in the workspace root (one folder per feature, never `e2e/<name>.spec.ts`), run by Playwright (`npm run test:e2e` from the root). Find elements by role and accessible name (`page.getByRole('button', { name: 'Save' })`), which checks the accessibility tree as a side effect — never `data-testid` or the `data-component`/`data-part` tags.
+- **No component tests** for now: user-visible behaviour belongs to e2e.
+- **When you edit a feature that has tests, leave them green** — run `npm test` before finishing.
 
 ## Adding a new feature
 
-1. Create `src/features/<name>/` — minimum `pages/<Name>/<Name>.tsx`, `types.ts`, `index.ts`; add `store.ts`, `lib/`, `i18n/`, `constants.ts`, `components/` as required. Feature types stay here — never `src/types/`.
+1. Create `src/features/<name>/` — minimum `pages/<page-name>/<PageName>.tsx`, `types.ts`, `index.ts`; add `store.ts`, `lib/`, `i18n/`, `constants.ts`, `components/` as required. Feature types stay here — never `src/types/`.
 2. Export pages and public types/stores from `index.ts`.
-3. Route in `core/App.tsx` (barrel imports only), nav item in `NAV_ITEMS` (`src/components/layout/Sidebar.tsx`), i18n namespace in `core/i18n.ts` if it has translations.
+3. Route in `src/app/App.tsx` (barrel imports only), nav item in `NAV_ITEMS` (`src/app/nav-items.ts`), i18n namespace in `src/app/i18n.ts` if it has translations.
