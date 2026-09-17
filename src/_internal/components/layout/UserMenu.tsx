@@ -26,7 +26,7 @@ const s = {
   // Compact bottom bar: mirror NavRibbon's bar links — a full cell, 32px glyph over a 10px label.
   bar: {
     trigger:
-      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-primary transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-foreground transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     avatar: 'w-8 h-8 shrink-0',
     label: 'text-[10px] font-medium leading-none',
   },

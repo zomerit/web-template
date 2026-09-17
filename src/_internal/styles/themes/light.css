@@ -77,8 +77,8 @@
 
   /* Notice — solid, one step darker than the action color so white ink passes AA.
      Warning keeps a bright amber and takes dark ink instead: white on amber never passes.
-     Info is inverse-neutral, not brand, so a green brand can't read as success. */
-  --color-notice-info:               var(--color-zinc-800);
+     Info is a fixed muted blue (blue toned down with slate), not brand, so a green brand can't read as success. */
+  --color-notice-info:               color-mix(in oklch, var(--color-blue-700) 50%, var(--color-slate-700));
   --color-notice-info-foreground:    var(--color-white);
   --color-notice-success:            var(--color-emerald-700);
   --color-notice-success-foreground: var(--color-white);

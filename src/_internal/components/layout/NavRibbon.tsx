@@ -14,7 +14,7 @@ const s = {
       cn(
         'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150',
         active
-          ? "relative text-primary before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-primary before:rounded-r"
+          ? "relative text-foreground before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-r"
           : 'text-muted-foreground hover:text-foreground'
       ),
     label: 'text-[10px] font-medium leading-none',
@@ -56,7 +56,7 @@ const s = {
     link: (active: boolean, glass: boolean) =>
       cn(
         'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
-        active ? 'text-primary' : 'text-subtle-foreground hover:text-foreground',
+        active ? 'text-foreground' : 'text-subtle-foreground hover:text-foreground',
         glass && 'relative h-13 rounded-full'
       ),
     label: 'text-[10px] font-medium leading-none',
