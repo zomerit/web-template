@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.40",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Sidebar screen mode on mobile",
+  "summary": "On phones, a sidebar can now take over the full screen like a list-detail view, with Back returning the user to the page, instead of always sliding in as a drawer.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Sidebar can fill the whole screen on mobile, with Back to return"
+    },
+    {
+      "kind": "feature",
+      "text": "Per-page sidebar style can override the app-wide mobile setting"
+    },
+    {
+      "kind": "improvement",
+      "text": "Page content and action bar are hidden while the sidebar screen is open"
+    },
+    {
+      "kind": "improvement",
+      "text": "Opening the sidebar on arrival no longer adds an unwanted history step"
+    }
+  ],
+  "breaking": []
+}
