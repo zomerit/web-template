@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { HeaderAction } from './types'
+import type { HeaderAction, NavMode } from './types'
 
 export type AsideSize = 'sm' | 'md' | 'lg'
 
@@ -101,6 +101,16 @@ interface LayoutContextValue {
   // Leading nav drawer (compact width — shared by the header hamburger and NavDrawer)
   isNavDrawerOpen: boolean
   setNavDrawerOpen: (open: boolean) => void
+  /** Close the drawer because the user picked an item in it — the page that pick leads to must
+   *  not auto-open the drawer again (see `<Sidebar openOnCompact>`). */
+  closeNavDrawerFromPick: () => void
+  /** True when the current route was reached by a pick in the drawer. */
+  navDrawerAutoOpenSuppressed: boolean
+  /** Whether the drawer has anything to show (nav items, or a mounted `<Sidebar>` it can host).
+   *  Hamburger buttons render only when this is true, alongside `navLeadingDrawer`. */
+  hasNavDrawer: boolean
+  /** False in `navMode="sidebar"`, where the NavPanel replaces the contextual sidebar. */
+  sidebarCanUseDrawer: boolean
   // True while a PageHeader is mounted on the current page (so the shell fallback hamburger stays hidden)
   pageHeaderMounted: boolean
   setPageHeaderMounted: (v: boolean) => void
@@ -129,7 +139,15 @@ interface LayoutContextValue {
 
 const LayoutContext = createContext<LayoutContextValue | null>(null)
 
-export function LayoutProvider({ children }: { children: ReactNode }) {
+type LayoutProviderProps = {
+  children: ReactNode
+  /** The shell's nav mode — decides whether the compact drawer can host the contextual sidebar. */
+  navMode?: NavMode
+  /** Whether the compact drawer lists the app nav (non-ribbon shells with nav items). */
+  hasDrawerNavItems?: boolean
+}
+
+export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems = false }: LayoutProviderProps) {
   const { pathname } = useLocation()
 
   const [isSidebarSnapped, setSidebarSnapped] = useState(false)
@@ -139,7 +157,9 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
   const [sidebarPortalTarget, setSidebarPortalTarget] = useState<HTMLElement | null>(null)
   const [hideSidebar, setHideSidebar] = useState(true)
   const [isNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
-  const [isNavDrawerOpen, setNavDrawerOpen] = useState(false)
+  const [isNavDrawerOpen, setNavDrawerOpenRaw] = useState(false)
+  const [navDrawerPickPending, setNavDrawerPickPending] = useState(false)
+  const [autoOpenSuppressedFor, setAutoOpenSuppressedFor] = useState<string | null>(null)
   const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
   const [isAsideOpen, setAsideOpen] = useState(false)
   const [asideContent, setAsideContent] = useState<ReactNode | null>(null)
@@ -162,11 +182,29 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
 
   // Compact nav drawer: a navigation is the user's answer to "where to" — close the drawer so
   // the destination is visible. Same derived-state pattern as above.
+  // A navigation that came from a pick in the drawer marks the new route, so a `<Sidebar>` that
+  // mounts there (pages remount per route) doesn't reopen the drawer the user just left.
   const [lastDrawerPathname, setLastDrawerPathname] = useState(pathname)
   if (pathname !== lastDrawerPathname) {
     setLastDrawerPathname(pathname)
-    setNavDrawerOpen(false)
+    setNavDrawerOpenRaw(false)
+    setAutoOpenSuppressedFor(navDrawerPickPending ? pathname : null)
+    setNavDrawerPickPending(false)
   }
+
+  // A pick only counts until the drawer opens again: a pick that changed no route must not
+  // suppress a later arrival.
+  const setNavDrawerOpen = useCallback((open: boolean) => {
+    if (open) setNavDrawerPickPending(false)
+    setNavDrawerOpenRaw(open)
+  }, [])
+  const closeNavDrawerFromPick = useCallback(() => {
+    setNavDrawerPickPending(true)
+    setNavDrawerOpenRaw(false)
+  }, [])
+  const navDrawerAutoOpenSuppressed = autoOpenSuppressedFor === pathname
+  const sidebarCanUseDrawer = navMode !== 'sidebar'
+  const hasNavDrawer = hasDrawerNavItems || (sidebarCanUseDrawer && !hideSidebar)
 
   const setSidebarWidth = useCallback((width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
@@ -235,6 +273,10 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       toggleNavPanel,
       isNavDrawerOpen,
       setNavDrawerOpen,
+      closeNavDrawerFromPick,
+      navDrawerAutoOpenSuppressed,
+      hasNavDrawer,
+      sidebarCanUseDrawer,
       pageHeaderMounted,
       setPageHeaderMounted,
       isAsideOpen,
@@ -269,6 +311,11 @@ export function LayoutProvider({ children }: { children: ReactNode }) {
       isNavPanelCollapsed,
       toggleNavPanel,
       isNavDrawerOpen,
+      setNavDrawerOpen,
+      closeNavDrawerFromPick,
+      navDrawerAutoOpenSuppressed,
+      hasNavDrawer,
+      sidebarCanUseDrawer,
       pageHeaderMounted,
       isAsideOpen,
       openAside,

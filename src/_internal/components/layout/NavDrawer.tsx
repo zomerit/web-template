@@ -32,7 +32,14 @@ export function NavDrawer({
     <Drawer.Root direction="left" open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-40 bg-overlay" />
-        <Drawer.Content className={s.content} aria-label="Navigation" data-component="NavDrawer">
+        <Drawer.Content
+          className={s.content}
+          aria-label="Navigation"
+          data-component="NavDrawer"
+          // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
+          // root. Focus the sheet itself (not its first control, which would pop the keyboard).
+          onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
+        >
           {/* Nav list: only for sidebar-mode apps where the bottom bar is absent */}
           {items.length > 0 && (
             <nav className="flex flex-col gap-0.5 p-2 shrink-0" aria-label="Navigation">

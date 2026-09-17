@@ -100,4 +100,8 @@
   /* Tooltip */
   --color-tooltip:            var(--color-zinc-900);
   --color-tooltip-foreground: var(--color-white);
+
+  /* NavRibbon compact bar — `flat` (edge-to-edge, opaque) or `glass` (floating
+     translucent pill). Not a colour: NavRibbon reads it once as a variant. */
+  --nav-ribbon-style: flat;
 }

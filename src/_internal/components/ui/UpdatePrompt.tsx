@@ -1,44 +1,42 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useAppVersionStore } from '../../store/app-version'
 import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from './Toast'
 
+/**
+ * Tells the user a newer version of the app was published (see `installVersionCheck`). It never
+ * reloads on its own while the user stays on a page, so nothing typed is lost; the next move to
+ * another page loads the new version instead.
+ */
 export function UpdatePrompt() {
-  const [waiting, setWaiting] = useState<ServiceWorker | null>(null)
+  const latest = useAppVersionStore((s) => s.latest)
+  const dismissed = useAppVersionStore((s) => s.dismissed)
+  const dismiss = useAppVersionStore((s) => s.dismiss)
+  const { pathname } = useLocation()
+  // The page the user was on when the update was found. Only the path counts: query-string
+  // updates (filters, search boxes) are not a page change.
+  const foundOn = useRef<string | null>(null)
 
   useEffect(() => {
-    const handler = (e: Event) => setWaiting((e as CustomEvent).detail.sw)
-    window.addEventListener('sw:update', handler)
-    return () => window.removeEventListener('sw:update', handler)
-  }, [])
-
-  const apply = () => {
-    if (!waiting) return
-    // Reload once the new worker has taken over — reloading straight away lands back on the old
-    // one, and the update only shows after a second reload. The timer covers a worker that never
-    // answers SKIP_WAITING.
-    let reloaded = false
-    const reload = () => {
-      if (reloaded) return
-      reloaded = true
-      window.location.reload()
-    }
-    navigator.serviceWorker?.addEventListener('controllerchange', reload, { once: true })
-    setTimeout(reload, 3000)
-    waiting.postMessage('SKIP_WAITING')
-  }
+    if (!latest) return
+    if (foundOn.current === null) foundOn.current = pathname
+    else if (pathname !== foundOn.current) window.location.reload()
+  }, [latest, pathname])
 
   return (
     <Toast
-      open={!!waiting}
+      open={!!latest && !dismissed}
+      duration={Infinity}
       onOpenChange={(open) => {
-        if (!open) setWaiting(null)
+        if (!open) dismiss()
       }}
     >
       <div className="flex-1">
-        <ToastTitle>Update available</ToastTitle>
-        <ToastDescription>A new version is ready.</ToastDescription>
+        <ToastTitle>New version available</ToastTitle>
+        <ToastDescription>Reload to get the latest version of this app.</ToastDescription>
       </div>
-      <ToastAction altText="Reload to update" onClick={apply}>
-        Update
+      <ToastAction altText="Reload to update" onClick={() => window.location.reload()}>
+        Reload
       </ToastAction>
       <ToastClose />
     </Toast>

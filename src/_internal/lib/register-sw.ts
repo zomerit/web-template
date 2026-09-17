@@ -1,21 +1,9 @@
+// The worker caches nothing and never changes between builds, so it can't tell the app about a
+// new publish; `installVersionCheck` does that.
 export function registerSW() {
   if (!('serviceWorker' in navigator)) return
 
-  window.addEventListener('load', async () => {
-    const reg = await navigator.serviceWorker.register('/sw.js').catch(() => null)
-    if (!reg) return
-
-    const notify = (sw: ServiceWorker) => {
-      sw.addEventListener('statechange', () => {
-        if (sw.state === 'installed' && navigator.serviceWorker.controller) {
-          window.dispatchEvent(new CustomEvent('sw:update', { detail: { sw } }))
-        }
-      })
-    }
-
-    if (reg.installing) notify(reg.installing)
-    reg.addEventListener('updatefound', () => {
-      if (reg.installing) notify(reg.installing)
-    })
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => null)
   })
 }

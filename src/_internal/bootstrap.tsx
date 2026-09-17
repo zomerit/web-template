@@ -7,6 +7,7 @@ import {
   installAppViewport,
   installMonitorReporter,
   installPreviewBridge,
+  installVersionCheck,
   installWarmupOnResume,
   onRenderError,
   registerSW,
@@ -106,6 +107,8 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   }
 
   registerSW()
+  // Tells an open tab when a newer build has been published. Inert in dev.
+  installVersionCheck()
 
   const ready = appInit ? appInit() : Promise.resolve()
 

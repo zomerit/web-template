@@ -90,6 +90,7 @@ function LayoutShell({
     isNavDrawerOpen,
     setNavDrawerOpen,
     pageHeaderMounted,
+    hasNavDrawer,
   } = useLayout()
   const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities()
   const { pathname } = useLocation()
@@ -112,8 +113,9 @@ function LayoutShell({
   // absent, so the drawer shows the full nav list.
   const drawerNavItems = isRibbon ? [] : partitionNav(navItems, primaryNavCount).all
 
-  // Show the drawer when it will have something to display.
-  const drawerHasContent = drawerNavItems.length > 0 || sidebarInDrawer
+  // Show the drawer (and its hamburger) only when it has something to display — the same rule
+  // LayoutProvider exposes as `hasNavDrawer` for PageHeader and app header bars.
+  const drawerHasContent = navLeadingDrawer && hasNavDrawer
 
   return (
     <div className={s.outer} data-component="Layout">
@@ -126,7 +128,7 @@ function LayoutShell({
         )}
 
         {/* Left-edge drawer: opens on hamburger press at compact width */}
-        {navLeadingDrawer && drawerHasContent && (
+        {drawerHasContent && (
           <NavDrawer
             items={drawerNavItems}
             sidebarContent={sidebarInDrawer ? <NavSidebar tabs={sidebarTabs} fluid /> : undefined}
@@ -165,7 +167,7 @@ function LayoutShell({
             {/* Fallback compact hamburger bar: shown only when there is no headerSlot (which
                 owns the hamburger via HeaderBar's icon slot) and no PageHeader (which owns it
                 in its title row). Both of those take priority. */}
-            {navLeadingDrawer && drawerHasContent && !headerSlot && !pageHeaderMounted && (
+            {drawerHasContent && !headerSlot && !pageHeaderMounted && (
               <div className={s.compactBar} data-part="compact-bar">
                 <Button
                   type="button"
@@ -191,9 +193,13 @@ function LayoutShell({
 }
 
 export function Layout(props: LayoutProps) {
+  const navMode = props.navMode ?? 'ribbon'
+  const { primaryNavCount } = useLayoutCapabilities()
+  // Mirrors LayoutShell's drawerNavItems: ribbon shells keep nav in the bottom bar.
+  const hasDrawerNavItems = navMode !== 'ribbon' && partitionNav(props.navItems, primaryNavCount).all.length > 0
   return (
     <TooltipProvider delayDuration={300}>
-      <LayoutProvider>
+      <LayoutProvider navMode={navMode} hasDrawerNavItems={hasDrawerNavItems}>
         <LayoutShell {...props} />
       </LayoutProvider>
     </TooltipProvider>

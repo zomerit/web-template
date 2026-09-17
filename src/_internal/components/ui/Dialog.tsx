@@ -92,6 +92,9 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
             'bg-surface border-t border-border rounded-t-xl px-6 pb-6 pt-3',
             className
           )}
+          // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
+          // root. Focus the sheet itself (not its first control, which would pop the keyboard).
+          onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
         >
           <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 shrink-0 rounded-full bg-border" />
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

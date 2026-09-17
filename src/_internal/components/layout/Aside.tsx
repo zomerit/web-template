@@ -130,7 +130,15 @@ function AsideSheet({
     <Drawer.Root open={open} onOpenChange={(o) => !o && closeAside()}>
       <Drawer.Portal>
         <Drawer.Overlay className={s.sheet.overlay} />
-        <Drawer.Content className={s.sheet.content} aria-label="Detail panel" data-component="Aside" data-part="sheet">
+        <Drawer.Content
+          className={s.sheet.content}
+          aria-label="Detail panel"
+          data-component="Aside"
+          data-part="sheet"
+          // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
+          // root. Focus the sheet itself (not its first control, which would pop the keyboard).
+          onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
+        >
           <div aria-hidden className={s.sheet.grabber} />
           {/* No pin control or resize handle on touch (RFC 0030 §4). */}
           <AsideHeaderActions

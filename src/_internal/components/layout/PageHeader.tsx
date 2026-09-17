@@ -172,7 +172,7 @@ const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'second
 
 export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
   const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
-  const { setNavDrawerOpen, setPageHeaderMounted } = useLayout()
+  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer } = useLayout()
   const compact = headerActionMode === 'bottom-bar'
 
   // Tell the shell a PageHeader is present so it suppresses the fallback hamburger bar.
@@ -197,7 +197,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
 
   const titleRow = (
     <div className={s.header.titleRow} data-part="title-row">
-      {navLeadingDrawer && (
+      {navLeadingDrawer && hasNavDrawer && (
         <IconButton
           type="button"
           icon={Menu}
