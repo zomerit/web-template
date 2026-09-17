@@ -17,9 +17,7 @@ export function navPanelItemClass(options: { active?: boolean; collapsed?: boole
   return cn(
     'relative flex items-center rounded-lg transition-colors duration-150 min-w-0 select-none cursor-pointer outline-none',
     collapsed ? 'w-10 h-10 justify-center p-0 gap-0' : 'w-full justify-start gap-2.5 px-2.5 py-2',
-    active
-      ? 'bg-primary-subtle text-primary-subtle-foreground'
-      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+    active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
   )
 }
 

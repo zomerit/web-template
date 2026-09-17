@@ -20,7 +20,7 @@ const s = {
     link: (active: boolean) =>
       cn(
         'flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150',
-        active ? 'text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+        active ? 'text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       ),
     label: 'text-[13px] font-medium truncate',
     groupLabel: 'px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-subtle-foreground select-none',
@@ -32,7 +32,7 @@ const s = {
       cn(
         'flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[12px] font-medium transition-colors duration-150 cursor-pointer select-none',
         active
-          ? 'text-foreground border-b-2 border-primary -mb-px pb-1.25'
+          ? 'text-foreground border-b-2 border-foreground -mb-px pb-1.25'
           : 'text-muted-foreground hover:text-foreground'
       ),
     content: 'flex-1 overflow-hidden',

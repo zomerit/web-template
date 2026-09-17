@@ -12,7 +12,7 @@ const s = {
   link: (active: boolean) =>
     cn(
       'flex items-center gap-3 px-4 py-3 rounded-lg',
-      active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+      active ? 'bg-muted text-foreground' : 'text-foreground hover:bg-muted'
     ),
   groupLabel: 'px-4 pt-4 pb-1 uppercase tracking-widest text-muted-foreground select-none',
 }
