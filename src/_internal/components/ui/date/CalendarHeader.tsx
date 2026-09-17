@@ -39,7 +39,7 @@ export function CalendarHeader({
         onClick={onPrev}
         className={s.nav}
         icon={ChevronLeft}
-        iconSize="sm"
+        iconSize="md"
       />
       <div className={s.caption}>
         {onToday && (
@@ -57,7 +57,7 @@ export function CalendarHeader({
         onClick={onNext}
         className={s.nav}
         icon={ChevronRight}
-        iconSize="sm"
+        iconSize="md"
       />
     </div>
   )

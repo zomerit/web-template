@@ -44,7 +44,7 @@ export function MonthYearPanel({
           onClick={() => onYearChange(year - 1)}
           className={s.yearNav}
           icon={ChevronLeft}
-          iconSize="sm"
+          iconSize="md"
         />
         <span className={s.year}>{year}</span>
         <IconButton
@@ -54,7 +54,7 @@ export function MonthYearPanel({
           onClick={() => onYearChange(year + 1)}
           className={s.yearNav}
           icon={ChevronRight}
-          iconSize="sm"
+          iconSize="md"
         />
       </div>
       <div className={s.monthGrid}>
