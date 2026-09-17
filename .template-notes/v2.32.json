@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.32",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Branding defaults and display fixes",
+  "summary": "This update cleans up the default app branding and improves how the app displays on phones with notches or status bars.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "App title and description now show neutral defaults instead of placeholder text"
+    },
+    {
+      "kind": "improvement",
+      "text": "App content no longer overlaps the status bar or notch on mobile devices"
+    },
+    {
+      "kind": "fix",
+      "text": "Loading indicator now appears in the correct position on notched phones"
+    },
+    {
+      "kind": "fix",
+      "text": "A duplicate internal configuration entry was removed, avoiding potential conflicts"
+    }
+  ],
+  "breaking": []
+}
