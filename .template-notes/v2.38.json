@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.38",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Smoother bottom navigation animation",
+  "summary": "The active item in the glass-style bottom navigation bar now highlights with a smooth sliding animation instead of an instant per-item highlight.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Active nav item highlight glides smoothly between tabs on the glass bottom bar"
+    }
+  ],
+  "breaking": []
+}
