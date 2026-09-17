@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.35",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Larger Calendar Navigation Arrows",
+  "summary": "The navigation arrows on date pickers and calendar month/year selectors are now slightly larger, making them easier to click.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Calendar navigation arrows are now larger and easier to tap or click."
+    }
+  ],
+  "breaking": []
+}
