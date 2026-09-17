@@ -9,12 +9,12 @@ const s = {
   root: 'flex flex-col gap-2',
   yearRow: 'flex items-center justify-center gap-3',
   yearNav:
-    'flex items-center justify-center w-7 h-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
-  year: 'text-sm font-semibold text-foreground w-14 text-center',
+    'flex items-center justify-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
+  year: 'text-base sm:text-sm font-semibold text-foreground w-14 text-center',
   monthGrid: 'grid grid-cols-3 gap-1.5',
   month: (active: boolean) =>
     cn(
-      'h-9 rounded-md text-sm transition-colors cursor-pointer',
+      'h-12 sm:h-9 rounded-md text-base sm:text-sm transition-colors cursor-pointer',
       active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
     ),
 }

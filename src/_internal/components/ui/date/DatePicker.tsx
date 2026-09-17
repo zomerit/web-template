@@ -3,7 +3,17 @@ import { cn } from '@internal/lib'
 import { CalendarHeader } from './CalendarHeader'
 import { MonthYearPanel } from './MonthYearPanel'
 import { DayGrid } from './DayGrid'
-import { addMonths, isAfter, isBefore, isInRange, isInWeek, isSameDay, subMonths, weekBounds } from './date-utils'
+import {
+  addMonths,
+  isAfter,
+  isBefore,
+  isInRange,
+  isInWeek,
+  isSameDay,
+  isSameMonth,
+  subMonths,
+  weekBounds,
+} from './date-utils'
 import { defaultWeekStart } from './week-start'
 import type {
   DatePickerProps,
@@ -17,7 +27,8 @@ import type {
 } from './types'
 
 const s = {
-  root: 'flex flex-col w-[260px]',
+  // Wider on mobile so the larger touch targets (40px days) fit: 7 × 40 + 6 × 2 gap.
+  root: 'flex flex-col w-[292px] sm:w-[260px]',
 }
 
 function seedMonth(props: DatePickerProps): Date {
@@ -83,6 +94,11 @@ export function DatePicker(props: DatePickerProps) {
   function openPanel() {
     setPanelYear(month.getFullYear())
     setPanelOpen(true)
+  }
+
+  function goToToday() {
+    changeMonth(new Date(today.getFullYear(), today.getMonth(), 1))
+    setPanelOpen(false)
   }
 
   function pickMonthYear(pickedMonth: number) {
@@ -163,6 +179,7 @@ export function DatePicker(props: DatePickerProps) {
         onPrev={() => changeMonth(subMonths(month, 1))}
         onNext={() => changeMonth(addMonths(month, 1))}
         onLabelClick={() => (panelOpen ? setPanelOpen(false) : openPanel())}
+        onToday={isSameMonth(month, today) ? undefined : goToToday}
       />
       {panelOpen ? (
         <MonthYearPanel

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { format } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 import { DatePicker } from './DatePicker'
 
@@ -40,5 +41,20 @@ describe('DatePicker — dayClassName', () => {
 
     expect(dayCell('10').className).toContain('bg-primary')
     expect(dayCell('21').className).not.toContain('bg-primary')
+  })
+})
+
+describe('DatePicker — today', () => {
+  it('hides the jump-to-today button on the current month', () => {
+    render(<DatePicker />)
+    expect(screen.queryByRole('button', { name: 'Go to today' })).toBeNull()
+  })
+
+  it('jumps back to the current month from another month', () => {
+    const today = new Date()
+    render(<DatePicker defaultMonth={new Date(today.getFullYear() - 1, 0, 1)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Go to today' }))
+    expect(screen.getByRole('button', { name: 'Choose month and year' }).textContent).toBe(format(today, 'MMM yyyy'))
+    expect(screen.queryByRole('button', { name: 'Go to today' })).toBeNull()
   })
 })

@@ -23,7 +23,8 @@ const s = {
 
   mobile: {
     root: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border',
-    inner: 'flex items-center h-16 w-full px-1 pb-[var(--safe-bottom)]',
+    // Border-box: the home-indicator inset is added on top of the 4rem row, not carved out of it.
+    inner: 'flex items-center h-[calc(4rem+var(--safe-bottom))] w-full px-1 pb-[var(--safe-bottom)]',
     link: (active: boolean) =>
       cn(
         'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',

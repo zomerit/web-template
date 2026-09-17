@@ -43,9 +43,7 @@ const s = {
       TYPES[type].glow
     ),
   /** A darker band of the fill carrying the glyph — the accent edge a border can't give a solid bar. */
-  rail: 'flex shrink-0 items-start bg-black/15 px-3 py-3',
-  /** One line tall, so the glyph sits on the first line of text however many lines follow. */
-  glyph: 'flex h-[1lh] items-center',
+  rail: 'flex shrink-0 items-center bg-black/15 px-3 py-3',
   /**
    * Message and actions share a row only while the whole message fits beside them on one line.
    * The message's basis is its unwrapped width, so a longer message pushes the actions under it
@@ -88,9 +86,7 @@ export function NotificationBar({ type, title, actions, children, className, ...
       {...props}
     >
       <span className={s.rail} data-part="rail">
-        <span className={s.glyph}>
-          <Icon icon={TYPES[type].icon} size="sm" />
-        </span>
+        <Icon icon={TYPES[type].icon} size="md" />
       </span>
       <div className={s.body} data-part="body">
         <div className={s.message} data-part="message">

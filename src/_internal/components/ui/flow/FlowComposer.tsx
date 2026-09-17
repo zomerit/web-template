@@ -6,14 +6,19 @@ import { AttachmentChips, ChatComposer, FileInput, IconButton, Tooltip, TooltipP
 
 const s = {
   root: 'shrink-0 bg-muted border-t border-border',
-  inner: 'mx-auto w-full max-w-[760px] flex flex-col gap-2 px-4 py-3',
-  row: 'flex items-center gap-2',
+  // Three columns: the message box owns the centre one, so it sits in the middle
+  // of the page whatever the side controls measure; those hug it from either side.
+  inner: 'grid grid-cols-[1fr_minmax(0,640px)_1fr] items-center gap-x-2 gap-y-2 px-4 py-3',
+  center: 'col-start-2 min-w-0',
+  start: 'col-start-1 justify-self-end',
   input: (dragging: boolean) =>
-    dragging ? 'min-w-0 flex-1 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-muted' : 'min-w-0 flex-1',
-  actions: 'flex items-center gap-2 shrink-0',
-  chips: 'px-1',
+    dragging
+      ? 'col-start-2 min-w-0 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-muted'
+      : 'col-start-2 min-w-0',
+  actions: 'col-start-3 justify-self-start flex items-center gap-2',
+  chips: 'col-start-2 min-w-0 px-1',
   attachOff: 'opacity-50 hover:bg-transparent hover:text-subtle-foreground',
-  note: 'px-1 text-xs text-muted-foreground',
+  note: 'col-start-2 px-1 text-xs text-muted-foreground',
 }
 
 /**
@@ -89,7 +94,7 @@ export function FlowComposer({
   return (
     <div className={s.root}>
       <div className={s.inner}>
-        {banner}
+        {banner && <div className={s.center}>{banner}</div>}
         {attachments.length > 0 && (
           <AttachmentChips
             className={s.chips}
@@ -104,14 +109,14 @@ export function FlowComposer({
             onRemove={onRemoveAttachment}
           />
         )}
-        <div className={s.row}>
-          {canAttach && (
-            <>
-              <IconButton icon={Add} size="sm" aria-label="Attach files" onClick={browse} />
-              <FileInput ref={ref} multiple onFiles={drop} />
-            </>
-          )}
-          {showsWhyNoAttach && (
+        {canAttach && (
+          <div className={s.start}>
+            <IconButton icon={Add} size="sm" aria-label="Attach files" onClick={browse} />
+            <FileInput ref={ref} multiple onFiles={drop} />
+          </div>
+        )}
+        {showsWhyNoAttach && (
+          <div className={s.start}>
             <TooltipProvider>
               <Tooltip content={attachmentsDisabledReason}>
                 <IconButton
@@ -124,35 +129,35 @@ export function FlowComposer({
                 />
               </Tooltip>
             </TooltipProvider>
-          )}
-          <div
-            className={s.input(dragging)}
-            onDragOver={(e) => {
-              if (!canAttach) return
-              e.preventDefault()
-              setDragging(true)
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              if (!canAttach) return refuse()
-              e.preventDefault()
-              setDragging(false)
-              drop(Array.from(e.dataTransfer.files))
-            }}
-          >
-            <ChatComposer
-              onSend={onSend}
-              showEmoji={false}
-              placeholder={placeholder}
-              singleRow
-              value={value}
-              onChange={onChange}
-              sendDisabled={uploading}
-              allowEmpty={allowEmpty}
-            />
           </div>
-          {actions && <div className={s.actions}>{actions}</div>}
+        )}
+        <div
+          className={s.input(dragging)}
+          onDragOver={(e) => {
+            if (!canAttach) return
+            e.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            if (!canAttach) return refuse()
+            e.preventDefault()
+            setDragging(false)
+            drop(Array.from(e.dataTransfer.files))
+          }}
+        >
+          <ChatComposer
+            onSend={onSend}
+            showEmoji={false}
+            placeholder={placeholder}
+            singleRow
+            value={value}
+            onChange={onChange}
+            sendDisabled={uploading}
+            allowEmpty={allowEmpty}
+          />
         </div>
+        {actions && <div className={s.actions}>{actions}</div>}
         {showsWhyNoAttach && noteShown && (
           <p className={s.note} role="status">
             {attachmentsDisabledReason}
