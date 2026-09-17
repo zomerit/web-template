@@ -138,6 +138,8 @@ Token **values** live in `src/_internal/styles/themes/light.css` / `dark.css` �
 }
 ```
 
+The compact NavRibbon bar's look is a token too: `:root { --nav-ribbon-style: glass; }` floats it as a translucent pill (default `flat`) — set the token, never restyle the bar in component code.
+
 Token **names** never change — only values; a new name would need registering in the framework's `tokens.css`, so reuse an existing token.
 
 ### `type` vs `interface`
