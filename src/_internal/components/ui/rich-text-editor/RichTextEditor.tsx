@@ -7,8 +7,7 @@ import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Extension } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
-import { cn } from '@/lib'
-import { useFileInput, type FileUrlResolver } from '@internal/lib'
+import { cn, useFileInput, type FileUrlResolver } from '@internal/lib'
 import { FileInput, Text } from '../index'
 import { SlashCommand, type SlashUploadKind } from './SlashCommand'
 import { ResolvingImage } from './resolving-image'
@@ -236,10 +235,7 @@ export function RichTextEditor({
 
   return (
     <div className={cn('rich-editor', className)}>
-      <EditorContent
-        editor={editor}
-        className={cn('rich-editor__content text-zinc-700 dark:text-zinc-300', !readOnly && 'min-h-32')}
-      />
+      <EditorContent editor={editor} className={cn('rich-editor__content text-foreground', !readOnly && 'min-h-32')} />
       {acceptsImages && <FileInput ref={imageFile.ref} accept="image/*" onFiles={handlePicked} />}
       {acceptsFiles && <FileInput ref={anyFile.ref} onFiles={handlePicked} />}
       {uploadStatuses.map((status) => (

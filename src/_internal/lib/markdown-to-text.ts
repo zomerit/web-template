@@ -14,8 +14,9 @@ import { marked } from 'marked'
  */
 export function markdownToText(content: string): string {
   const html = marked.parseInline(content, { async: false }) as string
-  if (typeof document === 'undefined') return html
-  const el = document.createElement('div')
-  el.innerHTML = html
-  return (el.textContent ?? '').trim()
+  if (typeof DOMParser === 'undefined') return html
+  // A DOMParser document is inert. Setting `innerHTML` on an element of the live document is
+  // not: model-written `<img src=x onerror=…>` would load and run its handler.
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  return (doc.body.textContent ?? '').trim()
 }

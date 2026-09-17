@@ -3,6 +3,12 @@ import { useConnectivityStore } from '../../store/connectivity'
 import { ErrorState } from '../ui/ErrorState'
 import { Globe2Cancel } from '@internal/ui/icons'
 
+const s = {
+  // Covers the content column (Layout's `content` part is `relative`) — the page stays mounted
+  // underneath, so a form keeps what the user typed through an outage.
+  overlay: 'absolute inset-0 z-30 flex flex-col bg-surface',
+}
+
 const BACKOFF_START_MS = 1000
 const BACKOFF_MAX_MS = 15000
 // A failure landing this soon after a recovery means we're flapping — /api/health answers while
@@ -16,8 +22,10 @@ function formatRelativeSeconds(from: number): string {
   return `${Math.round(seconds / 60)}m ago`
 }
 
-// Layer 2 (RFC 0072 §5.2) — while the connectivity store is `down`, replaces the routed content
-// with a takeover panel and probes /api/health with exponential backoff. Mounted once in the
+// Layer 2 (RFC 0072 §5.2) — while the connectivity store is `down`, covers the routed content
+// with a takeover panel and probes /api/health with exponential backoff. The page is covered, not
+// unmounted: unmounting threw away unsaved input whenever any call — a background poll — failed.
+// On recovery a `<Page error>` retries its load by itself (see `useReconnect`). Mounted once in the
 // shared Layout content area; Sidebar/AppBar (rendered by the caller) stay interactive.
 export function ConnectivityGate({ children }: { children: ReactNode }) {
   const down = useConnectivityStore((s) => s.down)
@@ -61,19 +69,24 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
     }
   }, [down, apiRecovered])
 
-  if (!down) return children
-
   return (
-    <ErrorState
-      icon={Globe2Cancel}
-      title="Can't reach the server"
-      message={
-        lastAttemptAt
-          ? `Last attempt ${formatRelativeSeconds(lastAttemptAt)}. Retrying automatically…`
-          : 'Retrying automatically…'
-      }
-      size="4"
-      className="h-full"
-    />
+    <>
+      {children}
+      {down && (
+        <div className={s.overlay} data-component="ConnectivityGate" data-part="overlay">
+          <ErrorState
+            icon={Globe2Cancel}
+            title="Can't reach the server"
+            message={
+              lastAttemptAt
+                ? `Last attempt ${formatRelativeSeconds(lastAttemptAt)}. Retrying automatically…`
+                : 'Retrying automatically…'
+            }
+            size="4"
+            className="h-full"
+          />
+        </div>
+      )}
+    </>
   )
 }

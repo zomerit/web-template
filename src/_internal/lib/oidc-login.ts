@@ -1,0 +1,130 @@
+import { apiFailureDetail } from './api-error'
+import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
+
+/**
+ * The browser half of sign-in (authorization code flow with PKCE, RFC 7636).
+ *
+ * `startLogin` makes a random code verifier, sends only its SHA-256 challenge to the api, and keeps
+ * the verifier and the returned `state` in this tab's sessionStorage. The provider binds the code
+ * to that challenge; the api's callback hands the code back to `/login-callback`, where
+ * `completeLogin` checks `state` (so a callback this tab didn't start is refused — login CSRF)
+ * and redeems the code with the verifier. A stolen code is useless without it.
+ *
+ * Where PKCE can't run — no Web Crypto (an `http://` LAN address), no sessionStorage, or an api
+ * that predates it — both halves fall back to the legacy `sid` exchange.
+ */
+
+const LOGIN_TRANSACTION_KEY = 'oidc-login'
+
+type LoginTransaction = { state: string; codeVerifier: string; returnTo: string }
+
+export type AuthorizeUrlResult = {
+  data?: { authorizeUrl?: string; state?: string } | null
+  response?: Response
+}
+
+export type SessionExchangeBody = { sid?: string; code?: string; codeVerifier?: string }
+
+export type SessionExchangeResult = { data?: { token?: string } | null; error?: unknown }
+
+function base64url(bytes: Uint8Array): string {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+/** A PKCE verifier and its S256 challenge, or `null` when this context has no Web Crypto. */
+export async function createPkcePair(): Promise<{ verifier: string; challenge: string } | null> {
+  const webCrypto = globalThis.crypto
+  if (!webCrypto?.subtle || typeof webCrypto.getRandomValues !== 'function') return null
+  const verifier = base64url(webCrypto.getRandomValues(new Uint8Array(32)))
+  const digest = await webCrypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+  return { verifier, challenge: base64url(new Uint8Array(digest)) }
+}
+
+function canUseSessionStorage(): boolean {
+  try {
+    sessionStorage.setItem(LOGIN_TRANSACTION_KEY, '')
+    sessionStorage.removeItem(LOGIN_TRANSACTION_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Reads and clears the stored login — a code is redeemed once, and so is its transaction. */
+function takeTransaction(): LoginTransaction | null {
+  try {
+    const raw = sessionStorage.getItem(LOGIN_TRANSACTION_KEY)
+    sessionStorage.removeItem(LOGIN_TRANSACTION_KEY)
+    return raw ? (JSON.parse(raw) as LoginTransaction) : null
+  } catch {
+    return null
+  }
+}
+
+/** Only a path on this origin — never `//host` or a full URL. */
+function safeReturnTo(path: string | undefined): string {
+  return path && path.startsWith('/') && !path.startsWith('//') ? path : '/'
+}
+
+/**
+ * Starts sign-in. `getAuthorizeUrl` wraps the app's generated `/auth/authorize-url` call. The
+ * caller navigates to `decision.authorizeUrl`, or reports `decision.message`.
+ */
+export async function startLogin(
+  getAuthorizeUrl: (query: { back: string; codeChallenge?: string }) => Promise<AuthorizeUrlResult>
+): Promise<LoginRedirectDecision> {
+  const pkce = canUseSessionStorage() ? await createPkcePair() : null
+  const back = location.origin + location.pathname
+  const result = await getAuthorizeUrl(pkce ? { back, codeChallenge: pkce.challenge } : { back })
+  const decision = resolveLoginRedirect(result)
+
+  const state = result.data?.state
+  if (decision.kind === 'redirect' && pkce && state) {
+    const transaction: LoginTransaction = {
+      state,
+      codeVerifier: pkce.verifier,
+      returnTo: `${location.pathname}${location.search}${location.hash}`,
+    }
+    sessionStorage.setItem(LOGIN_TRANSACTION_KEY, JSON.stringify(transaction))
+  }
+  return decision
+}
+
+/**
+ * Finishes sign-in on `/login-callback`. `exchange` wraps the app's generated `/auth/session` call.
+ * Returns the bearer token and the path the user was on when sign-in started. Throws with a
+ * message written for the user when the callback can't be completed.
+ */
+export async function completeLogin(
+  exchange: (body: SessionExchangeBody) => Promise<SessionExchangeResult>,
+  search: string = location.search
+): Promise<{ token: string; returnTo: string }> {
+  const params = new URLSearchParams(search)
+  const code = params.get('code')
+
+  if (code) {
+    const transaction = takeTransaction()
+    if (!transaction || transaction.state !== params.get('state')) {
+      throw new Error('This sign-in was not started in this browser tab. Please sign in again.')
+    }
+    const token = await redeem(exchange, { code, codeVerifier: transaction.codeVerifier })
+    return { token, returnTo: safeReturnTo(transaction.returnTo) }
+  }
+
+  const sid = params.get('sid')
+  if (!sid) throw new Error('Sign-in failed — the sign-in response carried no code.')
+  return { token: await redeem(exchange, { sid }), returnTo: '/' }
+}
+
+async function redeem(
+  exchange: (body: SessionExchangeBody) => Promise<SessionExchangeResult>,
+  body: SessionExchangeBody
+): Promise<string> {
+  const { data, error } = await exchange(body)
+  if (data?.token) return data.token
+  throw new Error(
+    error ? `Sign-in failed — ${apiFailureDetail(error)}` : 'Sign-in failed — no token in the session response.'
+  )
+}

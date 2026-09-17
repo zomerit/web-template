@@ -24,15 +24,15 @@ const s = {
   root: (singleRow: boolean) => cn('shrink-0', singleRow ? 'w-full' : 'px-4 pb-4 pt-2'),
   box: (singleRow: boolean) =>
     cn(
-      'rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-zinc-300 dark:focus-within:border-zinc-600 transition-colors duration-150',
+      'rounded-2xl border border-border dark:border-border-strong bg-surface focus-within:border-border-strong transition-colors duration-150',
       singleRow ? 'min-h-12 flex items-end gap-2 pl-4 pr-2 py-2' : 'flex flex-col'
     ),
   input: (singleRow: boolean) =>
     cn(
-      'resize-none text-sm bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none leading-5 w-full',
+      'resize-none text-sm bg-transparent text-foreground placeholder:text-subtle-foreground outline-none leading-5 w-full',
       singleRow ? 'h-8 max-h-28 py-1.5 overflow-y-auto' : 'px-4 pt-3 pb-3 max-h-40 overflow-y-auto'
     ),
-  divider: 'h-px mx-4 bg-zinc-100 dark:bg-zinc-800 shrink-0',
+  divider: 'h-px mx-4 bg-muted shrink-0',
   bar: 'flex items-center gap-1 px-2.5 pb-2.5 pt-2',
   leftActions: 'flex items-center gap-0.5',
   spacer: 'flex-1',
@@ -40,8 +40,8 @@ const s = {
     cn(
       'flex items-center justify-center w-7 h-7 rounded-full transition-colors shrink-0 cursor-pointer',
       hasText
-        ? 'bg-blue-500 hover:bg-blue-600 text-white'
-        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-300 dark:text-zinc-600 pointer-events-none'
+        ? 'bg-primary hover:bg-primary-hover text-primary-foreground'
+        : 'bg-muted text-subtle-foreground pointer-events-none'
     ),
 }
 

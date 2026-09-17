@@ -71,4 +71,34 @@ describe('Markdown — file references (RFC 0086 §4.2)', () => {
     render(<Markdown content={`![shot](/files/${FILE_ID})`} />)
     expect(document.querySelector('img')).toHaveAttribute('src', `/files/${FILE_ID}`)
   })
+  describe('sanitizing', () => {
+    it('drops script, event handlers and javascript: URLs from raw HTML in the source', () => {
+      const { container } = render(
+        <Markdown
+          content={
+            'Hi <img src="x" onerror="alert(1)"> <script>alert(2)</script> [link](javascript:alert(3)) <iframe src="https://evil.example"></iframe>'
+          }
+        />
+      )
+      const html = container.innerHTML
+      expect(html).not.toContain('onerror')
+      expect(html).not.toContain('<script')
+      expect(html).not.toContain('javascript:')
+      expect(html).not.toContain('<iframe')
+    })
+
+    it('keeps what markdown renders — links, images, tables, task lists', () => {
+      const { container } = render(
+        <Markdown
+          content={
+            '[docs](https://example.com) ![logo](/files/0190a3c4-0000-7000-8000-000000000000)\n\n| a |\n|---|\n| 1 |\n\n- [x] done'
+          }
+        />
+      )
+      expect(container.querySelector('a[href="https://example.com"]')).not.toBeNull()
+      expect(container.querySelector('img[src^="/files/"]')).not.toBeNull()
+      expect(container.querySelector('table')).not.toBeNull()
+      expect(container.querySelector('input[type="checkbox"]')).not.toBeNull()
+    })
+  })
 })

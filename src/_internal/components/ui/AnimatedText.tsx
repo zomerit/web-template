@@ -123,7 +123,7 @@ function renderNode(node: ChildNode, counter: { i: number }): ReactNode {
 
 /**
  * Render streaming markdown so each newly-arrived word fades and unblurs into
- * place (Claude Code / ChatGPT-style), while keeping full markdown formatting —
+ * place (the usual AI chat style), while keeping full markdown formatting —
  * bullets, links, emphasis all render as they stream. Words already on screen
  * never re-animate as more text arrives; only the freshly-arrived tail plays the
  * entrance once.

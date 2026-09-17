@@ -34,10 +34,10 @@ describe('DataTable — sort + selection (RFC 0069 §5.3)', () => {
     const user = userEvent.setup()
     render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(r) => r.id} paginate={false} />)
 
-    await user.click(screen.getByRole('columnheader', { name: /name/i }))
+    await user.click(screen.getByRole('button', { name: /name/i }))
     expect(rowNames()).toEqual(['Alpha', 'Bravo', 'Charlie'])
 
-    await user.click(screen.getByRole('columnheader', { name: /name/i }))
+    await user.click(screen.getByRole('button', { name: /name/i }))
     expect(rowNames()).toEqual(['Charlie', 'Bravo', 'Alpha'])
   })
 
@@ -104,5 +104,74 @@ describe('DataTable — sort + selection (RFC 0069 §5.3)', () => {
   it('shows the empty message when there is no data', () => {
     render(<DataTable columns={COLUMNS} data={[]} rowKey={(r) => r.id} paginate={false} emptyMessage="Nothing here" />)
     expect(screen.getByText('Nothing here')).toBeInTheDocument()
+  })
+})
+
+describe('DataTable — footer', () => {
+  const footer = { name: 'Total', count: '6' }
+
+  it('pins the footer below the rows, however they are sorted', async () => {
+    const user = userEvent.setup()
+    render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(r) => r.id} paginate={false} footer={footer} />)
+
+    await user.click(screen.getByRole('button', { name: /name/i }))
+    const rows = screen.getAllByRole('row')
+    const last = within(rows[rows.length - 1]).getAllByRole('cell')
+    expect(last.map((c) => c.textContent)).toEqual(['Total', '6'])
+  })
+
+  it('leaves a column without a footer entry empty', () => {
+    render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(r) => r.id} paginate={false} footer={{ name: 'Total' }} />)
+    const rows = screen.getAllByRole('row')
+    expect(
+      within(rows[rows.length - 1])
+        .getAllByRole('cell')
+        .map((c) => c.textContent)
+    ).toEqual(['Total', ''])
+  })
+
+  it('shows no footer on an empty table', () => {
+    render(<DataTable columns={COLUMNS} data={[]} rowKey={(r) => r.id} paginate={false} footer={footer} />)
+    expect(screen.queryByText('Total')).not.toBeInTheDocument()
+  })
+})
+
+describe('DataTable — filters, sort semantics, reorder', () => {
+  const NAME_FILTER = [{ key: 'name', label: 'Search name', type: 'text' as const }]
+
+  it('filters rows itself when it owns the filters', async () => {
+    const user = userEvent.setup()
+    render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(r) => r.id} paginate={false} filters={NAME_FILTER} />)
+
+    await user.type(screen.getByPlaceholderText('Search name'), 'br')
+    expect(rowNames()).toEqual(['Bravo'])
+  })
+
+  it('leaves data alone when the app handles filtering', () => {
+    render(
+      <DataTable
+        columns={COLUMNS}
+        data={ROWS}
+        rowKey={(r) => r.id}
+        paginate={false}
+        filters={NAME_FILTER}
+        filterValues={{ name: 'br' }}
+        onFiltersChange={vi.fn()}
+      />
+    )
+    expect(rowNames()).toEqual(['Charlie', 'Alpha', 'Bravo'])
+  })
+
+  it('exposes sort state on the header and sorts from the keyboard', async () => {
+    const user = userEvent.setup()
+    render(<DataTable columns={COLUMNS} data={ROWS} rowKey={(r) => r.id} paginate={false} />)
+
+    const header = screen.getByRole('columnheader', { name: /name/i })
+    expect(header).toHaveAttribute('aria-sort', 'none')
+
+    screen.getByRole('button', { name: /name/i }).focus()
+    await user.keyboard('{Enter}')
+    expect(header).toHaveAttribute('aria-sort', 'ascending')
+    expect(rowNames()).toEqual(['Alpha', 'Bravo', 'Charlie'])
   })
 })

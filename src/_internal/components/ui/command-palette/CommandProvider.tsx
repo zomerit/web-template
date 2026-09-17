@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Command } from './types'
 
 interface CommandContextValue {
@@ -71,16 +71,28 @@ export function useCommandPalette(): { open: boolean; setOpen: (open: boolean) =
  * would re-run the effect, and therefore call `register`, on every render, which
  * triggers a provider re-render and loops. Instead this depends on a content
  * signature (ids/labels/hints/disabled/group), so it only re-registers when what's
- * actually shown or clickable changes.
+ * actually shown or clickable changes. The registered `action`s call through to the latest
+ * render's, so an action that closes over state never runs with a stale copy of it.
  */
 // eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its CommandProvider
 export function useCommands(commands: Command[]): void {
   const { register, unregister } = useCommandContext()
   const [id] = useState(() => `cmd-${nextRegistrationId++}`)
   const signature = JSON.stringify(commands.map((c) => [c.id, c.label, c.group ?? '', c.hint ?? '', !!c.disabled]))
+  const latest = useRef(commands)
 
   useEffect(() => {
-    register(id, commands)
+    latest.current = commands
+  })
+
+  useEffect(() => {
+    register(
+      id,
+      commands.map((command) => ({
+        ...command,
+        action: () => latest.current.find((c) => c.id === command.id)?.action(),
+      }))
+    )
     return () => unregister(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature])

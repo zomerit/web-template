@@ -14,10 +14,7 @@ const EXPANDED_WIDTH = 220
 const COLLAPSED_WIDTH = 56
 
 const s = {
-  root: cn(
-    'hidden md:flex flex-col shrink-0 h-full overflow-hidden',
-    'bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800'
-  ),
+  root: cn('hidden md:flex flex-col shrink-0 h-full overflow-hidden', 'bg-surface border-r border-border'),
   header: (collapsed: boolean) =>
     cn(
       'flex items-center shrink-0 gap-1 min-h-14 py-2',
@@ -25,25 +22,22 @@ const s = {
     ),
   brand: 'flex-1 min-w-0 overflow-hidden',
   toggle:
-    'shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors duration-150',
+    'shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-subtle-foreground hover:bg-muted hover:text-foreground transition-colors duration-150',
   nav: {
     root: (collapsed: boolean) => cn('flex flex-col gap-0.5 px-2 py-1', collapsed && 'items-center'),
     group: (collapsed: boolean) => cn('flex flex-col gap-0.5', collapsed && 'w-full items-center'),
     groupLabel:
-      'px-2.5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 select-none truncate',
+      'px-2.5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-subtle-foreground select-none truncate',
     // Collapsed has no room for the group name, so the grouping shows as a rule instead of a
     // gap the eye has to guess at (the name survives on the group's aria-label).
-    groupRule: 'w-6 my-2 border-t border-zinc-200 dark:border-zinc-800',
+    groupRule: 'w-6 my-2 border-t border-border',
   },
   // App-owned area for custom items. Collapsed hides it: what an app puts here is by
   // definition unknown to the kit, so there is no icon-only form to fall back to.
   custom: 'shrink-0 px-2 py-1',
   bottom: (collapsed: boolean) =>
-    cn(
-      'shrink-0 flex flex-col gap-0.5 px-2 py-2 border-t border-zinc-200 dark:border-zinc-800',
-      collapsed && 'items-center'
-    ),
-  tooltip: 'bg-zinc-800 dark:bg-zinc-800',
+    cn('shrink-0 flex flex-col gap-0.5 px-2 py-2 border-t border-border', collapsed && 'items-center'),
+  tooltip: 'bg-tooltip',
   tooltipAnchor: 'flex',
 }
 

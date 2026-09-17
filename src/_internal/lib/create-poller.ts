@@ -72,6 +72,9 @@ const hidden = () => typeof document !== 'undefined' && document.visibilityState
 export function createPoller({ tick, schedule = JOB_POLL_SCHEDULE, immediate = true }: PollerOptions): Poller {
   let timer: ReturnType<typeof setTimeout> | null = null
   let running = false
+  // Bumped on every start, so a tick still in flight from before a stop/start pair can't
+  // resume the old loop alongside the new one.
+  let generation = 0
   let startedAt = 0
   let parked = false
 
@@ -103,9 +106,17 @@ export function createPoller({ tick, schedule = JOB_POLL_SCHEDULE, immediate = t
   const run = async () => {
     if (!running) return
     if (hidden()) return park()
-    const outcome = await tick()
+    const current = generation
+    let outcome: PollOutcome
+    try {
+      outcome = await tick()
+    } catch (err) {
+      // A failed tick is one missed poll, not the end of the loop — left unhandled it would
+      // stop polling for good while `running` stayed true, so `start()` could never revive it.
+      console.error('[poller] tick failed', err)
+    }
     // `stop()` may have run while the request was in flight — a closed dialog, an unmount.
-    if (!running) return
+    if (!running || current !== generation) return
     if (outcome === 'stop') return stop()
     if (outcome === 'progress') startedAt = Date.now()
     scheduleNext()
@@ -114,6 +125,7 @@ export function createPoller({ tick, schedule = JOB_POLL_SCHEDULE, immediate = t
   const start = () => {
     if (running) return
     running = true
+    generation++
     startedAt = Date.now()
     if (immediate) void run()
     else scheduleNext()

@@ -14,44 +14,44 @@ const s = {
   root: 'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
   leading: 'flex items-center gap-2',
   hamburger:
-    'flex items-center justify-center w-9 h-9 -ml-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-150 shrink-0 cursor-pointer',
+    'flex items-center justify-center w-9 h-9 -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
   overflow: {
     trigger:
-      'flex items-center justify-center w-9 h-9 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-150 shrink-0 cursor-pointer',
+      'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
     item: 'gap-2',
   },
   bottomBar:
     'fixed inset-x-0 bottom-0 z-30 flex md:hidden gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
   bottomPrimary:
-    'flex-1 h-11 px-4 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors duration-200 cursor-pointer',
+    'flex-1 h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
   header: {
     root: 'flex min-w-0 flex-col gap-1.5',
     breadcrumb: {
       root: 'flex items-center flex-wrap gap-1',
       item: 'flex items-center gap-1',
-      separator: 'text-zinc-400 text-xs',
-      link: 'text-xs text-zinc-400 hover:text-blue-500 transition-colors duration-200',
-      current: 'text-xs text-zinc-400',
+      separator: 'text-subtle-foreground text-xs',
+      link: 'text-xs text-subtle-foreground hover:text-primary transition-colors duration-200',
+      current: 'text-xs text-subtle-foreground',
     },
     contentRow: 'flex items-start justify-between gap-4',
     titleRow: 'flex min-w-0 items-center gap-2.5',
-    title: 'truncate text-[22px] font-bold text-zinc-900 dark:text-zinc-50 tracking-tight',
+    title: 'truncate text-[22px] font-bold text-foreground tracking-tight',
     titleStack: 'flex min-w-0 flex-col gap-1.5',
   },
   actions: 'flex items-center gap-2 shrink-0',
   action: {
     primary:
-      'h-9 px-4 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer',
+      'h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer',
     titleAdjacent:
-      'px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors duration-150 shrink-0 cursor-pointer',
+      'px-2.5 py-1 rounded-md text-xs font-medium border border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
     titleAdjacentIcon:
-      'flex items-center justify-center w-9 h-9 rounded-md text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-150 shrink-0 cursor-pointer',
+      'flex items-center justify-center w-9 h-9 rounded-md text-subtle-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 shrink-0 cursor-pointer',
     icon: (danger: boolean) =>
       cn(
         'flex items-center justify-center w-9 h-9 rounded-md transition-colors duration-150 cursor-pointer',
         danger
-          ? 'text-red-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600'
-          : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100'
+          ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground'
+          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       ),
   },
 }

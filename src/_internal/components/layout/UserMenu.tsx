@@ -16,17 +16,17 @@ import { useNavSlotPlacement } from './nav-slot-placement'
 import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
 
 const s = {
-  trigger: 'rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500',
+  trigger: 'rounded-full focus:outline-none focus:ring-2 focus:ring-ring',
   avatar: 'flex w-9 h-9 rounded-full cursor-pointer select-none overflow-hidden',
-  avatarFallback: 'rounded-full bg-blue-500 text-white text-xs font-bold',
+  avatarFallback: 'rounded-full bg-primary text-primary-foreground text-xs font-bold',
   // No photo and no initials to show: account_circle draws its own disc, so it
   // fills the avatar directly rather than sitting on a bg-muted chip.
   avatarEmpty: 'rounded-full text-muted-foreground',
-  name: 'min-w-0 truncate text-[13px] font-medium text-zinc-700 dark:text-zinc-300',
+  name: 'min-w-0 truncate text-[13px] font-medium text-foreground',
   // Compact bottom bar: mirror NavRibbon's bar links — a full cell, 32px glyph over a 10px label.
   bar: {
     trigger:
-      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 data-[state=open]:text-blue-500 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-primary transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     avatar: 'w-8 h-8 shrink-0',
     label: 'text-[10px] font-medium leading-none',
   },

@@ -14,24 +14,24 @@ const s = {
   root: (open: boolean, pinned: boolean) =>
     cn(
       'flex flex-col overflow-hidden shrink-0',
-      'bg-white dark:bg-zinc-900',
-      'border-l border-zinc-200 dark:border-zinc-800',
+      'bg-surface',
+      'border-l border-border',
       // Below the z-50 overlay tier so Dialogs/Selects opened from inside the aside portal above it.
       pinned ? 'relative' : 'absolute right-0 top-0 bottom-0 z-40 shadow-2xl',
       open ? 'transition-[width] duration-300 ease-in-out' : 'w-0 border-l-0'
     ),
   handle: 'absolute left-0 top-0 bottom-0 w-3 -ml-1.5 cursor-col-resize z-10 flex items-stretch group',
   handleLine:
-    'w-px my-0 mx-auto bg-transparent group-hover:bg-blue-500/40 group-active:bg-blue-500/60 transition-colors duration-150',
-  header: 'flex items-center gap-2 px-3 py-2.5 border-b border-zinc-200 dark:border-zinc-800 shrink-0',
-  title: 'flex-1 min-w-0 text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate',
+    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
+  header: 'flex items-center gap-2 px-3 py-2.5 border-b border-border shrink-0',
+  title: 'flex-1 min-w-0 text-sm font-semibold text-foreground truncate',
   actions: 'flex items-center gap-0.5 shrink-0',
   btn: cn(
     'flex items-center justify-center w-7 h-7 rounded-md cursor-pointer',
-    'text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200',
-    'hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors duration-150'
+    'text-subtle-foreground hover:text-foreground',
+    'hover:bg-muted transition-colors duration-150'
   ),
-  pinActive: 'text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300',
+  pinActive: 'text-primary hover:text-primary-hover',
   content: 'flex-1 overflow-hidden',
   backdrop: 'absolute inset-0 z-30',
   sheet: {

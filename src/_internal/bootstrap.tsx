@@ -8,7 +8,11 @@ import {
   installMonitorReporter,
   installPreviewBridge,
   installWarmupOnResume,
+  onRenderError,
   registerSW,
+  reportBoundaryError,
+  reportPreviewAlive,
+  reportPreviewCrash,
   subscribeWaking,
 } from '@internal/lib'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
@@ -32,9 +36,13 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   // First thing in the boot sequence: from here on every console call and uncaught error
   // reaches the studio's preview Console. Inert outside the preview iframe.
   installPreviewBridge()
-  // The deployed-app counterpart: crashes become incidents in Sapilon's Operate page.
-  // Inert unless the build carries an ingest URL + key (so never in dev or in Sapilon's own apps).
+  // The deployed-app counterpart: crashes are reported to the platform's monitor as incidents.
+  // Inert unless the build carries an ingest URL + key (so never in a local dev build).
   installMonitorReporter()
+  // Render crashes caught by the error boundary reach the same two channels: the preview's
+  // crash signal (and its all-clear once React recovers), and the deployed app's incident report.
+  onRenderError({ crashed: reportPreviewCrash, recovered: reportPreviewAlive })
+  onRenderError({ crashed: reportBoundaryError })
   installAppViewport()
   // Pings the api when the user returns to a long-idle tab, so a scaled-down server starts waking.
   installWarmupOnResume()

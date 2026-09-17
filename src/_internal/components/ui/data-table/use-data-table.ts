@@ -83,7 +83,8 @@ export function useDataTable<Row>({
   onSelectionChange,
   settingsKey,
 }: UseDataTableArgs<Row>) {
-  const persisted = loadSettings(settingsKey)
+  // Read once on mount — it seeds state below, and parsing storage on every render is wasted work.
+  const [persisted] = useState(() => loadSettings(settingsKey))
 
   const [sort, setSort] = useState<SortState | undefined>(defaultSort)
   const [page, setPage] = useState(1)
@@ -92,9 +93,11 @@ export function useDataTable<Row>({
   const [columnOrder, setColumnOrderState] = useState<string[]>(
     persisted?.order ? mergeOrder(persisted.order, columns) : columns.map((c) => c.key)
   )
-  const [visibility, setVisibilityState] = useState<Record<string, boolean>>(
-    persisted?.visibility ?? defaultVisibility(columns)
-  )
+  // Like the order: a column added since the settings were saved keeps its own `defaultVisible`.
+  const [visibility, setVisibilityState] = useState<Record<string, boolean>>(() => ({
+    ...defaultVisibility(columns),
+    ...persisted?.visibility,
+  }))
   const [overflow, setOverflowState] = useState<'wrap' | 'ellipsis'>(persisted?.overflow ?? overflowProp)
 
   const [internalSelected, setInternalSelected] = useState<string[]>([])

@@ -452,8 +452,8 @@
   }
 
   /* ── Streaming text: per-word fade + blur-in ──────────────────────────── */
-  /* Each newly-streamed word mounts once and fades/unblurs into place, like
-     Claude Code / ChatGPT. Stable positional keys mean words already on screen
+  /* Each newly-streamed word mounts once and fades/unblurs into place, as in
+     most AI chat interfaces. Stable positional keys mean words already on screen
      never re-animate as more text arrives — only the new tail plays it. */
   .md-fade-word {
     animation: md-fade-word 0.5s ease both;

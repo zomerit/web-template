@@ -18,8 +18,8 @@ export function navPanelItemClass(options: { active?: boolean; collapsed?: boole
     'relative flex items-center rounded-lg transition-colors duration-150 min-w-0 select-none cursor-pointer outline-none',
     collapsed ? 'w-10 h-10 justify-center p-0 gap-0' : 'w-full justify-start gap-2.5 px-2.5 py-2',
     active
-      ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400'
-      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100'
+      ? 'bg-primary-subtle text-primary-subtle-foreground'
+      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
   )
 }
 

@@ -34,7 +34,11 @@ export function restartSignIn(now = Date.now()): boolean {
   } catch {
     // ignore
   }
-  localStorage.removeItem(STORAGE_KEY__TOKEN)
+  try {
+    localStorage.removeItem(STORAGE_KEY__TOKEN)
+  } catch {
+    // ignore — the reload still sends the user back through sign-in
+  }
   location.reload()
   return true
 }

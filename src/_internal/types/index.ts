@@ -10,7 +10,6 @@ export type ChatMessage = {
   /** Files the user attached to this message (EDD 0075). */
   attachments?: MessageAttachment[]
 }
-export type AiModel = 'quick' | 'standard' | 'deep'
 
 /** A file attached to a sent message — a stored reference, not the bytes. */
 export type MessageAttachment = {

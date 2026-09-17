@@ -80,12 +80,12 @@ describe('uploadFile', () => {
         createUpload: async () => ({
           fileId: 'file-1',
           uploadUrl: 'https://storage.example.com/k',
-          headers: { 'Content-Type': 'application/pdf', 'x-amz-meta-app': 'otopic' },
+          headers: { 'Content-Type': 'application/pdf', 'x-amz-meta-app': 'my-app' },
         }),
       })
     )
 
-    expect(attempts[0].headers).toEqual({ 'Content-Type': 'application/pdf', 'x-amz-meta-app': 'otopic' })
+    expect(attempts[0].headers).toEqual({ 'Content-Type': 'application/pdf', 'x-amz-meta-app': 'my-app' })
   })
 
   it('reports progress and finishes at 1', async () => {

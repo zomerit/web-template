@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import { act } from 'react'
 import { ApiError } from '../../lib/api-error'
+import { useConnectivityStore } from '../../store/connectivity'
 import { LayoutProvider } from './LayoutContext'
 import { Page } from './Page'
 
@@ -53,6 +55,32 @@ describe('Page error slot (RFC 0072 §5.3)', () => {
       </Page>
     )
     await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+  it('retries a failed load by itself when the api comes back', () => {
+    const onRetry = vi.fn()
+    const { rerender } = renderPage(
+      <Page title="Plan" error="Can't reach the server" onRetry={onRetry}>
+        <div>plan content</div>
+      </Page>
+    )
+
+    act(() => useConnectivityStore.getState().apiFailed(new ApiError('NETWORK_ERROR', 'down', 'environmental')))
+    act(() => useConnectivityStore.getState().apiRecovered())
+    expect(onRetry).toHaveBeenCalledTimes(1)
+
+    // A page that loaded fine has nothing to retry.
+    rerender(
+      <MemoryRouter>
+        <LayoutProvider>
+          <Page title="Plan" onRetry={onRetry}>
+            <div>plan content</div>
+          </Page>
+        </LayoutProvider>
+      </MemoryRouter>
+    )
+    act(() => useConnectivityStore.getState().apiFailed(new ApiError('NETWORK_ERROR', 'down', 'environmental')))
+    act(() => useConnectivityStore.getState().apiRecovered())
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 })

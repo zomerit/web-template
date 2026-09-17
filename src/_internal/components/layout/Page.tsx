@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react'
 import type { ApiError } from '../../lib/api-error'
+import { useReconnect } from '../../lib/use-reconnect'
 import { ErrorState } from '../ui/ErrorState'
 import { Aside } from './Aside'
 import { Main } from './Main'
@@ -21,7 +22,10 @@ interface PageProps {
   flush?: boolean
   /** Skip ScrollArea and stretch to full height — for panels that manage their own layout (e.g. canvas/diagram views). */
   fill?: boolean
-  /** Page-scoped failure (RFC 0072 §5.3) — renders ErrorState instead of children when set. */
+  /**
+   * Page-scoped failure (RFC 0072 §5.3) — renders ErrorState instead of children when set. While
+   * it is set, `onRetry` also runs by itself when the api comes back from an outage.
+   */
   error?: ApiError | string | null
   onRetry?: () => void
   children: ReactNode
@@ -45,6 +49,10 @@ export function Page({
     (child) => !isValidElement(child) || !LAYOUT_SLOTS.some((T) => child.type === T)
   )
   const errorMessage = typeof error === 'string' ? error : error?.message
+  // The load failed during an outage and the api is back — try again without waiting for a click.
+  useReconnect(() => {
+    if (errorMessage) onRetry?.()
+  })
 
   return (
     <div className={s.root} data-component="Page">

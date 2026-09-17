@@ -1,11 +1,25 @@
+import DOMPurify from 'dompurify'
+import { Marked } from 'marked'
 import { useEffect, useRef } from 'react'
-import { marked } from 'marked'
 import { cn } from '../../lib'
 import { AnimatedText } from './AnimatedText'
 import { FILE_REF_PREFIX } from '@internal/constants'
 import type { FileUrlResolver } from '@internal/lib'
 
-marked.setOptions({ gfm: true, breaks: true })
+// A private instance: `marked.setOptions` would change parsing for every other `marked` user in the app.
+const markdown = new Marked({ gfm: true, breaks: true })
+
+/**
+ * Markdown → HTML safe to inject. Raw HTML in the source survives parsing, so DOMPurify strips
+ * anything that can run script (`<script>`, `on*` handlers, `javascript:` URLs, `<iframe>`, …)
+ * while keeping what markdown renders — links, images, tables, task-list checkboxes.
+ */
+function renderMarkdown(content: string, inline: boolean): string {
+  const html = (
+    inline ? markdown.parseInline(content, { async: false }) : markdown.parse(content, { async: false })
+  ) as string
+  return DOMPurify.sanitize(html)
+}
 
 interface MarkdownProps {
   /** Raw markdown source. */
@@ -36,11 +50,11 @@ interface MarkdownProps {
 /**
  * Render a markdown string as formatted HTML.
  *
- * Used for AI chat responses (Ask, Agent, …) which come back as markdown.
+ * Typically AI chat responses, which come back as markdown.
  * Styling lives in the scoped `.markdown` block in `styles/components.css`.
  *
- * The source is trusted (our own backend / model output), so the parsed HTML
- * is injected directly without an extra sanitizer dependency.
+ * The HTML is sanitized before it is injected, so user-written or model-written text is safe to
+ * pass: raw HTML in it renders only as far as it is inert.
  */
 export function Markdown({ content, className, animate, inline, resolveFile }: MarkdownProps) {
   const containerRef = useRef<HTMLElement | null>(null)
@@ -94,10 +108,10 @@ export function Markdown({ content, className, animate, inline, resolveFile }: M
   if (animate) return <AnimatedText text={content} className={className} />
 
   if (inline) {
-    const html = marked.parseInline(content, { async: false }) as string
+    const html = renderMarkdown(content, true)
     return <span ref={setContainer} className={cn('markdown', className)} dangerouslySetInnerHTML={{ __html: html }} />
   }
 
-  const html = marked.parse(content, { async: false }) as string
+  const html = renderMarkdown(content, false)
   return <div ref={setContainer} className={cn('markdown', className)} dangerouslySetInnerHTML={{ __html: html }} />
 }

@@ -11,8 +11,19 @@ export function UpdatePrompt() {
   }, [])
 
   const apply = () => {
-    waiting?.postMessage('SKIP_WAITING')
-    window.location.reload()
+    if (!waiting) return
+    // Reload once the new worker has taken over — reloading straight away lands back on the old
+    // one, and the update only shows after a second reload. The timer covers a worker that never
+    // answers SKIP_WAITING.
+    let reloaded = false
+    const reload = () => {
+      if (reloaded) return
+      reloaded = true
+      window.location.reload()
+    }
+    navigator.serviceWorker?.addEventListener('controllerchange', reload, { once: true })
+    setTimeout(reload, 3000)
+    waiting.postMessage('SKIP_WAITING')
   }
 
   return (

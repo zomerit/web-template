@@ -50,7 +50,12 @@ const TextScaleContext = createContext<TextScaleContextValue>({
 
 export function TextScaleProvider({ children }: { children: ReactNode }) {
   const [scale, setScaleState] = useState<TextScale>(() => {
-    const stored = localStorage.getItem('text-scale')
+    let stored: string | null = null
+    try {
+      stored = localStorage.getItem('text-scale')
+    } catch {
+      // storage blocked — use the default scale
+    }
     if (stored && stored in FACTORS) return stored as TextScale
     return 'default'
   })
@@ -67,7 +72,11 @@ export function TextScaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.style.setProperty('--text-scale', String(FACTORS[scale] * systemFactor))
-    localStorage.setItem('text-scale', scale)
+    try {
+      localStorage.setItem('text-scale', scale)
+    } catch {
+      // storage blocked — the scale still applies for this visit
+    }
   }, [scale, systemFactor])
 
   return <TextScaleContext.Provider value={{ scale, setScale: setScaleState }}>{children}</TextScaleContext.Provider>

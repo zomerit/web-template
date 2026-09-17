@@ -35,10 +35,10 @@ const s = {
   input: (match: boolean) =>
     cn(
       'h-9 w-full rounded-lg border px-3 text-sm outline-none transition',
-      'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400',
+      'bg-surface text-foreground placeholder:text-subtle-foreground',
       match
-        ? 'border-red-400 dark:border-red-500 focus:ring-2 focus:ring-red-400/30'
-        : 'border-zinc-200 dark:border-zinc-700 focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500'
+        ? 'border-destructive focus:ring-2 focus:ring-destructive/30'
+        : 'border-border dark:border-border-strong focus:ring-2 focus:ring-ring/30 focus:border-ring'
     ),
   action: (enabled: boolean) => cn('transition-opacity duration-150', !enabled && 'opacity-40'),
 }

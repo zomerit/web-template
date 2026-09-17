@@ -12,7 +12,7 @@ const s = {
     dragging ? 'min-w-0 flex-1 rounded-lg ring-2 ring-primary ring-offset-2 ring-offset-muted' : 'min-w-0 flex-1',
   actions: 'flex items-center gap-2 shrink-0',
   chips: 'px-1',
-  attachOff: 'opacity-50 hover:bg-transparent dark:hover:bg-transparent hover:text-zinc-400',
+  attachOff: 'opacity-50 hover:bg-transparent hover:text-subtle-foreground',
   note: 'px-1 text-xs text-muted-foreground',
 }
 
@@ -74,7 +74,7 @@ export function FlowComposer({
   const showsWhyNoAttach = Boolean(onFiles) && !allowAttachments && Boolean(attachmentsDisabledReason)
 
   // An upload still in flight has no file id yet, so the message can't reference
-  // it — hold the send until every chip has settled (Claude Code does the same).
+  // it — hold the send until every chip has settled.
   const uploading = attachments.some((a) => a.status === 'uploading')
 
   const drop = (files: File[]) => {

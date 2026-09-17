@@ -9,18 +9,18 @@ import type { HeaderAction } from './types'
 import { MoreHoriz } from '@internal/ui/icons'
 const s = {
   root: 'flex shrink-0 items-center px-3 pt-3 pb-2 gap-2',
-  title: 'flex-1 text-base font-bold text-zinc-900 dark:text-zinc-50 tracking-tight truncate',
+  title: 'flex-1 text-base font-bold text-foreground tracking-tight truncate',
   actions: 'flex items-center gap-0.5 shrink-0',
   action: (danger: boolean, circle: boolean) =>
     cn(
       'flex items-center justify-center w-7 h-7 transition-colors duration-150 cursor-pointer',
       circle
-        ? 'rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600'
+        ? 'rounded-full bg-muted text-foreground hover:bg-border'
         : cn(
             'rounded-md',
             danger
-              ? 'text-red-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-400'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+              ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground'
+              : 'text-muted-foreground hover:text-foreground'
           )
     ),
   moreItem: 'flex items-center gap-2',

@@ -24,5 +24,6 @@ export function formatRelativeDate(ms: number, now = Date.now()): string {
   if (d >= startOfYear) {
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
   }
-  return d.toISOString().slice(0, 10)
+  // The local calendar date — `toISOString()` is UTC and shows the neighbouring day near midnight.
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

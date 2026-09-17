@@ -42,11 +42,11 @@ describe('NotificationBar', () => {
 
   it('lets the caller override the role and name the bar', () => {
     render(
-      <NotificationBar type="warning" role="status" aria-label="Sapilon update">
+      <NotificationBar type="warning" role="status" aria-label="Platform update">
         An update needs your attention
       </NotificationBar>
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.getByRole('status', { name: 'Sapilon update' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Platform update' })).toBeInTheDocument()
   })
 })

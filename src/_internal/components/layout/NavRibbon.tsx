@@ -8,26 +8,26 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 import { NavSlotPlacementContext } from './nav-slot-placement'
 const s = {
   desktop: {
-    root: 'hidden md:flex flex-col w-18 shrink-0 bg-zinc-100 dark:bg-zinc-800 border-r border-zinc-200 dark:border-zinc-700',
+    root: 'hidden md:flex flex-col w-18 shrink-0 bg-muted border-r border-border dark:border-border-strong',
     nav: 'flex flex-col items-center gap-0.5 flex-1 pt-3 px-1',
     link: (active: boolean) =>
       cn(
         'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150',
         active
-          ? "relative text-blue-500 dark:text-blue-400 before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-blue-500 dark:before:bg-blue-400 before:rounded-r"
-          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+          ? "relative text-primary before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-primary before:rounded-r"
+          : 'text-muted-foreground hover:text-foreground'
       ),
     label: 'text-[10px] font-medium leading-none',
     bottom: 'flex flex-col items-center gap-2 py-3 shrink-0',
   },
 
   mobile: {
-    root: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800',
+    root: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border',
     inner: 'flex items-center h-16 w-full px-1 pb-[var(--safe-bottom)]',
     link: (active: boolean) =>
       cn(
         'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
-        active ? 'text-blue-500' : 'text-zinc-400 dark:text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
+        active ? 'text-primary' : 'text-subtle-foreground hover:text-foreground'
       ),
     label: 'text-[10px] font-medium leading-none',
     // Same cell as a link, so the account item spaces evenly with the nav items beside it.

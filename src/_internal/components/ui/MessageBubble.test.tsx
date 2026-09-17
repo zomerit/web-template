@@ -44,8 +44,8 @@ describe('MessageBubble — tip cards', () => {
     expect(screen.queryByRole('button', { name: /Open Nav Menu/ })).not.toBeInTheDocument()
   })
 
-  // suggest_ui_action renders as the card above — never also as a raw tool log line.
-  it('omits suggest_ui_action from the tool-call log', () => {
+  // Tool names are the host app's vocabulary: it words each line, and can drop a call entirely.
+  it('words tool-call log lines with the host describer, skipping the calls it drops', () => {
     const message = {
       ...aiMessage([]),
       parts: undefined,
@@ -54,9 +54,39 @@ describe('MessageBubble — tip cards', () => {
         { name: 'read_file', input: { path: 'src/app/nav-items.ts' } },
       ],
     }
-    render(<MessageBubble message={message} />)
+    const describeToolCall = (tc: { name: string; input: Record<string, unknown> }) =>
+      tc.name === 'read_file' ? { verb: 'Read', target: String(tc.input.path) } : null
+    render(<MessageBubble message={message} describeToolCall={describeToolCall} />)
 
     expect(screen.queryByText(/suggest_ui_action/)).not.toBeInTheDocument()
-    expect(screen.getByText(/src\/app\/nav-items\.ts/)).toBeInTheDocument()
+    expect(screen.getByText('Read src/app/nav-items.ts')).toBeInTheDocument()
+  })
+
+  it('lists a tool call by its raw name when no describer is given', () => {
+    const message = { ...aiMessage([]), parts: undefined, toolCalls: [{ name: 'read_file', input: {} }] }
+    render(<MessageBubble message={message} />)
+
+    expect(screen.getByText('read_file')).toBeInTheDocument()
+  })
+})
+
+describe('MessageBubble — blocked actions', () => {
+  const blocked = {
+    ...aiMessage([]),
+    content: 'Done',
+    blocked: [{ capability: 'deploy', requiredDomain: 'infra', reason: 'Needs access', taskId: 't1' }],
+  }
+
+  it('uses neutral copy by default and the host labels when given', () => {
+    const { unmount } = render(<MessageBubble message={blocked} onForwardTask={vi.fn()} />)
+    expect(screen.getByText('Action blocked')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Contact an expert' })).toBeInTheDocument()
+    unmount()
+
+    render(
+      <MessageBubble message={blocked} onForwardTask={vi.fn()} blockedLabels={{ forwardToExpert: 'Ask our team' }} />
+    )
+    expect(screen.getByRole('button', { name: 'Ask our team' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Forward to colleague' })).toBeInTheDocument()
   })
 })

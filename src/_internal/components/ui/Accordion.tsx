@@ -1,6 +1,8 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import * as Radix from '@radix-ui/react-accordion'
 import { cn } from '@internal/lib'
+import { Icon } from './Icon'
+import { KeyboardArrowDown } from './icons'
 
 export function Accordion(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
@@ -15,13 +17,19 @@ export function AccordionTrigger({ children, className, ...props }: ComponentPro
     <Radix.Header className="flex">
       <Radix.Trigger
         className={cn(
-          'flex flex-1 items-center justify-between py-4 text-sm font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none hover:text-primary [&[data-state=open]>span]:rotate-180',
+          'flex flex-1 min-h-10 items-center justify-between gap-3 py-4 text-sm text-start font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none hover:text-primary [&[data-state=open]>[data-part=chevron]]:rotate-180',
           className
         )}
         {...props}
       >
         {children}
-        <span className="text-subtle-foreground transition-transform duration-200 shrink-0">▾</span>
+        <span
+          data-part="chevron"
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-transform duration-200"
+        >
+          <Icon icon={KeyboardArrowDown} size="md" />
+        </span>
       </Radix.Trigger>
     </Radix.Header>
   )

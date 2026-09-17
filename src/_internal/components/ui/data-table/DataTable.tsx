@@ -1,5 +1,6 @@
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
+import { applyFilters } from './apply-filters'
 import { DataTableControlBar } from './DataTableControlBar'
 import { type Column, type DataTableProps } from './types'
 import { useDataTable } from './use-data-table'
@@ -13,7 +14,7 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities'
 const s = {
   table: 'w-full border-collapse',
-  thead: 'border-b border-zinc-300',
+  thead: 'border-b border-border-strong',
   th: (active: boolean, align: string) =>
     cn(
       'py-2.5 px-4 text-sm font-semibold text-foreground select-none whitespace-nowrap',
@@ -23,7 +24,16 @@ const s = {
   thSortable: 'cursor-pointer group',
   thInner: (align: string) =>
     cn('flex items-center gap-1', align === 'right' ? 'justify-end' : align === 'center' ? 'justify-center' : ''),
-  sortIcon: (active: boolean) => cn('transition-opacity', active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40'),
+  sortIcon: (active: boolean) =>
+    cn(
+      'transition-opacity',
+      active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40 group-focus-visible:opacity-40'
+    ),
+  sortButton: (align: string) =>
+    cn(
+      'group inline-flex items-center gap-1 font-semibold cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      align === 'right' ? 'flex-row-reverse' : ''
+    ),
   tr: (selected: boolean, dragging: boolean) =>
     cn(
       'border-b border-border last:border-0 hover:bg-muted/50 transition-colors',
@@ -44,6 +54,8 @@ const s = {
   dragHandle:
     'flex items-center justify-center text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
   empty: 'py-12 text-center text-sm text-muted-foreground',
+  tfoot: 'border-t border-border-strong',
+  tfootCell: 'font-semibold',
   loading: 'py-12 text-center text-sm text-muted-foreground',
 }
 
@@ -156,6 +168,7 @@ export function DataTable<Row>({
   settingsKey,
   loading = false,
   emptyMessage = 'No results',
+  footer,
   className,
 }: DataTableProps<Row>) {
   const {
@@ -167,9 +180,14 @@ export function DataTable<Row>({
     onFiltersChange,
   })
 
+  // With neither `filterValues` nor `onFiltersChange`, the table owns its filters — so it applies
+  // them. Otherwise the app filters `data` (often on the server) and the table only renders it.
+  const ownsFilters = filterValues === undefined && onFiltersChange === undefined
+  const rows = ownsFilters && filters?.length ? applyFilters(data, filters, filterState) : data
+
   const t = useDataTable({
     columns,
-    data,
+    data: rows,
     rowKey,
     defaultSort,
     pageSize,
@@ -185,14 +203,16 @@ export function DataTable<Row>({
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
   const extraCols = (reorder ? 1 : 0) + (selectionMode === 'multi' ? 1 : 0)
 
+  // `onReorder` gets the whole `data` array with the dragged row moved to the drop target — not
+  // just the page on screen, which a paginated table would otherwise hand back truncated.
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (!over || active.id === over.id || !onReorder) return
-    const keys = t.pageRows.map(rowKey)
+    const keys = data.map(rowKey)
     const oldIndex = keys.indexOf(String(active.id))
     const newIndex = keys.indexOf(String(over.id))
     if (oldIndex === -1 || newIndex === -1) return
-    onReorder(arrayMove(t.pageRows, oldIndex, newIndex))
+    onReorder(arrayMove(data, oldIndex, newIndex))
   }
 
   return (
@@ -234,20 +254,49 @@ export function DataTable<Row>({
                   const active = t.sort?.key === column.key
                   const align = defaultAlign(column)
                   const icon = !active ? UnfoldMore : t.sort?.dir === 'asc' ? ArrowUpward : ArrowDownward
+                  const ariaSort = !column.sortable
+                    ? undefined
+                    : !active
+                      ? 'none'
+                      : t.sort?.dir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                  // A custom header may hold its own controls, so it can't sit inside a button: the
+                  // cell itself takes focus and Enter/Space instead.
+                  const customSortable = Boolean(column.header && column.sortable)
                   return (
                     <th
                       key={column.key}
                       style={{ width: column.width }}
-                      className={cn(s.th(active, align), column.sortable && s.thSortable)}
-                      onClick={() => column.sortable && t.toggleSort(column.key)}
+                      className={cn(s.th(active, align), customSortable && s.thSortable)}
+                      aria-sort={ariaSort}
+                      tabIndex={customSortable ? 0 : undefined}
+                      onClick={customSortable ? () => t.toggleSort(column.key) : undefined}
+                      onKeyDown={
+                        customSortable
+                          ? (e) => {
+                              if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+                              e.preventDefault()
+                              t.toggleSort(column.key)
+                            }
+                          : undefined
+                      }
                     >
                       {column.header ? (
                         column.header()
-                      ) : (
+                      ) : column.sortable ? (
                         <span className={s.thInner(align)}>
-                          {column.label}
-                          {column.sortable && <Icon icon={icon} size="xs" className={s.sortIcon(active)} />}
+                          <button
+                            type="button"
+                            className={s.sortButton(align)}
+                            onClick={() => t.toggleSort(column.key)}
+                          >
+                            {column.label}
+                            <Icon icon={icon} size="xs" className={s.sortIcon(active)} />
+                          </button>
                         </span>
+                      ) : (
+                        <span className={s.thInner(align)}>{column.label}</span>
                       )}
                     </th>
                   )
@@ -290,6 +339,18 @@ export function DataTable<Row>({
                 </SortableContext>
               )}
             </tbody>
+            {footer && !loading && t.pageRows.length > 0 && (
+              <tfoot className={s.tfoot}>
+                <tr>
+                  {extraCols > 0 && <td colSpan={extraCols} />}
+                  {t.visibleColumns.map((column) => (
+                    <td key={column.key} className={cn(s.td(defaultAlign(column), 'wrap'), s.tfootCell)}>
+                      {footer[column.key]}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>

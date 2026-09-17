@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react'
-import { reportBoundaryError, reportPreviewAlive, reportPreviewCrash } from '../../lib'
+import { notifyRenderCrash, notifyRenderRecovered } from '../../lib'
 import { ErrorState } from '../ui/ErrorState'
 
 interface RouteErrorBoundaryProps {
@@ -24,17 +24,14 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
 
   componentDidCatch(error: Error, info: { componentStack: string }) {
     console.error('[RouteErrorBoundary]', error, info.componentStack)
-    // Two audiences, two channels. In the Sapilon preview the crash becomes the studio's
-    // "Fix this" offer; in a deployed app it becomes an incident on the owner's Operate
-    // page. Each is a no-op in the other's context, and both in plain local dev.
-    reportPreviewCrash(error, info.componentStack)
-    reportBoundaryError(error, info.componentStack)
+    // Where the crash goes is up to the listeners the app wired at boot (`onRenderError`).
+    notifyRenderCrash(error, info.componentStack)
   }
 
   componentDidUpdate(_prevProps: RouteErrorBoundaryProps, prevState: RouteErrorBoundaryState) {
     // React cleared the caught error — in practice Fast Refresh, after the fix landed. Say so,
-    // or the studio's "This page stopped working" bar outlives the crash it describes.
-    if (prevState.error && !this.state.error) reportPreviewAlive()
+    // so anything that surfaced the crash can retire it.
+    if (prevState.error && !this.state.error) notifyRenderRecovered()
   }
 
   render() {

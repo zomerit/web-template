@@ -163,4 +163,42 @@ describe('createPoller', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     expect(tick).toHaveBeenCalledTimes(1)
   })
+  it('keeps polling after a tick throws', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const tick = vi.fn().mockRejectedValueOnce(new Error('network')).mockResolvedValue(undefined)
+    const poller = createPoller({ tick, schedule: SCHEDULE })
+    poller.start()
+
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tick).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(tick).toHaveBeenCalledTimes(2)
+
+    poller.stop()
+    error.mockRestore()
+  })
+
+  it('does not resume an old loop when restarted while a tick is in flight', async () => {
+    let finishFirst: () => void = () => {}
+    const tick = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<void>((resolve) => (finishFirst = resolve)))
+      .mockResolvedValue(undefined)
+    const poller = createPoller({ tick, schedule: SCHEDULE })
+    poller.start()
+    await vi.advanceTimersByTimeAsync(0)
+
+    poller.stop()
+    poller.start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tick).toHaveBeenCalledTimes(2)
+
+    finishFirst()
+    await vi.advanceTimersByTimeAsync(1_000)
+    // One loop: the restarted one's next tick, not an extra one from the first run.
+    expect(tick).toHaveBeenCalledTimes(3)
+
+    poller.stop()
+  })
 })

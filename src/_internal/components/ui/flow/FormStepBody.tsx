@@ -87,8 +87,8 @@ function isCompactOptions(options: { label: string }[]): boolean {
  * Choice input for `select` / `multiselect`. Works on the decoded value list and
  * hands the next list back to the caller, which encodes it into the step answer.
  *
- * Every option set also offers an **Other** escape hatch (as in Claude Code): the
- * agent's options are rarely exhaustive, so the user can always type their own
+ * Every option set also offers an **Other** escape hatch: a generated option list
+ * is rarely exhaustive, so the user can always type their own
  * answer instead of being forced into the closest wrong one. A free-typed answer
  * is just a value outside `options` — it round-trips as plain text.
  */

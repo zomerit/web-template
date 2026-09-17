@@ -166,7 +166,7 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
   if (wizState.phase === 'loading') {
     return (
       <div className={cn('flex items-center justify-center h-full', className)}>
-        <p className="text-sm text-zinc-400 dark:text-zinc-500">Loading…</p>
+        <p className="text-sm text-subtle-foreground">Loading…</p>
       </div>
     )
   }
@@ -174,7 +174,7 @@ export function Wizard({ mode, onCancel, className }: WizardProps) {
   if (wizState.phase === 'error') {
     return (
       <div className={cn('flex items-center justify-center h-full px-8', className)}>
-        <p className="text-sm text-red-500">{wizState.message}</p>
+        <p className="text-sm text-destructive">{wizState.message}</p>
       </div>
     )
   }

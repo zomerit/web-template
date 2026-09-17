@@ -13,7 +13,7 @@ export function StepSidebar({ stepNames, progress }: { stepNames: string[]; prog
         return (
           <div key={i} className={s.sidebar.row}>
             {done ? (
-              <span className={cn(s.sidebar.icon.done, 'text-white dark:text-zinc-800')}>
+              <span className={cn(s.sidebar.icon.done, 'text-background')}>
                 <Icon icon={Check} size="sm" />
               </span>
             ) : active ? (

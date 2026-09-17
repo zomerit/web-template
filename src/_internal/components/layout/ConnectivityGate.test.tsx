@@ -26,7 +26,7 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     expect(screen.getByText('page content')).toBeInTheDocument()
   })
 
-  it('replaces children with the takeover panel while down, and probes /api/health with backoff', async () => {
+  it('covers children with the takeover panel while down, and probes /api/health with backoff', async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -37,7 +37,6 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
       </ConnectivityGate>
     )
 
-    expect(screen.queryByText('page content')).not.toBeInTheDocument()
     expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
 
     // First probe fires after the initial 1s delay.
@@ -88,5 +87,23 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
 
     await vi.advanceTimersByTimeAsync(1000)
     expect(useConnectivityStore.getState().down).toBe(false)
+  })
+  // An outage used to unmount the page, throwing away whatever the user had typed.
+  it('keeps the page mounted through an outage, input included', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
+    render(
+      <ConnectivityGate>
+        <input aria-label="Title" defaultValue="" />
+      </ConnectivityGate>
+    )
+    const input = screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement
+    input.value = 'half-written'
+
+    act(() => useConnectivityStore.getState().apiFailed(ERROR))
+    expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
+
+    act(() => useConnectivityStore.getState().apiRecovered())
+    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('half-written')
   })
 })

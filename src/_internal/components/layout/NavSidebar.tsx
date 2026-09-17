@@ -10,40 +10,37 @@ import { groupNavItems } from './lib'
 import type { NavItem, SidebarTab } from './types'
 
 const s = {
-  root: cn('relative flex flex-col h-full overflow-hidden', 'bg-zinc-50 dark:bg-zinc-900'),
+  root: cn('relative flex flex-col h-full overflow-hidden', 'bg-surface-sunken dark:bg-surface'),
   handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group',
   handleLine:
-    'w-px my-0 mx-auto bg-transparent group-hover:bg-blue-500/40 group-active:bg-blue-500/60 transition-colors duration-150',
+    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
 
   nav: {
     root: 'flex flex-col gap-0.5 p-2',
     link: (active: boolean) =>
       cn(
         'flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150',
-        active
-          ? 'text-blue-500 dark:text-blue-400'
-          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100'
+        active ? 'text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       ),
     label: 'text-[13px] font-medium truncate',
-    groupLabel:
-      'px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 select-none',
+    groupLabel: 'px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-subtle-foreground select-none',
   },
 
   tabs: {
-    strip: 'flex items-center gap-0.5 border-b border-zinc-200 dark:border-zinc-800 px-2 pt-2 shrink-0',
+    strip: 'flex items-center gap-0.5 border-b border-border px-2 pt-2 shrink-0',
     tab: (active: boolean) =>
       cn(
         'flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[12px] font-medium transition-colors duration-150 cursor-pointer select-none',
         active
-          ? 'text-zinc-900 dark:text-zinc-100 border-b-2 border-blue-500 -mb-px pb-1.25'
-          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+          ? 'text-foreground border-b-2 border-primary -mb-px pb-1.25'
+          : 'text-muted-foreground hover:text-foreground'
       ),
     content: 'flex-1 overflow-hidden',
   },
 
   content: 'flex flex-col flex-1 min-h-0',
 
-  bottom: 'flex items-center shrink-0 px-3 py-3 gap-3 border-t border-zinc-200 dark:border-zinc-800',
+  bottom: 'flex items-center shrink-0 px-3 py-3 gap-3 border-t border-border',
 }
 
 function NavLinkItem({ icon, label, href }: NavItem) {

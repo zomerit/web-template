@@ -22,11 +22,11 @@ const s = {
   // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
   // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
   outer: 'flex flex-col h-screen w-full overflow-hidden bg-surface pt-[var(--safe-top)]',
-  shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950',
+  shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-surface-sunken',
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
-  content: 'flex flex-col flex-1 min-w-0 overflow-hidden bg-white dark:bg-zinc-950',
+  content: 'relative flex flex-col flex-1 min-w-0 overflow-hidden bg-background',
   ribbon:
-    'absolute inset-0 flex items-center justify-center rounded-none bg-zinc-200 dark:bg-zinc-900 border-zinc-300 cursor-pointer hover:bg-zinc-300 dark:hover:bg-zinc-800 transition-colors duration-150',
+    'absolute inset-0 flex items-center justify-center rounded-none bg-muted border-border-strong cursor-pointer hover:bg-border transition-colors duration-150',
   // Fallback compact hamburger bar — shown when no PageHeader is on the current page.
   compactBar: 'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
   compactBarBtn:
@@ -47,8 +47,8 @@ function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () =
       }}
     >
       <div className="flex items-center gap-0.75">
-        <span className="w-px h-4 rounded-full bg-zinc-500" />
-        <span className="w-px h-4 rounded-full bg-zinc-500" />
+        <span className="w-px h-4 rounded-full bg-muted-foreground" />
+        <span className="w-px h-4 rounded-full bg-muted-foreground" />
       </div>
     </Button>
   )

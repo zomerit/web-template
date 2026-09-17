@@ -74,7 +74,11 @@ export type DataTableProps<Row> = {
   /** Stable row identity. Required when selection is enabled. */
   rowKey: (row: Row) => string
 
-  /** Declarative filter fields, rendered at the LEFT of the control bar. */
+  /**
+   * Declarative filter fields, rendered at the LEFT of the control bar. With neither
+   * `filterValues` nor `onFiltersChange`, the table filters `data` itself, matching each field
+   * against `row[field.key]`; with either, the app filters `data` and the table only renders it.
+   */
   filters?: FilterField[]
   onFiltersChange?: (values: FilterValues) => void
   /** Controlled filter values; omit for uncontrolled (table-owned) state. */
@@ -102,8 +106,9 @@ export type DataTableProps<Row> = {
   onSelectionChange?: (keys: string[]) => void
   onRowClick?: (row: Row) => void
 
-  // ── drag-and-drop row reordering (intended for unpaginated tables; operates on the rendered page rows) ──
+  // ── drag-and-drop row reordering (best unsorted and unpaginated, where what you drag is what you see) ──
   reorder?: boolean
+  /** The whole `data` array, with the dragged row moved to where it was dropped. */
   onReorder?: (rows: Row[]) => void
 
   // ── persistence of column config (optional) ──
@@ -111,5 +116,11 @@ export type DataTableProps<Row> = {
 
   loading?: boolean
   emptyMessage?: ReactNode
+  /**
+   * A summary row pinned below the body (a total, an average), keyed by column key. It follows
+   * the columns' order and visibility, never sorts with the rows, and is hidden while the table
+   * is loading or empty. Columns with no entry render an empty cell.
+   */
+  footer?: Partial<Record<keyof Row & string, ReactNode>>
   className?: string
 }

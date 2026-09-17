@@ -5,6 +5,7 @@ type ConnectivityState = {
   down: boolean
   lastError: ApiError | null
   lastAttemptAt: number | null
+  /** Bumped each time the api comes back — `useReconnect` fires on it. */
   retryNonce: number
   apiFailed: (error: ApiError) => void
   apiRecovered: () => void

@@ -53,7 +53,7 @@ export function FileField({
                   e.stopPropagation()
                   onChange(value.filter((_, j) => j !== i))
                 }}
-                className="ml-1 text-zinc-400 hover:text-red-500 transition shrink-0"
+                className="ml-1 text-subtle-foreground hover:text-destructive transition shrink-0"
                 aria-label="Remove file"
               >
                 ×
