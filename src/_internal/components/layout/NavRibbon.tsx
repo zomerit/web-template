@@ -24,21 +24,23 @@ const s = {
   mobile: {
     root: {
       flat: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border',
-      // Floating translucent pill over the content (iOS-style material): the page scrolls
-      // underneath and shows through the blur. Opaque again when the user asks for less
-      // transparency.
+      // Liquid glass: a floating, mostly clear pill over the content — the page scrolls
+      // underneath and shows through the blur, lit by an inner top highlight. It sits low,
+      // over the home indicator (safe area minus 1rem, never under 0.5rem), the way iOS
+      // floats its tab bar. Opaque again when the user asks for less transparency.
       glass: cn(
-        'flex md:hidden fixed inset-x-3 bottom-[calc(0.5rem+var(--safe-bottom))] z-40 rounded-full',
-        'bg-surface/70 backdrop-blur-xl backdrop-saturate-150',
-        'border border-white/50 dark:border-white/10',
-        'shadow-[0_8px_32px_-8px_rgb(0_0_0/0.25),inset_0_1px_0_0_rgb(255_255_255/0.45)] dark:shadow-[0_8px_32px_-8px_rgb(0_0_0/0.6),inset_0_1px_0_0_rgb(255_255_255/0.08)]',
+        'flex md:hidden fixed inset-x-3 bottom-[max(0.5rem,calc(var(--safe-bottom)-1rem))] z-40 rounded-full',
+        'bg-white/15 dark:bg-white/[0.06] backdrop-blur-md backdrop-saturate-[1.8]',
+        'border border-white/40 dark:border-white/15',
+        'shadow-[0_8px_32px_0_rgb(0_0_0/0.2),inset_0_2px_6px_0_rgb(255_255_255/0.5),inset_0_-2px_6px_0_rgb(255_255_255/0.1)]',
+        'dark:shadow-[0_8px_32px_0_rgb(0_0_0/0.5),inset_0_2px_6px_0_rgb(255_255_255/0.15),inset_0_-2px_6px_0_rgb(255_255_255/0.05)]',
         '[@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
       ),
     },
     inner: {
       // Border-box: the home-indicator inset is added on top of the 4rem row, not carved out of it.
       flat: 'flex items-center h-[calc(4rem+var(--safe-bottom))] w-full px-1 pb-[var(--safe-bottom)]',
-      // The pill already floats above the home indicator — no inset inside it.
+      // The pill positions itself against the home indicator — no inset inside it.
       glass: 'flex items-center h-16 w-full px-1.5',
     },
     link: (active: boolean, glass: boolean) =>
@@ -46,7 +48,7 @@ const s = {
         'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
         active ? 'text-primary' : 'text-subtle-foreground hover:text-foreground',
         glass && 'h-13 rounded-full',
-        glass && active && 'bg-foreground/[0.07] dark:bg-foreground/10'
+        glass && active && 'bg-white/35 dark:bg-white/10'
       ),
     label: 'text-[10px] font-medium leading-none',
     // Same cell as a link, so the account item spaces evenly with the nav items beside it.
@@ -68,8 +70,15 @@ interface NavRibbonProps {
 /** Compact-bar look — a theme choice, read from the `--nav-ribbon-style` token. */
 type BarStyle = 'flat' | 'glass'
 
-/** Height the glass pill takes from the content: the 4rem bar plus its 0.5rem float gap. */
-const BAR_HEIGHT: Record<BarStyle, string> = { flat: '4rem', glass: '4.5rem' }
+/**
+ * What the bar takes from the content, on top of the safe area (--content-bottom-inset adds
+ * it back). The glass pill sits `max(0.5rem, safe - 1rem)` up, so it takes its 4rem plus that
+ * gap, less the safe area it overlaps.
+ */
+const BAR_HEIGHT: Record<BarStyle, string> = {
+  flat: '4rem',
+  glass: 'calc(4rem + max(0.5rem, var(--safe-bottom) - 1rem) - var(--safe-bottom))',
+}
 
 /**
  * The token is a theme value like any colour (`:root { --nav-ribbon-style: glass; }` at
