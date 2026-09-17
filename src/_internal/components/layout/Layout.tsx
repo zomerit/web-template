@@ -19,7 +19,9 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 const RIBBON_WIDTH = 16
 
 const s = {
-  outer: 'flex flex-col h-screen w-full overflow-hidden',
+  // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
+  // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
+  outer: 'flex flex-col h-screen w-full overflow-hidden bg-surface pt-[var(--safe-top)]',
   shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950',
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'flex flex-col flex-1 min-w-0 overflow-hidden bg-white dark:bg-zinc-950',
