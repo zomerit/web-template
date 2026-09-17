@@ -104,4 +104,9 @@
   /* NavRibbon compact bar — `flat` (edge-to-edge, opaque) or `glass` (floating
      translucent pill). Not a colour: NavRibbon reads it once as a variant. */
   --nav-ribbon-style: flat;
+
+  /* Contextual Sidebar at compact width — `drawer` (slides over the page, tap outside to
+     dismiss) or `screen` (takes the whole content region as a list/detail stack, Back
+     returns). Not a colour: the layout reads it once as a variant. */
+  --nav-sidebar-compact: drawer;
 }

@@ -172,7 +172,7 @@ const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'second
 
 export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
   const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
-  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer } = useLayout()
+  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer, sidebarCompact, isSidebarScreenOpen } = useLayout()
   const compact = headerActionMode === 'bottom-bar'
 
   // Tell the shell a PageHeader is present so it suppresses the fallback hamburger bar.
@@ -202,7 +202,9 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           type="button"
           icon={Menu}
           iconSize="lg"
-          aria-label="Open navigation"
+          // In screen mode the button reveals the section's list, not the app nav — and
+          // "Sidebar" is the name users are taught for it.
+          aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
           className={s.hamburger}
           onClick={() => setNavDrawerOpen(true)}
         />
@@ -262,8 +264,10 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
             )}
       </div>
 
-      {/* Compact: primary actions become a fixed full-width bottom toolbar. */}
-      {compact && primaryActions.length > 0 && (
+      {/* Compact: primary actions become a fixed full-width bottom toolbar. Hidden while a
+          screen-mode Sidebar covers the page — the bar is fixed, so `inert` on the content
+          region can't take it away, and acting on a page you can't see is a trap. */}
+      {compact && !isSidebarScreenOpen && primaryActions.length > 0 && (
         <div className={s.bottomBar} data-part="bottom-bar">
           {primaryActions.map((action, i) => (
             <Button

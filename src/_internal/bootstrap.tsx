@@ -14,14 +14,9 @@ import {
   reportBoundaryError,
   reportPreviewAlive,
   reportPreviewCrash,
-  subscribeWaking,
 } from '@internal/lib'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
-
-// Boot is a single blocking wait on appInit, so a server starting up reads as a spinner that
-// never ends. Past this delay the loader says why.
-const BOOT_WAKING_DELAY_MS = 1500
 
 interface BootstrapOptions {
   App: React.ComponentType
@@ -50,22 +45,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   console.debug('Version :', pkg.version)
   const loader = document.getElementById('app-loader')
 
-  // Shown once and left up until boot ends — boot's later calls are fast once the first has
-  // answered, and taking the message down between them would only make it flicker.
-  const stopBootWaking = subscribeWaking(
-    (visible) => {
-      if (!visible || !loader || loader.querySelector('.loader-message')) return
-      const message = document.createElement('div')
-      message.className = 'loader-message'
-      message.setAttribute('role', 'status')
-      message.textContent = 'Starting up the server…'
-      loader.append(message)
-    },
-    { showDelayMs: BOOT_WAKING_DELAY_MS, minVisibleMs: 0 }
-  )
-
   function mount() {
-    stopBootWaking()
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <ThemeProvider>
@@ -83,7 +63,6 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   }
 
   function showFatalError(err: unknown) {
-    stopBootWaking()
     if (!loader) return
     const msg = err instanceof Error ? err.message : 'Startup failed.'
     loader.innerHTML = `

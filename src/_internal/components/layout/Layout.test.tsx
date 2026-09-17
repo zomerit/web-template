@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useEffect, useState } from 'react'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { afterEach, describe, expect, it } from 'vitest'
 import { Storage } from '../ui/icons'
 import { Layout } from './Layout'
 import { useLayout } from './LayoutContext'
@@ -149,5 +149,97 @@ describe('PageHeader hamburger', () => {
   it('is hidden on a ribbon-shell page without a sidebar', () => {
     renderArrival('/plain')
     expect(screen.queryByRole('button', { name: 'Open navigation' })).not.toBeInTheDocument()
+  })
+})
+
+function LocationLabel() {
+  const { pathname, hash } = useLocation()
+  return <output aria-label="location">{`${pathname}${hash}`}</output>
+}
+
+function ScreenListPage({ compact }: { compact?: 'drawer' | 'screen' } = {}) {
+  return (
+    <>
+      <PageHeader title="List" />
+      <DrawerState />
+      <LocationLabel />
+      <Sidebar title="List" compact={compact}>
+        <Link to="/list/item">Item</Link>
+      </Sidebar>
+    </>
+  )
+}
+
+describe('Sidebar in screen mode', () => {
+  afterEach(() => document.documentElement.style.removeProperty('--nav-sidebar-compact'))
+
+  const useToken = () => document.documentElement.style.setProperty('--nav-sidebar-compact', 'screen')
+
+  it('takes the whole content region, hiding the page behind it from the a11y tree', async () => {
+    useToken()
+    renderArrival('/list', <ScreenListPage />)
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+    // The page underneath is inert + aria-hidden, so its own title is gone from the tree.
+    expect(screen.queryByRole('heading', { name: 'List' })).not.toBeInTheDocument()
+  })
+
+  it('offers a close button the drawer does not need, and restores the page behind it', async () => {
+    useToken()
+    renderArrival('/list', <ScreenListPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('closed'))
+    expect(screen.getByRole('heading', { name: 'List' })).toBeInTheDocument()
+  })
+
+  it('names the reveal button after the Sidebar rather than the app nav', async () => {
+    useToken()
+    renderArrival('/list', <ScreenListPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    expect(await screen.findByRole('button', { name: 'Show sidebar' })).toBeInTheDocument()
+  })
+
+  // MemoryRouter keeps its own stack, so Back has to be tested against jsdom's real history.
+  it('owns a history entry, so Back closes a screen the user opened', async () => {
+    useToken()
+    window.history.replaceState(null, '', '/list')
+    render(
+      <BrowserRouter>
+        <Layout navItems={NAV_ITEMS}>
+          <Routes>
+            <Route path="/list" element={<ScreenListPage />} />
+          </Routes>
+        </Layout>
+      </BrowserRouter>
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Show sidebar' }))
+    await waitFor(() => expect(screen.getByLabelText('location')).toHaveTextContent('/list#sidebar'))
+
+    window.history.back()
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('closed'))
+    expect(window.location.hash).toBe('')
+  })
+
+  it('lets a pick through instead of popping the navigation it just made', async () => {
+    useToken()
+    renderArrival('/list', <ScreenListPage />)
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+    fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
+    await waitFor(() => expect(screen.getByLabelText('location')).toHaveTextContent('/list/item'))
+    expect(screen.getByLabelText('drawer')).toHaveTextContent('closed')
+  })
+
+  it('takes a page-level override over the app token', async () => {
+    // Token unset — the app is a drawer app, this one page asks for a screen.
+    renderArrival('/list', <ScreenListPage compact="screen" />)
+    expect(await screen.findByRole('button', { name: 'Close sidebar' })).toBeInTheDocument()
+  })
+
+  it('leaves a drawer page alone', async () => {
+    useToken()
+    renderArrival('/list', <ScreenListPage compact="drawer" />)
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+    expect(screen.queryByRole('button', { name: 'Close sidebar' })).not.toBeInTheDocument()
   })
 })

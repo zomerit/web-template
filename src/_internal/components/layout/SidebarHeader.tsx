@@ -6,7 +6,8 @@ import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Tooltip } from '../ui/Tooltip'
 import type { HeaderAction } from './types'
-import { MoreHoriz } from '@internal/ui/icons'
+import { Close, MoreHoriz } from '@internal/ui/icons'
+import { useLayout } from './LayoutContext'
 const s = {
   root: 'flex shrink-0 items-center px-3 pt-3 pb-2 gap-2',
   title: 'flex-1 text-base font-bold text-foreground tracking-tight truncate',
@@ -87,8 +88,18 @@ interface SidebarHeaderProps {
 }
 
 export function SidebarHeader({ title, actions, leading }: SidebarHeaderProps) {
-  const primaryHeaderActions = actions?.filter((a) => !a.modifiers?.includes('overflow')) ?? []
+  const { isSidebarScreenOpen, setNavDrawerOpen } = useLayout()
   const overflowHeaderActions = actions?.filter((a) => a.modifiers?.includes('overflow')) ?? []
+
+  // As a screen there is no scrim to tap, and a sidebar the user only browsed (no pick) would
+  // otherwise be escapable by Back alone. The drawer needs no such button — tapping Main is it.
+  const closeScreenAction: HeaderAction[] = isSidebarScreenOpen
+    ? [{ name: 'close-sidebar', icon: Close, label: 'Close sidebar', handler: () => setNavDrawerOpen(false) }]
+    : []
+  const primaryHeaderActions = [
+    ...(actions?.filter((a) => !a.modifiers?.includes('overflow')) ?? []),
+    ...closeScreenAction,
+  ]
 
   return (
     <div className={s.root} data-component="SidebarHeader">

@@ -18,7 +18,7 @@ export * from './UserMenu'
 export { useLayoutCapabilities } from './use-layout-capabilities'
 export { partitionNav } from './lib'
 export type { AsideMode, HeaderActionMode, LayoutCapabilities } from './use-layout-capabilities'
-export type { NavPartition } from './lib'
+export type { NavPartition, SidebarCompact } from './lib'
 export type { SheetDetent } from '../ui/Dialog'
 export type {
   ActionModifier,

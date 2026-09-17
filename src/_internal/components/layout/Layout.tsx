@@ -31,6 +31,13 @@ const s = {
   compactBar: 'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
   compactBarBtn:
     'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
+  // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
+  // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
+  // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
+  // which stays put the way a tab bar does. `bottom` clears that bar, so the last row is
+  // reachable. No transition: a screen swaps, it doesn't slide — a slide would read as a
+  // drawer that failed to stop.
+  screen: 'absolute inset-x-0 top-0 bottom-[var(--content-bottom-inset)] z-[35] bg-surface',
 }
 
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
@@ -91,8 +98,10 @@ function LayoutShell({
     setNavDrawerOpen,
     pageHeaderMounted,
     hasNavDrawer,
+    sidebarCompact,
+    isSidebarScreenOpen,
   } = useLayout()
-  const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities()
+  const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities({ sidebarCompact })
   const { pathname } = useLocation()
   const hideSidebar = hideSidebarProp || hideSidebarCtx
   const isRibbon = navMode === 'ribbon'
@@ -107,6 +116,10 @@ function LayoutShell({
   // (it sets the portal target that <Sidebar> portals into).
   const sidebarInDrawer = !isNavPanel && !hideSidebar && sidebarMode === 'drawer'
   const sidebarInColumn = !isNavPanel && !hideSidebar && sidebarMode === 'column'
+  // Screen mode renders no NavDrawer at all: the same `<NavSidebar fluid />` mounts as a layer
+  // over the content region instead. Kept mounted and `hidden` rather than portalled, so the
+  // list keeps its scroll position across trips to an item and back.
+  const sidebarAsScreen = !isNavPanel && !hideSidebar && sidebarMode === 'screen'
 
   // For ribbon-mode apps, the bottom bar covers navigation — the drawer only needs
   // to expose contextual sidebar content. For sidebar-mode apps the bottom bar is
@@ -128,7 +141,7 @@ function LayoutShell({
         )}
 
         {/* Left-edge drawer: opens on hamburger press at compact width */}
-        {drawerHasContent && (
+        {drawerHasContent && !sidebarAsScreen && (
           <NavDrawer
             items={drawerNavItems}
             sidebarContent={sidebarInDrawer ? <NavSidebar tabs={sidebarTabs} fluid /> : undefined}
@@ -163,7 +176,14 @@ function LayoutShell({
         )}
 
         <div className={s.body} data-part="body">
-          <div className={s.content} data-part="content">
+          {/* `inert` as well as aria-hidden: the page stays in the DOM behind the screen (to keep
+              its own state and scroll), so it must leave both the tab order and the a11y tree. */}
+          <div
+            className={s.content}
+            data-part="content"
+            inert={isSidebarScreenOpen || undefined}
+            aria-hidden={isSidebarScreenOpen || undefined}
+          >
             {/* Fallback compact hamburger bar: shown only when there is no headerSlot (which
                 owns the hamburger via HeaderBar's icon slot) and no PageHeader (which owns it
                 in its title row). Both of those take priority. */}
@@ -173,7 +193,7 @@ function LayoutShell({
                   type="button"
                   variant="unstyled"
                   size="unstyled"
-                  aria-label="Open navigation"
+                  aria-label={sidebarAsScreen ? 'Show sidebar' : 'Open navigation'}
                   className={s.compactBarBtn}
                   onClick={() => setNavDrawerOpen(true)}
                 >
@@ -185,6 +205,12 @@ function LayoutShell({
               <ConnectivityGate>{children}</ConnectivityGate>
             </RouteErrorBoundary>
           </div>
+
+          {sidebarAsScreen && (
+            <div className={s.screen} hidden={!isNavDrawerOpen} data-component="NavSidebar" data-part="screen">
+              <NavSidebar tabs={sidebarTabs} fluid />
+            </div>
+          )}
         </div>
         <Aside />
       </div>

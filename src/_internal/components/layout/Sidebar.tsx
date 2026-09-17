@@ -1,9 +1,9 @@
 import { cn } from '@internal/lib'
-import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ScrollArea } from '../ui'
 import { useLayout } from './LayoutContext'
-import { isDrawerDismissingClick } from './lib'
+import { isDrawerDismissingClick, type SidebarCompact } from './lib'
 import { SidebarHeader } from './SidebarHeader'
 import type { HeaderAction } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
@@ -28,6 +28,17 @@ interface SidebarProps {
    * item lands on the item. Read once, on mount; never reopens after a pick in the drawer.
    */
   openOnCompact?: boolean
+  /**
+   * How this page's sidebar presents itself at compact width — overrides the app's
+   * `--nav-sidebar-compact` token for as long as the page is mounted.
+   *
+   * - `drawer` — slides over Main, dismissed by tapping outside.
+   * - `screen` — takes the whole content region as a list/detail stack: picking an item goes to
+   *   it, Back returns. Only for a sidebar the user *picks from* (a list, a tree). A sidebar of
+   *   filters has no pick to move the user onward, so a screen strands them — leave those as a
+   *   drawer, where tapping outside is the way out.
+   */
+  compact?: SidebarCompact
 }
 
 export function Sidebar({
@@ -38,6 +49,7 @@ export function Sidebar({
   scrollable = true,
   flush = false,
   openOnCompact = true,
+  compact,
 }: SidebarProps) {
   const {
     sidebarPortalTarget,
@@ -47,6 +59,7 @@ export function Sidebar({
     closeNavDrawerFromPick,
     navDrawerAutoOpenSuppressed,
     sidebarCanUseDrawer,
+    setSidebarCompactOverride,
   } = useLayout()
   const { navLeadingDrawer } = useLayoutCapabilities()
   // Decided once, on arrival — later prop or width changes don't pop the drawer open.
@@ -54,13 +67,23 @@ export function Sidebar({
     () => openOnCompact && navLeadingDrawer && sidebarCanUseDrawer && !navDrawerAutoOpenSuppressed
   )
 
+  // Before paint, and before the auto-open effect below: an override applied afterwards would
+  // open a drawer on arrival and only then turn it into a screen.
+  useLayoutEffect(() => {
+    if (!compact) return
+    setSidebarCompactOverride(compact)
+    return () => setSidebarCompactOverride(null)
+  }, [compact, setSidebarCompactOverride])
+
   useEffect(() => {
     setHideSidebar(false)
     return () => setHideSidebar(true)
   }, [setHideSidebar])
 
+  // `auto` — an arrival, not a request: in screen mode it replaces the history entry, so Back
+  // leaves the page instead of revealing one the user never asked for.
   useEffect(() => {
-    if (openOnArrival) setNavDrawerOpen(true)
+    if (openOnArrival) setNavDrawerOpen(true, { auto: true })
   }, [openOnArrival, setNavDrawerOpen])
 
   // At compact width the sidebar lives in the NavDrawer, covering Main. Picking an item (a topic,

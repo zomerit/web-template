@@ -10,8 +10,10 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { readSidebarCompact, type SidebarCompact } from './lib'
 import type { HeaderAction, NavMode } from './types'
+import { useLayoutCapabilities } from './use-layout-capabilities'
 
 export type AsideSize = 'sm' | 'md' | 'lg'
 
@@ -27,6 +29,13 @@ const SIDEBAR_SNAP_THRESHOLD = 120
 const SIDEBAR_STORAGE_KEY = 'layout:sidebar-width'
 const NAV_PANEL_COLLAPSED_KEY = 'layout:nav-panel-collapsed'
 const ASIDE_PINNED_KEY = 'layout:aside-pinned'
+
+/**
+ * In `screen` mode the Sidebar is a destination, so it owns a history entry: hardware Back (and
+ * the browser's back button) closes it instead of leaving the page. A hash keeps that entry
+ * inside the router, so React Router — not a hand-rolled pushState — owns the history stack.
+ */
+const SIDEBAR_SCREEN_HASH = '#sidebar'
 
 function asideKey(pathname: string) {
   return `layout:aside-width:${pathname}`
@@ -100,7 +109,9 @@ interface LayoutContextValue {
 
   // Leading nav drawer (compact width — shared by the header hamburger and NavDrawer)
   isNavDrawerOpen: boolean
-  setNavDrawerOpen: (open: boolean) => void
+  /** `auto` marks an open the page made on arrival rather than one the user asked for — in
+   *  screen mode it replaces the history entry instead of pushing one. */
+  setNavDrawerOpen: (open: boolean, opts?: { auto?: boolean }) => void
   /** Close the drawer because the user picked an item in it — the page that pick leads to must
    *  not auto-open the drawer again (see `<Sidebar openOnCompact>`). */
   closeNavDrawerFromPick: () => void
@@ -111,6 +122,13 @@ interface LayoutContextValue {
   hasNavDrawer: boolean
   /** False in `navMode="sidebar"`, where the NavPanel replaces the contextual sidebar. */
   sidebarCanUseDrawer: boolean
+  /** How the Sidebar presents itself at compact width: the `--nav-sidebar-compact` token, or a
+   *  page's `<Sidebar compact>` override while one is mounted. */
+  sidebarCompact: SidebarCompact
+  /** Set by `<Sidebar compact>` — narrowest scope wins over the app-level token. */
+  setSidebarCompactOverride: (mode: SidebarCompact | null) => void
+  /** True while the Sidebar is showing as a full screen over the page (screen mode, open). */
+  isSidebarScreenOpen: boolean
   // True while a PageHeader is mounted on the current page (so the shell fallback hamburger stays hidden)
   pageHeaderMounted: boolean
   setPageHeaderMounted: (v: boolean) => void
@@ -148,7 +166,9 @@ type LayoutProviderProps = {
 }
 
 export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems = false }: LayoutProviderProps) {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const navigate = useNavigate()
+  const { navLeadingDrawer } = useLayoutCapabilities()
 
   const [isSidebarSnapped, setSidebarSnapped] = useState(false)
   const [sidebarWidth, setSidebarWidthRaw] = useState(readSidebarWidth)
@@ -158,6 +178,19 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
   const [hideSidebar, setHideSidebar] = useState(true)
   const [isNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
   const [isNavDrawerOpen, setNavDrawerOpenRaw] = useState(false)
+  const [sidebarCompactOverride, setSidebarCompactOverride] = useState<SidebarCompact | null>(null)
+  // Theme token — read once, like NavRibbon's bar style.
+  const [appSidebarCompact] = useState(readSidebarCompact)
+  // Whether the open screen's history entry is ours to pop (a user-initiated open) rather than
+  // the replaced entry an auto-open leaves behind.
+  const screenEntryPushed = useRef(false)
+  // Whether history currently reflects the open screen — so a hash that disappears can be read
+  // as the user pressing Back rather than as an entry still to be pushed.
+  const screenSynced = useRef(false)
+  // Set by the opener: an arrival replaces the entry, a request pushes one.
+  const screenOpenWasAuto = useRef(false)
+  // Set when a pick closed the screen, so the sync below leaves history alone that time.
+  const screenCloseFromPick = useRef(false)
   const [navDrawerPickPending, setNavDrawerPickPending] = useState(false)
   const [autoOpenSuppressedFor, setAutoOpenSuppressedFor] = useState<string | null>(null)
   const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
@@ -192,19 +225,83 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
     setNavDrawerPickPending(false)
   }
 
+  const sidebarCanUseDrawer = navMode !== 'sidebar'
+  // Narrowest scope wins: a mounted page's `<Sidebar compact>` over the app's token.
+  const sidebarCompact = sidebarCompactOverride ?? appSidebarCompact
+  // Screen mode only reaches shells where the Sidebar can move into the drawer at all —
+  // i.e. ribbon shells, which are exactly the ones keeping a compact bottom bar behind it.
+  const isSidebarScreen = sidebarCanUseDrawer && navLeadingDrawer && sidebarCompact === 'screen'
+  const screenHashPresent = hash === SIDEBAR_SCREEN_HASH
+
+  /**
+   * Screen mode gives the Sidebar a history entry, so Back closes it instead of leaving the
+   * page. Openness stays plain state and history is *synced from* it, rather than read out of
+   * it: a page's `<Sidebar compact>` override and its `openOnCompact` open land in the same
+   * commit, in an order React does not promise, and deriving openness from the hash makes the
+   * result depend on that order. The hash is kept inside the router so React Router — not a
+   * hand-rolled pushState — owns the stack.
+   */
+  useEffect(() => {
+    if (!isSidebarScreen) {
+      screenSynced.current = false
+      return
+    }
+    if (isNavDrawerOpen) {
+      if (screenHashPresent) {
+        // Includes an entry restored by Back from a picked item: ours from here on.
+        screenSynced.current = true
+      } else if (screenSynced.current) {
+        // The entry went away without us — the user pressed Back.
+        screenSynced.current = false
+        setNavDrawerOpenRaw(false)
+      } else {
+        navigate({ hash: SIDEBAR_SCREEN_HASH }, { replace: screenOpenWasAuto.current })
+        screenEntryPushed.current = !screenOpenWasAuto.current
+        screenSynced.current = true
+      }
+      return
+    }
+    screenSynced.current = false
+    if (!screenHashPresent) {
+      screenEntryPushed.current = false
+      return
+    }
+    if (screenCloseFromPick.current) {
+      // A pick usually navigates, and React Router runs that in a transition: this close
+      // commits first, while `useLocation` still reports the old entry. Any history call here
+      // would resolve against it and undo the navigation the user just made. So a pick never
+      // touches history — at worst the hash outlives the screen by one action, and opening the
+      // list again re-adopts that entry.
+      screenCloseFromPick.current = false
+      return
+    }
+    if (screenEntryPushed.current) {
+      screenEntryPushed.current = false
+      navigate(-1)
+    } else {
+      navigate({ hash: '' }, { replace: true })
+    }
+  }, [isSidebarScreen, isNavDrawerOpen, screenHashPresent, navigate])
+
   // A pick only counts until the drawer opens again: a pick that changed no route must not
   // suppress a later arrival.
-  const setNavDrawerOpen = useCallback((open: boolean) => {
-    if (open) setNavDrawerPickPending(false)
+  const setNavDrawerOpen = useCallback((open: boolean, opts?: { auto?: boolean }) => {
+    if (open) {
+      setNavDrawerPickPending(false)
+      // An arrival replaces the entry — Back should leave the page it landed on, not reveal a
+      // page the user never chose. A user-initiated open pushes, so Back closes it.
+      screenOpenWasAuto.current = opts?.auto ?? false
+    }
     setNavDrawerOpenRaw(open)
   }, [])
   const closeNavDrawerFromPick = useCallback(() => {
     setNavDrawerPickPending(true)
+    screenCloseFromPick.current = true
     setNavDrawerOpenRaw(false)
   }, [])
   const navDrawerAutoOpenSuppressed = autoOpenSuppressedFor === pathname
-  const sidebarCanUseDrawer = navMode !== 'sidebar'
   const hasNavDrawer = hasDrawerNavItems || (sidebarCanUseDrawer && !hideSidebar)
+  const isSidebarScreenOpen = isSidebarScreen && hasNavDrawer && !hideSidebar && isNavDrawerOpen
 
   const setSidebarWidth = useCallback((width: number) => {
     const clamped = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width))
@@ -277,6 +374,9 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       navDrawerAutoOpenSuppressed,
       hasNavDrawer,
       sidebarCanUseDrawer,
+      sidebarCompact,
+      setSidebarCompactOverride,
+      isSidebarScreenOpen,
       pageHeaderMounted,
       setPageHeaderMounted,
       isAsideOpen,
@@ -316,6 +416,8 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       navDrawerAutoOpenSuppressed,
       hasNavDrawer,
       sidebarCanUseDrawer,
+      sidebarCompact,
+      isSidebarScreenOpen,
       pageHeaderMounted,
       isAsideOpen,
       openAside,
