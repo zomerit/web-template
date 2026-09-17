@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.34",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Calendar and UI polish",
+  "summary": "This update improves the date picker with larger touch targets and a jump-to-today button, refines loading indicators to be less alarming, and fixes several small visual issues across the app.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Date picker now has a one-tap button to jump back to today's month"
+    },
+    {
+      "kind": "improvement",
+      "text": "Date picker buttons and cells are larger on mobile for easier tapping"
+    },
+    {
+      "kind": "improvement",
+      "text": "Server loading indicator is now a quiet progress bar instead of an explanatory message"
+    },
+    {
+      "kind": "improvement",
+      "text": "Notification bar icon is better centered when messages span multiple lines"
+    },
+    {
+      "kind": "fix",
+      "text": "Mobile bottom navigation no longer clips content behind the home indicator"
+    }
+  ],
+  "breaking": []
+}
