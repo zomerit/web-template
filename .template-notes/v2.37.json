@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.37",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Refined glass navigation bar",
+  "summary": "The floating bottom navigation bar on mobile now has a more polished glass appearance with improved transparency, lighting effects, and smarter positioning near the home indicator.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Mobile nav bar has a clearer, more refined glass look with subtle light reflections."
+    },
+    {
+      "kind": "improvement",
+      "text": "Active tab in the glass nav bar is now more visually distinct."
+    },
+    {
+      "kind": "improvement",
+      "text": "Glass nav bar positions itself more accurately above the phone's home indicator."
+    }
+  ],
+  "breaking": []
+}
