@@ -27,6 +27,14 @@ import type {
   PostAuthSessionResponses,
   PostAuthTestData,
   PostAuthTestResponses,
+  PostFilesUploadsByFileIdCompleteData,
+  PostFilesUploadsByFileIdCompleteErrors,
+  PostFilesUploadsByFileIdCompleteResponses,
+  PostFilesUploadsData,
+  PostFilesUploadsResponses,
+  PostFilesUrlsData,
+  PostFilesUrlsErrors,
+  PostFilesUrlsResponses,
 } from './types.gen'
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<
@@ -120,6 +128,49 @@ export const apiCallback = <ThrowOnError extends boolean = false>(
 export const apiTest = <ThrowOnError extends boolean = false>(options: Options<PostAuthTestData, ThrowOnError>) =>
   (options.client ?? client).post<PostAuthTestResponses, unknown, ThrowOnError>({
     url: '/auth/test',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const apiCreateFileUpload = <ThrowOnError extends boolean = false>(
+  options: Options<PostFilesUploadsData, ThrowOnError>
+) =>
+  (options.client ?? client).post<PostFilesUploadsResponses, unknown, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/files/uploads',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const apiCompleteFileUpload = <ThrowOnError extends boolean = false>(
+  options: Options<PostFilesUploadsByFileIdCompleteData, ThrowOnError>
+) =>
+  (options.client ?? client).post<
+    PostFilesUploadsByFileIdCompleteResponses,
+    PostFilesUploadsByFileIdCompleteErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/files/uploads/{fileId}/complete',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  })
+
+export const apiGetFileUrls = <ThrowOnError extends boolean = false>(
+  options: Options<PostFilesUrlsData, ThrowOnError>
+) =>
+  (options.client ?? client).post<PostFilesUrlsResponses, PostFilesUrlsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/files/urls',
     ...options,
     headers: {
       'Content-Type': 'application/json',

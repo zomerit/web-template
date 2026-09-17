@@ -2,7 +2,7 @@ import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest } from '@/api'
 import { BootErrorCode, ROUTE_GENERAL_ERROR } from '@/app/constants'
 import { STORAGE_KEY__TOKEN } from '@internal/constants'
 import { apiFailureDetail, isUnauthorizedError } from '@internal/lib/api-error'
-import { resolveLoginRedirect } from '@internal/lib'
+import { completeLogin, startLogin } from '@internal/lib'
 
 function trimmedPath() {
   return window.location.pathname.replace(/^\/|\/$/g, '')
@@ -54,21 +54,22 @@ export async function appInit(): Promise<boolean | void> {
     throw new Error(params.get('message') ?? 'Startup failed.')
   }
 
-  const query = new URLSearchParams(window.location.search)
-
   if (trimmedPath() === 'login-callback') {
-    const sid = query.get('sid') ?? ''
-    console.info('Login callback, sid:', sid)
-    const { data } = await apiSession({ body: { sid } })
-    if (!data?.token) throw new Error('Login failed — no token in session response.')
-    localStorage.setItem(STORAGE_KEY__TOKEN, data.token)
-    window.location.href = '/'
+    try {
+      // Redeems the code with the PKCE verifier this tab kept (or an older api's `sid`).
+      const { token, returnTo } = await completeLogin((body) => apiSession({ body }))
+      localStorage.setItem(STORAGE_KEY__TOKEN, token)
+      window.location.replace(returnTo)
+    } catch (err) {
+      // Reloading this URL would fail the same way — let "Try again" start a fresh sign-in.
+      window.history.replaceState(null, '', '/')
+      throw err
+    }
     return false
   }
 
   async function redirectToLogin() {
-    const result = await apiGetAuthorizeUrl({ query: { back: location.origin + location.pathname } })
-    const decision = resolveLoginRedirect(result)
+    const decision = await startLogin((params) => apiGetAuthorizeUrl({ query: params }))
 
     // A missing `authorizeUrl` would otherwise navigate to /undefined and, with no token,
     // re-enter login forever. Surface a boot error instead — resolveLoginRedirect also

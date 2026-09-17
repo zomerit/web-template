@@ -113,8 +113,13 @@ export type GetResponses = {
 }
 
 export type PostAuthSessionData = {
+  /**
+   * Either `code` + `codeVerifier` (a PKCE login: the browser redeems the authorization code with the verifier it kept), or `sid` (the legacy exchange token the callback minted).
+   */
   body: {
-    sid: string
+    sid?: string
+    code?: string
+    codeVerifier?: string
   }
   path?: never
   query?: never
@@ -134,6 +139,10 @@ export type GetAuthAuthorizeUrlData = {
   path?: never
   query?: {
     back?: string
+    /**
+     * PKCE S256 code challenge. With it, the callback hands the code back to the browser to redeem.
+     */
+    codeChallenge?: string
   }
   url: '/auth/authorize-url'
 }
@@ -144,6 +153,10 @@ export type GetAuthAuthorizeUrlResponses = {
    */
   200: {
     authorizeUrl: string
+    /**
+     * The OIDC state sent to the provider; the browser checks the callback's state against it.
+     */
+    state: string
   }
 }
 
@@ -192,3 +205,99 @@ export type PostAuthTestResponses = {
    */
   200: unknown
 }
+
+export type PostFilesUploadsData = {
+  body: {
+    filename: string
+    contentType: string
+    sizeBytes: number
+    visibility?: 'public' | 'private'
+    entity?: {
+      table: string
+      id: string
+    }
+  }
+  path?: never
+  query?: never
+  url: '/files/uploads'
+}
+
+export type PostFilesUploadsResponses = {
+  /**
+   * Upload reserved — PUT the blob straight to `uploadUrl`.
+   */
+  200: {
+    fileId: string
+    uploadUrl: string
+    headers: {
+      [key: string]: string
+    }
+  }
+}
+
+export type PostFilesUploadsResponse = PostFilesUploadsResponses[keyof PostFilesUploadsResponses]
+
+export type PostFilesUploadsByFileIdCompleteData = {
+  body?: {
+    entity?: {
+      table: string
+      id: string
+    }
+  }
+  path: {
+    fileId: string
+  }
+  query?: never
+  url: '/files/uploads/{fileId}/complete'
+}
+
+export type PostFilesUploadsByFileIdCompleteErrors = {
+  /**
+   * File not found
+   */
+  404: unknown
+}
+
+export type PostFilesUploadsByFileIdCompleteResponses = {
+  /**
+   * The finalized file.
+   */
+  200: {
+    id: string
+    filename: string
+    contentType: string
+    sizeBytes: number
+  }
+}
+
+export type PostFilesUploadsByFileIdCompleteResponse =
+  PostFilesUploadsByFileIdCompleteResponses[keyof PostFilesUploadsByFileIdCompleteResponses]
+
+export type PostFilesUrlsData = {
+  body: {
+    fileIds: Array<string>
+  }
+  path?: never
+  query?: never
+  url: '/files/urls'
+}
+
+export type PostFilesUrlsErrors = {
+  /**
+   * Too many ids in one call
+   */
+  400: unknown
+}
+
+export type PostFilesUrlsResponses = {
+  /**
+   * Readable URLs, keyed by file id. Ids the caller may not read are simply absent.
+   */
+  200: {
+    urls: {
+      [key: string]: string
+    }
+  }
+}
+
+export type PostFilesUrlsResponse = PostFilesUrlsResponses[keyof PostFilesUrlsResponses]
