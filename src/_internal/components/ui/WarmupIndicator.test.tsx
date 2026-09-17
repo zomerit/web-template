@@ -13,7 +13,7 @@ describe('WarmupIndicator', () => {
     vi.useRealTimers()
   })
 
-  it('shows the waking pill while a cold call is slow, and hides once the server answers', () => {
+  it('announces loading while a cold call is slow, and hides once the server answers', () => {
     render(<WarmupIndicator />)
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
 
@@ -21,12 +21,37 @@ describe('WarmupIndicator', () => {
       useWarmupStore.getState().requestStarted()
       vi.advanceTimersByTime(800)
     })
-    expect(screen.getByText('Waking up the server…')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…')
+    expect(screen.queryByText(/server/i)).not.toBeInTheDocument()
 
     act(() => {
       useWarmupStore.getState().requestSettled(0, true)
       vi.advanceTimersByTime(600)
     })
-    expect(screen.queryByText('Waking up the server…')).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('adds a visible "Still loading…" note only when the wait runs long', () => {
+    render(<WarmupIndicator />)
+
+    act(() => {
+      useWarmupStore.getState().requestStarted()
+      vi.advanceTimersByTime(800)
+    })
+    act(() => {
+      vi.advanceTimersByTime(6_999)
+    })
+    expect(screen.queryByText('Still loading…')).not.toBeInTheDocument()
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('Still loading…')
+
+    act(() => {
+      useWarmupStore.getState().requestSettled(0, true)
+      vi.advanceTimersByTime(600)
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
