@@ -138,7 +138,10 @@ Token **values** live in `src/_internal/styles/themes/light.css` / `dark.css` �
 }
 ```
 
-The compact NavRibbon bar's look is a token too: `:root { --nav-ribbon-style: glass; }` floats it as a translucent pill (default `flat`) — set the token, never restyle the bar in component code.
+Two pieces of compact chrome are tokens too — set the token, never restyle the component:
+
+- `:root { --nav-ribbon-style: glass; }` floats the NavRibbon bar as a translucent pill (default `flat`).
+- `:root { --nav-sidebar-compact: screen; }` gives the Sidebar the whole content region on a phone instead of the default `drawer` (see [NavSidebar at compact width](#navsidebar-at-compact-width)).
 
 Token **names** never change — only values; a new name would need registering in the framework's `tokens.css`, so reuse an existing token.
 
@@ -242,13 +245,24 @@ Every region of the app shell has **one name**, used identically by the agent, b
 
 - **Layout** — the whole shell; its optional app-wide top bar is **HeaderBar**, with **HeaderNav** inside.
 - **NavRibbon** (icon rail) or **NavPanel** (labelled panel) — the primary nav, one picked by `navMode`; the NavRibbon becomes a bottom bar at compact width.
-- **NavSidebar** — the contextual section (the tree, the list), filled by `<Sidebar>`; a **NavDrawer** at compact width. `NavPanel` _replaces_ it: `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's `<Sidebar>` renders nothing in that mode.
+- **NavSidebar** — the contextual section (the tree, the list), filled by `<Sidebar>`; at compact width a **NavDrawer**, or the whole content region in screen mode (same `data-component`, `data-part="screen"`). `NavPanel` _replaces_ it: `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's `<Sidebar>` renders nothing in that mode.
 - **Page** — **PageHeader** (title row, breadcrumbs, actions) over **Main** (the content).
 - **Aside** — the pinnable detail panel on the right; a bottom sheet at compact width.
 
 **Tag every chrome component** so the DOM reads the same way: **`data-component="<ComponentName>"`** (PascalCase, matching the export) on the root; **`data-part="<kebab-region>"`** on meaningful wrappers, mirroring the `const s` keys (`s.body` → `data-part="body"`) and unique within the parent, so selectors scope (`[data-component="Layout"] [data-part="content"]`). Keep both in production builds — they make a live session's bug report readable. A component with two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel + sheet) tags **both** with the same `data-component` and different `data-part`; a primitive standing in as a region root must forward the tags (see `ScrollArea`), or they are silently dropped.
 
 The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)). **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
+
+### NavSidebar at compact width
+
+On a phone the Sidebar has two presentations, and they are **not** two widths of one thing:
+
+- **`drawer`** (default) — slides over Main with a scrim; tapping outside dismisses it.
+- **`screen`** — takes the whole content region, as a list/detail stack does: picking an item goes to it, Back returns, and `SidebarHeader` grows a close button because there is no scrim to tap. The NavRibbon bar stays visible behind it, the way a tab bar does.
+
+Set it app-wide with the `--nav-sidebar-compact` token (project overrides in `src/styles/index.css`), or for one page with `<Sidebar compact="screen">` — narrowest wins. **Only for a Sidebar the user picks from** (a list, a tree): a Sidebar of filters has no pick to carry the user onward, so a screen strands them where the drawer's tap-outside was the way out.
+
+A full-width **drawer** is never the answer here: it keeps the scrim you can no longer see, the swipe as the only escape, and it covers the nav bar.
 
 ### `const s` styling
 
