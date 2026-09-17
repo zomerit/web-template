@@ -1,8 +1,8 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@internal/lib'
 import { Icon } from '../ui'
 import type { NavItem } from './types'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { partitionNav } from './lib'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { NavSlotPlacementContext } from './nav-slot-placement'
@@ -41,14 +41,23 @@ const s = {
       // Border-box: the home-indicator inset is added on top of the 4rem row, not carved out of it.
       flat: 'flex items-center h-[calc(4rem+var(--safe-bottom))] w-full px-1 pb-[var(--safe-bottom)]',
       // The pill positions itself against the home indicator — no inset inside it.
-      glass: 'flex items-center h-16 w-full px-1.5',
+      glass: 'relative flex items-center h-16 w-full px-1.5',
     },
+    // Glass only: one lens behind the active item that slides between items on navigation,
+    // instead of each item painting its own highlight. Sits under the (positioned) links.
+    indicator: (visible: boolean, animate: boolean) =>
+      cn(
+        'absolute left-0 top-1.5 h-13 rounded-full pointer-events-none bg-white/35 dark:bg-white/10',
+        'shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.4)] dark:shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.1)]',
+        animate &&
+          'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
+        visible ? 'opacity-100' : 'opacity-0'
+      ),
     link: (active: boolean, glass: boolean) =>
       cn(
         'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
         active ? 'text-primary' : 'text-subtle-foreground hover:text-foreground',
-        glass && 'h-13 rounded-full',
-        glass && active && 'bg-white/35 dark:bg-white/10'
+        glass && 'relative h-13 rounded-full'
       ),
     label: 'text-[10px] font-medium leading-none',
     // Same cell as a link, so the account item spaces evenly with the nav items beside it.
@@ -91,10 +100,49 @@ function readBarStyle(): BarStyle {
   return value === 'glass' ? 'glass' : 'flat'
 }
 
+type Indicator = { x: number; width: number; visible: boolean; animate: boolean }
+
+/**
+ * Tracks the active link (`aria-current="page"`) inside `container`, so the glass lens can
+ * slide to it. Route changes between bar items animate; the first placement, resizes and
+ * reappearing jump. Hidden when the
+ * active route lives in the overflow menu rather than on the bar.
+ */
+function useSlidingIndicator(enabled: boolean) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const [indicator, setIndicator] = useState<Indicator>({ x: 0, width: 0, visible: false, animate: false })
+  const placedRef = useRef(false)
+
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    if (!enabled || !container) return
+    const measure = (animate: boolean) => {
+      const active = container.querySelector<HTMLElement>(':scope > a[aria-current="page"]')
+      if (!active) return setIndicator((prev) => ({ ...prev, visible: false, animate }))
+      // Coming out of hidden, jump to the item and only fade in — never slide in from a stale spot.
+      setIndicator((prev) => ({
+        x: active.offsetLeft,
+        width: active.offsetWidth,
+        visible: true,
+        animate: animate && prev.visible,
+      }))
+    }
+    measure(placedRef.current)
+    placedRef.current = true
+    const ro = new ResizeObserver(() => measure(false))
+    ro.observe(container)
+    return () => ro.disconnect()
+  }, [enabled, pathname])
+
+  return { containerRef, indicator }
+}
+
 export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
   const { primaryNavCount } = useLayoutCapabilities()
   const [barStyle] = useState(readBarStyle)
   const glass = barStyle === 'glass'
+  const { containerRef, indicator } = useSlidingIndicator(glass)
 
   const renderUser = (overflowItems: NavItem[]) =>
     typeof userSlot === 'function' ? userSlot({ overflowItems }) : userSlot
@@ -142,7 +190,15 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
         data-part="bottom-bar"
         data-variant={barStyle}
       >
-        <div className={s.mobile.inner[barStyle]}>
+        <div ref={containerRef} className={s.mobile.inner[barStyle]}>
+          {glass && (
+            <div
+              aria-hidden
+              data-part="indicator"
+              className={s.mobile.indicator(indicator.visible, indicator.animate)}
+              style={{ width: indicator.width, transform: `translateX(${indicator.x}px)` }}
+            />
+          )}
           {bar.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.mobile.link(isActive, glass)}>
               <Icon icon={icon} size="xl" />
