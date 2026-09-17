@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.39",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Navigation and notice color refinements",
+  "summary": "Active navigation items and info notice banners now use neutral colors instead of the brand/primary color, giving a subtler, more consistent look across the app.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Active menu items now highlight in a neutral style instead of the brand color"
+    },
+    {
+      "kind": "improvement",
+      "text": "Info notice banners now show a muted blue instead of a plain dark or brand color"
+    }
+  ],
+  "breaking": []
+}
