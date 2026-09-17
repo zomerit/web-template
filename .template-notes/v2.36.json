@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.36",
+  "released": "2026-09-17",
+  "impact": "visible",
+  "title": "Smarter navigation and update alerts",
+  "summary": "This update improves how the app handles navigation drawers on mobile, adds an optional floating navigation bar style, and replaces the old update prompt with a smarter one that reloads only when you navigate to a new page.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Optional floating, glassy navigation bar style available for mobile screens"
+    },
+    {
+      "kind": "improvement",
+      "text": "Update notification now reloads the app automatically on your next page change"
+    },
+    {
+      "kind": "improvement",
+      "text": "Mobile navigation drawer opens automatically when a page has a sidebar"
+    },
+    {
+      "kind": "fix",
+      "text": "Navigation drawer no longer reopens after picking an item inside it"
+    },
+    {
+      "kind": "fix",
+      "text": "Keyboard focus behaves correctly when drawers and dialogs open on mobile"
+    }
+  ],
+  "breaking": []
+}
