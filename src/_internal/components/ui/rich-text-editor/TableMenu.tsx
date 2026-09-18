@@ -40,6 +40,8 @@ function currentTable(editor: Editor): HTMLTableElement | null {
  * runs on the cell holding the cursor (or the selected cells), as tiptap's table commands do.
  */
 export function TableMenu({ editor }: { editor: Editor }) {
+  // Every button is `type="button"`: the menu is mounted inside the editor's parent, so in a
+  // form (a create dialog) a plain <button> would submit it.
   // Keep focus (and so the selection) in the editor — a focused button would blur it,
   // which hides the menu and leaves the command without a cell to act on.
   const keepFocus = (e: MouseEvent) => e.preventDefault()
@@ -65,6 +67,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
                 iconSize="sm"
                 icon={action.icon}
                 aria-label={action.label}
+                type="button"
                 onMouseDown={keepFocus}
                 onClick={() => run(action)}
               />
@@ -77,6 +80,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
               variant="ghost"
               size="sm"
               className={s.textButton}
+              type="button"
               onMouseDown={keepFocus}
               onClick={() => run(action)}
             >
@@ -90,6 +94,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
               icon={DELETE_TABLE.icon}
               aria-label={DELETE_TABLE.label}
               className={s.destructive}
+              type="button"
               onMouseDown={keepFocus}
               onClick={() => run(DELETE_TABLE)}
             />

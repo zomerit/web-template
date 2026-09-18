@@ -47,6 +47,23 @@ describe('RichTextEditor — table menu', () => {
     expect(onChange).toHaveBeenCalled()
   })
 
+  // The menu mounts inside the editor's parent — in a create dialog, inside its <form>.
+  it('never submits a surrounding form', async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(
+      <form onSubmit={onSubmit}>
+        <RichTextEditor value={TABLE} aria-label="Notes" />
+      </form>
+    )
+    const toolbar = await focusFirstCell()
+
+    for (const button of Array.from(toolbar.querySelectorAll('button')))
+      expect(button).toHaveAttribute('type', 'button')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete row' }))
+    await waitFor(() => expect(document.querySelectorAll('.ProseMirror tr')).toHaveLength(1))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   it('offers no table toolbar in a read-only editor', async () => {
     render(<RichTextEditor value={TABLE} readOnly aria-label="Notes" />)
     await waitFor(() => expect(document.querySelector('.ProseMirror table')).toBeTruthy())
