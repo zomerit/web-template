@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.41",
+  "released": "2026-09-18",
+  "impact": "visible",
+  "title": "Tables display more cleanly",
+  "summary": "Tables in the rich text editor no longer grow a blank header row on save and reload, are inserted without a header row by default, and now size to their content instead of stretching to fill the full editor width.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Tables no longer gain a blank header row every time content is saved and reloaded."
+    },
+    {
+      "kind": "improvement",
+      "text": "New tables are inserted without a header row by default."
+    },
+    {
+      "kind": "improvement",
+      "text": "Tables size to fit their content rather than always stretching full width."
+    }
+  ],
+  "breaking": []
+}
