@@ -34,10 +34,13 @@ const s = {
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
   // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
   // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
-  // which stays put the way a tab bar does. `bottom` clears that bar, so the last row is
-  // reachable. No transition: a screen swaps, it doesn't slide — a slide would read as a
-  // drawer that failed to stop.
-  screen: 'absolute inset-x-0 top-0 bottom-[var(--content-bottom-inset)] z-[35] bg-surface',
+  // which stays put the way a tab bar does. The layer runs to the bottom edge and *pads* for
+  // that bar rather than stopping above it: the glass pill floats clear of the edge and
+  // barely tints what's behind it, so a layer that stopped short left the page showing
+  // around and through the pill. The padding keeps the last row reachable. No transition: a
+  // screen swaps, it doesn't slide — a slide would read as a drawer that failed to stop. The
+  // fill matches NavSidebar's own, since the padded strip shows beside the pill.
+  screen: 'absolute inset-0 z-[35] bg-surface-sunken dark:bg-surface pb-[var(--content-bottom-inset)]',
 }
 
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
