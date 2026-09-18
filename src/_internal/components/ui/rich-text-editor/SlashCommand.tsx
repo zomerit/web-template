@@ -63,7 +63,7 @@ export function slashItems(uploads: SlashUploadKind[]): SlashItem[] {
       title: 'Table',
       desc: 'Simple data table',
       icon: Table,
-      command: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+      command: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: false }),
     },
     { title: 'Quote', desc: 'Callout or citation', icon: FormatQuote, command: (c) => c.toggleBlockquote() },
     { title: 'Code block', desc: 'Monospace code', icon: CodeBlocks, command: (c) => c.toggleCodeBlock() },

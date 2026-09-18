@@ -84,4 +84,24 @@ describe('RichTextEditor — markdown round-trip', () => {
     await waitFor(() => expect(onChange).toHaveBeenCalled())
     expect(onChange.mock.lastCall?.[0]).toBe(value)
   })
+
+  // Tables are inserted headerless, which markdown can only write as a blank header line. Reading
+  // that line back as a real header row would grow an empty grey row on every reload.
+  it('reads a table whose markdown header line is blank back as a headerless table', async () => {
+    render(<RichTextEditor value={'|   |   |\n| --- | --- |\n| a | b |\n| c | d |'} aria-label="Description" />)
+
+    await waitFor(() => expect(document.querySelector('.ProseMirror table')).toBeTruthy())
+    expect(document.querySelectorAll('.ProseMirror th')).toHaveLength(0)
+    expect(document.querySelectorAll('.ProseMirror tr')).toHaveLength(2)
+    expect(document.querySelector('.ProseMirror tr')).toHaveTextContent('ab')
+  })
+
+  it('keeps a table header that has text', async () => {
+    render(<RichTextEditor value={'| Name | Age |\n| --- | --- |\n| a | b |'} aria-label="Description" />)
+
+    await waitFor(() => expect(document.querySelector('.ProseMirror table')).toBeTruthy())
+    const headers = document.querySelectorAll('.ProseMirror th')
+    expect(headers).toHaveLength(2)
+    expect(headers[0]).toHaveTextContent('Name')
+  })
 })

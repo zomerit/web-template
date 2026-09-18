@@ -2,15 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
-import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
+import { Table as BaseTable, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
-import { Extension } from '@tiptap/core'
+import { Extension, type MarkdownToken } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
 import { cn, useFileInput, type FileUrlResolver } from '@internal/lib'
 import { FileInput, Text } from '../index'
 import { SlashCommand, type SlashUploadKind } from './SlashCommand'
 import { ResolvingImage } from './resolving-image'
+
+// Tables are inserted without a header row, but markdown has no headerless table: tiptap writes
+// one as an empty `|   |   |` header line. Read a header row whose cells are all blank back as
+// no header, so a save→load cycle doesn't grow an empty header row on top of the table.
+const Table = BaseTable.extend({
+  parseMarkdown(token, helpers) {
+    const header = token.header as { tokens?: MarkdownToken[] }[] | undefined
+    const blankHeader = header?.every((cell) => !cell.tokens?.some((t) => t.raw?.trim()))
+    return this.parent?.(blankHeader ? { ...token, header: undefined } : token, helpers)
+  },
+})
 
 // Prevents list nesting beyond 2 levels by intercepting Tab in list items.
 const ListIndentLimit = Extension.create({

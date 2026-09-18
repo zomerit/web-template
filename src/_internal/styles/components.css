@@ -192,12 +192,15 @@
   }
 
   /* Tables */
+  /* Sized to its content, not stretched to the editor's width; wraps only once it would
+     overflow. The inline `min-width` tiptap writes still keeps an empty table clickable. */
   .rich-editor__content .ProseMirror table {
     border-collapse: collapse;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     margin: 0.5rem 0;
     font-size: 0.875rem;
-    table-layout: fixed;
+    table-layout: auto;
   }
   .rich-editor__content .ProseMirror table td,
   .rich-editor__content .ProseMirror table th {
