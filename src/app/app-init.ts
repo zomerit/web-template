@@ -80,7 +80,7 @@ export async function appInit(): Promise<boolean | void> {
       return
     }
 
-    location.href = decision.authorizeUrl
+    if (decision.kind === 'redirect') location.href = decision.authorizeUrl
   }
 
   if (!localStorage.getItem(STORAGE_KEY__TOKEN)) {
