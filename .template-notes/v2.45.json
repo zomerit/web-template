@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.45",
+  "released": "2026-09-18",
+  "impact": "visible",
+  "title": "Cleaner sidebar background on mobile",
+  "summary": "The sidebar panel on small screens now has a consistent background that fills edge-to-edge, preventing the page from showing through the navigation bar area.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Page content no longer shows through the bottom navigation bar when the sidebar is open."
+    }
+  ],
+  "breaking": []
+}
