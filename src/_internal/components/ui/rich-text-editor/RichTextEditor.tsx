@@ -10,6 +10,7 @@ import { Markdown } from '@tiptap/markdown'
 import { cn, useFileInput, type FileUrlResolver } from '@internal/lib'
 import { FileInput, Text } from '../index'
 import { SlashCommand, type SlashUploadKind } from './SlashCommand'
+import { TableMenu } from './TableMenu'
 import { ResolvingImage } from './resolving-image'
 
 // Tables are inserted without a header row, but markdown has no headerless table: tiptap writes
@@ -247,6 +248,7 @@ export function RichTextEditor({
   return (
     <div className={cn('rich-editor', className)}>
       <EditorContent editor={editor} className={cn('rich-editor__content text-foreground', !readOnly && 'min-h-32')} />
+      {editor && !readOnly && <TableMenu editor={editor} />}
       {acceptsImages && <FileInput ref={imageFile.ref} accept="image/*" onFiles={handlePicked} />}
       {acceptsFiles && <FileInput ref={anyFile.ref} onFiles={handlePicked} />}
       {uploadStatuses.map((status) => (
