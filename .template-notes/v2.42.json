@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.42",
+  "released": "2026-09-18",
+  "impact": "visible",
+  "title": "Table editing toolbar in rich text",
+  "summary": "A floating toolbar now appears when your cursor is inside a table in the rich text editor, letting you add or remove rows and columns without any workarounds.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Floating toolbar lets you add rows and columns while editing a table"
+    },
+    {
+      "kind": "feature",
+      "text": "Delete individual rows, columns, or an entire table from the toolbar"
+    },
+    {
+      "kind": "improvement",
+      "text": "Table toolbar only appears in editable fields, not in read-only views"
+    }
+  ],
+  "breaking": []
+}
