@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.43",
+  "released": "2026-09-18",
+  "impact": "visible",
+  "title": "Rich Text Table Menu Fixes",
+  "summary": "Fixed two bugs in the rich text editor's table toolbar: clicking table buttons inside a form no longer accidentally submits the form, and the toolbar no longer disappears or misbehaves when the editor is reloaded.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Table toolbar buttons no longer accidentally submit a surrounding form when clicked."
+    },
+    {
+      "kind": "fix",
+      "text": "Table toolbar no longer goes missing or misbehaves after the editor reloads."
+    }
+  ],
+  "breaking": []
+}
