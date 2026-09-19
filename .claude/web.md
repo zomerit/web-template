@@ -181,7 +181,9 @@ features/invoices/
   index.ts           ← public API barrel
 ```
 
-Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`; import lib helpers from `./lib`, never individual files (no flat `actions.ts`). Add folders by need — no empty placeholders.
+Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`. Add folders by need — no empty placeholders.
+
+- **lib:** one function per kebab-case file, re-exported from `lib/index.ts`; import from `./lib`, never individual files. No flat `actions.ts`. The barrel is the feature's list of helpers — read it before writing a new one, and add the export line in the same change as the file. A `lib/index.ts` that _defines_ functions instead of re-exporting them is a defect: split it into one file per function and leave the barrel holding only `export` lines.
 
 ### Every route has its own page folder, named after its path
 
