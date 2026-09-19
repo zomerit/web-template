@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.49",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Bigger touch targets, accent buttons",
+  "summary": "Header buttons are now larger and easier to tap on phones, a new accent style highlights the primary action in sidebars, and full-height pages no longer get cut off by the bottom navigation bar.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Header buttons are larger on phones, making them easier to tap"
+    },
+    {
+      "kind": "feature",
+      "text": "Sidebar headers support a filled accent button for the main action"
+    },
+    {
+      "kind": "fix",
+      "text": "Full-height pages no longer hide content behind the bottom nav bar"
+    },
+    {
+      "kind": "fix",
+      "text": "Overflow menu actions in sidebars now work the same as in page headers"
+    }
+  ],
+  "breaking": []
+}
