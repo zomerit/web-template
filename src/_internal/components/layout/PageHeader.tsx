@@ -13,11 +13,18 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 const s = {
   root: 'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
   leading: 'flex items-center gap-2',
+  /**
+   * 40px on touch, back to 36 where the pointer is a mouse — the same pair `SidebarHeader` uses,
+   * and for the same reason: 36 is a mouse size, and these sit in the top corner, the part of a
+   * phone a thumb reaches for worst. A fixed 36 here was why every app ended up hand-rolling
+   * `p-1.5 sm:p-1` onto its own header buttons.
+   */
+  touchTarget: 'w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
   hamburger:
-    'flex items-center justify-center w-9 h-9 -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
+    'flex items-center justify-center -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
   overflow: {
     trigger:
-      'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
+      'flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
     item: 'gap-2',
   },
   // The page's primary actions at compact width. `flat` sits on the bottom edge under the nav
@@ -30,6 +37,10 @@ const s = {
   },
   bottomPrimary:
     'flex-1 h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
+  // A filled disc in the theme accent — `accent` on an icon-only action. The ink is
+  // `primary-foreground`, never `text-primary`: that would be the accent on top of itself.
+  accentIcon:
+    'flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover transition-[background-color,transform] duration-150 shrink-0 cursor-pointer',
   header: {
     root: 'flex min-w-0 flex-col gap-1.5',
     breadcrumb: {
@@ -47,14 +58,14 @@ const s = {
   actions: 'flex items-center gap-2 shrink-0',
   action: {
     primary:
-      'h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer',
+      'h-10 md:h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer tap-target',
     titleAdjacent:
-      'px-2.5 py-1 rounded-md text-xs font-medium border border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
+      'px-2.5 py-1.5 md:py-1 rounded-md text-xs font-medium border border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer tap-target',
     titleAdjacentIcon:
-      'flex items-center justify-center w-9 h-9 rounded-md text-subtle-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 shrink-0 cursor-pointer',
+      'flex items-center justify-center rounded-md text-subtle-foreground hover:text-foreground hover:bg-muted transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
     icon: (danger: boolean) =>
       cn(
-        'flex items-center justify-center w-9 h-9 rounded-md transition-colors duration-150 cursor-pointer',
+        'flex items-center justify-center rounded-md transition-[background-color,color,transform] duration-150 cursor-pointer',
         danger
           ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -66,6 +77,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
   if (action.custom) return <>{action.custom}</>
 
   const isDanger = action.modifiers?.includes('danger') ?? false
+  const isAccent = action.modifiers?.includes('accent') ?? false
   const isLoading = action.loading ?? false
   const isDisabled = isLoading || (action.disabled ?? false)
 
@@ -76,7 +88,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
           type="button"
           aria-label={action.label ?? action.tooltip}
           onClick={action.handler}
-          className={s.action.titleAdjacentIcon}
+          className={cn(s.action.titleAdjacentIcon, s.touchTarget)}
           icon={action.icon}
           iconSize="lg"
           disabled={isDisabled}
@@ -119,7 +131,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
         type="button"
         aria-label={action.label ?? action.tooltip}
         onClick={action.handler}
-        className={s.action.icon(isDanger)}
+        className={cn(isAccent ? s.accentIcon : s.action.icon(isDanger), s.touchTarget)}
         icon={action.icon}
         iconSize="lg"
         disabled={isDisabled}
@@ -147,7 +159,7 @@ function OverflowMenu({ actions }: { actions: HeaderAction[] }) {
   if (actions.length === 0) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={s.overflow.trigger} aria-label="More actions">
+      <DropdownMenuTrigger className={cn(s.overflow.trigger, s.touchTarget)} aria-label="More actions">
         <Icon icon={MoreHoriz} size="lg" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}>
@@ -215,7 +227,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           // In screen mode the button reveals the section's list, not the app nav — and
           // "Sidebar" is the name users are taught for it.
           aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
-          className={s.hamburger}
+          className={cn(s.hamburger, s.touchTarget)}
           onClick={() => setNavDrawerOpen(true)}
         />
       )}

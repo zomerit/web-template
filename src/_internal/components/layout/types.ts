@@ -2,9 +2,38 @@ import { type ComponentType, type ReactNode } from 'react'
 import type { AppIcon } from '@internal/ui/icons'
 export type NavItemModifier = 'desktop-only' | 'primary' | 'overflow' | 'user-menu'
 
-export type ActionModifier = 'desktop-only' | 'danger' | 'overflow' | 'circle' | 'title-adjacent' | 'adjacent-prev'
+/**
+ * How an action *looks*, never where it goes — that axis is `placement`, and it is the only
+ * one. `'overflow'` used to live here too, which meant PageHeader read `placement` while
+ * SidebarHeader read `modifiers`: the same action declared the same way behaved differently in
+ * the two headers, and the one that was ignored rendered as a second visible button.
+ *
+ * - `danger`        — destructive tint.
+ * - `circle`        — a neutral filled disc (`bg-muted`) instead of a bare glyph.
+ * - `accent`        — a filled disc in the theme accent (`bg-primary`), for the one action a
+ *                     surface exists to invite: "add a topic", "new contact". Implies `circle`.
+ * - `desktop-only`  — hidden at compact width.
+ * - `title-adjacent` / `adjacent-prev` — PageHeader only: sits beside the title, not in the
+ *                     trailing action row.
+ */
+export type ActionModifier =
+  | 'desktop-only'
+  | 'danger'
+  | 'circle'
+  | 'accent'
+  | 'title-adjacent'
+  | 'adjacent-prev'
 
-/** Semantic placement of a header/footer action (RFC 0030 §7). */
+/**
+ * Where an action goes (RFC 0030 §7) — honoured identically by `PageHeader` and
+ * `SidebarHeader`. Defaults to `'secondary'`.
+ *
+ * - `primary`   — the surface's main action. PageHeader gives it a filled button, and at
+ *                 compact width moves it to the bottom bar; SidebarHeader, which has no bottom
+ *                 bar, keeps it last in the header row.
+ * - `secondary` — an ordinary header button.
+ * - `overflow`  — inside the `⋯` menu, never a button.
+ */
 export type ActionPlacement = 'primary' | 'secondary' | 'overflow'
 /** Footer-only role consumed by sheet/dialog footers, not PageHeader. */
 export type ActionRole = 'confirm' | 'cancel'
@@ -15,8 +44,9 @@ export interface HeaderAction {
   tooltip?: string
   icon?: AppIcon
   href?: string
+  /** How it looks. Never where it goes — see `placement`. */
   modifiers?: ActionModifier[]
-  /** Adaptive placement axis (RFC 0030 §7). Defaults to 'secondary' in header context. */
+  /** Where it goes (RFC 0030 §7). Defaults to 'secondary' in header context. */
   placement?: ActionPlacement
   /** Sheet/dialog footer only. */
   role?: ActionRole

@@ -8,6 +8,11 @@ const s = {
   // Bottom padding tracks the compact nav bar + safe area (RFC 0030 §5); at
   // regular width --content-bottom-inset is 0, leaving the normal 1.5rem (pb-6).
   padded: 'px-4 md:px-6 [padding-bottom:calc(1.5rem+var(--content-bottom-inset)+4.75rem)] md:pb-6',
+  // `fill` opts out of the scroll area, not out of the compact nav bar. A full-height page
+  // (calendar grid, canvas, board) lays itself out inside this box, so if the box runs to the
+  // bottom edge its last row sits under the bar — and the page has no supported way to find out
+  // how much room the bar takes. Reserve it here, once. At regular width the inset is 0.
+  fill: '[padding-bottom:var(--content-bottom-inset)]',
 }
 
 interface MainProps {
@@ -21,9 +26,11 @@ interface MainProps {
 export function Main({ children, flush = false, fill = false }: MainProps) {
   if (fill) {
     return (
-      <div className={cn(s.root, 'flex flex-col')} data-component="Main" data-part="fill">
+      // `<main>`, like the padded branch: `fill` is a layout choice, and the page does not stop
+      // being the document's main landmark because it manages its own scrolling.
+      <main className={cn(s.root, 'flex flex-col', s.fill)} data-component="Main" data-part="fill">
         {children}
-      </div>
+      </main>
     )
   }
   return (

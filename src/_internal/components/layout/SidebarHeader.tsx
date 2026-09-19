@@ -5,7 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Tooltip } from '../ui/Tooltip'
-import type { HeaderAction } from './types'
+import type { ActionPlacement, HeaderAction } from './types'
 import { MoreHoriz } from '@internal/ui/icons'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
@@ -42,30 +42,38 @@ const s = {
   // A 40px target on touch — 28 is a mouse size, and these sit in the top corner, the part of
   // a phone a thumb reaches for worst. `active:` paints a filled disc *while* the finger is
   // down (see `.tap-target`), which is the whole of what makes a native button feel answered.
-  action: (danger: boolean, circle: boolean) =>
+  action: (danger: boolean, circle: boolean, accent: boolean) =>
     cn(
       'flex items-center justify-center w-10 h-10 md:w-7 md:h-7 cursor-pointer tap-target',
       'transition-[background-color,color,transform] duration-150 active:scale-[0.86]',
-      circle
-        ? 'rounded-full bg-muted text-foreground hover:bg-border active:bg-border-strong'
-        : cn(
-            'rounded-full md:rounded-md active:bg-border',
-            danger
-              ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground active:bg-destructive-subtle'
-              : 'text-muted-foreground hover:text-foreground active:text-foreground'
-          )
+      // `accent` is the one action the surface exists to invite, so it carries the theme's fill
+      // rather than a glyph the eye has to find. Its ink is `primary-foreground`, never
+      // `text-primary` — that would be the accent on top of itself.
+      accent
+        ? 'rounded-full bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover'
+        : circle
+          ? 'rounded-full bg-muted text-foreground hover:bg-border active:bg-border-strong'
+          : cn(
+              'rounded-full md:rounded-md active:bg-border',
+              danger
+                ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground active:bg-destructive-subtle'
+                : 'text-muted-foreground hover:text-foreground active:text-foreground'
+            )
     ),
   moreItem: 'flex items-center gap-2',
 }
+
+const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'secondary'
 
 function HeaderActionEl({ action, iconSize }: { action: HeaderAction; iconSize: 'md' | 'lg' }) {
   if (action.custom) return <>{action.custom}</>
 
   const isDanger = action.modifiers?.includes('danger') ?? false
-  const isCircle = action.modifiers?.includes('circle') ?? false
+  const isAccent = action.modifiers?.includes('accent') ?? false
+  const isCircle = isAccent || (action.modifiers?.includes('circle') ?? false)
   const isDesktopOnly = action.modifiers?.includes('desktop-only') ?? false
   const tooltipContent = action.tooltip ?? action.label
-  const className = cn(s.action(isDanger, isCircle), isDesktopOnly && 'hidden md:flex')
+  const className = cn(s.action(isDanger, isCircle, isAccent), isDesktopOnly && 'hidden md:flex')
 
   const inner: ReactNode = action.icon ? (
     <Icon icon={action.icon} size={iconSize} aria-hidden />
@@ -134,8 +142,13 @@ export function SidebarHeader({
   floating = true,
 }: SidebarHeaderProps) {
   const { navLeadingDrawer: compact } = useLayoutCapabilities()
-  const overflowHeaderActions = actions?.filter((a) => a.modifiers?.includes('overflow')) ?? []
-  const primaryHeaderActions = actions?.filter((a) => !a.modifiers?.includes('overflow')) ?? []
+  // The same `placement` axis PageHeader reads — the sidebar header simply has no bottom bar to
+  // move a primary action to, so it keeps it last in the row instead. Anything that does not
+  // say lands in `secondary`, which is what every unannotated action already rendered as.
+  const overflowHeaderActions = actions?.filter((a) => placementOf(a) === 'overflow') ?? []
+  const secondaryHeaderActions = actions?.filter((a) => placementOf(a) === 'secondary') ?? []
+  const primaryHeaderActions = actions?.filter((a) => placementOf(a) === 'primary') ?? []
+  const rowActions = [...secondaryHeaderActions, ...primaryHeaderActions]
   const iconSize = compact ? 'lg' : 'md'
 
   return (
@@ -162,9 +175,9 @@ export function SidebarHeader({
         {title}
       </span>
 
-      {(primaryHeaderActions.length > 0 || overflowHeaderActions.length > 0) && (
+      {(rowActions.length > 0 || overflowHeaderActions.length > 0) && (
         <div className={s.actions} data-part="actions">
-          {primaryHeaderActions.map((action, i) => (
+          {rowActions.map((action, i) => (
             <HeaderActionEl key={action.name ?? action.label ?? i} action={action} iconSize={iconSize} />
           ))}
 
@@ -174,7 +187,7 @@ export function SidebarHeader({
                 <IconButton
                   type="button"
                   aria-label="More actions"
-                  className={s.action(false, false)}
+                  className={s.action(false, false, false)}
                   icon={MoreHoriz}
                   iconSize={iconSize}
                 />
