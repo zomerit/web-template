@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.47",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Navigation and sidebar polish",
+  "summary": "This update improves mobile navigation behaviour, refines the visual appearance of sidebars and notification bars, and adds a dismiss button option to notification banners.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Notification banners can now show a dismiss button to let users close them."
+    },
+    {
+      "kind": "fix",
+      "text": "Tapping the current tab on mobile now brings the list back into view."
+    },
+    {
+      "kind": "improvement",
+      "text": "The back button now shows a chevron instead of a hamburger icon in screen mode."
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar and header backgrounds now look correct on both phone and desktop."
+    },
+    {
+      "kind": "fix",
+      "text": "Sidebar title no longer flashes visible before the first scroll on mobile."
+    }
+  ],
+  "breaking": []
+}
