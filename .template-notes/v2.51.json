@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.51",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Status Bar Color Follows Theme",
+  "summary": "The device status bar now automatically updates its color to match the app's light or dark theme instead of staying fixed at the color set when the app was installed.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Status bar color now correctly switches when the user changes the app theme."
+    },
+    {
+      "kind": "improvement",
+      "text": "Apps with a colored header can now extend that color all the way to the screen edge."
+    }
+  ],
+  "breaking": []
+}
