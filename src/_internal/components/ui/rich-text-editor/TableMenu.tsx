@@ -23,7 +23,7 @@ const DELETE_ACTIONS: TableAction[] = [
 const DELETE_TABLE: IconAction = { label: 'Delete table', icon: Delete, run: (c) => c.deleteTable() }
 
 const s = {
-  root: 'z-50 flex items-center gap-0.5 rounded-lg p-0.5 bg-surface border border-border dark:border-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.14)]',
+  root: 'z-50 flex flex-wrap items-center gap-0.5 rounded-lg p-0.5 bg-surface border border-border dark:border-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.14)]',
   divider: 'mx-0.5 h-5 w-px bg-border',
   textButton: 'h-7 px-2 text-subtle-foreground hover:text-foreground',
   destructive: 'hover:text-destructive',
@@ -56,7 +56,21 @@ export function TableMenu({ editor }: { editor: Editor }) {
         const table = currentTable(editor)
         return table && { getBoundingClientRect: () => table.getBoundingClientRect() }
       }}
-      options={{ placement: 'top-start', offset: 6, flip: true, shift: { padding: 8 } }}
+      // `size` keeps the bar inside its clipping ancestor: in a narrow Aside the row is wider
+      // than the panel, and the panel is `overflow-hidden`, so without a max-width the last
+      // buttons are cut off with no way to reach them. With `flex-wrap` they drop to a second row.
+      options={{
+        placement: 'top-start',
+        offset: 6,
+        flip: true,
+        shift: { padding: 8 },
+        size: {
+          padding: 8,
+          apply: ({ availableWidth, elements }: { availableWidth: number; elements: { floating: HTMLElement } }) => {
+            elements.floating.style.maxWidth = `${Math.max(0, availableWidth)}px`
+          },
+        },
+      }}
     >
       <TooltipProvider>
         <div role="toolbar" aria-label="Table" data-component="TableMenu" className={s.root}>

@@ -35,10 +35,7 @@ const s = {
   // In flow instead of floating — for a `<Sidebar scrollable={false}>`, which owns its own
   // scrolling (or none) and so has nothing to pass behind the header.
   rootStatic: (compact: boolean) =>
-    cn(
-      'flex shrink-0 items-center gap-2 px-3 pt-3 pb-2',
-      compact ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'
-    ),
+    cn('flex shrink-0 items-center gap-2 px-3 pt-3 pb-2', compact ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'),
   // 17px on a phone (iOS's own navigation-bar title), back to 16 where the pointer is a mouse.
   title: 'flex-1 text-[1.0625rem] md:text-base font-bold text-foreground tracking-tight truncate',
   actions: 'flex items-center gap-0.5 shrink-0',
