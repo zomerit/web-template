@@ -37,3 +37,17 @@ describe('FlowComposer — attachments off for the current mode', () => {
     expect(screen.queryByText(REASON)).not.toBeInTheDocument()
   })
 })
+
+/**
+ * The composer is the bottom chrome of a full-bleed surface, and in `navMode="header"` apps no
+ * nav bar sits under it — so without this the send and attach controls land inside the iOS
+ * home-indicator strip in an installed app, where the swipe-up gesture owns the touches.
+ */
+describe('FlowComposer — bottom safe area', () => {
+  it('reserves the bottom inset so its controls clear the home indicator', () => {
+    const { container } = render(<FlowComposer onSend={vi.fn()} />)
+
+    const root = container.querySelector('[data-component="FlowComposer"]')
+    expect(root?.className).toContain('[padding-bottom:var(--content-bottom-inset)]')
+  })
+})

@@ -31,3 +31,12 @@ describe('Main fill', () => {
     expect(main.className).toContain('--content-bottom-inset')
   })
 })
+
+describe('Main padded', () => {
+  it('keeps the safe area at regular width', () => {
+    // No compact nav bar exists at md+, but an installed iPad app still has a home indicator —
+    // a flat pb-6 there would run the last row under it.
+    render(<Main>content</Main>)
+    expect(screen.getByRole('main').className).toContain('md:[padding-bottom:calc(1.5rem+var(--safe-bottom))]')
+  })
+})

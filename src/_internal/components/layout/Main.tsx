@@ -5,9 +5,11 @@ import { ScrollArea } from '../ui'
 const s = {
   root: 'flex-1 min-w-0 overflow-hidden',
   content: 'flex flex-col gap-4',
-  // Bottom padding tracks the compact nav bar + safe area (RFC 0030 §5); at
-  // regular width --content-bottom-inset is 0, leaving the normal 1.5rem (pb-6).
-  padded: 'px-4 md:px-6 [padding-bottom:calc(1.5rem+var(--content-bottom-inset)+4.75rem)] md:pb-6',
+  // Bottom padding tracks the compact nav bar + safe area (RFC 0030 §5). At regular width there
+  // is no bar, but an installed iPad app still has a home indicator — so the desktop rule keeps
+  // the safe area on top of the normal 1.5rem rather than dropping to a flat pb-6.
+  padded:
+    'px-4 md:px-6 [padding-bottom:calc(1.5rem+var(--content-bottom-inset)+4.75rem)] md:[padding-bottom:calc(1.5rem+var(--safe-bottom))]',
   // `fill` opts out of the scroll area, not out of the compact nav bar. A full-height page
   // (calendar grid, canvas, board) lays itself out inside this box, so if the box runs to the
   // bottom edge its last row sits under the bar — and the page has no supported way to find out

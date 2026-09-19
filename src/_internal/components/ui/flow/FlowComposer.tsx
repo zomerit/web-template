@@ -5,7 +5,12 @@ import { useState } from 'react'
 import { AttachmentChips, ChatComposer, FileInput, IconButton, Tooltip, TooltipProvider } from '../index'
 
 const s = {
-  root: 'shrink-0 bg-muted border-t border-border',
+  // The composer is the bottom chrome of a full-bleed surface, so it owns the bottom inset the
+  // way NavRibbon's flat bar does: the fill runs on into the home-indicator band (it is the same
+  // `bg-muted` as the canvas above, so the band reads as more canvas, not a strip) while the
+  // controls are pushed clear of the gesture strip. `--content-bottom-inset`, not `--safe-bottom`:
+  // in an app whose nav is a compact bottom bar the composer has to clear that too.
+  root: 'shrink-0 bg-muted border-t border-border [padding-bottom:var(--content-bottom-inset)]',
   // Three columns: the message box owns the centre one, so it sits in the middle
   // of the page whatever the side controls measure; those hug it from either side.
   inner: 'grid grid-cols-[1fr_minmax(0,640px)_1fr] items-center gap-x-2 gap-y-2 px-4 py-3',
@@ -92,7 +97,7 @@ export function FlowComposer({
   }
 
   return (
-    <div className={s.root}>
+    <div className={s.root} data-component="FlowComposer">
       <div className={s.inner}>
         {banner && <div className={s.center}>{banner}</div>}
         {attachments.length > 0 && (
