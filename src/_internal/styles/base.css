@@ -5,15 +5,39 @@
     text-rendering: optimizeLegibility;
     /* App, not document: no double-tap zoom. Pinch zoom stays available (see installAppViewport). */
     touch-action: manipulation;
+    /* The grey flash WebKit paints on every tap. Controls paint their own press state
+       (`.tap-target` + an `active:` class), and the two together read as a double blink. */
+    -webkit-tap-highlight-color: transparent;
+    height: 100%;
+    /* The document must never rubber-band: it is the app frame, and a bounce there drags the
+       header and the bottom nav bar with it. Only the scroll areas inside may overscroll. */
+    overscroll-behavior: none;
   }
 
+  /*
+   * The app frame is pinned, not laid out in a scrolling document.
+   *
+   * `overflow: hidden` alone is not enough on iOS: an installed (Home Screen) app still lets the
+   * *document* rubber-band, and because the shell's chrome is laid out inside that document, the
+   * whole frame — NavRibbon, PageHeader, SidebarHeader — slides with the drag. Safari's own UI
+   * absorbs most of it, which is why it shows up in the installed app first. A fixed body has
+   * nothing left to bounce, so the elasticity belongs to the scroll areas, where it should be.
+   */
   body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 
+  /* 100% of the pinned body — not 100vh, which in Safari means the *largest* viewport and so
+     runs past the bottom edge while the toolbars are showing. */
   #root {
-    height: 100vh;
+    height: 100%;
     display: flex;
   }
 

@@ -11,7 +11,8 @@ const s = {
     'fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col bg-surface border-r border-border outline-none pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
   link: (active: boolean) =>
     cn(
-      'flex items-center gap-3 px-4 py-3 rounded-lg',
+      'flex items-center gap-3 px-4 py-3 rounded-lg tap-target',
+      'transition-[background-color,transform] duration-150 active:scale-[0.97] active:bg-border',
       active ? 'bg-muted text-foreground' : 'text-foreground hover:bg-muted'
     ),
   groupLabel: 'px-4 pt-4 pb-1 uppercase tracking-widest text-muted-foreground select-none',
@@ -58,8 +59,12 @@ export function NavDrawer({
                       className={({ isActive }) => s.link(isActive)}
                       onClick={() => onOpenChange(false)}
                     >
-                      <Icon icon={icon} size="md" />
-                      <Text role="label">{label}</Text>
+                      {({ isActive }) => (
+                        <>
+                          <Icon icon={icon} size="md" filled={isActive} />
+                          <Text role="label">{label}</Text>
+                        </>
+                      )}
                     </NavLink>
                   ))}
                 </div>

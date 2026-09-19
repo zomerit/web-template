@@ -1,4 +1,5 @@
 import { apiFailureDetail } from './api-error'
+import { signInNatively } from './native-shell'
 import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
 
 /**
@@ -12,6 +13,10 @@ import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-logi
  *
  * Where PKCE can't run — no Web Crypto (an `http://` LAN address), no sessionStorage, or an api
  * that predates it — both halves fall back to the legacy `sid` exchange.
+ *
+ * Inside the iOS shell, `startLogin` hands the authorize URL to the system sign-in sheet instead of
+ * navigating, and loads the callback URL the sheet returns into this tab — whose sessionStorage
+ * still holds the verifier. The shell only ever sees the code, never a token.
  */
 
 const LOGIN_TRANSACTION_KEY = 'oidc-login'
@@ -68,13 +73,17 @@ function safeReturnTo(path: string | undefined): string {
   return path && path.startsWith('/') && !path.startsWith('//') ? path : '/'
 }
 
+/** `navigated`: sign-in already moved this tab on (the iOS shell's sheet returned) — do nothing. */
+export type LoginStartDecision = LoginRedirectDecision | { kind: 'navigated' }
+
 /**
  * Starts sign-in. `getAuthorizeUrl` wraps the app's generated `/auth/authorize-url` call. The
- * caller navigates to `decision.authorizeUrl`, or reports `decision.message`.
+ * caller navigates to `decision.authorizeUrl` on `redirect`, reports `decision.message` on
+ * `error`, and does nothing on `navigated`.
  */
 export async function startLogin(
   getAuthorizeUrl: (query: { back: string; codeChallenge?: string }) => Promise<AuthorizeUrlResult>
-): Promise<LoginRedirectDecision> {
+): Promise<LoginStartDecision> {
   const pkce = canUseSessionStorage() ? await createPkcePair() : null
   const back = location.origin + location.pathname
   const result = await getAuthorizeUrl(pkce ? { back, codeChallenge: pkce.challenge } : { back })
@@ -89,7 +98,25 @@ export async function startLogin(
     }
     sessionStorage.setItem(LOGIN_TRANSACTION_KEY, JSON.stringify(transaction))
   }
+
+  if (decision.kind === 'redirect') {
+    const native = await signInNatively(decision.authorizeUrl)
+    // Same tab, because the verifier is in this sessionStorage. Same origin only — the shell must
+    // not be able to send the page anywhere else.
+    if (native && sameOrigin(native.callbackUrl)) {
+      location.replace(native.callbackUrl)
+      return { kind: 'navigated' }
+    }
+  }
   return decision
+}
+
+function sameOrigin(url: string): boolean {
+  try {
+    return new URL(url).origin === location.origin
+  } catch {
+    return false
+  }
 }
 
 /**

@@ -64,6 +64,55 @@ describe('oidc login', () => {
     expect(sessionStorage.getItem('oidc-login')).toBeNull()
   })
 
+  describe('inside the iOS shell', () => {
+    afterEach(() => {
+      delete window.sapilonNative
+      vi.unstubAllGlobals()
+    })
+
+    function stubLocation() {
+      const replace = vi.fn()
+      vi.stubGlobal('location', { origin: window.location.origin, pathname: '/tasks', search: '', hash: '', replace })
+      return replace
+    }
+
+    it('loads the callback from the system sheet into this tab, keeping the verifier here', async () => {
+      const callbackUrl = `${window.location.origin}/login-callback?code=abc&state=s`
+      window.sapilonNative = { platform: 'ios', version: '1', call: vi.fn(async () => ({ callbackUrl })) }
+      const replace = stubLocation()
+
+      const decision = await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
+
+      expect(decision).toEqual({ kind: 'navigated' })
+      expect(replace).toHaveBeenCalledWith(callbackUrl)
+      expect(JSON.parse(sessionStorage.getItem('oidc-login')!)).toMatchObject({ state: 's' })
+    })
+
+    it('navigates as in a browser when the shell answers null', async () => {
+      window.sapilonNative = { platform: 'ios', version: '1', call: vi.fn(async () => null) }
+      const replace = stubLocation()
+
+      const decision = await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
+
+      expect(decision).toEqual({ kind: 'redirect', authorizeUrl: AUTHORIZE_URL })
+      expect(replace).not.toHaveBeenCalled()
+    })
+
+    it('ignores a callback on another origin', async () => {
+      window.sapilonNative = {
+        platform: 'ios',
+        version: '1',
+        call: vi.fn(async () => ({ callbackUrl: 'https://evil.example/login-callback?code=abc' })),
+      }
+      const replace = stubLocation()
+
+      const decision = await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
+
+      expect(decision).toEqual({ kind: 'redirect', authorizeUrl: AUTHORIZE_URL })
+      expect(replace).not.toHaveBeenCalled()
+    })
+  })
+
   it('reports a failed exchange instead of storing nothing silently', async () => {
     await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
     const exchange = vi.fn().mockResolvedValue({ error: { status: 401, message: 'Sign-in could not be completed.' } })

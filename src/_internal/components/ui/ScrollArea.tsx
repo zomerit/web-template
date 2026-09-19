@@ -53,7 +53,10 @@ export function ScrollArea({
       <Radix.Viewport
         ref={viewportRef}
         data-part="viewport"
-        className={cn('h-full w-full', fit && '*:block! *:w-full!', viewportClassName)}
+        // `overscroll-contain`: this is where the app's elasticity lives. Without it a bounce at
+        // either end chains to the document and drags the shell's chrome (headers, nav bar) with
+        // it — most visibly in an installed iOS app, where no browser UI absorbs the slack.
+        className={cn('h-full w-full overscroll-contain', fit && '*:block! *:w-full!', viewportClassName)}
       >
         {children}
       </Radix.Viewport>

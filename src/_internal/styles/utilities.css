@@ -1,4 +1,15 @@
 @layer utilities {
+  /* An element the user taps rather than clicks. Kills WebKit's grey flash (we paint our own
+     press state instead), skips the 300ms double-tap-zoom wait, and stops a press that drifts
+     into a scroll from selecting the label. Pair with an `active:` class for the feedback —
+     `bootstrap` installs the no-op touch listener iOS needs before `:active` fires at all. */
+  .tap-target {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   /* Hide scrollbar while preserving scroll behavior */
   .no-scrollbar {
     scrollbar-width: none;

@@ -1,6 +1,6 @@
 import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-alert-dialog'
-import { cn } from '@internal/lib'
+import { cn, haptic } from '@internal/lib'
 
 export function AlertDialog(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
@@ -14,7 +14,7 @@ interface AlertDialogContentProps extends ComponentPropsWithoutRef<typeof Radix.
   children: ReactNode
 }
 
-export function AlertDialogContent({ children, className, ...props }: AlertDialogContentProps) {
+export function AlertDialogContent({ children, className, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
   return (
     <Radix.Portal>
       <Radix.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
@@ -25,6 +25,11 @@ export function AlertDialogContent({ children, className, ...props }: AlertDialo
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}
+        onOpenAutoFocus={(event) => {
+          // An alert dialog is a confirm with consequences — in the iOS app the phone says so too.
+          haptic('warning')
+          onOpenAutoFocus?.(event)
+        }}
         {...props}
       >
         {children}

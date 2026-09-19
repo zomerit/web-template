@@ -183,10 +183,15 @@ describe('Sidebar in screen mode', () => {
     expect(screen.queryByRole('heading', { name: 'List' })).not.toBeInTheDocument()
   })
 
-  it('offers a close button the drawer does not need, and restores the page behind it', async () => {
+  it('carries no close button — a screen is left by picking an item, which gives the page back', async () => {
     useToken()
     renderArrival('/list', <ScreenListPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+    // A screen is a destination, not an overlay: it has a Back and a pick, and a ✕ in the corner
+    // would be a third way out that the list/detail stack does not have on any native phone.
+    expect(screen.queryByRole('button', { name: 'Close sidebar' })).not.toBeInTheDocument()
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
     await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('closed'))
     expect(screen.getByRole('heading', { name: 'List' })).toBeInTheDocument()
   })
@@ -194,7 +199,7 @@ describe('Sidebar in screen mode', () => {
   it('names the reveal button after the Sidebar rather than the app nav', async () => {
     useToken()
     renderArrival('/list', <ScreenListPage />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
     expect(await screen.findByRole('button', { name: 'Show sidebar' })).toBeInTheDocument()
   })
 
@@ -207,14 +212,17 @@ describe('Sidebar in screen mode', () => {
         <Layout navItems={NAV_ITEMS}>
           <Routes>
             <Route path="/list" element={<ScreenListPage />} />
+            <Route path="/list/item" element={<ScreenListPage />} />
           </Routes>
         </Layout>
       </BrowserRouter>
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Close sidebar' }))
+    // Leave the screen the way the user does — by picking — then ask for it back, which is the
+    // open that pushes an entry of its own.
+    fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Show sidebar' }))
-    await waitFor(() => expect(screen.getByLabelText('location')).toHaveTextContent('/list#sidebar'))
+    await waitFor(() => expect(screen.getByLabelText('location')).toHaveTextContent('/list/item#sidebar'))
 
     window.history.back()
     await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('closed'))
@@ -231,15 +239,18 @@ describe('Sidebar in screen mode', () => {
   })
 
   it('takes a page-level override over the app token', async () => {
-    // Token unset — the app is a drawer app, this one page asks for a screen.
+    // Token unset — the app is a drawer app, this one page asks for a screen. The tell is the
+    // reveal button's name: a screen hides the section's list, a drawer hides the app nav.
     renderArrival('/list', <ScreenListPage compact="screen" />)
-    expect(await screen.findByRole('button', { name: 'Close sidebar' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
+    expect(await screen.findByRole('button', { name: 'Show sidebar' })).toBeInTheDocument()
   })
 
   it('leaves a drawer page alone', async () => {
     useToken()
     renderArrival('/list', <ScreenListPage compact="drawer" />)
     await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
-    expect(screen.queryByRole('button', { name: 'Close sidebar' })).not.toBeInTheDocument()
+    // A drawer is a sheet over the page, with a scrim to tap; screen mode renders none.
+    expect(screen.getByLabelText('Navigation')).toBeInTheDocument()
   })
 })

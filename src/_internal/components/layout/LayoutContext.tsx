@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { readSidebarCompact, type SidebarCompact } from './lib'
+import { readBarStyle, readSidebarCompact, type BarStyle, type SidebarCompact } from './lib'
 import type { HeaderAction, NavMode } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
@@ -129,6 +129,9 @@ interface LayoutContextValue {
   setSidebarCompactOverride: (mode: SidebarCompact | null) => void
   /** True while the Sidebar is showing as a full screen over the page (screen mode, open). */
   isSidebarScreenOpen: boolean
+  /** How the compact bottom nav bar looks (`--nav-ribbon-style`). Every surface that shares the
+   *  bottom edge with it lays itself out around the answer, so it is read once, here. */
+  navBarStyle: BarStyle
   // True while a PageHeader is mounted on the current page (so the shell fallback hamburger stays hidden)
   pageHeaderMounted: boolean
   setPageHeaderMounted: (v: boolean) => void
@@ -179,8 +182,9 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
   const [isNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
   const [isNavDrawerOpen, setNavDrawerOpenRaw] = useState(false)
   const [sidebarCompactOverride, setSidebarCompactOverride] = useState<SidebarCompact | null>(null)
-  // Theme token — read once, like NavRibbon's bar style.
+  // Theme tokens — read once, before first paint (both change layout, not just paint).
   const [appSidebarCompact] = useState(readSidebarCompact)
+  const [navBarStyle] = useState(readBarStyle)
   // Whether the open screen's history entry is ours to pop (a user-initiated open) rather than
   // the replaced entry an auto-open leaves behind.
   const screenEntryPushed = useRef(false)
@@ -377,6 +381,7 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       sidebarCompact,
       setSidebarCompactOverride,
       isSidebarScreenOpen,
+      navBarStyle,
       pageHeaderMounted,
       setPageHeaderMounted,
       isAsideOpen,
@@ -418,6 +423,7 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       sidebarCanUseDrawer,
       sidebarCompact,
       isSidebarScreenOpen,
+      navBarStyle,
       pageHeaderMounted,
       isAsideOpen,
       openAside,

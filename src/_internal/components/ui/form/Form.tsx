@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { haptic } from '@internal/lib'
 import { Button } from '../Button'
 import { FormField } from './FormField'
 import { isEmpty, isHexColor } from './format-value'
@@ -85,7 +86,12 @@ export function Form<T extends Record<string, unknown>>({
     setErrors(next)
     const cross = validate?.(draft) ?? ''
     setFormError(cross)
-    if (Object.keys(next).length > 0 || cross) return
+    if (Object.keys(next).length > 0 || cross) {
+      // A no-op outside the iOS app. Only the refusal buzzes: `onSubmit` has no failure signal, so
+      // a success haptic would fire on a save that failed.
+      haptic('error')
+      return
+    }
     await onSubmit?.(draft)
   }
 

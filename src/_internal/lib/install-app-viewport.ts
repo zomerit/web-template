@@ -36,4 +36,18 @@ export function installAppViewport(): void {
   if (typeof document === 'undefined' || !isAppleTouchDevice()) return
   const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
   if (meta) meta.content = preventFocusZoomContent(meta.content)
+  installActiveStateOnTouch()
+}
+
+/**
+ * Make `:active` fire on touch, so a pressed control paints *while the finger is down* rather
+ * than after it lifts.
+ *
+ * WebKit only tracks the active state for touches once the document has a touch listener; with
+ * none, every `active:` class in the app waits for the tap to complete, which is exactly the
+ * lag that makes a web app feel less responsive than a native one under the same finger. An
+ * empty passive listener is the whole fix — it changes no behaviour and blocks no scrolling.
+ */
+function installActiveStateOnTouch(): void {
+  document.addEventListener('touchstart', () => {}, { passive: true })
 }

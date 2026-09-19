@@ -19,10 +19,11 @@ const s = {
     root: 'flex flex-col gap-0.5 p-2',
     link: (active: boolean) =>
       cn(
-        'flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors duration-150',
+        'flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg tap-target',
+        'transition-[background-color,color,transform] duration-150 active:scale-[0.97] active:bg-muted',
         active ? 'text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       ),
-    label: 'text-[13px] font-medium truncate',
+    label: 'text-[0.9375rem] md:text-[13px] font-medium truncate',
     groupLabel: 'px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-subtle-foreground select-none',
   },
 
@@ -46,8 +47,12 @@ const s = {
 function NavLinkItem({ icon, label, href }: NavItem) {
   return (
     <NavLink to={href} end className={({ isActive }) => s.nav.link(isActive)}>
-      <Icon icon={icon} size="md" />
-      <span className={s.nav.label}>{label}</span>
+      {({ isActive }) => (
+        <>
+          <Icon icon={icon} size="md" filled={isActive} />
+          <span className={s.nav.label}>{label}</span>
+        </>
+      )}
     </NavLink>
   )
 }

@@ -21,7 +21,10 @@ const RIBBON_WIDTH = 16
 const s = {
   // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
   // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
-  outer: 'flex flex-col h-screen w-full overflow-hidden bg-surface pt-[var(--safe-top)]',
+  // `h-full`, not `h-screen`: the body is pinned to the viewport (base.css), and 100vh in Safari
+  // means the *largest* viewport — the shell would run past the bottom edge while the toolbars
+  // are up, putting the compact nav bar under them.
+  outer: 'flex flex-col h-full w-full overflow-hidden bg-surface pt-[var(--safe-top)]',
   shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-surface-sunken',
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'relative flex flex-col flex-1 min-w-0 overflow-hidden bg-background',
@@ -34,13 +37,15 @@ const s = {
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
   // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
   // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
-  // which stays put the way a tab bar does. The layer runs to the bottom edge and *pads* for
-  // that bar rather than stopping above it: the glass pill floats clear of the edge and
-  // barely tints what's behind it, so a layer that stopped short left the page showing
-  // around and through the pill. The padding keeps the last row reachable. No transition: a
-  // screen swaps, it doesn't slide — a slide would read as a drawer that failed to stop. The
-  // fill matches NavSidebar's own, since the padded strip shows beside the pill.
-  screen: 'absolute inset-0 z-[35] bg-surface-sunken dark:bg-surface pb-[var(--content-bottom-inset)]',
+  // which stays put the way a tab bar does. The layer runs to the bottom edge rather than
+  // stopping above the bar: the glass pill floats clear of the edge and barely tints what is
+  // behind it, so a layer that stopped short left the page showing around and through it.
+  // Clearance for the bar belongs to the *list* instead (<Sidebar>'s own bottom inset), so the
+  // rows scroll under the pill and give it something to refract — a layer padded to sit above
+  // the bar leaves a dead strip, and a dead strip behind glass is just an opaque bar. No
+  // transition: a screen swaps, it doesn't slide — a slide would read as a drawer that failed
+  // to stop. The fill matches NavSidebar's own.
+  screen: 'absolute inset-0 z-[35] bg-surface-sunken dark:bg-surface',
 }
 
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {

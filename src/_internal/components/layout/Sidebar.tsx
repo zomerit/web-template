@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ScrollArea } from '../ui'
 import { useLayout } from './LayoutContext'
@@ -9,8 +9,22 @@ import type { HeaderAction } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
 const s = {
+  surface: 'relative flex flex-col flex-1 min-h-0',
   inner: (flush: boolean) => cn('flex flex-col gap-0.5', !flush && 'p-2'),
+  // The resting half of the large-title pair: the section's name set big, directly under the
+  // (transparent) header, scrolling away with the list. Same left edge as the header's own
+  // title, so the two read as one name changing size rather than two labels swapping.
+  largeTitle: 'px-3 pb-2 pt-1 text-[2.125rem] font-bold tracking-tight text-foreground truncate',
 }
+
+/**
+ * How far the list scrolls before the header is fully "engaged": its hairline at full strength
+ * and, where there is one, the large title swapped for the compact one. With a large title that
+ * distance is the title's own height — it is engaged exactly when the big name has gone behind
+ * the bar. Without one there is nothing to travel, so the hairline just needs a nudge to say
+ * the list has moved.
+ */
+const HAIRLINE_TRAVEL = 20
 
 interface SidebarProps {
   title?: string
@@ -41,6 +55,56 @@ interface SidebarProps {
   compact?: SidebarCompact
 }
 
+/**
+ * Drives `--sb-title-progress` (0 → 1) on the sidebar surface from the list's scroll position,
+ * the way iOS drives its large-title collapse.
+ *
+ * Written straight to the DOM rather than held in state: this runs on every scroll frame, and
+ * re-rendering the whole sidebar tree (a file tree, a task list) 60 times a second to move one
+ * opacity is the difference between a collapse that tracks the finger and one that stutters.
+ * Everything that reacts to it — the header's title, its hairline, the large title — does so in
+ * CSS off that one custom property.
+ */
+function useLargeTitleProgress(enabled: boolean) {
+  const surfaceRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const largeTitleRef = useRef<HTMLDivElement>(null)
+  // The floating header overlays the list, so the list has to start below it. Measured rather
+  // than guessed: the row grows with the action buttons, the leading slot and the text scale.
+  const [headerHeight, setHeaderHeight] = useState(0)
+
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current
+    const viewport = viewportRef.current
+    if (!surface || !viewport) return
+
+    const header = surface.querySelector<HTMLElement>('[data-component="SidebarHeader"]')
+    if (!header) return
+
+    const onScroll = () => {
+      const travel = (enabled && largeTitleRef.current?.offsetHeight) || HAIRLINE_TRAVEL
+      const p = Math.min(1, Math.max(0, viewport.scrollTop / travel))
+      surface.style.setProperty('--sb-title-progress', p.toFixed(3))
+    }
+
+    const ro = new ResizeObserver(() => {
+      setHeaderHeight(header.offsetHeight)
+      onScroll()
+    })
+    ro.observe(header)
+    setHeaderHeight(header.offsetHeight)
+    onScroll()
+
+    viewport.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      viewport.removeEventListener('scroll', onScroll)
+      ro.disconnect()
+    }
+  }, [enabled])
+
+  return { surfaceRef, viewportRef, largeTitleRef, headerHeight }
+}
+
 export function Sidebar({
   title,
   actions,
@@ -60,8 +124,17 @@ export function Sidebar({
     navDrawerAutoOpenSuppressed,
     sidebarCanUseDrawer,
     setSidebarCompactOverride,
+    sidebarCompact,
   } = useLayout()
   const { navLeadingDrawer } = useLayoutCapabilities()
+  // The large title is a phone pattern: it trades a third of a short screen for the section's
+  // name. At regular width the header already has room for it, and the list is the point.
+  const largeTitle = scrollable && navLeadingDrawer && !!title
+  // As a screen the list runs to the bottom edge, under the compact nav bar — so the last row
+  // needs the bar's own clearance to stay reachable, and the rows above it give a glass bar
+  // something to refract on the way past.
+  const asScreen = navLeadingDrawer && sidebarCompact === 'screen'
+  const { surfaceRef, viewportRef, largeTitleRef, headerHeight } = useLargeTitleProgress(largeTitle)
   // Decided once, on arrival — later prop or width changes don't pop the drawer open.
   const [openOnArrival] = useState(
     () => openOnCompact && navLeadingDrawer && sidebarCanUseDrawer && !navDrawerAutoOpenSuppressed
@@ -102,12 +175,38 @@ export function Sidebar({
   if (!sidebarPortalTarget) return null
 
   return createPortal(
-    <>
-      <SidebarHeader title={title ?? ''} actions={actions} leading={leading} />
+    <div ref={surfaceRef} className={s.surface} data-part="sidebar-surface">
+      <SidebarHeader
+        title={title ?? ''}
+        actions={actions}
+        leading={leading}
+        titleFollowsScroll={largeTitle}
+        floating={scrollable}
+      />
       {scrollable ? (
-        <ScrollArea fit data-component="Sidebar">
-          <div className={s.inner(flush)} data-part="body" onClick={onBodyClick}>
-            {children}
+        <ScrollArea fit data-component="Sidebar" viewportRef={viewportRef}>
+          {/* The header floats over this, so the list starts below it — and the large title,
+              being the first thing in the list, sits right under the bar at rest. */}
+          <div
+            style={{ paddingTop: headerHeight }}
+            className={cn(asScreen && 'pb-[calc(var(--content-bottom-inset)+1rem)]')}
+          >
+            {largeTitle && (
+              // aria-hidden: the same name is already on the header's own title, which stays in
+              // the DOM at every scroll position. Two copies would read it twice.
+              <div
+                ref={largeTitleRef}
+                aria-hidden
+                data-part="large-title"
+                className={s.largeTitle}
+                style={{ opacity: 'calc(1 - var(--sb-title-progress, 0))' }}
+              >
+                {title}
+              </div>
+            )}
+            <div className={s.inner(flush)} data-part="body" onClick={onBodyClick}>
+              {children}
+            </div>
           </div>
         </ScrollArea>
       ) : (
@@ -115,7 +214,7 @@ export function Sidebar({
           {children}
         </div>
       )}
-    </>,
+    </div>,
     sidebarPortalTarget
   )
 }

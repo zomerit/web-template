@@ -3,7 +3,8 @@ import { cn } from '@internal/lib'
 import { Icon } from '../ui'
 import type { NavItem } from './types'
 import { NavLink, useLocation } from 'react-router-dom'
-import { partitionNav } from './lib'
+import { BAR_HEIGHT, partitionNav } from './lib'
+import { useLayout } from './LayoutContext'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { NavSlotPlacementContext } from './nav-slot-placement'
 const s = {
@@ -13,6 +14,7 @@ const s = {
     link: (active: boolean) =>
       cn(
         'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150',
+        'tap-target',
         active
           ? "relative text-foreground before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-r"
           : 'text-muted-foreground hover:text-foreground'
@@ -53,13 +55,21 @@ const s = {
           'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
         visible ? 'opacity-100' : 'opacity-0'
       ),
+    // Press feedback is `tap-target` + a scale on :active — a bar item is the most-tapped
+    // control in the app, and on iOS a tap that paints nothing reads as a tap that missed.
     link: (active: boolean, glass: boolean) =>
       cn(
-        'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg transition-colors duration-150',
-        active ? 'text-foreground' : 'text-subtle-foreground hover:text-foreground',
-        glass && 'relative h-13 rounded-full'
+        'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg',
+        'tap-target transition-[color,transform] duration-150 active:scale-[0.92]',
+        // Glass: the lens behind the active item is the whole selection signal, so every item
+        // takes the same ink — dimming the rest would read as two competing highlights.
+        glass
+          ? 'text-foreground relative h-13 rounded-full'
+          : active
+            ? 'text-foreground'
+            : 'text-subtle-foreground hover:text-foreground'
       ),
-    label: 'text-[10px] font-medium leading-none',
+    label: 'text-[11px] md:text-[10px] font-medium leading-none',
     // Same cell as a link, so the account item spaces evenly with the nav items beside it.
     user: 'flex items-stretch justify-center flex-1 min-w-0 h-full',
   },
@@ -74,30 +84,6 @@ interface NavRibbonProps {
    */
   userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
   askSlot?: ReactNode
-}
-
-/** Compact-bar look — a theme choice, read from the `--nav-ribbon-style` token. */
-type BarStyle = 'flat' | 'glass'
-
-/**
- * What the bar takes from the content, on top of the safe area (--content-bottom-inset adds
- * it back). The glass pill sits `max(0.5rem, safe - 1rem)` up, so it takes its 4rem plus that
- * gap, less the safe area it overlaps.
- */
-const BAR_HEIGHT: Record<BarStyle, string> = {
-  flat: '4rem',
-  glass: 'calc(4rem + max(0.5rem, var(--safe-bottom) - 1rem) - var(--safe-bottom))',
-}
-
-/**
- * The token is a theme value like any colour (`:root { --nav-ribbon-style: glass; }` at
- * project level), but the two looks differ in layout, not just paint — so it is read once
- * and turned into a variant instead of being consumed by a `var()`.
- */
-function readBarStyle(): BarStyle {
-  if (typeof window === 'undefined') return 'flat'
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--nav-ribbon-style').trim()
-  return value === 'glass' ? 'glass' : 'flat'
 }
 
 type Indicator = { x: number; width: number; visible: boolean; animate: boolean }
@@ -140,7 +126,7 @@ function useSlidingIndicator(enabled: boolean) {
 
 export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
   const { primaryNavCount } = useLayoutCapabilities()
-  const [barStyle] = useState(readBarStyle)
+  const { navBarStyle: barStyle } = useLayout()
   const glass = barStyle === 'glass'
   const { containerRef, indicator } = useSlidingIndicator(glass)
 
@@ -170,8 +156,12 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
         <nav className={s.desktop.nav} aria-label="Primary">
           {navItems.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
-              <Icon icon={icon} size="xl" />
-              <span className={s.desktop.label}>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon icon={icon} size="xl" filled={isActive} />
+                  <span className={s.desktop.label}>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -201,8 +191,12 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
           )}
           {bar.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.mobile.link(isActive, glass)}>
-              <Icon icon={icon} size="xl" />
-              <span className={s.mobile.label}>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon icon={icon} size="xl" filled={isActive} />
+                  <span className={s.mobile.label}>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
           {userSlot && (

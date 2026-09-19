@@ -50,8 +50,12 @@ function NavLinkItem({ icon, label, href, collapsed }: NavItem & { collapsed: bo
       aria-label={collapsed ? label : undefined}
       className={({ isActive }) => navPanelItemClass({ active: isActive, collapsed })}
     >
-      <Icon icon={icon} size="md" className="shrink-0" />
-      {!collapsed && <span className={navPanelItemLabelClass}>{label}</span>}
+      {({ isActive }) => (
+        <>
+          <Icon icon={icon} size="md" filled={isActive} className="shrink-0" />
+          {!collapsed && <span className={navPanelItemLabelClass}>{label}</span>}
+        </>
+      )}
     </NavLink>
   )
 

@@ -20,8 +20,14 @@ const s = {
       'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer',
     item: 'gap-2',
   },
-  bottomBar:
-    'fixed inset-x-0 bottom-0 z-30 flex md:hidden gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
+  // The page's primary actions at compact width. `flat` sits on the bottom edge under the nav
+  // bar, which is opaque anyway; `glass` floats clear *above* the pill instead of running under
+  // it — an edge-to-edge plate behind a translucent bar is a plate you can see, and it turns the
+  // glass back into paint.
+  bottomBar: {
+    flat: 'fixed inset-x-0 bottom-0 z-30 flex md:hidden gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
+    glass: 'fixed inset-x-3 z-30 flex md:hidden gap-2 [bottom:calc(var(--content-bottom-inset)+0.5rem)]',
+  },
   bottomPrimary:
     'flex-1 h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
   header: {
@@ -172,7 +178,8 @@ const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'second
 
 export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
   const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
-  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer, sidebarCompact, isSidebarScreenOpen } = useLayout()
+  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer, sidebarCompact, isSidebarScreenOpen, navBarStyle } =
+    useLayout()
   const compact = headerActionMode === 'bottom-bar'
 
   // Tell the shell a PageHeader is present so it suppresses the fallback hamburger bar.
@@ -268,7 +275,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           screen-mode Sidebar covers the page — the bar is fixed, so `inert` on the content
           region can't take it away, and acting on a page you can't see is a trap. */}
       {compact && !isSidebarScreenOpen && primaryActions.length > 0 && (
-        <div className={s.bottomBar} data-part="bottom-bar">
+        <div className={s.bottomBar[navBarStyle]} data-part="bottom-bar">
           {primaryActions.map((action, i) => (
             <Button
               unstyled
