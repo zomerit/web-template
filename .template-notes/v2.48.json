@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.48",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Table toolbar fits narrow panels",
+  "summary": "The table editing toolbar now wraps its buttons onto a second row instead of getting cut off when used inside a narrow side panel.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Table toolbar buttons no longer get cut off in narrow side panels"
+    }
+  ],
+  "breaking": []
+}
