@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.46",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Sharper navigation, polished interactions",
+  "summary": "Navigation icons now show a filled style when active, tap feedback has been added throughout, and the sidebar gains a large collapsing title on mobile.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Active navigation icons now appear filled, making the current section clearer at a glance."
+    },
+    {
+      "kind": "improvement",
+      "text": "Tapping nav items and sidebar rows now shows a press animation, confirming the tap registered."
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar on mobile now shows a large title that collapses as you scroll, like a native app."
+    },
+    {
+      "kind": "improvement",
+      "text": "The bottom action bar floats above the glass nav bar instead of hiding behind it."
+    },
+    {
+      "kind": "fix",
+      "text": "The app layout no longer overflows the screen when the browser toolbar is visible on mobile."
+    }
+  ],
+  "breaking": []
+}
