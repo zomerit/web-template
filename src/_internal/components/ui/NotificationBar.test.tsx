@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { NotificationBar } from './NotificationBar'
 
 describe('NotificationBar', () => {
@@ -38,6 +39,20 @@ describe('NotificationBar', () => {
     expect(bar).toHaveTextContent('A change you made hasn’t been applied.')
     expect(screen.getByRole('button', { name: 'Apply it' })).toBeInTheDocument()
     expect(bar).toContainElement(screen.getByRole('button', { name: 'Apply it' }))
+  })
+
+  it('is dismissible only when the caller passes onClose', async () => {
+    const onClose = vi.fn()
+    const { rerender } = render(<NotificationBar type="success">Published</NotificationBar>)
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
+
+    rerender(
+      <NotificationBar type="success" onClose={onClose}>
+        Published
+      </NotificationBar>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('lets the caller override the role and name the bar', () => {

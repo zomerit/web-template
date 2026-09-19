@@ -10,7 +10,11 @@ import { groupNavItems } from './lib'
 import type { NavItem, SidebarTab } from './types'
 
 const s = {
-  root: cn('relative flex flex-col h-full overflow-hidden', 'bg-surface-sunken dark:bg-surface'),
+  // Desktop: a sunken column beside Main, so the two read as different planes. As a phone
+  // presentation (a drawer, or the whole screen) the sidebar *is* the page — and a page is the
+  // plain surface. A grey plate filling a phone screen just reads as the app failing to paint.
+  root: (fluid: boolean) =>
+    cn('relative flex flex-col h-full overflow-hidden', fluid ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'),
   handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group',
   handleLine:
     'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
@@ -163,7 +167,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
     <TooltipProvider delayDuration={200}>
       <aside
         ref={fluid ? undefined : asideRef}
-        className={cn(s.root, fluid && 'w-full border-r-0')}
+        className={cn(s.root(fluid), fluid && 'w-full border-r-0')}
         style={fluid ? undefined : { width: sidebarWidth }}
         data-component="NavSidebar"
       >

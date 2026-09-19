@@ -65,7 +65,7 @@ interface SidebarProps {
  * Everything that reacts to it — the header's title, its hairline, the large title — does so in
  * CSS off that one custom property.
  */
-function useLargeTitleProgress(enabled: boolean) {
+function useLargeTitleProgress(enabled: boolean, mountedInto: HTMLElement | null, title: string) {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const largeTitleRef = useRef<HTMLDivElement>(null)
@@ -73,6 +73,11 @@ function useLargeTitleProgress(enabled: boolean) {
   // than guessed: the row grows with the action buttons, the leading slot and the text scale.
   const [headerHeight, setHeaderHeight] = useState(0)
 
+  // `mountedInto` and `title` are in the deps because this measures the DOM, and the DOM it
+  // measures does not exist on the first render: <Sidebar> renders nothing until the portal
+  // target is handed to it, so the refs are still null. Without them the effect ran once
+  // against an empty tree, bailed, and never came back — leaving the property unwritten and
+  // both halves of the title on screen until the user's first scroll wrote it by hand.
   useLayoutEffect(() => {
     const surface = surfaceRef.current
     const viewport = viewportRef.current
@@ -87,20 +92,24 @@ function useLargeTitleProgress(enabled: boolean) {
       surface.style.setProperty('--sb-title-progress', p.toFixed(3))
     }
 
-    const ro = new ResizeObserver(() => {
+    const measure = () => {
       setHeaderHeight(header.offsetHeight)
       onScroll()
-    })
+    }
+
+    // Both ends of the pair: the header's height sets where the list starts, the large title's
+    // sets how far it travels — and the large title is laid out after the padding it depends on.
+    const ro = new ResizeObserver(measure)
     ro.observe(header)
-    setHeaderHeight(header.offsetHeight)
-    onScroll()
+    if (largeTitleRef.current) ro.observe(largeTitleRef.current)
+    measure()
 
     viewport.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       viewport.removeEventListener('scroll', onScroll)
       ro.disconnect()
     }
-  }, [enabled])
+  }, [enabled, mountedInto, title])
 
   return { surfaceRef, viewportRef, largeTitleRef, headerHeight }
 }
@@ -134,7 +143,11 @@ export function Sidebar({
   // needs the bar's own clearance to stay reachable, and the rows above it give a glass bar
   // something to refract on the way past.
   const asScreen = navLeadingDrawer && sidebarCompact === 'screen'
-  const { surfaceRef, viewportRef, largeTitleRef, headerHeight } = useLargeTitleProgress(largeTitle)
+  const { surfaceRef, viewportRef, largeTitleRef, headerHeight } = useLargeTitleProgress(
+    largeTitle,
+    sidebarPortalTarget,
+    title ?? ''
+  )
   // Decided once, on arrival — later prop or width changes don't pop the drawer open.
   const [openOnArrival] = useState(
     () => openOnCompact && navLeadingDrawer && sidebarCanUseDrawer && !navDrawerAutoOpenSuppressed

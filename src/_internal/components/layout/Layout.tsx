@@ -1,4 +1,4 @@
-import { Menu } from '@internal/ui/icons'
+import { ChevronLeft, Menu } from '@internal/ui/icons'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from '../ui/Button'
@@ -45,7 +45,7 @@ const s = {
   // the bar leaves a dead strip, and a dead strip behind glass is just an opaque bar. No
   // transition: a screen swaps, it doesn't slide — a slide would read as a drawer that failed
   // to stop. The fill matches NavSidebar's own.
-  screen: 'absolute inset-0 z-[35] bg-surface-sunken dark:bg-surface',
+  screen: 'absolute inset-0 z-[35] bg-surface',
 }
 
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
@@ -205,7 +205,7 @@ function LayoutShell({
                   className={s.compactBarBtn}
                   onClick={() => setNavDrawerOpen(true)}
                 >
-                  <Icon icon={Menu} size="lg" />
+                  <Icon icon={sidebarAsScreen ? ChevronLeft : Menu} size="lg" />
                 </Button>
               </div>
             )}

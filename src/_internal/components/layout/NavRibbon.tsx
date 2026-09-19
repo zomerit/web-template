@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@internal/lib'
 import { Icon } from '../ui'
 import type { NavItem } from './types'
@@ -47,10 +47,13 @@ const s = {
     },
     // Glass only: one lens behind the active item that slides between items on navigation,
     // instead of each item painting its own highlight. Sits under the (positioned) links.
+    // Grey, not white: the pill floats over whatever the page happens to be, and on a white
+    // page a white lens is invisible — the selected item then reads as unselected. A neutral
+    // darkening works on both, the way iOS tints its own selected tab plate.
     indicator: (visible: boolean, animate: boolean) =>
       cn(
-        'absolute left-0 top-1.5 h-13 rounded-full pointer-events-none bg-white/35 dark:bg-white/10',
-        'shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.4)] dark:shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.1)]',
+        'absolute left-0 top-1.5 h-13 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
+        'shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.35)] dark:shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.12)]',
         animate &&
           'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
         visible ? 'opacity-100' : 'opacity-0'
@@ -125,8 +128,11 @@ function useSlidingIndicator(enabled: boolean) {
 }
 
 export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
-  const { primaryNavCount } = useLayoutCapabilities()
-  const { navBarStyle: barStyle } = useLayout()
+  const { navBarStyle: barStyle, hasNavDrawer, setNavDrawerOpen, sidebarCompact } = useLayout()
+  // `sidebarCompact` has to come from the context: the capability hook defaults it to `drawer`
+  // for callers that have no business knowing, and this one does.
+  const { primaryNavCount, navLeadingDrawer, sidebarMode } = useLayoutCapabilities({ sidebarCompact })
+  const { pathname } = useLocation()
   const glass = barStyle === 'glass'
   const { containerRef, indicator } = useSlidingIndicator(glass)
 
@@ -148,6 +154,26 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
   }, [barStyle])
 
   const { bar, overflow } = partitionNav(navItems, primaryNavCount)
+
+  /**
+   * Tapping the tab you are already on brings its list back — the same thing a native tab bar
+   * does when you tap the selected tab. Only in `screen` mode: there the pick that took the
+   * user to an item also took the list off the screen, and the tab is the obvious way back to
+   * it. A drawer is dismissed by tapping outside and reopened by the hamburger it left in
+   * place, so it needs no second door.
+   *
+   * Only for a pick that stayed on this path. A tab re-tapped from a *child* route
+   * (/tasks → /tasks/42) navigates as usual, and the list comes back with the arrival: the
+   * pick only suppressed the auto-open for the path it led to. Letting the navigation run
+   * *and* opening by hand would fight — the link goes to the bare path, and dropping the
+   * screen's `#sidebar` off the URL is exactly how the shell recognises a Back press.
+   */
+  const revealSidebarOnReTap = (e: MouseEvent, href: string) => {
+    if (sidebarMode !== 'screen' || !navLeadingDrawer || !hasNavDrawer) return
+    if (pathname !== href) return
+    e.preventDefault()
+    setNavDrawerOpen(true)
+  }
 
   return (
     <>
@@ -190,7 +216,13 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
             />
           )}
           {bar.map(({ icon, label, href }) => (
-            <NavLink key={href} to={href} end className={({ isActive }) => s.mobile.link(isActive, glass)}>
+            <NavLink
+              key={href}
+              to={href}
+              end
+              onClick={(e) => revealSidebarOnReTap(e, href)}
+              className={({ isActive }) => s.mobile.link(isActive, glass)}
+            >
               {({ isActive }) => (
                 <>
                   <Icon icon={icon} size="xl" filled={isActive} />

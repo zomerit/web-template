@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -244,6 +244,48 @@ describe('Sidebar in screen mode', () => {
     renderArrival('/list', <ScreenListPage compact="screen" />)
     fireEvent.click(await screen.findByRole('link', { name: 'Item' }))
     expect(await screen.findByRole('button', { name: 'Show sidebar' })).toBeInTheDocument()
+  })
+
+  it('brings the screen back when the user taps the tab they are already on', async () => {
+    useToken()
+    // A pick that stays put (selection in state, not the URL): the tab is still the current one,
+    // so tapping it navigates nowhere — and without this it would do nothing at all.
+    function InPlacePicker() {
+      const [picked, setPicked] = useState(false)
+      return (
+        <>
+          <PageHeader title="List" />
+          <DrawerState />
+          <output aria-label="picked">{picked ? 'yes' : 'no'}</output>
+          <Sidebar title="List">
+            <div role="button" onClick={() => setPicked(true)}>
+              Item
+            </div>
+          </Sidebar>
+        </>
+      )
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/list']}>
+        <Layout navItems={[{ icon: Storage, label: 'List', href: '/list' }]}>
+          <Routes>
+            <Route path="/list" element={<InPlacePicker />} />
+          </Routes>
+        </Layout>
+      </MemoryRouter>
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Item' }))
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('closed'))
+    expect(screen.getByLabelText('picked')).toHaveTextContent('yes')
+
+    // Both NavRibbon presentations are in the DOM (one is hidden by CSS jsdom does not apply),
+    // so the tap has to be aimed at the compact bar.
+    const bar = screen.getByRole('navigation', { name: 'Primary (compact)' })
+    fireEvent.click(within(bar).getByRole('link', { name: 'List' }))
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
   })
 
   it('leaves a drawer page alone', async () => {

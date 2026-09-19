@@ -10,35 +10,52 @@ import { MoreHoriz } from '@internal/ui/icons'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
 const s = {
-  // Transparent and blurred, floating over the list rather than sitting on a plate above it —
-  // so a couple of rows stay readable, softened, behind the title. The hairline only appears
-  // once there is something scrolled under it (--sb-title-progress, written by <Sidebar>).
-  root: cn(
-    'absolute inset-x-0 top-0 z-10 flex shrink-0 items-center gap-2 px-3 pt-3 pb-2',
-    'bg-surface-sunken/72 dark:bg-surface/72 backdrop-blur-xl backdrop-saturate-150 border-b',
-    '[@media(prefers-reduced-transparency:reduce)]:bg-surface-sunken',
-    '[@media(prefers-reduced-transparency:reduce)]:dark:bg-surface',
-    '[@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
-  ),
+  /**
+   * Floating over the list rather than sitting on a plate above it, so a couple of rows stay
+   * readable — softened — behind the title, and the large title dissolves into it on the way
+   * past. The hairline only appears once there *is* something scrolled under it
+   * (`--sb-title-progress`, written by `<Sidebar>`).
+   *
+   * The tint is the sidebar's own surface at 70%, never a second colour: a header a shade off
+   * the list behind it doesn't read as glass, it reads as a grey band the blur smears into a
+   * gradient. That is also why there is no `backdrop-saturate` here — saturating a near-grey
+   * backdrop pushes a hue out of it that belongs to nothing on screen.
+   */
+  root: (compact: boolean) =>
+    cn(
+      'absolute inset-x-0 top-0 z-10 flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 border-b',
+      'backdrop-blur-xl',
+      // At compact width the sidebar is the page (NavSidebar `fluid`), so the plain surface.
+      compact ? 'bg-surface/70' : 'bg-surface-sunken/70 dark:bg-surface/70',
+      compact
+        ? '[@media(prefers-reduced-transparency:reduce)]:bg-surface'
+        : '[@media(prefers-reduced-transparency:reduce)]:bg-surface-sunken [@media(prefers-reduced-transparency:reduce)]:dark:bg-surface',
+      '[@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
+    ),
   // In flow instead of floating — for a `<Sidebar scrollable={false}>`, which owns its own
   // scrolling (or none) and so has nothing to pass behind the header.
-  rootStatic: 'flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 bg-surface-sunken dark:bg-surface',
+  rootStatic: (compact: boolean) =>
+    cn(
+      'flex shrink-0 items-center gap-2 px-3 pt-3 pb-2',
+      compact ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'
+    ),
   // 17px on a phone (iOS's own navigation-bar title), back to 16 where the pointer is a mouse.
   title: 'flex-1 text-[1.0625rem] md:text-base font-bold text-foreground tracking-tight truncate',
   actions: 'flex items-center gap-0.5 shrink-0',
-  // A 36px target on touch — 28 is a mouse size, and these sit in the corner a thumb reaches
-  // for. `active:` paints *while* the finger is down (see .tap-target).
+  // A 40px target on touch — 28 is a mouse size, and these sit in the top corner, the part of
+  // a phone a thumb reaches for worst. `active:` paints a filled disc *while* the finger is
+  // down (see `.tap-target`), which is the whole of what makes a native button feel answered.
   action: (danger: boolean, circle: boolean) =>
     cn(
-      'flex items-center justify-center w-9 h-9 md:w-7 md:h-7 cursor-pointer tap-target',
-      'transition-[background-color,color,transform] duration-150 active:scale-[0.88]',
+      'flex items-center justify-center w-10 h-10 md:w-7 md:h-7 cursor-pointer tap-target',
+      'transition-[background-color,color,transform] duration-150 active:scale-[0.86]',
       circle
         ? 'rounded-full bg-muted text-foreground hover:bg-border active:bg-border-strong'
         : cn(
-            'rounded-lg md:rounded-md active:bg-muted',
+            'rounded-full md:rounded-md active:bg-border',
             danger
               ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground active:bg-destructive-subtle'
-              : 'text-muted-foreground hover:text-foreground'
+              : 'text-muted-foreground hover:text-foreground active:text-foreground'
           )
     ),
   moreItem: 'flex items-center gap-2',
@@ -126,7 +143,7 @@ export function SidebarHeader({
 
   return (
     <div
-      className={floating ? s.root : s.rootStatic}
+      className={floating ? s.root(compact) : s.rootStatic(compact)}
       data-component="SidebarHeader"
       style={
         floating
@@ -141,7 +158,9 @@ export function SidebarHeader({
       <span
         className={s.title}
         data-part="title"
-        style={titleFollowsScroll ? { opacity: 'var(--sb-title-progress, 1)' } : undefined}
+        // Fallback 0, not 1: at rest the large title below carries the name, and until the
+        // first scroll frame writes the property this is the only value there is.
+        style={titleFollowsScroll ? { opacity: 'var(--sb-title-progress, 0)' } : undefined}
       >
         {title}
       </span>

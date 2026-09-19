@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { Menu, MoreHoriz } from '@internal/ui/icons'
+import { ChevronLeft, Menu, MoreHoriz } from '@internal/ui/icons'
 import { useEffect } from 'react'
 import { Button } from '../ui/Button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
@@ -207,7 +207,10 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
       {navLeadingDrawer && hasNavDrawer && (
         <IconButton
           type="button"
-          icon={Menu}
+          // A screen is a list/detail stack: the list is *behind* this page, so the control
+          // that goes to it is a back chevron, not a menu. A drawer really is a menu — it
+          // slides in over the page the user keeps.
+          icon={sidebarCompact === 'screen' ? ChevronLeft : Menu}
           iconSize="lg"
           // In screen mode the button reveals the section's list, not the app nav — and
           // "Sidebar" is the name users are taught for it.

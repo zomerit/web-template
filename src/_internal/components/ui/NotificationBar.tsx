@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { cn } from '../../lib'
 import { Icon } from './Icon'
-import { CheckCircleW700, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
+import { CheckCircleW700, Close, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
 
 export type NotificationBarType = 'info' | 'success' | 'warning' | 'error'
 
@@ -58,6 +58,9 @@ const s = {
     '[&_button]:border-current/40 [&_button]:bg-current/10 [&_button]:text-inherit',
     '[&_button:hover]:bg-current/20'
   ),
+  /** Sits in the bar's own chrome, past the body's padding, so it never crowds the message. */
+  close:
+    'mr-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
 }
 
 export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
@@ -66,6 +69,8 @@ export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div
   title?: ReactNode
   /** The bar's own buttons, beside the message. */
   actions?: ReactNode
+  /** Pass to make the bar dismissible: a close button appears and calls this. */
+  onClose?: () => void
 }
 
 /**
@@ -75,9 +80,18 @@ export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div
  * where it applies, and one that comes and goes on its own is a toast.
  *
  * Four types, each with a fixed glyph. `error` and `warning` are `role="alert"`, announced as they
- * appear; `info` and `success` are `role="status"`. Pass `role` to override.
+ * appear; `info` and `success` are `role="status"`. Pass `role` to override. `onClose` adds a close
+ * button, for news the user can be done with — never for a state they still have to act on.
  */
-export function NotificationBar({ type, title, actions, children, className, ...props }: NotificationBarProps) {
+export function NotificationBar({
+  type,
+  title,
+  actions,
+  onClose,
+  children,
+  className,
+  ...props
+}: NotificationBarProps) {
   return (
     <div
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
@@ -99,6 +113,11 @@ export function NotificationBar({ type, title, actions, children, className, ...
           </div>
         )}
       </div>
+      {onClose && (
+        <button type="button" aria-label="Dismiss" className={s.close} data-part="close" onClick={onClose}>
+          <Icon icon={Close} size="sm" />
+        </button>
+      )}
     </div>
   )
 }
