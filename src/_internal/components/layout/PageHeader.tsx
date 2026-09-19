@@ -5,6 +5,7 @@ import { Button } from '../ui/Button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
+import { Spinner } from '../ui/Spinner'
 import { Tooltip } from '../ui/Tooltip'
 import { useLayout } from './LayoutContext'
 import type { ActionPlacement, Breadcrumb, HeaderAction } from './types'
@@ -20,6 +21,8 @@ const s = {
    * `p-1.5 sm:p-1` onto its own header buttons.
    */
   touchTarget: 'w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
+  // Spinner defaults to `border-t-primary`, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
+  primarySpinner: 'border-current/30 border-t-current',
   hamburger:
     'flex items-center justify-center -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
   overflow: {
@@ -118,9 +121,10 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
           type="button"
           onClick={action.handler}
           className={s.action.primary}
-          startIcon={action.icon}
+          startIcon={isLoading ? undefined : action.icon}
           disabled={isDisabled}
         >
+          {isLoading && <Spinner size="sm" className={s.primarySpinner} aria-hidden="true" />}
           {action.label}
         </Button>
       )
@@ -298,9 +302,10 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
               type="button"
               onClick={action.handler}
               className={s.bottomPrimary}
-              startIcon={action.icon}
+              startIcon={action.loading ? undefined : action.icon}
               disabled={action.loading || action.disabled}
             >
+              {action.loading && <Spinner size="sm" className={s.primarySpinner} aria-hidden="true" />}
               {action.label}
             </Button>
           ))}

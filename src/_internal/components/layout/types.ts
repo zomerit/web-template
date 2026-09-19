@@ -16,13 +16,7 @@ export type NavItemModifier = 'desktop-only' | 'primary' | 'overflow' | 'user-me
  * - `title-adjacent` / `adjacent-prev` — PageHeader only: sits beside the title, not in the
  *                     trailing action row.
  */
-export type ActionModifier =
-  | 'desktop-only'
-  | 'danger'
-  | 'circle'
-  | 'accent'
-  | 'title-adjacent'
-  | 'adjacent-prev'
+export type ActionModifier = 'desktop-only' | 'danger' | 'circle' | 'accent' | 'title-adjacent' | 'adjacent-prev'
 
 /**
  * Where an action goes (RFC 0030 §7) — honoured identically by `PageHeader` and
