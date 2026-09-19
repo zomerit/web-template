@@ -21,10 +21,22 @@ const RIBBON_WIDTH = 16
 const s = {
   // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
   // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
+  //
+  // That reserved band is the only place this element's own background shows — everything below
+  // it is covered by the header and the shell — so the background *is* the status-bar fill.
+  // `--safe-top-fill` lets an app paint it with its topmost chrome (a coloured HeaderBar running
+  // all the way to the top edge) instead of leaving a surface-coloured strip above it; it
+  // defaults to the shell's own surface, which is what an app with no header wants. Paint only:
+  // the OS draws the clock and battery over this band and reserves the tap there, so nothing
+  // readable or tappable may live in it. A dark fill also needs
+  // `apple-mobile-web-app-status-bar-style: black-translucent` in index.html, or iOS keeps
+  // drawing the status bar in dark ink.
+  //
   // `h-full`, not `h-screen`: the body is pinned to the viewport (base.css), and 100vh in Safari
   // means the *largest* viewport — the shell would run past the bottom edge while the toolbars
   // are up, putting the compact nav bar under them.
-  outer: 'flex flex-col h-full w-full overflow-hidden bg-surface pt-[var(--safe-top)]',
+  outer:
+    'flex flex-col h-full w-full overflow-hidden bg-[var(--safe-top-fill,var(--color-surface))] pt-[var(--safe-top)]',
   shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-surface-sunken',
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'relative flex flex-col flex-1 min-w-0 overflow-hidden bg-background',
