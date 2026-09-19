@@ -79,6 +79,18 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 **The most common defect:** a second header hand-rolled at the top of the content — a `<Flex justify="between">` holding a `<Heading>` and buttons, a `<Card>` acting as a toolbar, or the title repeated above the table. It duplicates the title, drifts out of alignment, and strands the actions outside `PageHeader`'s responsive rules (compact bottom bar, `⋯` overflow). Delete it; move the pieces into `title` / `breadcrumbs` / `actions`.
 
 - **Page-level actions** (create, import, refresh, export, settings, delete) go in `actions`, ordered by `placement` (`'primary'` | `'secondary'` | `'overflow'`), not by where you put the button. What the header can't express as a button still goes **through** `actions` as a custom node: `{ name: 'filters', custom: <FilterBar /> }`.
+- **`placement` says where, `modifiers` says how it looks** — and `placement` is the _only_ way to move an action. `PageHeader` and `SidebarHeader` read it identically, so the same action object behaves the same in both. `modifiers` carries look alone: `'danger'` (destructive tint), `'circle'` (a neutral filled disc), **`'accent'`** (a filled disc in the theme colour — the one action a surface exists to invite, e.g. a round green **+** in a sidebar header), `'desktop-only'`, and `PageHeader`'s `'title-adjacent'` / `'adjacent-prev'`. An action's shape and size are the kit's job: never hand-roll `<button className="w-14 h-14 rounded-full bg-primary …">` next to a header.
+
+```tsx
+<Sidebar
+  title="Topics"
+  actions={[
+    { name: 'add', label: 'Add topic', icon: Add, modifiers: ['accent'], handler: openCreate },
+    { name: 'sort', label: 'Sort', icon: Sort, placement: 'overflow', handler: openSort },
+  ]}
+>
+```
+
 - **Not a second header:** controls scoped to a section (a table's own search/filter row, bulk actions on selected rows, a panel's toolbar in the `Aside`), or a `<Heading>` inside the content naming a card group or section.
 - **Full-bleed tool surfaces** (chat canvas, embedded preview, code editor) may own their chrome and render no `<Page>` when the page _is_ the tool — a deliberate per-page exception, not a fallback; prefer `<Page flush fill>`. Pages rendered **outside** the app shell (pre-auth landing, an onboarding wizard shown instead of the `Layout`) are outside this rule.
 - Use `PageHeader` / `Main` directly only inside layout primitives or when implementing `<Page>`. Never nest `<Main>` inside `<Page>` (nested scroll areas, doubled padding, two `<main>` landmarks).
@@ -229,7 +241,11 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 
 **The shell is shared:** `src/components/layout/Layout.tsx` composes the primitives from `@internal/components/layout` (`Sidebar`, `PageHeader`, `Main`, `Aside`, `Page`, …). `<Page>` is the page pattern — `PageHeader` over `<Main>` plus an optional `<Aside>` — so feature pages never assemble it.
 
-**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout.
+**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout. `fill` still reserves the compact nav bar's room at the bottom, so a full-height grid or canvas is never cut off by it — **never add your own bottom padding for the nav bar**, and never `min-height` a cell to push it clear (in an `auto-rows-fr` grid that grows every row instead, which is the opposite of what was asked).
+
+### Compact is `md:`, not `sm:`
+
+**The shell switches to its phone form below 768px** — `md:` in Tailwind, the one breakpoint that matters here. Below it the nav becomes a bottom bar, the Sidebar becomes a drawer or a screen, the Aside becomes a sheet, and a page's primary actions move to the bottom bar. So a mobile/desktop split writes `md:`; `sm:` (640px) puts the change 128px early and leaves a band where the app is in its phone layout wearing its desktop styling. Write the phone value as the base and let `md:` restore the desktop one (`w-10 h-10 md:w-9 md:h-9`), which is also the order the kit's own primitives use.
 
 **Sidebar:** `bg-surface-sunken`, `border-r border-border` in light (borderless dark); collapses to icon-only (`w-14`) with `Tooltip` labels; active item `bg-primary text-primary-foreground` via `NavLink` `isActive`.
 
@@ -251,7 +267,7 @@ Every region of the app shell has **one name**, used identically by the agent, b
 
 **Tag every chrome component** so the DOM reads the same way: **`data-component="<ComponentName>"`** (PascalCase, matching the export) on the root; **`data-part="<kebab-region>"`** on meaningful wrappers, mirroring the `const s` keys (`s.body` → `data-part="body"`) and unique within the parent, so selectors scope (`[data-component="Layout"] [data-part="content"]`). Keep both in production builds — they make a live session's bug report readable. A component with two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel + sheet) tags **both** with the same `data-component` and different `data-part`; a primitive standing in as a region root must forward the tags (see `ScrollArea`), or they are silently dropped.
 
-The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)). **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
+The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)) **and not CSS selectors**: a `[data-component="…"] input { … }` rule in `src/styles/index.css` is styling at a distance, it fights whatever the primitive sets, and it breaks silently the moment the tag moves. Style a component where it is rendered — a `className` on the primitive, or `const s` in its own file. **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
 
 ### NavSidebar at compact width
 
