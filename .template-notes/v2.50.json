@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.50",
+  "released": "2026-09-19",
+  "impact": "visible",
+  "title": "Navigation bar and button polish",
+  "summary": "The bottom navigation bar is slightly taller for easier tapping, and primary action buttons now show a loading spinner while processing.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Bottom navigation bar is taller, making tabs easier to tap."
+    },
+    {
+      "kind": "feature",
+      "text": "Primary action buttons now display a spinner while an action is loading."
+    }
+  ],
+  "breaking": []
+}
