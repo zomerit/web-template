@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.52",
+  "released": "2026-09-20",
+  "impact": "visible",
+  "title": "Better mobile status bar handling",
+  "summary": "Headers and sidebars now extend cleanly into the phone status bar area, giving the app a polished native look on iOS and Android.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Page headers now extend behind the phone status bar for a native app look"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar screens on phones fill the status bar area correctly"
+    },
+    {
+      "kind": "fix",
+      "text": "Message composer controls no longer hide behind the iOS home indicator"
+    },
+    {
+      "kind": "fix",
+      "text": "Bottom padding on tablet now accounts for the home indicator at all screen sizes"
+    }
+  ],
+  "breaking": []
+}
