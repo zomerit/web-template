@@ -7,6 +7,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type Dispatch,
+  type SetStateAction,
   type ReactNode,
   type RefObject,
 } from 'react'
@@ -136,6 +138,15 @@ interface LayoutContextValue {
   pageHeaderMounted: boolean
   setPageHeaderMounted: (v: boolean) => void
 
+  /** True while the app mounts a HeaderBar. It, not the page, owns the top edge — so a
+   *  PageHeader or a sidebar screen under one leaves the status-bar band to the shell. */
+  hasHeaderSlot: boolean
+  /** True while compact chrome is painting the status-bar band itself, so `Layout` stops
+   *  reserving it. Claim it with `useSafeTopBand`, never by writing this. */
+  safeTopOwned: boolean
+  /** Ref-count behind `safeTopOwned` — `useSafeTopBand` is the only caller. */
+  setSafeTopClaims: Dispatch<SetStateAction<number>>
+
   // Aside
   isAsideOpen: boolean
   openAside: () => void
@@ -166,9 +177,16 @@ type LayoutProviderProps = {
   navMode?: NavMode
   /** Whether the compact drawer lists the app nav (non-ribbon shells with nav items). */
   hasDrawerNavItems?: boolean
+  /** Whether the shell renders an app-level HeaderBar. */
+  hasHeaderSlot?: boolean
 }
 
-export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems = false }: LayoutProviderProps) {
+export function LayoutProvider({
+  children,
+  navMode = 'ribbon',
+  hasDrawerNavItems = false,
+  hasHeaderSlot = false,
+}: LayoutProviderProps) {
   const { pathname, hash } = useLocation()
   const navigate = useNavigate()
   const { navLeadingDrawer } = useLayoutCapabilities()
@@ -198,6 +216,10 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
   const [navDrawerPickPending, setNavDrawerPickPending] = useState(false)
   const [autoOpenSuppressedFor, setAutoOpenSuppressedFor] = useState<string | null>(null)
   const [pageHeaderMounted, setPageHeaderMounted] = useState(false)
+  const [safeTopClaims, setSafeTopClaims] = useState(0)
+  // Ref-counted: a page header and the sidebar screen layered over it can both be painting the
+  // band, each in its own layer, and the shell must stay out of the way until the last one goes.
+  const safeTopOwned = safeTopClaims > 0
   const [isAsideOpen, setAsideOpen] = useState(false)
   const [asideContent, setAsideContent] = useState<ReactNode | null>(null)
   const [asideDefaultSize, setAsideDefaultSize] = useState<AsideSize>(ASIDE_DEFAULT_SIZE)
@@ -384,6 +406,9 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       navBarStyle,
       pageHeaderMounted,
       setPageHeaderMounted,
+      hasHeaderSlot,
+      safeTopOwned,
+      setSafeTopClaims,
       isAsideOpen,
       openAside,
       closeAside,
@@ -425,6 +450,8 @@ export function LayoutProvider({ children, navMode = 'ribbon', hasDrawerNavItems
       isSidebarScreenOpen,
       navBarStyle,
       pageHeaderMounted,
+      hasHeaderSlot,
+      safeTopOwned,
       isAsideOpen,
       openAside,
       closeAside,

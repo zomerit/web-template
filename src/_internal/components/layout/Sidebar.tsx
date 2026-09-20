@@ -134,6 +134,7 @@ export function Sidebar({
     sidebarCanUseDrawer,
     setSidebarCompactOverride,
     sidebarCompact,
+    hasHeaderSlot,
   } = useLayout()
   const { navLeadingDrawer } = useLayoutCapabilities()
   // The large title is a phone pattern: it trades a third of a short screen for the section's
@@ -143,6 +144,11 @@ export function Sidebar({
   // needs the bar's own clearance to stay reachable, and the rows above it give a glass bar
   // something to refract on the way past.
   const asScreen = navLeadingDrawer && sidebarCompact === 'screen'
+  // As a screen this header is the top of the app, so it — not the shell — paints the
+  // status-bar band: the rows scroll up through it and blur into the glass, instead of
+  // stopping under a solid plate the blur has nothing to pick up from. An app HeaderBar
+  // would be above it and keeps the band itself.
+  const ownsSafeTop = asScreen && !hasHeaderSlot
   const { surfaceRef, viewportRef, largeTitleRef, headerHeight } = useLargeTitleProgress(
     largeTitle,
     sidebarPortalTarget,
@@ -195,6 +201,7 @@ export function Sidebar({
         leading={leading}
         titleFollowsScroll={largeTitle}
         floating={scrollable}
+        ownsSafeTop={ownsSafeTop}
       />
       {scrollable ? (
         <ScrollArea fit data-component="Sidebar" viewportRef={viewportRef}>

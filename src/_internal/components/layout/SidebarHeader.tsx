@@ -8,6 +8,7 @@ import { Tooltip } from '../ui/Tooltip'
 import type { ActionPlacement, HeaderAction } from './types'
 import { MoreHoriz } from '@internal/ui/icons'
 import { useLayoutCapabilities } from './use-layout-capabilities'
+import { useSafeTopBand } from './use-safe-top-band'
 
 const s = {
   /**
@@ -132,6 +133,12 @@ interface SidebarHeaderProps {
   titleFollowsScroll?: boolean
   /** False for a `<Sidebar scrollable={false}>`: nothing scrolls past, so nothing floats. */
   floating?: boolean
+  /**
+   * The header is the top of the app on this screen — a screen-mode sidebar with no HeaderBar
+   * over it — so it runs its own material into the status-bar band instead of letting the shell
+   * fill it (see `useSafeTopBand`). `<Sidebar>` decides; the header never guesses.
+   */
+  ownsSafeTop?: boolean
 }
 
 export function SidebarHeader({
@@ -140,8 +147,10 @@ export function SidebarHeader({
   leading,
   titleFollowsScroll = false,
   floating = true,
+  ownsSafeTop = false,
 }: SidebarHeaderProps) {
   const { navLeadingDrawer: compact } = useLayoutCapabilities()
+  useSafeTopBand(ownsSafeTop)
   // The same `placement` axis PageHeader reads — the sidebar header simply has no bottom bar to
   // move a primary action to, so it keeps it last in the row instead. Anything that does not
   // say lands in `secondary`, which is what every unannotated action already rendered as.
@@ -153,7 +162,13 @@ export function SidebarHeader({
 
   return (
     <div
-      className={floating ? s.root(compact) : s.rootStatic(compact)}
+      className={cn(
+        floating ? s.root(compact) : s.rootStatic(compact),
+        // Glass all the way to the top edge: the rows pass through the band and blur into it,
+        // which is the whole reason this header can own it. The padding keeps the title and the
+        // actions clear of the clock. `<Sidebar>` measures the taller bar, so the list follows.
+        ownsSafeTop && 'pt-[calc(0.75rem+var(--safe-top))]'
+      )}
       data-component="SidebarHeader"
       style={
         floating

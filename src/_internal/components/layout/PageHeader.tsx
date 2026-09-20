@@ -10,9 +10,17 @@ import { Tooltip } from '../ui/Tooltip'
 import { useLayout } from './LayoutContext'
 import type { ActionPlacement, Breadcrumb, HeaderAction } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
+import { useSafeTopBand } from './use-safe-top-band'
 
 const s = {
-  root: 'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
+  // `ownsSafeTop` — the header is the topmost chrome on a phone, so it runs to the top edge and
+  // takes the status-bar inset on top of its own padding (see `useSafeTopBand`). At regular width
+  // and under an app HeaderBar the shell keeps the inset, and this stays a plain pt-4/pt-6.
+  root: (ownsSafeTop: boolean) =>
+    cn(
+      'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
+      ownsSafeTop && 'pt-[calc(1rem+var(--safe-top))] md:pt-6'
+    ),
   leading: 'flex items-center gap-2',
   /**
    * 40px on touch, back to 36 where the pointer is a mouse — the same pair `SidebarHeader` uses,
@@ -194,8 +202,15 @@ const placementOf = (a: HeaderAction): ActionPlacement => a.placement ?? 'second
 
 export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
   const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
-  const { setNavDrawerOpen, setPageHeaderMounted, hasNavDrawer, sidebarCompact, isSidebarScreenOpen, navBarStyle } =
-    useLayout()
+  const {
+    setNavDrawerOpen,
+    setPageHeaderMounted,
+    hasNavDrawer,
+    sidebarCompact,
+    isSidebarScreenOpen,
+    navBarStyle,
+    hasHeaderSlot,
+  } = useLayout()
   const compact = headerActionMode === 'bottom-bar'
 
   // Tell the shell a PageHeader is present so it suppresses the fallback hamburger bar.
@@ -203,6 +218,11 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
     setPageHeaderMounted(true)
     return () => setPageHeaderMounted(false)
   }, [setPageHeaderMounted])
+
+  // On a phone with no app HeaderBar above it, this header *is* the top of the app — so it paints
+  // the status-bar band rather than leaving the shell to fill it with a flat strip.
+  const ownsSafeTop = navLeadingDrawer && !hasHeaderSlot
+  useSafeTopBand(ownsSafeTop)
 
   const adjacentPrevActions = actions.filter((a) => a.modifiers?.includes('adjacent-prev'))
   const titleAdjacentActions = actions.filter((a) => a.modifiers?.includes('title-adjacent'))
@@ -250,7 +270,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const headerTrailing = compact ? [...secondaryActions, ...overflowActions] : []
 
   return (
-    <div className={s.root} data-component="PageHeader">
+    <div className={s.root(ownsSafeTop)} data-component="PageHeader">
       <div className={s.header.contentRow}>
         <div className={s.header.titleStack}>
           {titleRow}

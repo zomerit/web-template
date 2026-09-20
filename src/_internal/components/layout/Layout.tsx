@@ -1,3 +1,4 @@
+import { cn } from '@internal/lib'
 import { ChevronLeft, Menu } from '@internal/ui/icons'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -35,15 +36,29 @@ const s = {
   // `h-full`, not `h-screen`: the body is pinned to the viewport (base.css), and 100vh in Safari
   // means the *largest* viewport — the shell would run past the bottom edge while the toolbars
   // are up, putting the compact nav bar under them.
-  outer:
-    'flex flex-col h-full w-full overflow-hidden bg-[var(--safe-top-fill,var(--color-surface))] pt-[var(--safe-top)]',
+  // `safeTopOwned`: at compact width the chrome directly under the band can paint it better than
+  // this element can — a translucent header needs the page to pass *through* the band, not a
+  // plate above it (see `useSafeTopBand`). When something claims it, the reservation moves into
+  // the claimer and only the regular-width rule stays here, where the band spans the nav rail
+  // and the sidebar column too and no one piece of chrome covers it.
+  outer: (safeTopOwned: boolean) =>
+    cn(
+      'flex flex-col h-full w-full overflow-hidden bg-[var(--safe-top-fill,var(--color-surface))]',
+      safeTopOwned ? 'md:pt-[var(--safe-top)]' : 'pt-[var(--safe-top)]'
+    ),
   shell: 'relative flex flex-1 min-h-0 w-full overflow-hidden bg-surface-sunken',
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'relative flex flex-col flex-1 min-w-0 overflow-hidden bg-background',
   ribbon:
     'absolute inset-0 flex items-center justify-center rounded-none bg-muted border-border-strong cursor-pointer hover:bg-border transition-colors duration-150',
-  // Fallback compact hamburger bar — shown when no PageHeader is on the current page.
-  compactBar: 'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
+  // Fallback compact hamburger bar — shown when no PageHeader is on the current page. It can be
+  // exposed at the very top edge while some *other* layer (a closed sidebar screen) still holds
+  // the band claim, so it takes the inset itself in that case rather than sitting under the clock.
+  compactBar: (safeTopOwned: boolean) =>
+    cn(
+      'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
+      safeTopOwned && 'h-[calc(3rem+var(--safe-top))] pt-[var(--safe-top)]'
+    ),
   compactBarBtn:
     'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
@@ -120,6 +135,7 @@ function LayoutShell({
     hasNavDrawer,
     sidebarCompact,
     isSidebarScreenOpen,
+    safeTopOwned,
   } = useLayout()
   const { navLeadingDrawer, primaryNavCount, sidebarMode } = useLayoutCapabilities({ sidebarCompact })
   const { pathname } = useLocation()
@@ -151,7 +167,7 @@ function LayoutShell({
   const drawerHasContent = navLeadingDrawer && hasNavDrawer
 
   return (
-    <div className={s.outer} data-component="Layout">
+    <div className={s.outer(safeTopOwned)} data-component="Layout">
       {headerSlot}
       <div className={s.shell} data-part="shell">
         {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}
@@ -208,7 +224,7 @@ function LayoutShell({
                 owns the hamburger via HeaderBar's icon slot) and no PageHeader (which owns it
                 in its title row). Both of those take priority. */}
             {drawerHasContent && !headerSlot && !pageHeaderMounted && (
-              <div className={s.compactBar} data-part="compact-bar">
+              <div className={s.compactBar(safeTopOwned)} data-part="compact-bar">
                 <Button
                   type="button"
                   variant="unstyled"
@@ -245,7 +261,7 @@ export function Layout(props: LayoutProps) {
   const hasDrawerNavItems = navMode !== 'ribbon' && partitionNav(props.navItems, primaryNavCount).all.length > 0
   return (
     <TooltipProvider delayDuration={300}>
-      <LayoutProvider navMode={navMode} hasDrawerNavItems={hasDrawerNavItems}>
+      <LayoutProvider navMode={navMode} hasDrawerNavItems={hasDrawerNavItems} hasHeaderSlot={!!props.headerSlot}>
         <LayoutShell {...props} />
       </LayoutProvider>
     </TooltipProvider>

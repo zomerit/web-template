@@ -296,3 +296,56 @@ describe('Sidebar in screen mode', () => {
     expect(screen.getByLabelText('Navigation')).toBeInTheDocument()
   })
 })
+
+/**
+ * The status-bar band is the one strip `Layout` paints itself — and painting is all it can do.
+ * Under a translucent header that reads as a solid plate the blur has nothing to pick up from, so
+ * the header stops dead at it the moment anything coloured scrolls past. No fill colour closes
+ * that seam: the header's colour *is* whatever is passing under it. On a phone the chrome below
+ * the band spans the full width, so it takes the inset instead and the page runs through.
+ */
+describe('status-bar band at compact width', () => {
+  afterEach(() => document.documentElement.style.removeProperty('--nav-sidebar-compact'))
+
+  const shellReservesBand = () =>
+    document.querySelector('[data-component="Layout"]')!.classList.contains('pt-[var(--safe-top)]')
+
+  it('hands the band to the page header when nothing is above it', async () => {
+    renderArrival('/plain')
+    const header = await waitFor(() => document.querySelector('[data-component="PageHeader"]')!)
+
+    expect(header.className).toContain('pt-[calc(1rem+var(--safe-top))]')
+    // The shell steps back on a phone only — at regular width the band spans the nav rail and the
+    // sidebar column too, and no one header covers it.
+    expect(shellReservesBand()).toBe(false)
+    expect(document.querySelector('[data-component="Layout"]')!.className).toContain('md:pt-[var(--safe-top)]')
+  })
+
+  it('leaves the band to the shell when the app mounts a HeaderBar', async () => {
+    render(
+      <MemoryRouter initialEntries={['/plain']}>
+        <Layout navItems={NAV_ITEMS} headerSlot={<div>app bar</div>}>
+          <Routes>
+            <Route path="/plain" element={<PageHeader title="Plain" />} />
+          </Routes>
+        </Layout>
+      </MemoryRouter>
+    )
+    const header = await waitFor(() => document.querySelector('[data-component="PageHeader"]')!)
+
+    // The HeaderBar is above the page header, so a page header that took the inset would push the
+    // bar itself under the clock. `--safe-top-fill` is what colours the band in those shells.
+    expect(header.className).not.toContain('var(--safe-top)')
+    expect(shellReservesBand()).toBe(true)
+  })
+
+  it('gives a sidebar screen the band so its rows blur through the glass', async () => {
+    document.documentElement.style.setProperty('--nav-sidebar-compact', 'screen')
+    renderArrival('/list', <ScreenListPage />)
+    await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
+
+    const header = document.querySelector('[data-component="SidebarHeader"]')!
+    expect(header.className).toContain('pt-[calc(0.75rem+var(--safe-top))]')
+    expect(shellReservesBand()).toBe(false)
+  })
+})
