@@ -42,8 +42,10 @@ const s = {
     inner: {
       // Border-box: the home-indicator inset is added on top of the 4rem row, not carved out of it.
       flat: 'flex items-center h-[calc(4rem+var(--safe-bottom))] w-full px-1 pb-[var(--safe-bottom)]',
-      // The pill positions itself against the home indicator — no inset inside it.
-      glass: 'relative flex items-center h-18 w-full px-1.5',
+      // The pill positions itself against the home indicator — no inset inside it. The pill's own
+      // rim is thin (py-1); the room around the icon + label belongs to the selected item's lens
+      // (h-16 inside the 4.5rem row), so selection reads as a padded plate, not a tight ring.
+      glass: 'relative flex items-center h-18 w-full px-1.5 py-1',
     },
     // Glass only: one lens behind the active item that slides between items on navigation,
     // instead of each item painting its own highlight. Sits under the (positioned) links.
@@ -52,7 +54,7 @@ const s = {
     // darkening works on both, the way iOS tints its own selected tab plate.
     indicator: (visible: boolean, animate: boolean) =>
       cn(
-        'absolute left-0 top-2 h-14 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
+        'absolute left-0 top-1 h-16 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
         'shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.35)] dark:shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.12)]',
         animate &&
           'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
@@ -67,7 +69,7 @@ const s = {
         // Glass: the lens behind the active item is the whole selection signal, so every item
         // takes the same ink — dimming the rest would read as two competing highlights.
         glass
-          ? 'text-foreground relative h-14 rounded-full'
+          ? 'text-foreground relative h-16 rounded-full'
           : active
             ? 'text-foreground'
             : 'text-subtle-foreground hover:text-foreground'
