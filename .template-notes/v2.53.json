@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.53",
+  "released": "2026-09-20",
+  "impact": "visible",
+  "title": "Logout now fully signs you out",
+  "summary": "Logging out now properly ends your session with the identity provider, so users are no longer silently signed back in after logging off.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Logging out now fully ends the session instead of immediately signing users back in"
+    },
+    {
+      "kind": "improvement",
+      "text": "Bottom navigation bar selected item indicator is slightly taller and better proportioned"
+    }
+  ],
+  "breaking": []
+}
