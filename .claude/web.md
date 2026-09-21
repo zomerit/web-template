@@ -243,7 +243,7 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 
 **The shell is shared:** `src/components/layout/Layout.tsx` composes the primitives from `@internal/components/layout` (`Sidebar`, `PageHeader`, `Main`, `Aside`, `Page`, …). `<Page>` is the page pattern — `PageHeader` over `<Main>` plus an optional `<Aside>` — so feature pages never assemble it.
 
-**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout. `fill` still reserves the compact nav bar's room at the bottom, so a full-height grid or canvas is never cut off by it — **never add your own bottom padding for the nav bar**, and never `min-height` a cell to push it clear (in an `auto-rows-fr` grid that grows every row instead, which is the opposite of what was asked).
+**Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout. `fill` still reserves the compact nav bar's room at the bottom (and the compact action bar's, while a page shows one), so a full-height grid or canvas is never cut off by them — **never add your own bottom padding for the nav bar**, and never `min-height` a cell to push it clear (in an `auto-rows-fr` grid that grows every row instead, which is the opposite of what was asked).
 
 ### Compact is `md:`, not `sm:`
 
