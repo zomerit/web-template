@@ -525,3 +525,19 @@
     left: 100%;
   }
 }
+
+/* OrientationGate — the phone glyph tips upright and holds there, which is the instruction the
+   copy gives in words. Rotation only, so `motion-reduce` simply drops it. */
+@keyframes portrait-nudge {
+  0%,
+  10% {
+    transform: rotate(-90deg);
+  }
+  35%,
+  85% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-90deg);
+  }
+}

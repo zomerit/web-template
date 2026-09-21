@@ -19,6 +19,7 @@ export * from './ConfirmDeleteDialog'
 export * from './ContextMenu'
 export { DescriptionList } from './DescriptionList'
 export * from './ErrorState'
+export * from './OrientationGate'
 export { DataTable } from './data-table/DataTable'
 export type {
   Column,

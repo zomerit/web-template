@@ -8,6 +8,7 @@ import {
   installMonitorReporter,
   installPreviewBridge,
   installVersionCheck,
+  lockPortrait,
   installWarmupOnResume,
   onRenderError,
   registerSW,
@@ -15,6 +16,7 @@ import {
   reportPreviewAlive,
   reportPreviewCrash,
 } from '@internal/lib'
+import { OrientationGate } from '@internal/ui/OrientationGate'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
 
@@ -40,6 +42,10 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   onRenderError({ crashed: reportPreviewCrash, recovered: reportPreviewAlive })
   onRenderError({ crashed: reportBoundaryError })
   installAppViewport()
+  // The shell's compact form is drawn for an upright phone. Where the browser grants a real
+  // orientation lock this is the whole story; everywhere else `<OrientationGate>` covers the app
+  // until the phone comes back up.
+  lockPortrait()
   // Pings the api when the user returns to a long-idle tab, so a scaled-down server starts waking.
   installWarmupOnResume()
   console.debug('Version :', pkg.version)
@@ -54,6 +60,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
               <App />
             </BrowserRouter>
             <WarmupIndicator />
+            <OrientationGate />
           </TextScaleProvider>
         </ThemeProvider>
       </StrictMode>
