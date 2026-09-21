@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.55",
+  "released": "2026-09-21",
+  "impact": "visible",
+  "title": "Smarter preview error reporting",
+  "summary": "The app preview now detects and clearly explains startup failures instead of showing a spinner that never loads.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Preview pane now shows a clear message when the app fails to start"
+    },
+    {
+      "kind": "feature",
+      "text": "A 'Fix this' prompt guides the AI agent toward the root cause automatically"
+    },
+    {
+      "kind": "feature",
+      "text": "Preview auto-refreshes once a broken file is fixed, no manual reload needed"
+    },
+    {
+      "kind": "improvement",
+      "text": "Action buttons in warning notifications are easier to read and distinguish"
+    }
+  ],
+  "breaking": []
+}
