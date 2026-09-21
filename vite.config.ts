@@ -6,6 +6,7 @@ import fs from 'fs'
 import type { Plugin, HtmlTagDescriptor } from 'vite'
 import { createProxyConfig, DEFAULT_API_TARGET } from './proxy.config.ts'
 import { appVersion } from './src/_internal/scripts/app-version-plugin.ts'
+import { previewBootGuard } from './src/_internal/scripts/preview-boot-guard-plugin.ts'
 
 function internalHtml(): Plugin {
   const loaderCss = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader.css'), 'utf-8')
@@ -43,7 +44,7 @@ export default defineConfig(({ mode }) => {
   const port = Number(env.WEB_PORT) || 5173
 
   return {
-    plugins: [react(), tailwindcss(), internalHtml(), appVersion()],
+    plugins: [react(), tailwindcss(), internalHtml(), previewBootGuard(), appVersion()],
     server: {
       port,
       // Fail loudly on a taken port instead of drifting to the next one: a dev server that
