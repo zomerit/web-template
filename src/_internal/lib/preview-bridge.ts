@@ -217,8 +217,59 @@ export function reportPreviewCrash(error: unknown, componentStack?: string): voi
 }
 
 /**
- * Raise an uncaught error as a `warning` signal — the half of the error→fix loop the error
- * boundary cannot reach.
+ * Whether a throw means the module graph itself is broken rather than that some handler
+ * failed.
+ *
+ * The distinction matters because the consequences are opposite. A throw from an event
+ * handler leaves a working page; a module that will not link means the code the user is
+ * looking at is not the code on disk — Vite keeps the last version that loaded and does not
+ * reload, so the preview silently goes stale and every later edit lands on top of a graph
+ * that is already broken. That deserves the red bar, and it deserves to say what actually
+ * happened rather than "something failed".
+ *
+ * Matched on the message rather than the constructor. `SyntaxError` alone is far too wide —
+ * `JSON.parse` on a bad response throws one, and answering that with a red bar and a prompt
+ * about imports would be confidently wrong. The wordings differ per engine, so all three are
+ * here: Chrome's "does not provide an export named", Firefox's "doesn't provide an export
+ * named:", Safari's "Importing binding name ... is not found".
+ */
+const MODULE_FAILURE =
+  /does(?: not|n't) provide an export named|Importing binding name .+ is not found|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Cannot use import statement outside a module|Failed to resolve (?:module specifier|import)|Cannot find module/i
+
+function isModuleFailure(message: string): boolean {
+  return MODULE_FAILURE.test(message)
+}
+
+/**
+ * The ask behind a module failure's "Fix this".
+ *
+ * Deliberately not left to the studio's `buildSignalPrompt`, whose `error` branch describes a
+ * React crash — the wrong story entirely for code that never ran. Its sibling for the
+ * never-booted case lives in `preview-boot-guard.ts`, which cannot share this one: the guard
+ * imports nothing on purpose, since an import is a way for it to break along with the app it
+ * exists to report on.
+ */
+function buildModuleFailurePrompt(message: string, errorType: string | undefined, stack: string | undefined): string {
+  const headline = `${errorType ?? 'Error'}: ${message}`
+  // As in `formatArg`: a stack's first line already repeats "Name: message".
+  const detail = !stack ? headline : stack.startsWith(headline) ? stack : `${headline}\n${stack}`
+  return [
+    'A change to the app failed to load in the preview, so the preview is still showing the',
+    'version from before it.',
+    '',
+    detail,
+    '',
+    'This is a module-graph failure, not a runtime crash — something imports a name its module',
+    'does not export, or a file that is not there. When the missing export is from a generated',
+    'file (src/icons.ts, src/generated/), the generator has usually not been re-run.',
+    '',
+    'Fix the broken import, then confirm the preview picks the change up.',
+  ].join('\n')
+}
+
+/**
+ * Raise an uncaught error as a signal — the half of the error→fix loop the error boundary
+ * cannot reach.
  *
  * A boundary only sees throws inside React's render tree. Anything thrown from an event
  * handler, a promise continuation, a timer, or a third-party library's own event loop —
@@ -226,11 +277,12 @@ export function reportPreviewCrash(error: unknown, componentStack?: string): voi
  * `window.onerror` instead, and until now left the app visibly broken with the studio saying
  * nothing.
  *
- * `warning`, never `error`, and that distinction is the point. A boundary crash is proof the
- * page is dead, so the red bar can say "This page stopped working". Here all that is known is
- * that *something threw*; the page may be perfectly usable. Claiming a crash over a working
- * page would spend the red bar's credibility on false alarms, and the user would learn to
- * ignore it — including the time it is right.
+ * `warning` rather than `error` for all but the module failures above, and that distinction is
+ * the point. A boundary crash is proof the page is dead, so the red bar can say "This page
+ * stopped working". For an ordinary uncaught throw all that is known is that *something threw*;
+ * the page may be perfectly usable. Claiming a crash over a working page would spend the red
+ * bar's credibility on false alarms, and the user would learn to ignore it — including the time
+ * it is right.
  */
 function promoteUncaught(message: string, errorType: string | undefined, stack: string | undefined): void {
   if (!message) return
@@ -238,6 +290,17 @@ function promoteUncaught(message: string, errorType: string | undefined, stack: 
   if (message === lastCrash.message && now - lastCrash.ts < CRASH_ECHO_MS) return
   if (now - lastPromotedTs < PROMOTE_MIN_INTERVAL_MS) return
   lastPromotedTs = now
+  if (isModuleFailure(message)) {
+    reportPreviewSignal({
+      kind: 'error',
+      title: "The latest change didn't load",
+      message,
+      errorType,
+      stack,
+      prompt: buildModuleFailurePrompt(message, errorType, stack),
+    })
+    return
+  }
   reportPreviewSignal({
     kind: 'warning',
     title: 'Something on this page failed',
@@ -262,11 +325,16 @@ function installSignalListeners(): void {
   signalsInstalled = true
 
   window.addEventListener('error', (e) => {
-    // No error object means a resource that failed to load (an img, a script, a stylesheet)
-    // or a cross-origin script with nothing readable. Neither is a throw in the app's code,
-    // and neither belongs in a bar that offers to go fix something.
-    if (!isErrorLike(e.error)) return
-    promoteUncaught(e.error.message, e.error.name, e.error.stack)
+    if (isErrorLike(e.error)) {
+      promoteUncaught(e.error.message, e.error.name, e.error.stack)
+      return
+    }
+    // No error object usually means a resource that failed to load (an img, a script, a
+    // stylesheet) or a cross-origin script with nothing readable. Neither is a throw in the
+    // app's code, and neither belongs in a bar that offers to go fix something — so the one
+    // exception is narrow on purpose: a module that would not link names the missing export
+    // in `e.message`, which no resource failure and no opaque "Script error." ever does.
+    if (e.message && isModuleFailure(e.message)) promoteUncaught(e.message, 'SyntaxError', undefined)
   })
 
   window.addEventListener('unhandledrejection', (e) => {
@@ -279,6 +347,74 @@ function installSignalListeners(): void {
     // wrapper. There is no stack to offer, but the value is still what went wrong.
     promoteUncaught(formatArg(reason), 'UnhandledRejection', undefined)
   })
+
+  installHmrListeners()
+}
+
+/**
+ * The slice of Vite's hot context this file uses. Named so the listeners can be installed
+ * against a stand-in: `import.meta.hot` belongs to this module and cannot be replaced from a
+ * test, and the payload handling below is the part worth covering.
+ */
+type HotContext = {
+  on(
+    event: 'vite:error',
+    cb: (payload: { err?: { message: string; stack?: string; id?: string; frame?: string; plugin?: string } }) => void
+  ): void
+  on(event: 'vite:afterUpdate', cb: () => void): void
+}
+
+/**
+ * Listen to Vite's own error channel.
+ *
+ * A *transform* failure — a syntax error, a plugin throwing, an import that will not resolve
+ * — never reaches `window.onerror` at all: the module is never served, so there is nothing to
+ * throw. Vite reports it over the HMR socket and paints its overlay inside the iframe, which
+ * the studio cannot read across the origin. Without this the studio's only account of the
+ * commonest failure in the edit loop is silence.
+ *
+ * `vite:afterUpdate` is the other half, and not optional: recovery from a build error is a
+ * hot update, not a reload or a route change, so none of the existing all-clears fire and a
+ * fixed error would leave its red bar sitting over a working app.
+ *
+ * `import.meta.hot` exists only in a dev server build, so this is inert everywhere else.
+ */
+export function installHmrListeners(hot: HotContext | undefined = import.meta.hot): void {
+  if (!hot) return
+
+  hot.on('vite:error', (payload) => {
+    const err = payload?.err
+    if (!err?.message) return
+    reportPreviewSignal({
+      kind: 'error',
+      title: "The app didn't build",
+      message: err.message,
+      errorType: 'BuildError',
+      // `id` names the file and `frame` shows the offending lines — between them the agent
+      // can go straight there, which a JS stack from inside Vite's own client cannot offer.
+      stack: [err.id, err.frame, err.stack].filter(Boolean).join('\n') || undefined,
+      prompt: buildBuildErrorPrompt(err),
+    })
+  })
+
+  hot.on('vite:afterUpdate', () => reportPreviewAlive())
+}
+
+/** The ask behind a build error's "Fix this". */
+function buildBuildErrorPrompt(err: { message: string; id?: string; frame?: string; plugin?: string }): string {
+  const where = [err.id ? `File: ${err.id}` : null, err.plugin ? `Reported by: ${err.plugin}` : null].filter(
+    (line): line is string => line !== null
+  )
+  return [
+    'The app failed to build, so the preview is showing the version from before the last',
+    'change rather than the current code.',
+    '',
+    ...(where.length ? [...where, ''] : []),
+    err.message,
+    ...(err.frame ? ['', err.frame] : []),
+    '',
+    'Fix the build error, then confirm the preview picks the change up.',
+  ].join('\n')
 }
 
 /**

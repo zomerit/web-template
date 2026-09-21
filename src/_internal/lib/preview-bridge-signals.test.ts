@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installPreviewBridge, reportPreviewCrash } from './preview-bridge'
+import { installHmrListeners, installPreviewBridge, reportPreviewCrash } from './preview-bridge'
 
 type Posted = {
   __sapilonPreviewSignal?: boolean
@@ -8,6 +8,7 @@ type Posted = {
   message?: string
   errorType?: string
   stack?: string
+  prompt?: string
 }
 
 /**
@@ -165,5 +166,160 @@ describe('promoting an uncaught error', () => {
     throwUncaught(new Error('second'))
 
     expect(signals(posts.slice(before))).toHaveLength(2)
+  })
+})
+
+/**
+ * A module that will not link is the one uncaught throw that *is* proof the preview is wrong:
+ * Vite keeps the last version that loaded and does not reload, so the user is looking at code
+ * that is no longer on disk. It gets the red bar the rest of this file argues against, and it
+ * has to say what actually happened.
+ */
+describe('promoting a module failure', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    clock += 60_000
+    vi.setSystemTime(clock)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  function signals(posts: Posted[]): Posted[] {
+    return posts.filter((p) => p.__sapilonPreviewSignal)
+  }
+
+  const MISSING_EXPORT = "The requested module '/src/icons.ts?t=1789981934059' does not provide an export named 'Tags'"
+
+  it('raises a missing export as an error, not a warning', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    const err = new SyntaxError(MISSING_EXPORT)
+    window.dispatchEvent(new ErrorEvent('error', { error: err, message: err.message }))
+
+    const [signal] = signals(posts.slice(before))
+    expect(signal.kind).toBe('error')
+    expect(signal.title).toBe("The latest change didn't load")
+    expect(signal.message).toContain("does not provide an export named 'Tags'")
+  })
+
+  // Chrome reports a module instantiation failure with no error object in some paths. The
+  // fallback is matched on the message alone, so it must not widen into resource failures.
+  it('recognises one that arrives without an error object', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    window.dispatchEvent(new ErrorEvent('error', { message: MISSING_EXPORT }))
+
+    expect(signals(posts.slice(before))[0].kind).toBe('error')
+  })
+
+  it('still ignores a resource failure that carries no error object', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    window.dispatchEvent(new ErrorEvent('error', { message: 'Failed to load resource' }))
+
+    expect(signals(posts.slice(before))).toHaveLength(0)
+  })
+
+  it('carries its own prompt, so the studio does not describe it as a render crash', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    window.dispatchEvent(new ErrorEvent('error', { error: new SyntaxError(MISSING_EXPORT), message: MISSING_EXPORT }))
+
+    const prompt = signals(posts.slice(before))[0].prompt ?? ''
+    expect(prompt).toContain('failed to load in the preview')
+    expect(prompt).not.toContain('Something went wrong')
+    // The commonest cause of this exact error, and invisible from the message alone.
+    expect(prompt).toContain('generated')
+  })
+
+  // `SyntaxError` alone is far too wide a test: this is the shape of a bad api response, not
+  // of a broken import, and a red bar telling the user to go fix an import would be wrong.
+  it('leaves a JSON parse failure a warning', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    const err = new SyntaxError('Unexpected token < in JSON at position 0')
+    window.dispatchEvent(new ErrorEvent('error', { error: err, message: err.message }))
+
+    expect(signals(posts.slice(before))[0].kind).toBe('warning')
+  })
+
+  it('leaves an ordinary throw a warning', () => {
+    const posts = frame()
+    installPreviewBridge()
+    const before = posts.length
+    window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('x is not a function'), message: 'x' }))
+
+    expect(signals(posts.slice(before))[0].kind).toBe('warning')
+  })
+})
+
+/**
+ * A transform failure — a syntax error, a plugin throwing, an import that will not resolve —
+ * never reaches `window.onerror`: the module is never served, so there is nothing to throw.
+ * Vite reports it over its own socket and paints an overlay the studio cannot read across the
+ * origin, which used to leave the commonest failure in the edit loop reported as silence.
+ */
+describe('Vite build errors', () => {
+  type Handler = (payload?: unknown) => void
+
+  /** Stands in for `import.meta.hot`, which belongs to the bridge's module. */
+  function hot() {
+    const handlers: Record<string, Handler[]> = {}
+    return {
+      on: (event: string, cb: Handler) => void (handlers[event] ??= []).push(cb),
+      emit: (event: string, payload?: unknown) => handlers[event]?.forEach((cb) => cb(payload)),
+    }
+  }
+
+  function signals(posts: Posted[]): Posted[] {
+    return posts.filter((p) => p.__sapilonPreviewSignal)
+  }
+
+  it('raises one as an error naming the file', () => {
+    const posts = frame()
+    const h = hot()
+    installHmrListeners(h)
+    h.emit('vite:error', {
+      err: {
+        message: 'Unexpected token, expected ","',
+        id: '/src/features/tags/TagsRow.tsx',
+        plugin: 'vite:react-babel',
+        frame: '  2 | import { Tags',
+      },
+    })
+
+    const [signal] = signals(posts)
+    expect(signal.kind).toBe('error')
+    expect(signal.title).toBe("The app didn't build")
+    expect(signal.prompt).toContain('/src/features/tags/TagsRow.tsx')
+    expect(signal.prompt).toContain('import { Tags')
+  })
+
+  // Recovery from a build error is a hot update, not a reload or a route change, so none of the
+  // other all-clears fire — without this the fixed error leaves its bar over a working app.
+  it('clears itself once an update lands', () => {
+    const posts = frame()
+    const h = hot()
+    installHmrListeners(h)
+    h.emit('vite:error', { err: { message: 'broken' } })
+    h.emit('vite:afterUpdate')
+
+    expect(posts.some((p) => (p as { __sapilonPreviewAlive?: boolean }).__sapilonPreviewAlive)).toBe(true)
+  })
+
+  it('ignores a payload with nothing to report', () => {
+    const posts = frame()
+    const h = hot()
+    installHmrListeners(h)
+    h.emit('vite:error', {})
+
+    expect(signals(posts)).toHaveLength(0)
   })
 })
