@@ -11,8 +11,8 @@
  * rethemes its chrome gets the matching status bar for free.
  *
  * iOS ignores `theme-color` in a Home Screen app: it takes the band from the page itself and
- * picks the clock's ink from `apple-mobile-web-app-status-bar-style`. That meta is read at launch
- * and cannot be changed at runtime, which is why a dark fill has to declare it in `index.html`.
+ * picks the clock's ink from what is painted there. The status-bar style meta stays `default`
+ * (see vite.config.ts): `black-translucent` shortens the web view by the status-bar height.
  *
  * The value is passed through in whatever colour syntax the token uses — `oklch(...)` for the
  * theme palette. A browser too old to parse that simply keeps the manifest's `theme_color`, and

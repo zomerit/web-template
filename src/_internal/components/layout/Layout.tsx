@@ -29,9 +29,10 @@ const s = {
   // all the way to the top edge) instead of leaving a surface-coloured strip above it; it
   // defaults to the shell's own surface, which is what an app with no header wants. Paint only:
   // the OS draws the clock and battery over this band and reserves the tap there, so nothing
-  // readable or tappable may live in it. A dark fill also needs
-  // `apple-mobile-web-app-status-bar-style: black-translucent` in index.html, or iOS keeps
-  // drawing the status bar in dark ink.
+  // readable or tappable may live in it; iOS picks the clock's ink from the fill. The
+  // status-bar style must stay `default` (vite.config.ts injects it): `black-translucent` moves
+  // the web view up under the status bar without growing it, leaving a band at the bottom of the
+  // screen that no CSS can paint.
   //
   // `h-full`, not `h-screen`: the body is pinned to the viewport (base.css), and 100vh in Safari
   // means the *largest* viewport — the shell would run past the bottom edge while the toolbars
