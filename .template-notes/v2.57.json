@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.57",
+  "released": "2026-09-21",
+  "impact": "visible",
+  "title": "iOS Status Bar Display Fixed",
+  "summary": "A fix ensures the app displays correctly on iOS devices added to the Home Screen, preventing a blank strip from appearing at the bottom of the screen.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Blank strip no longer appears at the bottom of the screen on iOS Home Screen apps"
+    }
+  ],
+  "breaking": []
+}
