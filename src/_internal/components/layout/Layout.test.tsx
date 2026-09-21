@@ -369,7 +369,9 @@ describe('PageHeader compact action bar', () => {
     // Main reserves `--bottom-action-bar-height` on top of the nav bar's inset. It is the bar's
     // own report, not a guess Main makes for every page.
     const { unmount } = renderPage([{ name: 'new', label: 'New', placement: 'primary', handler: () => {} }])
-    expect(screen.getByText('New', { selector: '[data-component="PageHeader"] [data-part="bottom-bar"] *' })).toBeInTheDocument()
+    expect(
+      screen.getByText('New', { selector: '[data-component="PageHeader"] [data-part="bottom-bar"] *' })
+    ).toBeInTheDocument()
     expect(read()).toBe('4.25rem')
     unmount()
     expect(read()).toBe('0px')

@@ -17,7 +17,7 @@ function stubOrientation(initial: boolean) {
   }
   let current = initial
   window.matchMedia = ((media: string) =>
-    media === PHONE_LANDSCAPE_QUERY ? mql : { ...mql, matches: false, media }) as typeof window.matchMedia
+    media === PHONE_LANDSCAPE_QUERY ? mql : { ...mql, matches: false, media }) as unknown as typeof window.matchMedia
   return {
     rotate(next: boolean) {
       current = next
