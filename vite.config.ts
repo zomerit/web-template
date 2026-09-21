@@ -17,9 +17,15 @@ function internalHtml(): Plugin {
         { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' }, injectTo: 'head-prepend' },
         { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
+        // `default`, never `black-translucent`: with the translucent style iOS moves the web view up
+        // under the status bar without growing it, so the page is short by exactly
+        // safe-area-inset-top and the last strip of the screen is a blank band the page cannot
+        // paint (verified on the iOS 18 simulator, 2026-09). `default` still hands the page the
+        // whole screen with viewport-fit=cover, the safe-area insets keep the chrome clear of the
+        // clock and the home indicator, and iOS picks the clock's ink from the page itself.
         {
           tag: 'meta',
-          attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+          attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
           injectTo: 'head',
         },
         { tag: 'meta', attrs: { name: 'msapplication-TileColor', content: '#000000' }, injectTo: 'head' },
