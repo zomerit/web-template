@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.56",
+  "released": "2026-09-21",
+  "impact": "visible",
+  "title": "Smarter spacing near bottom bars",
+  "summary": "Pages now reserve exactly the right amount of space at the bottom for whichever bars are actually visible, eliminating a blank gap at the end of scrollable pages that had no action bar.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Blank dead space at the bottom of pages without a primary action button is gone"
+    },
+    {
+      "kind": "improvement",
+      "text": "Pages with a primary action button still clear that bar correctly when scrolling"
+    },
+    {
+      "kind": "improvement",
+      "text": "Full-height pages like calendars and canvases also account for the action bar automatically"
+    }
+  ],
+  "breaking": []
+}
