@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.54",
+  "released": "2026-09-21",
+  "impact": "visible",
+  "title": "Portrait lock for phones",
+  "summary": "When a phone is turned sideways, the app now covers the screen and prompts the user to rotate back to portrait, since the mobile layout is designed for upright use only.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Phone held sideways now shows a friendly 'turn upright' prompt automatically"
+    },
+    {
+      "kind": "feature",
+      "text": "Portrait lock is requested at the system level where the browser allows it"
+    },
+    {
+      "kind": "improvement",
+      "text": "Tablets and desktops are unaffected and retain full landscape support"
+    }
+  ],
+  "breaking": []
+}
