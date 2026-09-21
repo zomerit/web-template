@@ -10,26 +10,37 @@ export type NotificationBarType = 'info' | 'success' | 'warning' | 'error'
  * belongs to the inline `Callout`. `glow` is a soft shadow in the bar's own color that lifts it off
  * the page. `info` is inverse-neutral rather than `primary`: a green brand would read as success.
  */
-const TYPES: Record<NotificationBarType, { icon: AppIcon; tone: string; glow: string }> = {
+/**
+ * `button` styles the kit buttons in `actions`. On the dark fills a translucent wash of the ink
+ * reads as a matched chip; on warning's light amber the same wash turns muddy and the outline too
+ * heavy, so there the button lifts with white and keeps only a faint ink border.
+ */
+const ON_DARK_BUTTON = '[&_button]:border-current/40 [&_button]:bg-current/10 [&_button:hover]:bg-current/20'
+
+const TYPES: Record<NotificationBarType, { icon: AppIcon; tone: string; glow: string; button: string }> = {
   info: {
     icon: InfoW700,
     tone: 'bg-notice-info text-notice-info-foreground',
     glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-info)]',
+    button: ON_DARK_BUTTON,
   },
   success: {
     icon: CheckCircleW700,
     tone: 'bg-notice-success text-notice-success-foreground',
     glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-success)]',
+    button: ON_DARK_BUTTON,
   },
   warning: {
     icon: WarningW700,
     tone: 'bg-notice-warning text-notice-warning-foreground',
     glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-warning)]',
+    button: '[&_button]:border-current/15 [&_button]:bg-white/35 [&_button:hover]:bg-white/55',
   },
   error: {
     icon: ErrorW700,
     tone: 'bg-notice-error text-notice-error-foreground',
     glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-error)]',
+    button: ON_DARK_BUTTON,
   },
 }
 
@@ -52,12 +63,13 @@ const s = {
   body: 'flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3',
   message: 'flex min-w-0 flex-auto flex-col gap-0.5',
   title: 'font-semibold',
-  actions: cn(
-    'flex flex-wrap items-center gap-2',
-    // Descendant selectors outrank the Button's own single-class variant colors, hover included.
-    '[&_button]:border-current/40 [&_button]:bg-current/10 [&_button]:text-inherit',
-    '[&_button:hover]:bg-current/20'
-  ),
+  actions: (type: NotificationBarType) =>
+    cn(
+      'flex flex-wrap items-center gap-2',
+      // Descendant selectors outrank the Button's own single-class variant colors, hover included.
+      '[&_button]:text-inherit',
+      TYPES[type].button
+    ),
   /** Sits in the bar's own chrome, past the body's padding, so it never crowds the message. */
   close:
     'mr-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
@@ -108,7 +120,7 @@ export function NotificationBar({
           {children && <div>{children}</div>}
         </div>
         {actions && (
-          <div className={s.actions} data-part="actions">
+          <div className={s.actions(type)} data-part="actions">
             {actions}
           </div>
         )}
