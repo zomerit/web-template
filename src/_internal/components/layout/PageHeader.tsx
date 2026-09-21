@@ -8,6 +8,7 @@ import { IconButton } from '../ui/IconButton'
 import { Spinner } from '../ui/Spinner'
 import { Tooltip } from '../ui/Tooltip'
 import { useLayout } from './LayoutContext'
+import { ACTION_BAR_HEIGHT } from './lib'
 import type { ActionPlacement, Breadcrumb, HeaderAction } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { useSafeTopBand } from './use-safe-top-band'
@@ -238,6 +239,18 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const secondaryActions = trailingActions.filter((a) => placementOf(a) === 'secondary')
   const overflowActions = trailingActions.filter((a) => placementOf(a) === 'overflow')
 
+  // Publish the compact action bar's height so content (Main) can clear it — the same contract
+  // as NavRibbon's `--bottom-nav-height` (RFC 0030 §5), and only while the bar is actually on
+  // screen: a page without primary actions, or one covered by a screen-mode Sidebar, reserves
+  // nothing for it. Main used to guess a fixed 4.75rem for every page instead, which left a
+  // dead band at the end of every scroll on the pages that had no bar.
+  const hasBottomBar = compact && !isSidebarScreenOpen && primaryActions.length > 0
+  useEffect(() => {
+    if (!hasBottomBar) return
+    document.documentElement.style.setProperty('--bottom-action-bar-height', ACTION_BAR_HEIGHT[navBarStyle])
+    return () => document.documentElement.style.setProperty('--bottom-action-bar-height', '0px')
+  }, [hasBottomBar, navBarStyle])
+
   const titleRow = (
     <div className={s.header.titleRow} data-part="title-row">
       {navLeadingDrawer && hasNavDrawer && (
@@ -313,7 +326,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
       {/* Compact: primary actions become a fixed full-width bottom toolbar. Hidden while a
           screen-mode Sidebar covers the page — the bar is fixed, so `inert` on the content
           region can't take it away, and acting on a page you can't see is a trap. */}
-      {compact && !isSidebarScreenOpen && primaryActions.length > 0 && (
+      {hasBottomBar && (
         <div className={s.bottomBar[navBarStyle]} data-part="bottom-bar">
           {primaryActions.map((action, i) => (
             <Button

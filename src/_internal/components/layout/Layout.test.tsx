@@ -349,3 +349,35 @@ describe('status-bar band at compact width', () => {
     expect(shellReservesBand()).toBe(false)
   })
 })
+
+describe('PageHeader compact action bar', () => {
+  afterEach(() => document.documentElement.style.removeProperty('--bottom-action-bar-height'))
+
+  const read = () => document.documentElement.style.getPropertyValue('--bottom-action-bar-height')
+
+  function renderPage(actions: Parameters<typeof PageHeader>[0]['actions']) {
+    return render(
+      <MemoryRouter>
+        <Layout navItems={NAV_ITEMS}>
+          <PageHeader title="Tasks" actions={actions} />
+        </Layout>
+      </MemoryRouter>
+    )
+  }
+
+  it('publishes its height while on screen, so Main can clear it', () => {
+    // Main reserves `--bottom-action-bar-height` on top of the nav bar's inset. It is the bar's
+    // own report, not a guess Main makes for every page.
+    const { unmount } = renderPage([{ name: 'new', label: 'New', placement: 'primary', handler: () => {} }])
+    expect(screen.getByText('New', { selector: '[data-component="PageHeader"] [data-part="bottom-bar"] *' })).toBeInTheDocument()
+    expect(read()).toBe('4.25rem')
+    unmount()
+    expect(read()).toBe('0px')
+  })
+
+  it('reserves nothing on a page with no primary action', () => {
+    renderPage([{ name: 'refresh', label: 'Refresh', handler: () => {} }])
+    expect(document.querySelector('[data-component="PageHeader"] [data-part="bottom-bar"]')).toBeNull()
+    expect(read()).toBe('')
+  })
+})

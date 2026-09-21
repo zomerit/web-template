@@ -12,6 +12,9 @@
     /* The document must never rubber-band: it is the app frame, and a bounce there drags the
        header and the bottom nav bar with it. Only the scroll areas inside may overscroll. */
     overscroll-behavior: none;
+    /* What PageHeader's compact action bar takes from the content, on top of the app's
+       --content-bottom-inset. PageHeader sets it while the bar is on screen (RFC 0030 §5). */
+    --bottom-action-bar-height: 0px;
   }
 
   /*

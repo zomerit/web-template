@@ -21,11 +21,31 @@ export function readBarStyle(): BarStyle {
 }
 
 /**
+ * How far the glass pill's bottom edge sits above the screen edge. Inside the home-indicator
+ * band, the way iOS floats its own tab bar: 10px on a phone with a 34px inset, so the pill
+ * overlaps the band but stays clear of the indicator itself (the bottom ~20px). Never under
+ * 0.5rem — in a browser tab the inset is 0 and the pill would sit on the edge. NavRibbon's
+ * `bottom-[…]` class spells out the same expression (Tailwind needs the literal) — keep in step.
+ */
+export const GLASS_BAR_OFFSET = 'max(0.5rem, var(--safe-bottom) - 1.5rem)'
+
+/**
  * What the bar takes from the content, on top of the safe area (`--content-bottom-inset` adds it
- * back). The glass pill sits `max(0.5rem, safe - 1rem)` up, so it takes its 4.5rem plus that gap,
- * less the safe area it overlaps.
+ * back). The glass pill sits `GLASS_BAR_OFFSET` up, so it takes its 4.5rem plus that gap, less
+ * the safe area it overlaps.
  */
 export const BAR_HEIGHT: Record<BarStyle, string> = {
   flat: '4rem',
-  glass: 'calc(4.5rem + max(0.5rem, var(--safe-bottom) - 1rem) - var(--safe-bottom))',
+  glass: `calc(4.5rem + ${GLASS_BAR_OFFSET} - var(--safe-bottom))`,
+}
+
+/**
+ * What PageHeader's compact action bar takes from the content, on top of `--content-bottom-inset`
+ * (`--bottom-action-bar-height`). `flat` is a plate on the nav bar: 0.75rem padding either side of
+ * its 2.75rem buttons. `glass` floats 0.5rem above the pill. PageHeader publishes it only while
+ * the bar is on screen, so a page without primary actions reserves nothing for it.
+ */
+export const ACTION_BAR_HEIGHT: Record<BarStyle, string> = {
+  flat: '4.25rem',
+  glass: '3.25rem',
 }
