@@ -262,6 +262,16 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 
 **App chrome is not page content.** The nav sidebar, app bar, brand and user menu belong to the shared `Layout` — a page never builds its own (no fixed-width bordered `div` as a sidebar, no page-level app bar, no second brand). A design mock's left nav column **is** the app's existing sidebar: edit the nav items, build only the content region. Master/detail inside one page is `<Main>` + `useAsideContent(selected ? <Panel … /> : null)`, or a two-column `Grid`/`Flex` of `Card`s — never a hand-rolled or copied `Sidebar`. Custom chrome only when the user asks for it in words.
 
+### Accessibility — keep the kit's WCAG 2.2 promise
+
+The kit meets WCAG 2.2 AA, and AAA for contrast (via High contrast), touch target size, focus appearance and motion — the help page _Accessibility_ (`quality/accessibility` in the docs tool) tells users so, and lists what stays theirs. Code you write outside the primitives inherits none of it unless it follows these:
+
+- **Target size is keyed to the pointer, not the width** — a tablet is still a finger. A control that can grow takes `pointer-coarse:min-h-11` (44px under a finger, desktop size under a mouse); one that must stay small (a checkbox-sized toggle, a close ×) takes the `hit-area` utility, which grows the tap area to 44×44 without moving anything. Never `md:` for a target size.
+- **Focus:** never `outline-none` without a replacement (`focus-visible:ring-2 focus-visible:ring-ring`, `ring-inset` inside a menu or list), and never a faded ring (`ring-ring/30`) — the ring must be solid to reach 3:1.
+- **Names and keys:** every icon-only control has an `aria-label`; a `Checkbox`/`Switch`/`Radio` has `label` or `aria-label`; a clickable row or card is a link or button, or takes `tabIndex={0}` and handles Enter and Space. Pass a custom field's `id` and `aria-describedby` through, as the kit's inputs do, so `Form` can wire its label and error.
+- **Colour:** ink and borders from semantic tokens only — High contrast retunes the tokens, so a raw palette colour keeps its default contrast in AAA mode. Never convey a state by colour alone.
+- **Motion:** decorative animation takes `motion-safe:`; the OS _Reduce motion_ setting already stops the kit's own.
+
 ### Naming layout regions
 
 Every region of the app shell has **one name**, used identically by the agent, by users ("put the form in the **Aside**") and in the DOM. Users learn the names from the help page _Naming what you see_ (`getting-started/naming-what-you-see` in the docs tool) and use them verbatim — keep them. Left to right:
