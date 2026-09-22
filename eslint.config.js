@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import kit from './src/_internal/eslint/kit.js'
+import sonar from './src/_internal/eslint/sonar.js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -46,4 +47,7 @@ export default defineConfig([
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
+  // SonarSource's bug and security rules, all as warnings (see the file) — Checkup reports
+  // them as findings you can fix or waive; they never fail a build or block a commit.
+  ...sonar,
 ])
