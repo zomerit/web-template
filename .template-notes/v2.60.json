@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.60",
+  "released": "2026-09-22",
+  "impact": "visible",
+  "title": "Build info in account menu",
+  "summary": "The account menu can now show the running build version, which users can click to copy diagnostic details for bug reports.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Account menu can display the app's build version as its last item"
+    },
+    {
+      "kind": "feature",
+      "text": "Clicking the build line copies a diagnostic snapshot ready to paste into a bug report"
+    },
+    {
+      "kind": "improvement",
+      "text": "Code is now scanned for additional bug and security patterns automatically"
+    }
+  ],
+  "breaking": []
+}
