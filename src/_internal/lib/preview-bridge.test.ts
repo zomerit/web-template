@@ -193,6 +193,47 @@ describe('installPreviewBridge — serialisation', () => {
   })
 })
 
+describe('installPreviewBridge — React dev-build noise', () => {
+  const FLUSH_SYNC =
+    'flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.'
+
+  it("relays the flushSync warning at debug — it is not the project's error to fix", () => {
+    const posts = frame()
+    installPreviewBridge()
+    console.error(FLUSH_SYNC)
+    expect(logs(posts)[0].level).toBe('debug')
+  })
+
+  it('keeps the text intact, so it is still readable for anyone who looks', () => {
+    const posts = frame()
+    installPreviewBridge()
+    console.error(FLUSH_SYNC)
+    expect(logs(posts)[0].text).toBe(FLUSH_SYNC)
+  })
+
+  it("leaves the app's own errors alone", () => {
+    const posts = frame()
+    installPreviewBridge()
+    console.error('TypeError: topic.title is not a function')
+    console.warn('Maximum update depth exceeded')
+    expect(logs(posts).map((p) => p.level)).toEqual(['error', 'warn'])
+  })
+
+  it('demotes only the loud levels — a matching log line is already quiet', () => {
+    const posts = frame()
+    installPreviewBridge()
+    console.log(FLUSH_SYNC)
+    expect(logs(posts)[0].level).toBe('log')
+  })
+
+  it('only matches the warning at the head of the message, not a mention of it', () => {
+    const posts = frame()
+    installPreviewBridge()
+    console.error(`Uncaught Error: our own wrapper saw ${FLUSH_SYNC}`)
+    expect(logs(posts)[0].level).toBe('error')
+  })
+})
+
 describe('installPreviewBridge — flood control', () => {
   it('caps a burst and reports how many it swallowed', () => {
     vi.useFakeTimers()

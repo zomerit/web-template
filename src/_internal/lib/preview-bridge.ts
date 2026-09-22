@@ -27,6 +27,37 @@ const MAX_DEPTH = 4
 const BURST_WINDOW_MS = 1000
 const BURST_LIMIT = 40
 
+/**
+ * React development-build warnings that say nothing about the project's own code.
+ *
+ * The preview is always React's *development* build — the Build Server runs each project
+ * through its own `npm run dev`, and the bridge only installs in a dev or mock build anyway.
+ * React reports these through `console.error`, so without this they arrive as errors: red in
+ * the Console tab, counted by the unseen-error badge, and carrying an Investigate button that
+ * hands the agent something no change to the project can fix.
+ *
+ * The bar for adding a pattern is high. It has to be un-actionable *in the project's code* —
+ * React complaining about a dependency's internals, not about anything the user wrote or the
+ * agent could change. Anything the user could act on stays an error, where it belongs.
+ */
+const DEV_NOISE_PATTERNS: RegExp[] = [
+  // `flushSync` reached during render or commit. No Sapilon project calls `flushSync`; it
+  // comes from Radix's `dispatchDiscreteCustomEvent`, which a Radix effect can reach while
+  // React is still committing. React's own response is to skip the synchronous flush and
+  // schedule the update normally, so the app behaves correctly either way.
+  /^flushSync was called from inside a lifecycle method\b/,
+]
+
+/**
+ * What level a message is really worth. Dev-build noise is relayed at `debug` rather than
+ * dropped: still there for anyone who goes looking, dim, uncounted, and with no hand-off to
+ * the agent. Only the loud levels are eligible — nothing quieter needs demoting.
+ */
+function relayLevel(level: Level, text: string): Level {
+  if (level !== 'error' && level !== 'warn') return level
+  return DEV_NOISE_PATTERNS.some((pattern) => pattern.test(text)) ? 'debug' : level
+}
+
 declare global {
   interface Window {
     /** Set by whichever bridge installed first, so the two never both wrap `console`. */
@@ -455,7 +486,8 @@ export function installPreviewBridge(): void {
     }
   }
 
-  function relay(level: Level, text: string) {
+  function relay(reportedLevel: Level, text: string) {
+    const level = relayLevel(reportedLevel, text)
     const now = Date.now()
     if (now - windowStart > BURST_WINDOW_MS) {
       // Window rolled over: report anything the last one swallowed, then start fresh.
