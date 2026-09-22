@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.59",
+  "released": "2026-09-22",
+  "impact": "internal",
+  "title": "Quieter console, cleaner error counts",
+  "summary": "A harmless React internal warning no longer appears as an error in the preview console, keeping error counts and alerts focused on issues your team can actually fix.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Preview console no longer flags an unfixable React internal message as an error"
+    }
+  ],
+  "breaking": []
+}
