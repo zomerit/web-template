@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@internal/contexts/ThemeContext'
 import { cn } from '@internal/lib'
@@ -55,6 +55,11 @@ interface UserMenuProps {
   avatarClassName?: string
   avatarFallbackClassName?: string
   nameClassName?: string
+  /**
+   * A quiet last line below Log off — what the app is, rather than something to do. Pass
+   * `<UserMenuBuild>` here for the running build; anything else is the app's own business.
+   */
+  footer?: ReactNode
 }
 
 /** Split a flat item list into contiguous groups so we can separate them. */
@@ -87,6 +92,7 @@ export function UserMenu({
   avatarClassName,
   avatarFallbackClassName,
   nameClassName,
+  footer,
 }: UserMenuProps) {
   const navigate = useNavigate()
   const { theme, toggle } = useTheme()
@@ -172,6 +178,14 @@ export function UserMenu({
                 {item.label}
               </DropdownMenuItem>
             ))}
+          </>
+        )}
+
+        {/* App footer (the running build, typically) — last, and never an action. */}
+        {footer && (
+          <>
+            <DropdownMenuSeparator />
+            {footer}
           </>
         )}
       </DropdownMenuContent>
