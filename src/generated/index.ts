@@ -41,6 +41,7 @@ export type {
   GetVersionResponse,
   GetVersionResponses,
   PatchAccountData,
+  PatchAccountErrors,
   PatchAccountResponses,
   PostAuthLogoutData,
   PostAuthLogoutResponse,

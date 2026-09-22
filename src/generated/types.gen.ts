@@ -5,11 +5,13 @@ export type ClientOptions = {
 }
 
 export type AccountUpdateArgs = {
-  birthDate?: string
-  firstName?: string
-  lastName?: string
-  mobile?: string
-  photo?: string
+  firstName?: string | null
+  lastName?: string | null
+  mobile?: string | null
+  /**
+   * A finished upload (POST /files/uploads) to make the profile photo — null removes the photo. The previous photo is deleted.
+   */
+  photoFileId?: string | null
 }
 
 export type GetAccountData = {
@@ -22,11 +24,14 @@ export type GetAccountData = {
 export type GetAccountResponses = {
   200: {
     id: string
-    firstName?: string
-    lastName?: string
-    photo?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    mobile?: string | null
+    /**
+     * Where to load the profile photo from, or null when there is none. Short-lived for a private file — read the account again for a fresh one.
+     */
+    photoUrl?: string | null
     email: string
-    title?: string
   }
 }
 
@@ -34,11 +39,16 @@ export type GetAccountResponse = GetAccountResponses[keyof GetAccountResponses]
 
 export type PatchAccountData = {
   body: AccountUpdateArgs
-  path: {
-    id: string
-  }
+  path?: never
   query?: never
   url: '/account'
+}
+
+export type PatchAccountErrors = {
+  /**
+   * The photo cannot be used — not found, not the caller's, or not an image.
+   */
+  400: unknown
 }
 
 export type PatchAccountResponses = {

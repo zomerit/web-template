@@ -1,28 +1,26 @@
 import { $t } from '@/app/i18n'
 import { NAV_ITEMS } from '@/app/nav-items'
-import { logout, useAccountStore } from '@/features/account'
-import { Logout } from '@/icons'
+import { accountInitials, logout, ProfileDialog, useAccountStore } from '@/features/account'
+import { Logout, Person } from '@/icons'
 import { Layout as InternalLayout, UserMenu, type UserMenuItem } from '@internal/components/layout'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 const s = {
   avatar: 'w-8.5 h-8.5 rounded-full cursor-pointer select-none',
   avatarFallback: 'rounded-full bg-blue-500 text-white text-xs font-bold',
 }
 
-function initials(first?: string | null, last?: string | null, email?: string | null) {
-  const f = first?.[0] ?? ''
-  const l = last?.[0] ?? ''
-  // Undefined when there's nothing to show — UserMenu falls back to a person icon.
-  return (f + l).toUpperCase() || email?.[0]?.toUpperCase() || undefined
-}
-
 function UserSlot() {
   const account = useAccountStore((s) => s.account)
   const name = account ? [account.firstName, account.lastName].filter(Boolean).join(' ') || account.email : ''
-  const fallback = account ? initials(account.firstName, account.lastName, account.email) : undefined
+  const [profileOpen, setProfileOpen] = useState(false)
 
   const items: UserMenuItem[] = [
+    {
+      label: $t.userMenu.profile,
+      icon: Person,
+      onSelect: () => setProfileOpen(true),
+    },
     {
       label: $t.userMenu.logOff,
       icon: Logout,
@@ -32,12 +30,15 @@ function UserSlot() {
   ]
 
   return (
-    <UserMenu
-      identity={{ name, fallback }}
-      items={items}
-      avatarClassName={s.avatar}
-      avatarFallbackClassName={s.avatarFallback}
-    />
+    <>
+      <UserMenu
+        identity={{ name, fallback: accountInitials(account), photoUrl: account?.photoUrl }}
+        items={items}
+        avatarClassName={s.avatar}
+        avatarFallbackClassName={s.avatarFallback}
+      />
+      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+    </>
   )
 }
 

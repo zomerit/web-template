@@ -20,6 +20,7 @@ import type {
   GetVersionData,
   GetVersionResponses,
   PatchAccountData,
+  PatchAccountErrors,
   PatchAccountResponses,
   PostAuthLogoutData,
   PostAuthLogoutResponses,
@@ -64,7 +65,7 @@ export const apiGetAccount = <ThrowOnError extends boolean = false>(options?: Op
 export const apiUpdateAccount = <ThrowOnError extends boolean = false>(
   options: Options<PatchAccountData, ThrowOnError>
 ) =>
-  (options.client ?? client).patch<PatchAccountResponses, unknown, ThrowOnError>({
+  (options.client ?? client).patch<PatchAccountResponses, PatchAccountErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/account',
     ...options,
