@@ -6,10 +6,11 @@ src/features/message/*
 src/features/project/*
 src/features/projects/*
 src/features/tasks/*
+src/_internal/components/ui/flow/*
 src/_internal/components/ui/ChatComposer.tsx
 src/_internal/components/ui/ChatPanel.tsx
 src/_internal/components/ui/MessageBubble.tsx
-src/_internal/components/ui/ModelPicker.tsx
+src/_internal/components/ui/ModePicker.tsx
 src/_internal/components/ui/wizard/*
 src/_internal/lib/wizard-types.ts
 src/assets/hero.png
