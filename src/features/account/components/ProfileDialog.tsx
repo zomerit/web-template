@@ -72,7 +72,8 @@ type ProfileDialogProps = {
 /** Edits the signed-in account's name, phone number and photo — opened from the user menu. */
 export function ProfileDialog({ open, onOpenChange }: ProfileDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    // Sized to the form at compact width — `large` leaves a short sheet's Save below the screen.
+    <Dialog open={open} onOpenChange={onOpenChange} mobileDetent="content">
       <DialogContent className={s.content}>
         <DialogHeader>
           <DialogTitle>{$t.profile.title}</DialogTitle>

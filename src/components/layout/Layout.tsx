@@ -2,7 +2,7 @@ import { $t } from '@/app/i18n'
 import { NAV_ITEMS } from '@/app/nav-items'
 import { accountInitials, logout, ProfileDialog, useAccountStore } from '@/features/account'
 import { Logout, Person } from '@/icons'
-import { Layout as InternalLayout, UserMenu, type UserMenuItem } from '@internal/components/layout'
+import { Layout as InternalLayout, UserMenu, UserMenuBuild, type UserMenuItem } from '@internal/components/layout'
 import { useState, type ReactNode } from 'react'
 
 const s = {
@@ -12,6 +12,7 @@ const s = {
 
 function UserSlot() {
   const account = useAccountStore((s) => s.account)
+  const apiVersion = useAccountStore((s) => s.version?.version)
   const name = account ? [account.firstName, account.lastName].filter(Boolean).join(' ') || account.email : ''
   const [profileOpen, setProfileOpen] = useState(false)
 
@@ -36,6 +37,8 @@ function UserSlot() {
         items={items}
         avatarClassName={s.avatar}
         avatarFallbackClassName={s.avatarFallback}
+        // So a bug report can carry the build: clicking copies it with the api version.
+        footer={<UserMenuBuild details={{ API: apiVersion }} />}
       />
       <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
     </>
