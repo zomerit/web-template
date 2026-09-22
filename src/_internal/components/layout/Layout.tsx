@@ -8,6 +8,7 @@ import { TooltipProvider } from '../ui/Tooltip'
 import { Aside } from './Aside'
 import { ConnectivityGate } from './ConnectivityGate'
 import { LayoutProvider, useLayout } from './LayoutContext'
+import { MAIN_ID } from './main-id'
 import { partitionNav } from './lib'
 import { NavDrawer } from './NavDrawer'
 import { NavPanel } from './NavPanel'
@@ -20,6 +21,9 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 const RIBBON_WIDTH = 16
 
 const s = {
+  // WCAG 2.4.1 (Bypass Blocks): the first Tab stop jumps past the nav to the page. Hidden until focused.
+  skipLink:
+    'sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-[calc(0.5rem+var(--safe-top))] focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring',
   // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
   // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
   //
@@ -61,7 +65,7 @@ const s = {
       safeTopOwned && 'h-[calc(3rem+var(--safe-top))] pt-[var(--safe-top)]'
     ),
   compactBarBtn:
-    'flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
+    'hit-area flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
   // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
   // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
@@ -169,6 +173,17 @@ function LayoutShell({
 
   return (
     <div className={s.outer(safeTopOwned)} data-component="Layout">
+      <a
+        href={`#${MAIN_ID}`}
+        className={s.skipLink}
+        onClick={(e) => {
+          // Move focus, not the URL: a hash would reach the router as a navigation.
+          e.preventDefault()
+          document.getElementById(MAIN_ID)?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       {headerSlot}
       <div className={s.shell} data-part="shell">
         {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}

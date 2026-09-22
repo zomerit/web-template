@@ -3,8 +3,8 @@ import type { SectionVariant } from './types'
 
 export const s = {
   root: 'flex flex-col gap-6',
-  grid: (cols: 1 | 2) => cn('grid gap-x-4 gap-y-5', cols === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'),
-  cell: (span: 1 | 2, cols: 1 | 2) => cn('min-w-0', span === 2 && cols === 2 && 'sm:col-span-2'),
+  grid: (cols: 1 | 2) => cn('grid gap-x-4 gap-y-5', cols === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'),
+  cell: (span: 1 | 2, cols: 1 | 2) => cn('min-w-0', span === 2 && cols === 2 && 'md:col-span-2'),
 
   sections: (variant: SectionVariant) => cn('flex flex-col', variant === 'card' ? 'gap-5' : 'gap-6'),
   section: {

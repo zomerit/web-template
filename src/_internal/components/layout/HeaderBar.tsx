@@ -28,7 +28,7 @@ const s = {
   chrome: 'bg-zinc-950 border-b border-zinc-800',
   icon: 'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100',
   iconButton:
-    'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer',
+    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer',
   body: 'flex items-center gap-3 flex-1 min-w-0',
 }
 

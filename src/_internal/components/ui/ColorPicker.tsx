@@ -18,6 +18,9 @@ export type ColorPickerProps = {
   invalid?: boolean
   className?: string
   onBlur?: () => void
+  /** Wire a `<label htmlFor>` and a hint/error to the field (Form does both — WCAG 1.3.1, 3.3.1). */
+  id?: string
+  'aria-describedby'?: string
 }
 
 const SHADE_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'] as const
@@ -402,14 +405,16 @@ const TAILWIND_COLORS: TailwindColor[] = [
 const s = {
   root: (invalid: boolean, disabled: boolean | undefined) =>
     cn(
-      'flex h-9 min-w-0 items-center gap-2 rounded-lg border border-input bg-surface px-2 transition-colors duration-150',
+      'flex h-9 pointer-coarse:min-h-11 min-w-0 items-center gap-2 rounded-lg border border-input bg-surface px-2 transition-colors duration-150',
       'focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
       invalid && 'border-destructive',
       disabled && 'opacity-50 pointer-events-none'
     ),
   trigger:
-    'h-6 w-6 shrink-0 rounded-full border border-black/10 outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring',
-  content: 'w-[min(calc(100vw-2rem),44rem)] p-3',
+    'hit-area h-6 w-6 shrink-0 rounded-full border border-black/10 outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring',
+  // The 11-shade grid is wider than a phone: it scrolls sideways rather than spilling off screen.
+  // The swatches stay small — the hex field beside the trigger is the equivalent control (2.5.5).
+  content: 'w-[min(calc(100vw-2rem),44rem)] overflow-x-auto p-3',
   header:
     'mb-3 grid grid-cols-[4.75rem_repeat(11,minmax(1.5rem,1fr))] gap-1.5 text-[11px] font-medium text-muted-foreground',
   body: 'grid grid-cols-[4.75rem_repeat(11,minmax(1.5rem,1fr))] gap-1.5',
@@ -460,6 +465,8 @@ export function ColorPicker({
   invalid = false,
   className,
   onBlur,
+  id,
+  'aria-describedby': ariaDescribedBy,
 }: ColorPickerProps) {
   const [open, setOpen] = useState(false)
   const normalized = normalizeColor(value)
@@ -528,13 +535,15 @@ export function ColorPicker({
         </PopoverContent>
       </Popover>
       <input
+        id={id}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={invalid || undefined}
         value={formatColorCode(value)}
         onChange={(event) => updateColor(event.target.value)}
         onBlur={onBlur}
         placeholder={placeholder}
         disabled={disabled}
         className={s.input}
-        aria-invalid={invalid || undefined}
       />
     </div>
   )

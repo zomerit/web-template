@@ -29,7 +29,7 @@ const s = {
    * phone a thumb reaches for worst. A fixed 36 here was why every app ended up hand-rolling
    * `p-1.5 sm:p-1` onto its own header buttons.
    */
-  touchTarget: 'w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
+  touchTarget: 'hit-area w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
   // Spinner defaults to `border-t-primary`, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
   primarySpinner: 'border-current/30 border-t-current',
   hamburger:
@@ -291,13 +291,19 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
             <nav className={s.header.breadcrumb.root} aria-label="Breadcrumb" data-part="breadcrumbs">
               {breadcrumbs.map((crumb, i) => (
                 <span key={i} className={s.header.breadcrumb.item}>
-                  {i > 0 && <span className={s.header.breadcrumb.separator}>/</span>}
+                  {i > 0 && (
+                    <span aria-hidden className={s.header.breadcrumb.separator}>
+                      /
+                    </span>
+                  )}
                   {crumb.href ? (
                     <a href={crumb.href} className={s.header.breadcrumb.link}>
                       {crumb.label}
                     </a>
                   ) : (
-                    <span className={s.header.breadcrumb.current}>{crumb.label}</span>
+                    <span aria-current="page" className={s.header.breadcrumb.current}>
+                      {crumb.label}
+                    </span>
                   )}
                 </span>
               ))}

@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react'
 import type { ApiError } from '../../lib/api-error'
+import { useDocumentTitle } from '../../lib/use-document-title'
 import { useReconnect } from '../../lib/use-reconnect'
 import { ErrorState } from '../ui/ErrorState'
 import { Aside } from './Aside'
@@ -48,6 +49,8 @@ export function Page({
   const mainContent = childArray.filter(
     (child) => !isValidElement(child) || !LAYOUT_SLOTS.some((T) => child.type === T)
   )
+  // The tab / window title names the page too (WCAG 2.4.2), not only the PageHeader.
+  useDocumentTitle(title)
   const errorMessage = typeof error === 'string' ? error : error?.message
   // The load failed during an outage and the api is back — try again without waiting for a click.
   useReconnect(() => {

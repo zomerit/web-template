@@ -96,6 +96,11 @@ export type InputDateProps = {
   size?: DatePickerSize
   radius?: 'none' | 'small' | 'medium' | 'large' | 'full'
   className?: string
+  /** Marks the field invalid from outside (a failed Form validation), on top of its own parse check. */
+  invalid?: boolean
+  /** Wire a `<label htmlFor>` and a hint/error to the field (Form does both — WCAG 1.3.1, 3.3.1). */
+  id?: string
+  'aria-describedby'?: string
 
   /** Passed through to the embedded DatePicker. */
   weekStartsOn?: WeekStart

@@ -12,13 +12,13 @@ import { CalendarToday, ChevronLeft, ChevronRight, Close } from '@internal/ui/ic
 const s = {
   wrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1 h-8 px-1 rounded-lg border text-xs transition-colors duration-150',
+      'inline-flex items-center gap-1 h-8 px-1 pointer-coarse:px-0 rounded-lg border text-xs transition-colors duration-150',
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input'
     ),
-  step: 'shrink-0 flex items-center justify-center w-6 h-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
+  step: 'shrink-0 flex items-center justify-center w-6 h-6 pointer-coarse:size-11 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
   label: (empty: boolean) => cn('px-1 whitespace-nowrap', empty && 'text-subtle-foreground'),
   trigger:
-    'shrink-0 flex items-center justify-center w-6 h-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
+    'shrink-0 flex items-center justify-center w-6 h-6 pointer-coarse:size-11 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
 }
 
 export type WeekFieldProps = {

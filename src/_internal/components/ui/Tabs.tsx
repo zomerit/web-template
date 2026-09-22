@@ -57,7 +57,8 @@ export function TabsList({ className, style, ...props }: ComponentPropsWithoutRe
     <Radix.List
       ref={listRef}
       className={cn(
-        'relative inline-flex items-center gap-5 border-b border-border bg-transparent',
+        // Scrolls sideways instead of pushing the page wider on a narrow screen (WCAG 1.4.10).
+        'relative inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-5 border-b border-border bg-transparent',
         "after:absolute after:bottom-[-1px] after:h-1 after:rounded-full after:bg-primary after:transition-all after:duration-200 after:ease-out after:content-['']",
         'after:left-[var(--tabs-indicator-left)] after:w-[var(--tabs-indicator-width)]',
         indicator.visible ? 'after:opacity-100' : 'after:opacity-0',
@@ -79,7 +80,8 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<ty
   return (
     <Radix.Trigger
       className={cn(
-        'inline-flex items-center justify-center px-1 pb-2 pt-1 text-base font-medium transition-colors duration-150 outline-none cursor-pointer select-none',
+        'inline-flex shrink-0 items-center justify-center px-1 pb-2 pt-1 pointer-coarse:min-h-11 text-base font-medium transition-colors duration-150 outline-none cursor-pointer select-none',
+        'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm',
         'text-muted-foreground hover:text-primary',
         'data-[state=active]:text-primary',
         className
@@ -90,5 +92,10 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<ty
 }
 
 export function TabsContent({ className, ...props }: ComponentPropsWithoutRef<typeof Radix.Content>) {
-  return <Radix.Content className={cn('mt-4 outline-none', className)} {...props} />
+  return (
+    <Radix.Content
+      className={cn('mt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm', className)}
+      {...props}
+    />
+  )
 }

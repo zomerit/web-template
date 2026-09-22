@@ -22,7 +22,7 @@ const s = {
     ),
   brand: 'flex-1 min-w-0 overflow-hidden',
   toggle:
-    'shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-subtle-foreground hover:bg-muted hover:text-foreground transition-colors duration-150',
+    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-subtle-foreground hover:bg-muted hover:text-foreground transition-colors duration-150',
   nav: {
     root: (collapsed: boolean) => cn('flex flex-col gap-0.5 px-2 py-1', collapsed && 'items-center'),
     group: (collapsed: boolean) => cn('flex flex-col gap-0.5', collapsed && 'w-full items-center'),

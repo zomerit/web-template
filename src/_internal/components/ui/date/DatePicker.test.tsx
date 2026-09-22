@@ -3,11 +3,15 @@ import { format } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 import { DatePicker } from './DatePicker'
 
-/** The visible day cell for a day-of-month, ignoring adjacent-month duplicates. */
+/** A January 2026 day, found by its accessible name — the full date, so adjacent-month duplicates never match. */
 function dayCell(label: string) {
-  const cells = screen.getAllByRole('gridcell').filter((el) => el.textContent === label)
-  expect(cells).toHaveLength(1)
-  return cells[0]
+  const name = new Date(2026, 0, Number(label)).toLocaleDateString(undefined, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+  return screen.getByRole('button', { name })
 }
 
 describe('DatePicker — dayClassName', () => {

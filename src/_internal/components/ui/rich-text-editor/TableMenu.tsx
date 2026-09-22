@@ -25,7 +25,7 @@ const DELETE_TABLE: IconAction = { label: 'Delete table', icon: Delete, run: (c)
 const s = {
   root: 'z-50 flex flex-wrap items-center gap-0.5 rounded-lg p-0.5 bg-surface border border-border dark:border-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.14)]',
   divider: 'mx-0.5 h-5 w-px bg-border',
-  textButton: 'h-7 px-2 text-subtle-foreground hover:text-foreground',
+  textButton: 'h-7 pointer-coarse:min-h-11 px-2 text-subtle-foreground hover:text-foreground',
   destructive: 'hover:text-destructive',
 }
 

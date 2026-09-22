@@ -9,8 +9,14 @@ import { cn, formatRelativeDate } from '@internal/lib'
 import type { ReactNode } from 'react'
 import { ArrowDownward, ArrowUpward, DragIndicator, UnfoldMore } from '@internal/ui/icons'
 import type { DragEndEvent } from '@dnd-kit/core'
-import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
-import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 const s = {
   table: 'w-full border-collapse',
@@ -31,12 +37,14 @@ const s = {
     ),
   sortButton: (align: string) =>
     cn(
-      'group inline-flex items-center gap-1 font-semibold cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'group inline-flex items-center gap-1 pointer-coarse:min-h-11 font-semibold cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
       align === 'right' ? 'flex-row-reverse' : ''
     ),
-  tr: (selected: boolean, dragging: boolean) =>
+  tr: (selected: boolean, dragging: boolean, interactive: boolean) =>
     cn(
       'border-b border-border last:border-0 hover:bg-muted/50 transition-colors',
+      interactive &&
+        'cursor-pointer outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
       selected && 'bg-primary-subtle hover:bg-primary-subtle',
       dragging && 'opacity-60 relative z-10 bg-surface'
     ),
@@ -52,7 +60,7 @@ const s = {
   dragCell: 'py-3 px-4 w-10',
   dragHeader: 'py-2.5 px-4 w-10',
   dragHandle:
-    'flex items-center justify-center text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
+    'hit-area flex items-center justify-center text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
   empty: 'py-12 text-center text-sm text-muted-foreground',
   tfoot: 'border-t border-border-strong',
   tfootCell: 'font-semibold',
@@ -106,15 +114,31 @@ function DataTableRow<Row>({
     disabled: !reorder,
   })
 
+  // A row that does something on click is reachable and operable from the keyboard as well
+  // (WCAG 2.1.1): it takes focus, and Enter or Space does what the click does.
+  const interactive = selectionMode === 'single' || !!onRowClick
+  const activate = () => {
+    if (selectionMode === 'single') onSelect()
+    onRowClick?.(row)
+  }
+
   return (
     <tr
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={s.tr(selectionMode !== 'none' && selected, isDragging)}
-      onClick={() => {
-        if (selectionMode === 'single') onSelect()
-        onRowClick?.(row)
-      }}
+      className={s.tr(selectionMode !== 'none' && selected, isDragging, interactive)}
+      tabIndex={interactive ? 0 : undefined}
+      aria-selected={selectionMode === 'single' ? selected : undefined}
+      onClick={activate}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+              e.preventDefault()
+              activate()
+            }
+          : undefined
+      }
     >
       {reorder && (
         <td className={s.dragCell} onClick={(e) => e.stopPropagation()}>
@@ -125,7 +149,7 @@ function DataTableRow<Row>({
       )}
       {selectionMode === 'multi' && (
         <td className={s.checkboxCell} onClick={(e) => e.stopPropagation()}>
-          <Checkbox checked={selected} onCheckedChange={onSelect} />
+          <Checkbox aria-label="Select row" checked={selected} onCheckedChange={onSelect} />
         </td>
       )}
       {visibleColumns.map((column) => {
@@ -200,7 +224,11 @@ export function DataTable<Row>({
     settingsKey,
   })
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+  // Keyboard too (WCAG 2.1.1): focus the handle, Space to lift, arrows to move, Space to drop.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
   const extraCols = (reorder ? 1 : 0) + (selectionMode === 'multi' ? 1 : 0)
 
   // `onReorder` gets the whole `data` array with the dragged row moved to the drop target — not
@@ -245,6 +273,7 @@ export function DataTable<Row>({
                 {selectionMode === 'multi' && (
                   <th className={s.checkboxHeader}>
                     <Checkbox
+                      aria-label="Select all rows"
                       checked={t.allSelected ? true : t.someSelected ? 'indeterminate' : false}
                       onCheckedChange={() => t.toggleAll()}
                     />

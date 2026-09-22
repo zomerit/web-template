@@ -19,7 +19,7 @@ export function ContextMenuContent({ children, className, ...props }: ContextMen
     <Radix.Portal>
       <Radix.Content
         className={cn(
-          'z-50 min-w-[180px] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          'z-50 min-w-[180px] max-w-[calc(100vw-16px)] max-h-[var(--radix-context-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           className
         )}
@@ -39,7 +39,7 @@ export function ContextMenuItem({ destructive, className, ...props }: ContextMen
   return (
     <Radix.Item
       className={cn(
-        'flex items-center gap-2 px-3 py-1.5 text-sm rounded-md cursor-pointer select-none outline-none transition-colors duration-100',
+        'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm rounded-md cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring transition-colors duration-100',
         destructive
           ? 'text-destructive data-[highlighted]:bg-destructive-subtle'
           : 'text-foreground data-[highlighted]:bg-muted',
@@ -67,7 +67,7 @@ export function ContextMenuCheckboxItem({ className, ...props }: ComponentPropsW
   return (
     <Radix.CheckboxItem
       className={cn(
-        'flex items-center gap-2 px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none data-[highlighted]:bg-muted transition-colors duration-100',
+        'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[highlighted]:bg-muted transition-colors duration-100',
         className
       )}
       {...props}
@@ -89,13 +89,15 @@ export function ContextMenuSubTrigger({
   return (
     <Radix.SubTrigger
       className={cn(
-        'flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none data-[highlighted]:bg-muted transition-colors duration-100',
+        'flex min-h-8 pointer-coarse:min-h-11 items-center justify-between gap-2 px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[highlighted]:bg-muted transition-colors duration-100',
         className
       )}
       {...props}
     >
       {children}
-      <span className="text-subtle-foreground text-[10px]">›</span>
+      <span aria-hidden className="text-subtle-foreground text-[10px]">
+        ›
+      </span>
     </Radix.SubTrigger>
   )
 }
@@ -105,7 +107,7 @@ export function ContextMenuSubContent({ children, className, ...props }: Context
     <Radix.Portal>
       <Radix.SubContent
         className={cn(
-          'z-50 min-w-[160px] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          'z-50 min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-context-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           className
         )}

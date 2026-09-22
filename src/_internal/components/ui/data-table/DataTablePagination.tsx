@@ -7,10 +7,10 @@ const s = {
   root: 'flex min-w-0 items-center gap-1 overflow-x-auto',
   page: (active: boolean) =>
     cn(
-      'flex items-center justify-center w-7 h-7 rounded-md text-xs transition-colors',
+      'flex items-center justify-center w-7 h-7 pointer-coarse:size-11 rounded-md text-xs transition-colors',
       active ? 'font-bold text-foreground' : 'font-medium text-muted-foreground hover:bg-muted hover:text-foreground'
     ),
-  ellipsis: 'flex items-center justify-center w-7 h-7 text-xs text-muted-foreground',
+  ellipsis: 'flex items-center justify-center w-7 h-7 pointer-coarse:w-5 text-xs text-muted-foreground',
 }
 
 function pageList(current: number, total: number): (number | 'ellipsis')[] {
@@ -35,7 +35,7 @@ export type DataTablePaginationProps = {
 
 export function DataTablePagination({ page, totalPages, onPageChange }: DataTablePaginationProps) {
   return (
-    <div className={s.root}>
+    <nav aria-label="Pagination" className={s.root}>
       <IconButton
         icon={ChevronLeft}
         size="sm"
@@ -45,11 +45,19 @@ export function DataTablePagination({ page, totalPages, onPageChange }: DataTabl
       />
       {pageList(page, totalPages).map((p, i) =>
         p === 'ellipsis' ? (
-          <span key={`e${i}`} className={s.ellipsis}>
+          <span key={`e${i}`} aria-hidden className={s.ellipsis}>
             …
           </span>
         ) : (
-          <Button unstyled key={p} type="button" className={s.page(p === page)} onClick={() => onPageChange(p)}>
+          <Button
+            unstyled
+            key={p}
+            type="button"
+            aria-label={`Page ${p}`}
+            aria-current={p === page ? 'page' : undefined}
+            className={s.page(p === page)}
+            onClick={() => onPageChange(p)}
+          >
             {p}
           </Button>
         )
@@ -61,6 +69,6 @@ export function DataTablePagination({ page, totalPages, onPageChange }: DataTabl
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       />
-    </div>
+    </nav>
   )
 }

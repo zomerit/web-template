@@ -12,13 +12,13 @@ import { WeekField } from './WeekField'
 const s = {
   numberWrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1 h-8 px-2 rounded-lg border text-xs transition-colors duration-150',
+      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2 rounded-lg border text-xs transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring',
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input'
     ),
   numberInput: 'w-16 bg-transparent outline-none placeholder:text-subtle-foreground',
   rangeTrigger: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs cursor-pointer transition-colors duration-150',
+      'inline-flex items-center gap-1.5 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs cursor-pointer transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
       tinted
         ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border'
         : 'bg-surface border-input hover:border-border-strong'

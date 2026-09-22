@@ -6,28 +6,33 @@ import { Button } from '../Button'
 
 export type { DayState }
 
+// Touch first: 44px days under a finger (WCAG 2.5.5 — seven fit DatePicker's 320px), the dense
+// sizes under a mouse. Keyed to the pointer, not the width: a tablet is still a finger.
 const SIZE: Record<DatePickerSize, string> = {
-  sm: 'h-9 w-9 text-sm sm:h-7 sm:w-7 sm:text-xs',
-  md: 'h-10 w-10 text-base sm:h-8 sm:w-8 sm:text-sm',
-  lg: 'h-10 w-10 text-lg sm:h-9 sm:w-9 sm:text-base',
+  sm: 'h-11 w-11 text-sm pointer-fine:h-7 pointer-fine:w-7 pointer-fine:text-xs',
+  md: 'h-11 w-11 text-base pointer-fine:h-8 pointer-fine:w-8 pointer-fine:text-sm',
+  lg: 'h-11 w-11 text-lg pointer-fine:h-9 pointer-fine:w-9 pointer-fine:text-base',
 }
+
+const DAY_LABEL: Intl.DateTimeFormatOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
 
 const s = {
   root: 'flex flex-col gap-1',
   weekRow: 'grid grid-cols-7',
-  weekDay: 'flex items-center justify-center h-7 sm:h-auto text-xs sm:text-[11px] font-medium text-subtle-foreground',
+  weekDay:
+    'flex items-center justify-center h-7 pointer-fine:h-auto text-xs pointer-fine:text-[11px] font-medium text-subtle-foreground',
   grid: 'grid grid-cols-7 gap-0.5 justify-items-center',
   cell: (size: DatePickerSize, state: DayState, extra?: string) =>
     cn(
       'flex items-center justify-center rounded-md transition-[background-color,color,box-shadow,font-size,font-weight] duration-150',
       SIZE[size],
       state.disabled ? 'text-subtle-foreground opacity-50 cursor-not-allowed' : 'cursor-pointer',
-      !state.disabled && 'sm:hover:text-lg hover:font-semibold',
+      !state.disabled && 'pointer-fine:hover:text-lg hover:font-semibold',
       !state.disabled && !state.selected && 'hover:bg-muted',
       state.outsideMonth && !state.selected && 'text-subtle-foreground',
       state.inRange && !state.selected && 'bg-primary-subtle text-primary-subtle-foreground rounded-none',
       state.selected && 'bg-primary text-primary-foreground shadow-none',
-      state.today && 'rounded-full ring-2 ring-inset ring-orange-500 dark:ring-orange-400',
+      state.today && 'rounded-full ring-2 ring-inset ring-orange-600 dark:ring-orange-400',
       extra
     ),
 }
@@ -53,8 +58,10 @@ export function DayGrid({
   const labels = weekDayLabels(weekStartsOn)
 
   return (
-    <div className={s.root} role="grid">
-      <div className={s.weekRow}>
+    // Plain buttons, each named by its full date: a `grid` role would promise arrow-key
+    // navigation this doesn't have, and a bare "15" tells a screen reader nothing.
+    <div className={s.root}>
+      <div className={s.weekRow} aria-hidden>
         {labels.map((label, i) => (
           <span key={i} className={s.weekDay}>
             {label}
@@ -72,8 +79,9 @@ export function DayGrid({
               unstyled
               key={day.toISOString()}
               type="button"
-              role="gridcell"
-              aria-selected={state.selected}
+              aria-label={day.toLocaleDateString(undefined, DAY_LABEL)}
+              aria-pressed={!!state.selected}
+              aria-current={state.today ? 'date' : undefined}
               disabled={state.disabled}
               onClick={() => onDayClick(day)}
               onMouseEnter={() => onDayHover?.(day)}

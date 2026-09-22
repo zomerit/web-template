@@ -6,13 +6,14 @@ import { ChevronLeft, ChevronRight } from '@internal/ui/icons'
 
 const s = {
   root: 'flex items-center justify-between mb-2',
-  nav: 'flex items-center justify-center w-10 h-10 sm:w-7 sm:h-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
+  nav: 'flex items-center justify-center w-11 h-11 pointer-fine:w-7 pointer-fine:h-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
   caption: 'flex items-center gap-0.5',
   today:
-    'flex items-center justify-center w-10 h-10 sm:w-7 sm:h-7 rounded-md hover:bg-muted transition-colors cursor-pointer',
-  todayDot: 'block w-3.5 h-3.5 sm:w-3 sm:h-3 rounded-full ring-2 ring-inset ring-orange-500 dark:ring-orange-400',
+    'flex items-center justify-center w-11 h-11 pointer-fine:w-7 pointer-fine:h-7 rounded-md hover:bg-muted transition-colors cursor-pointer',
+  todayDot:
+    'block w-3.5 h-3.5 pointer-fine:w-3 pointer-fine:h-3 rounded-full ring-2 ring-inset ring-orange-600 dark:ring-orange-400',
   label:
-    'text-base sm:text-sm font-semibold text-foreground hover:bg-muted rounded-md px-3 py-2 sm:px-2 sm:py-1 transition-colors cursor-pointer',
+    'text-base pointer-fine:text-sm font-semibold text-foreground hover:bg-muted rounded-md px-3 py-2 pointer-fine:px-2 pointer-fine:py-1 transition-colors cursor-pointer',
 }
 
 export function CalendarHeader({

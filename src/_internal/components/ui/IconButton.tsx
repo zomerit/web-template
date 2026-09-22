@@ -15,7 +15,7 @@ const iconButtonVariants = cva(
   {
     variants: {
       variant: {
-        ghost: 'text-subtle-foreground hover:text-foreground hover:bg-muted',
+        ghost: 'text-muted-foreground hover:text-foreground hover:bg-muted',
         /**
          * A filled disc in the theme accent, for the one action a surface exists to invite —
          * "add a topic", "new contact". The ink is `primary-foreground`, never `text-primary`:
@@ -24,11 +24,12 @@ const iconButtonVariants = cva(
         solid: 'rounded-full bg-primary text-primary-foreground hover:bg-primary-hover',
       },
       size: {
-        sm: 'w-7 h-7',
-        md: 'w-8 h-8',
-        lg: 'w-9 h-9',
-        /** Touch: the 40px minimum a thumb needs. */
-        touch: 'w-10 h-10',
+        // Every size is 44×44 under a finger (WCAG 2.5.5); a mouse keeps the dense sizes.
+        sm: 'w-7 h-7 pointer-coarse:min-w-11 pointer-coarse:min-h-11',
+        md: 'w-8 h-8 pointer-coarse:min-w-11 pointer-coarse:min-h-11',
+        lg: 'w-9 h-9 pointer-coarse:min-w-11 pointer-coarse:min-h-11',
+        /** Touch: the 44px target a thumb needs (WCAG 2.5.5), whatever the pointer. */
+        touch: 'w-11 h-11',
       },
     },
     defaultVariants: {

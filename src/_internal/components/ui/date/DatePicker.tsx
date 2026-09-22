@@ -28,7 +28,7 @@ import type {
 
 const s = {
   // Wider on mobile so the larger touch targets (40px days) fit: 7 × 40 + 6 × 2 gap.
-  root: 'flex flex-col w-[292px] sm:w-[260px]',
+  root: 'flex flex-col w-[320px] max-w-full pointer-fine:w-[260px]',
 }
 
 function seedMonth(props: DatePickerProps): Date {

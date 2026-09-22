@@ -12,8 +12,8 @@ const ICON_SIZE: Record<NonNullable<InputNumberProps['size']>, 'xs' | 'sm' | 'md
 }
 
 const STEPPER_HEIGHT: Record<NonNullable<InputNumberProps['size']>, string> = {
-  sm: 'h-8',
-  md: 'h-9',
+  sm: 'h-8 pointer-coarse:min-h-11',
+  md: 'h-9 pointer-coarse:min-h-11',
   lg: 'h-11',
 }
 
@@ -22,7 +22,7 @@ const s = {
   steppers: (size: NonNullable<InputNumberProps['size']>) =>
     cn('flex items-center border border-input rounded-lg overflow-hidden', STEPPER_HEIGHT[size]),
   stepperButton:
-    'flex items-center justify-center px-2 h-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none',
+    'flex items-center justify-center px-2 pointer-coarse:min-w-11 h-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none',
 }
 
 export function InputNumber({
@@ -46,6 +46,7 @@ export function InputNumber({
   readOnly,
   name,
   id,
+  'aria-describedby': ariaDescribedBy,
   className,
 }: InputNumberProps) {
   const resolvedStep = step ?? (float ? 10 ** -precision : 1)
@@ -100,6 +101,7 @@ export function InputNumber({
     <div className={cn(s.root, className)}>
       <InputText
         id={id}
+        aria-describedby={ariaDescribedBy}
         name={name}
         icon={icon}
         size={size}

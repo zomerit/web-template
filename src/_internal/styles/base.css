@@ -60,4 +60,20 @@
   :focus:not(:focus-visible) {
     outline: none;
   }
+
+  /* WCAG 2.3.3 (AAA): motion caused by interaction can be turned off. The OS "reduce motion"
+     setting stops every transition and animation in the kit — dialogs, sheets, menus, toasts,
+     tab and segment indicators. Durations drop to ~0 rather than `none` so `transitionend` /
+     `animationend` still fire (Radix presence and vaul unmount on them). Progress indicators
+     that must keep saying "busy" carry their own `motion-reduce:` fallback (Spinner, Progress). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

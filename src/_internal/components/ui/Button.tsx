@@ -17,9 +17,10 @@ const buttonVariants = cva(
         unstyled: '',
       },
       size: {
-        sm: 'h-8 px-3 text-xs',
-        md: 'h-9 px-4 text-sm',
-        lg: 'h-10 px-5 text-sm',
+        // 44px under a finger (WCAG 2.5.5); a mouse keeps the dense sizes.
+        sm: 'h-8 px-3 text-xs pointer-coarse:min-h-11',
+        md: 'h-9 px-4 text-sm pointer-coarse:min-h-11',
+        lg: 'h-10 px-5 text-sm pointer-coarse:min-h-11',
         unstyled: '',
       },
     },

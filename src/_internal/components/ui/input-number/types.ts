@@ -35,6 +35,8 @@ export type InputNumberProps = {
   disabled?: boolean
   readOnly?: boolean
   name?: string
+  /** Wire a `<label htmlFor>` and a hint/error to the field (Form does both — WCAG 1.3.1, 3.3.1). */
   id?: string
+  'aria-describedby'?: string
   className?: string
 }

@@ -58,7 +58,7 @@ export function AlertDialogAction({ className, ...props }: ComponentPropsWithout
   return (
     <Radix.Action
       className={cn(
-        'inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive-hover transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive-hover transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       {...props}
@@ -70,7 +70,7 @@ export function AlertDialogCancel({ className, ...props }: ComponentPropsWithout
   return (
     <Radix.Cancel
       className={cn(
-        'inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-lg border border-input text-foreground hover:bg-muted transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg border border-input text-foreground hover:bg-muted transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       {...props}

@@ -110,7 +110,8 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
         ref={contentRef}
         className={cn(
           'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
-          'w-full max-w-lg bg-surface border border-border rounded-xl shadow-xl p-6 outline-none',
+          // A short window (or zoomed text) scrolls the dialog rather than cutting it off.
+          'w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto bg-surface border border-border rounded-xl shadow-xl p-6 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}

@@ -33,8 +33,10 @@
 
   /* Text */
   --color-foreground:          var(--color-zinc-900);
-  --color-muted-foreground:    var(--color-zinc-500);
-  --color-subtle-foreground:   var(--color-zinc-400);
+  /* Both sit on every surface, `muted` included, so they are tuned for 4.5:1 on zinc-100 —
+     the lightest step that passes (WCAG 1.4.3). styles/contrast.test.ts measures every pair. */
+  --color-muted-foreground:    color-mix(in oklch, var(--color-zinc-500) 60%, var(--color-zinc-600));
+  --color-subtle-foreground:   color-mix(in oklch, var(--color-zinc-500) 85%, var(--color-zinc-600));
   --color-inverted-foreground: var(--color-white);
 
   /* Border */
@@ -53,23 +55,25 @@
   --color-primary-border:            var(--color-brand-200);
 
   /* Destructive */
-  --color-destructive:                   var(--color-red-500);
-  --color-destructive-hover:             var(--color-red-600);
-  --color-destructive-active:            var(--color-red-700);
+  --color-destructive:                   var(--color-red-700);
+  --color-destructive-hover:             var(--color-red-800);
+  --color-destructive-active:            var(--color-red-900);
   --color-destructive-foreground:        var(--color-white);
   --color-destructive-subtle:            var(--color-red-50);
   --color-destructive-subtle-foreground: var(--color-red-700);
   --color-destructive-border:            var(--color-red-200);
 
+  /* Success and warning are both a fill (under white ink) and text on a surface, so each takes
+     the step that clears 4.5:1 both ways — a brighter emerald or amber passes neither. */
   /* Success */
-  --color-success:                   var(--color-emerald-500);
+  --color-success:                   var(--color-emerald-700);
   --color-success-foreground:        var(--color-white);
   --color-success-subtle:            var(--color-emerald-50);
   --color-success-subtle-foreground: var(--color-emerald-700);
   --color-success-border:            var(--color-emerald-200);
 
   /* Warning */
-  --color-warning:                   var(--color-amber-500);
+  --color-warning:                   var(--color-amber-700);
   --color-warning-foreground:        var(--color-white);
   --color-warning-subtle:            var(--color-amber-50);
   --color-warning-subtle-foreground: var(--color-amber-700);
@@ -87,8 +91,8 @@
   --color-notice-error:              var(--color-red-700);
   --color-notice-error-foreground:   var(--color-white);
 
-  /* Input */
-  --color-input:    var(--color-zinc-300);
+  /* Input — the border that shows where a field is, so it needs 3:1 (WCAG 1.4.11). */
+  --color-input:    color-mix(in oklch, var(--color-zinc-400) 50%, var(--color-zinc-500));
   --color-input-bg: var(--color-zinc-50);
 
   /* Ring — usually matches primary */
@@ -109,4 +113,49 @@
      dismiss) or `screen` (takes the whole content region as a list/detail stack, Back
      returns). Not a colour: the layout reads it once as a variant. */
   --nav-sidebar-compact: drawer;
+}
+
+/* ─── High contrast (WCAG 2.x AAA, 1.4.6) ─────────────────────────────────────
+   The theme above is AA (4.5:1 text, 3:1 UI). Raising every text pair to 7:1 would darken the
+   whole product, so AAA is a *conforming alternate version* instead: ThemeProvider sets
+   `data-contrast="more"` on <html> — from the OS "increase contrast" setting (prefers-contrast)
+   or the user menu — and these values take over. Ink, lines and action colours only; surfaces
+   stay the project's. The brand ramp still flows through: primary is brand-800 here, so a
+   project that rebrands keeps AAA only if its brand-800 clears 7:1 on white. */
+/* prettier-ignore */
+:root:not(.dark)[data-contrast='more'] {
+  --color-foreground:          var(--color-zinc-950);
+  --color-muted-foreground:    var(--color-zinc-700);
+  --color-subtle-foreground:   var(--color-zinc-600);
+
+  --color-border:        var(--color-zinc-400);
+  --color-border-subtle: var(--color-zinc-300);
+  --color-border-strong: var(--color-zinc-600);
+
+  --color-primary:                   var(--color-brand-800);
+  --color-primary-hover:             var(--color-brand-900);
+  --color-primary-active:            var(--color-brand-950);
+  --color-primary-subtle-foreground: var(--color-brand-800);
+  --color-primary-border:            var(--color-brand-400);
+
+  --color-destructive:                   var(--color-red-800);
+  --color-destructive-hover:             var(--color-red-900);
+  --color-destructive-active:            var(--color-red-950);
+  --color-destructive-subtle-foreground: var(--color-red-800);
+  --color-destructive-border:            var(--color-red-400);
+
+  --color-success:                   var(--color-emerald-900);
+  --color-success-subtle-foreground: var(--color-emerald-900);
+  --color-success-border:            var(--color-emerald-400);
+
+  --color-warning:                   var(--color-amber-900);
+  --color-warning-subtle-foreground: var(--color-amber-900);
+  --color-warning-border:            var(--color-amber-400);
+
+  --color-notice-info:    color-mix(in oklch, var(--color-blue-800) 50%, var(--color-slate-800));
+  --color-notice-success: var(--color-emerald-800);
+  --color-notice-error:   var(--color-red-800);
+
+  --color-input: var(--color-zinc-600);
+  --color-ring:  var(--color-brand-800);
 }

@@ -6,9 +6,12 @@
 
    Framework-owned, like light.css: to retheme a project, redefine the same
    token names in a `.dark { … }` block in `src/styles/index.css` below the
-   "project overrides" line, not by editing this file. The primary/destructive/
-   success/warning action colors are usually kept the same across modes; only
-   their subtle (background) variants change.
+   "project overrides" line, not by editing this file.
+
+   The primary/destructive/success/warning action colours are each a fill *and* text on a
+   surface. On a dark surface no one colour passes both with white ink, so dark mode turns
+   them round (as Material 3 does): a light step of the ramp, with dark ink on the fill.
+   Every pair clears WCAG AA — styles/contrast.test.ts measures them.
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* prettier-ignore */
@@ -23,7 +26,7 @@
   /* Text */
   --color-foreground:          var(--color-zinc-50);
   --color-muted-foreground:    var(--color-zinc-400);
-  --color-subtle-foreground:   var(--color-zinc-500);
+  --color-subtle-foreground:   color-mix(in oklch, var(--color-zinc-400) 70%, var(--color-zinc-500));
   --color-inverted-foreground: var(--color-zinc-900);
 
   /* Border */
@@ -31,33 +34,87 @@
   --color-border-subtle: var(--color-zinc-800);
   --color-border-strong: var(--color-zinc-700);
 
-  /* Primary subtle (action colors stay the same) */
+  /* Primary */
+  --color-primary:                   var(--color-brand-400);
+  --color-primary-hover:             var(--color-brand-300);
+  --color-primary-active:            var(--color-brand-200);
+  --color-primary-foreground:        var(--color-zinc-950);
   --color-primary-subtle:            var(--color-brand-950);
   --color-primary-subtle-foreground: var(--color-brand-400);
   --color-primary-border:            var(--color-brand-800);
 
-  /* Destructive subtle */
+  /* Destructive */
+  --color-destructive:                   var(--color-red-400);
+  --color-destructive-hover:             var(--color-red-300);
+  --color-destructive-active:            var(--color-red-200);
+  --color-destructive-foreground:        var(--color-zinc-950);
   --color-destructive-subtle:            var(--color-red-950);
   --color-destructive-subtle-foreground: var(--color-red-400);
   --color-destructive-border:            var(--color-red-800);
 
-  /* Success subtle */
+  /* Success */
+  --color-success:                   var(--color-emerald-400);
+  --color-success-foreground:        var(--color-zinc-950);
   --color-success-subtle:            var(--color-emerald-950);
   --color-success-subtle-foreground: var(--color-emerald-400);
   --color-success-border:            var(--color-emerald-800);
 
-  /* Warning subtle */
+  /* Warning */
+  --color-warning:                   var(--color-amber-400);
+  --color-warning-foreground:        var(--color-zinc-950);
   --color-warning-subtle:            var(--color-amber-950);
   --color-warning-subtle-foreground: var(--color-amber-400);
   --color-warning-border:            var(--color-amber-800);
 
   /* Input */
-  --color-input:    var(--color-zinc-700);
+  --color-input:    var(--color-zinc-500);
   --color-input-bg: var(--color-zinc-800);
+
+  /* Ring */
+  --color-ring: var(--color-brand-400);
 
   /* Overlay */
   --color-overlay: color-mix(in srgb, black 60%, transparent);
 
   /* Tooltip */
   --color-tooltip: var(--color-zinc-700);
+}
+
+/* ─── High contrast (WCAG 2.x AAA, 1.4.6) — see light.css for how it switches on. ───── */
+/* prettier-ignore */
+.dark[data-contrast='more'] {
+  --color-foreground:          var(--color-white);
+  --color-muted-foreground:    var(--color-zinc-200);
+  --color-subtle-foreground:   var(--color-zinc-300);
+
+  --color-border:        var(--color-zinc-600);
+  --color-border-subtle: var(--color-zinc-700);
+  --color-border-strong: var(--color-zinc-400);
+
+  --color-primary:                   var(--color-brand-300);
+  --color-primary-hover:             var(--color-brand-200);
+  --color-primary-active:            var(--color-brand-100);
+  --color-primary-subtle-foreground: var(--color-brand-300);
+  --color-primary-border:            var(--color-brand-600);
+
+  --color-destructive:                   var(--color-red-300);
+  --color-destructive-hover:             var(--color-red-200);
+  --color-destructive-active:            var(--color-red-100);
+  --color-destructive-subtle-foreground: var(--color-red-300);
+  --color-destructive-border:            var(--color-red-600);
+
+  --color-success:                   var(--color-emerald-300);
+  --color-success-subtle-foreground: var(--color-emerald-300);
+  --color-success-border:            var(--color-emerald-600);
+
+  --color-warning:                   var(--color-amber-300);
+  --color-warning-subtle-foreground: var(--color-amber-300);
+  --color-warning-border:            var(--color-amber-600);
+
+  --color-notice-info:    color-mix(in oklch, var(--color-blue-800) 50%, var(--color-slate-800));
+  --color-notice-success: var(--color-emerald-800);
+  --color-notice-error:   var(--color-red-800);
+
+  --color-input: var(--color-zinc-400);
+  --color-ring:  var(--color-brand-300);
 }

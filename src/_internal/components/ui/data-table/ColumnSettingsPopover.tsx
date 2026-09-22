@@ -18,8 +18,22 @@ import { Select } from '../select/Select'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { DragEndEvent, DragStartEvent, DraggableAttributes } from '@dnd-kit/core'
-import { DndContext, DragOverlay, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
-import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import { DragIndicator, Settings } from '@internal/ui/icons'
@@ -38,7 +52,7 @@ const s = {
       dragging && 'opacity-60'
     ),
   dragHandle:
-    'flex items-center justify-center w-6 h-6 text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
+    'hit-area flex items-center justify-center w-6 h-6 text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
   label: 'flex-1 text-sm text-foreground truncate',
   overflow: 'flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2',
   footerLabel: 'text-xs text-muted-foreground',
@@ -131,7 +145,11 @@ export function ColumnSettingsPopover<Row>({
   onOverflowChange,
   onPageSizeChange,
 }: ColumnSettingsPopoverProps<Row>) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
+  // Keyboard too (WCAG 2.1.1): focus the handle, Space to lift, arrows to move, Space to drop.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
   const columnByKey = new Map<string, Column<Row>>(columns.map((c) => [c.key, c]))
   const ordered = columnOrder.map((key) => columnByKey.get(key)).filter((c): c is Column<Row> => !!c)
   const [activeId, setActiveId] = useState<string | null>(null)

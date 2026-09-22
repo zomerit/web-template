@@ -34,11 +34,11 @@ const s = {
   name: 'font-semibold text-foreground',
   input: (match: boolean) =>
     cn(
-      'h-9 w-full rounded-lg border px-3 text-sm outline-none transition',
+      'h-9 pointer-coarse:min-h-11 w-full rounded-lg border px-3 text-sm outline-none transition',
       'bg-surface text-foreground placeholder:text-subtle-foreground',
       match
-        ? 'border-destructive focus:ring-2 focus:ring-destructive/30'
-        : 'border-border dark:border-border-strong focus:ring-2 focus:ring-ring/30 focus:border-ring'
+        ? 'border-destructive focus:ring-2 focus:ring-destructive'
+        : 'border-input focus:ring-2 focus:ring-ring focus:border-ring'
     ),
   action: (enabled: boolean) => cn('transition-opacity duration-150', !enabled && 'opacity-40'),
 }

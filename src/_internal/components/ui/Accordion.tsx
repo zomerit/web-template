@@ -17,7 +17,7 @@ export function AccordionTrigger({ children, className, ...props }: ComponentPro
     <Radix.Header className="flex">
       <Radix.Trigger
         className={cn(
-          'flex flex-1 min-h-10 items-center justify-between gap-3 py-4 text-sm text-start font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none hover:text-primary [&[data-state=open]>[data-part=chevron]]:rotate-180',
+          'flex flex-1 min-h-10 items-center justify-between gap-3 py-4 text-sm text-start font-medium text-foreground transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm hover:text-primary [&[data-state=open]>[data-part=chevron]]:rotate-180',
           className
         )}
         {...props}

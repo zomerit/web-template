@@ -29,17 +29,18 @@ describe('setDefaultWeekStart', () => {
 })
 
 describe('DatePicker week start', () => {
-  const weekDays = () => screen.getAllByRole('grid')[0].querySelectorAll('span')
+  // The first day button in the month grid — its accessible name is the full date, weekday first.
+  const firstDay = () => screen.getAllByRole('button', { name: /, \d{4}$/ })[0].getAttribute('aria-label')
 
   it('lays out the header row from the app-wide default', () => {
     setDefaultWeekStart(0)
     render(<DatePicker defaultMonth={new Date(2026, 0, 1)} />)
-    expect(weekDays()[0].textContent).toBe('Su')
+    expect(firstDay()).toMatch(/^Sunday/)
   })
 
   it('lets the weekStartsOn prop win over the default', () => {
     setDefaultWeekStart(0)
     render(<DatePicker defaultMonth={new Date(2026, 0, 1)} weekStartsOn={6} />)
-    expect(weekDays()[0].textContent).toBe('Sa')
+    expect(firstDay()).toMatch(/^Saturday/)
   })
 })

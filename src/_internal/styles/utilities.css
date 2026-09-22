@@ -10,6 +10,27 @@
     user-select: none;
   }
 
+  /* WCAG 2.5.5 (AAA) target size under a finger: grows the *hit area* — not the drawing — to at
+     least 44×44, centred on the control, on coarse pointers only. For controls that must stay
+     small (a checkbox, a switch, a close ×, a header icon); a control that can grow takes
+     `pointer-coarse:min-h-11` instead. Keep neighbours 44px apart centre to centre: two hit
+     areas that overlap split the difference. `:where()` keeps `position: relative` at zero
+     specificity, so an `absolute`/`fixed` control stays where it is. */
+  @media (pointer: coarse) {
+    :where(.hit-area) {
+      position: relative;
+    }
+    .hit-area::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   /* Hide scrollbar while preserving scroll behavior */
   .no-scrollbar {
     scrollbar-width: none;

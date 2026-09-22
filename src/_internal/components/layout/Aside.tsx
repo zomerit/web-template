@@ -27,8 +27,8 @@ const s = {
   title: 'flex-1 min-w-0 text-sm font-semibold text-foreground truncate',
   actions: 'flex items-center gap-0.5 shrink-0',
   btn: cn(
-    'flex items-center justify-center w-7 h-7 rounded-md cursor-pointer',
-    'text-subtle-foreground hover:text-foreground',
+    'hit-area flex items-center justify-center w-7 h-7 rounded-md cursor-pointer',
+    'text-muted-foreground hover:text-foreground',
     'hover:bg-muted transition-colors duration-150'
   ),
   pinActive: 'text-primary hover:text-primary-hover',

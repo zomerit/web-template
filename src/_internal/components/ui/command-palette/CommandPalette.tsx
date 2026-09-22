@@ -11,13 +11,16 @@ import type { Command } from './types'
 
 const s = {
   content: 'p-0 gap-0 top-[20%] translate-y-0 max-w-lg overflow-hidden flex flex-col max-h-[70vh]',
-  search: 'border-0 border-b border-border rounded-none px-4 h-12 focus-within:border-b-primary',
+  // The field's focus ring would box the whole header — a 2px underline in the ring colour instead.
+  search:
+    'border-0 border-b border-border rounded-none px-4 h-12 focus-within:border-b-primary focus-within:ring-0 focus-within:shadow-[inset_0_-2px_0_var(--color-ring)]',
   list: 'p-2',
   group: 'px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-subtle-foreground first:pt-1',
   row: (active: boolean, disabled: boolean | undefined) =>
     cn(
-      'flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer select-none transition-colors',
-      active && 'bg-muted',
+      'flex items-center gap-2.5 px-3 py-2 pointer-coarse:min-h-11 rounded-md cursor-pointer select-none transition-colors',
+      // The active option is where the keyboard is (aria-activedescendant), so it wears the ring.
+      active && 'bg-muted ring-2 ring-inset ring-ring',
       disabled && 'opacity-50 pointer-events-none'
     ),
   rowIcon: 'text-muted-foreground shrink-0',
@@ -102,6 +105,7 @@ export function CommandPalette({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
+          aria-label={placeholder ?? 'Search commands'}
           className={s.search}
           autoFocus
           role="combobox"

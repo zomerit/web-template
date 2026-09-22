@@ -10,14 +10,16 @@ export function SelectTrigger({ className, ...props }: ComponentPropsWithoutRef<
   return (
     <Radix.Trigger
       className={cn(
-        'inline-flex items-center justify-between gap-2 h-9 w-full px-3 text-sm rounded-lg border border-input bg-surface text-foreground outline-none transition-colors duration-150 cursor-pointer',
-        'hover:border-border-strong focus:border-primary data-[placeholder]:text-subtle-foreground',
+        'inline-flex items-center justify-between gap-2 h-9 pointer-coarse:min-h-11 w-full px-3 text-sm rounded-lg border border-input bg-surface text-foreground outline-none transition-colors duration-150 cursor-pointer',
+        'hover:border-border-strong focus:border-primary focus-visible:ring-2 focus-visible:ring-ring data-[placeholder]:text-subtle-foreground',
         className
       )}
       {...props}
     >
       <Radix.Value />
-      <Radix.Icon className="text-subtle-foreground text-[10px] shrink-0">▾</Radix.Icon>
+      <Radix.Icon aria-hidden className="text-subtle-foreground text-[10px] shrink-0">
+        ▾
+      </Radix.Icon>
     </Radix.Trigger>
   )
 }
@@ -49,7 +51,7 @@ export function SelectItem({ className, children, ...props }: ComponentPropsWith
   return (
     <Radix.Item
       className={cn(
-        'flex items-center px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none transition-colors duration-100',
+        'flex min-h-8 pointer-coarse:min-h-11 items-center px-3 py-1.5 text-sm text-foreground rounded-md cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring transition-colors duration-100',
         'data-[highlighted]:bg-muted data-[state=checked]:text-primary',
         className
       )}

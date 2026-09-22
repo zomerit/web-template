@@ -57,7 +57,10 @@ const internalNames = new Set<string>()
 const appNames = new Set<string>()
 
 for (const file of walk(SRC, [])) {
-  const isInternal = file.startsWith(path.join(SRC, '_internal'))
+  // The kit registry serves the kit *and* the Sapilon-only `_shared` tier, which imports its icons
+  // from '@internal/ui/icons' (it can't use '@/icons': each app owns its own). A fork without a
+  // `_shared` folder is unaffected.
+  const isInternal = file.startsWith(path.join(SRC, '_internal')) || file.startsWith(path.join(SRC, '_shared'))
   // Generated files are outputs, not usage sources.
   if (file === INTERNAL_ICONS_FILE || file === APP_ICONS_FILE) continue
   const content = fs.readFileSync(file, 'utf8')

@@ -5,8 +5,9 @@ import { type InputTextProps, type InputTextSize, type InputTextRadius } from '.
 import { useState, type ComponentPropsWithoutRef } from 'react'
 import { Close } from '@internal/ui/icons'
 const SIZE: Record<InputTextSize, { field: string; text: string; icon: 'xs' | 'sm' | 'md' }> = {
-  sm: { field: 'h-8', text: 'text-xs', icon: 'xs' },
-  md: { field: 'h-9', text: 'text-sm', icon: 'sm' },
+  // 44px under a finger (WCAG 2.5.5); a mouse keeps the dense sizes.
+  sm: { field: 'h-8 pointer-coarse:min-h-11', text: 'text-xs', icon: 'xs' },
+  md: { field: 'h-9 pointer-coarse:min-h-11', text: 'text-sm', icon: 'sm' },
   lg: { field: 'h-11', text: 'text-base', icon: 'md' },
 }
 
@@ -33,12 +34,14 @@ const s = {
       multiline ? 'items-start py-2' : cn('items-center', SIZE[size].field),
       RADIUS[radius],
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input',
-      'focus-within:border-primary',
+      // A 2px ring, not just a border tint: WCAG 2.4.13 wants a 2px, 3:1 focus indicator.
+      'focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
       invalid && 'border-destructive',
       disabled && 'opacity-50 pointer-events-none'
     ),
   icon: 'text-muted-foreground shrink-0',
-  input: 'flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-subtle-foreground',
+  // Fills the field's height, so a tap anywhere on the 44px field lands in the input.
+  input: 'flex-1 min-w-0 self-stretch bg-transparent outline-none text-foreground placeholder:text-subtle-foreground',
   textarea:
     'flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-subtle-foreground resize-y leading-relaxed',
   clear: 'shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors',

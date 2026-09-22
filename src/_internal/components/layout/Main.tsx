@@ -1,6 +1,7 @@
 import { cn } from '@internal/lib'
 import type { ReactNode } from 'react'
 import { ScrollArea } from '../ui'
+import { MAIN_ID } from './main-id'
 
 const s = {
   root: 'flex-1 min-w-0 overflow-hidden',
@@ -33,7 +34,13 @@ export function Main({ children, flush = false, fill = false }: MainProps) {
     return (
       // `<main>`, like the padded branch: `fill` is a layout choice, and the page does not stop
       // being the document's main landmark because it manages its own scrolling.
-      <main className={cn(s.root, 'flex flex-col', s.fill)} data-component="Main" data-part="fill">
+      <main
+        id={MAIN_ID}
+        tabIndex={-1}
+        className={cn(s.root, 'flex flex-col outline-none', s.fill)}
+        data-component="Main"
+        data-part="fill"
+      >
         {children}
       </main>
     )
@@ -43,7 +50,12 @@ export function Main({ children, flush = false, fill = false }: MainProps) {
     // to content, so without it a wide child (e.g. a many-column table) stretches the whole
     // page past the viewport instead of scrolling inside its own container.
     <ScrollArea className={s.root} fit>
-      <main className={cn(s.content, !flush && s.padded)} data-component="Main">
+      <main
+        id={MAIN_ID}
+        tabIndex={-1}
+        className={cn(s.content, 'outline-none', !flush && s.padded)}
+        data-component="Main"
+      >
         {children}
       </main>
     </ScrollArea>

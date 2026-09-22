@@ -8,9 +8,10 @@ import type { SegmentedItem, SegmentedSize } from './types'
 type SegmentedRadius = 'medium' | 'large' | 'full'
 
 const SIZE: Record<SegmentedSize, string> = {
-  sm: 'h-7 text-xs px-2.5',
-  md: 'h-8 text-sm px-3',
-  lg: 'h-9 text-sm px-3.5',
+  // 44px under a finger (WCAG 2.5.5); a mouse keeps the dense sizes.
+  sm: 'h-7 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-xs px-2.5',
+  md: 'h-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-sm px-3',
+  lg: 'h-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-sm px-3.5',
 }
 
 const RADIUS: Record<SegmentedRadius, string> = {

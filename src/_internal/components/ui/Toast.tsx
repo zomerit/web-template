@@ -12,7 +12,10 @@ export function ToastProvider(props: ComponentPropsWithoutRef<typeof Radix.Provi
 export function ToastViewport({ className, ...props }: ComponentPropsWithoutRef<typeof Radix.Viewport>) {
   return (
     <Radix.Viewport
-      className={cn('fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-95 max-w-[100vw] outline-none', className)}
+      className={cn(
+        'fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-95 max-w-[calc(100vw-2rem)] outline-none',
+        className
+      )}
       {...props}
     />
   )
@@ -58,7 +61,7 @@ export function ToastClose({ className, ...props }: ComponentPropsWithoutRef<typ
     <Radix.Close
       aria-label="Close notification"
       className={cn(
-        'ml-auto -mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-colors outline-none hover:bg-surface/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        'hit-area ml-auto -mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-colors outline-none hover:bg-surface/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       {...props}
@@ -72,7 +75,7 @@ export function ToastAction({ className, ...props }: ComponentPropsWithoutRef<ty
   return (
     <Radix.Action
       className={cn(
-        'inline-flex items-center justify-center shrink-0 h-7 px-3 text-xs font-medium rounded-md border border-input text-foreground hover:bg-muted transition-colors outline-none',
+        'inline-flex items-center justify-center shrink-0 h-7 pointer-coarse:min-h-11 px-3 text-xs font-medium rounded-md border border-input text-foreground hover:bg-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       {...props}

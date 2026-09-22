@@ -2,10 +2,11 @@ import { cn } from '@internal/lib'
 import * as Radix from '@radix-ui/react-checkbox'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentPropsWithoutRef } from 'react'
+import { useId } from 'react'
 
 const checkboxVariants = cva(
   [
-    'rounded border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
+    'hit-area rounded border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
     'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
     'data-[state=checked]:bg-primary data-[state=checked]:border-primary',
   ],
@@ -30,15 +31,18 @@ interface CheckboxProps extends ComponentPropsWithoutRef<typeof Radix.Root>, Var
 }
 
 export function Checkbox({ label, size, className, id, ...props }: CheckboxProps) {
+  // Without an id the label's htmlFor dangles — the checkbox gets no accessible name.
+  const autoId = useId()
+  const resolvedId = id ?? autoId
   return (
     <div className="flex items-center gap-2">
-      <Radix.Root id={id} className={cn(checkboxVariants({ size }), className)} {...props}>
-        <Radix.Indicator className="flex items-center justify-center text-primary-foreground font-bold">
+      <Radix.Root id={resolvedId} className={cn(checkboxVariants({ size }), className)} {...props}>
+        <Radix.Indicator aria-hidden className="flex items-center justify-center text-primary-foreground font-bold">
           ✓
         </Radix.Indicator>
       </Radix.Root>
       {label && (
-        <label htmlFor={id} className="text-sm text-foreground cursor-pointer select-none">
+        <label htmlFor={resolvedId} className="text-sm text-foreground cursor-pointer select-none">
           {label}
         </label>
       )}

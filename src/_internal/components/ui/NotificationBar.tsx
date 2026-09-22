@@ -72,7 +72,7 @@ const s = {
     ),
   /** Sits in the bar's own chrome, past the body's padding, so it never crowds the message. */
   close:
-    'mr-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
+    'hit-area mr-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
 }
 
 export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {

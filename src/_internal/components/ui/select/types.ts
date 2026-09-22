@@ -48,6 +48,9 @@ type SelectBaseProps = {
    * can be on screen, and always for a filter.
    */
   'aria-label'?: string
+  /** Wire a `<label htmlFor>` and a hint/error to the field (Form does both — WCAG 1.3.1, 3.3.1). */
+  id?: string
+  'aria-describedby'?: string
 
   disabled?: boolean
   loading?: boolean

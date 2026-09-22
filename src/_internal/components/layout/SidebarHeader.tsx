@@ -45,7 +45,7 @@ const s = {
   // down (see `.tap-target`), which is the whole of what makes a native button feel answered.
   action: (danger: boolean, circle: boolean, accent: boolean) =>
     cn(
-      'flex items-center justify-center w-10 h-10 md:w-7 md:h-7 cursor-pointer tap-target',
+      'hit-area flex items-center justify-center w-10 h-10 md:w-7 md:h-7 cursor-pointer tap-target',
       'transition-[background-color,color,transform] duration-150 active:scale-[0.86]',
       // `accent` is the one action the surface exists to invite, so it carries the theme's fill
       // rather than a glyph the eye has to find. Its ink is `primary-foreground`, never

@@ -29,8 +29,9 @@ const s = {
   header: 'px-2.5 pb-1.5 pt-1 text-[11px] font-medium tracking-widest uppercase text-subtle-foreground select-none',
   item: (active: boolean) =>
     cn(
-      'flex items-center gap-2.5 px-2 py-1.5 rounded-lg cursor-pointer transition-colors duration-100 select-none',
-      active ? 'bg-muted' : ''
+      'flex items-center gap-2.5 px-2 py-1.5 pointer-coarse:min-h-11 rounded-lg cursor-pointer transition-colors duration-100 select-none',
+      // The highlighted row is where the arrow keys are, so it wears the focus ring.
+      active ? 'bg-muted ring-2 ring-inset ring-ring' : ''
     ),
   iconWrap: (active: boolean) =>
     cn(
@@ -83,14 +84,18 @@ export const SlashMenuList = forwardRef<SlashMenuListRef, { items: SlashItem[]; 
       )
 
     return (
-      <div className={s.root} ref={scrollRef}>
-        <p className={s.header}>Turn into</p>
+      <div className={s.root} ref={scrollRef} role="listbox" aria-label="Turn into">
+        <p className={s.header} aria-hidden>
+          Turn into
+        </p>
         {items.map((item, i) => (
           <div
             key={item.title}
             ref={(el) => {
               itemRefs.current[i] = el
             }}
+            role="option"
+            aria-selected={i === selected}
             className={s.item(i === selected)}
             onMouseEnter={() => setSelected(i)}
             onMouseDown={(e) => {
@@ -98,7 +103,7 @@ export const SlashMenuList = forwardRef<SlashMenuListRef, { items: SlashItem[]; 
               command(item)
             }}
           >
-            <div className={s.iconWrap(i === selected)}>
+            <div aria-hidden className={s.iconWrap(i === selected)}>
               <Icon icon={item.icon} size="sm" className={s.icon} />
             </div>
             <div>

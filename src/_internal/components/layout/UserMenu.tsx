@@ -2,10 +2,11 @@ import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '@internal/contexts/ThemeContext'
 import { cn } from '@internal/lib'
-import { AccountCircle, DarkMode, LightMode } from '@internal/ui/icons'
+import { AccountCircle, Contrast, DarkMode, LightMode } from '@internal/ui/icons'
 import {
   Avatar,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -16,7 +17,7 @@ import { useNavSlotPlacement } from './nav-slot-placement'
 import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
 
 const s = {
-  trigger: 'rounded-full focus:outline-none focus:ring-2 focus:ring-ring',
+  trigger: 'hit-area rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
   avatar: 'flex w-9 h-9 rounded-full cursor-pointer select-none overflow-hidden',
   avatarFallback: 'rounded-full bg-primary text-primary-foreground text-xs font-bold',
   // No photo and no initials to show: account_circle draws its own disc, so it
@@ -35,6 +36,8 @@ const s = {
 interface UserMenuLabels {
   switchToLight?: string
   switchToDark?: string
+  /** The high-contrast (WCAG AAA) toggle, a checkbox item. Defaults to "High contrast". */
+  highContrast?: string
   /** Label under the avatar in the compact bottom bar. Defaults to "Account". */
   account?: string
 }
@@ -95,7 +98,7 @@ export function UserMenu({
   footer,
 }: UserMenuProps) {
   const navigate = useNavigate()
-  const { theme, toggle } = useTheme()
+  const { theme, toggle, contrast, toggleContrast } = useTheme()
   const themeIsDark = theme === 'dark'
   const themeLabel = themeIsDark
     ? (labels.switchToLight ?? 'Switch to light mode')
@@ -167,6 +170,18 @@ export function UserMenu({
           <Icon icon={themeIsDark ? LightMode : DarkMode} size="sm" />
           {themeLabel}
         </DropdownMenuItem>
+
+        {/* Built-in: high contrast — the WCAG AAA alternate theme (7:1 text). */}
+        <DropdownMenuCheckboxItem
+          checked={contrast === 'more'}
+          onSelect={(e) => {
+            e.preventDefault()
+            toggleContrast()
+          }}
+        >
+          <Icon icon={Contrast} size="sm" />
+          {labels.highContrast ?? 'High contrast'}
+        </DropdownMenuCheckboxItem>
 
         {/* Destructive items (Log off) pinned to the bottom. */}
         {destructiveItems.length > 0 && (
