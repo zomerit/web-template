@@ -41,6 +41,36 @@ function internalHtml(): Plugin {
   }
 }
 
+/**
+ * `[chunk, ...path fragments]` — a module goes to the first chunk one of whose fragments its path
+ * contains, so a narrower fragment sits above the broader one it is part of (`@tiptap/pm` before
+ * `@tiptap/`). A module that matches nothing is left to Rollup.
+ */
+type ChunkRule = [chunk: string, ...fragments: string[]]
+
+const VENDOR_CHUNKS: ChunkRule[] = [
+  ['react-vendor', 'react-dom', 'react-router', '/react/'],
+  ['radix', '@radix-ui', '/vaul/'],
+  ['api-client', '@hey-api/client-fetch'],
+  ['state', 'zustand'],
+  ['style-utils', 'tailwind-merge', '/clsx/'],
+  ['date', 'date-fns'],
+  ['markdown', 'marked'],
+  ['prosemirror', '@tiptap/pm', '/prosemirror-'],
+  ['tiptap-extensions', '@tiptap/extension-'],
+  ['tiptap', '@tiptap/'],
+  ['tippy', 'tippy.js', '@popperjs'],
+]
+
+const APP_CHUNKS: ChunkRule[] = [
+  ['generated', '/src/generated/'],
+  ['rich-text-editor', '/src/_internal/components/ui/rich-text-editor/'],
+  ['data-table', '/src/_internal/components/ui/data-table/'],
+  ['flow', '/src/_internal/components/ui/flow/', '/src/_internal/components/ui/wizard/'],
+  ['date', '/src/_internal/components/ui/date/'],
+  ['ui', '/src/_internal/components/ui/'],
+]
+
 export default defineConfig(({ mode }) => {
   // Read the app's own `.env` files, including the plain (non-`VITE_`) vars — an empty prefix
   // is the only way `loadEnv` hands back `WEB_PORT`. Both values are written by the platform
@@ -76,35 +106,8 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             const normalizedId = id.split(path.sep).join('/')
-
-            if (normalizedId.includes('node_modules')) {
-              if (
-                normalizedId.includes('react-dom') ||
-                normalizedId.includes('react-router') ||
-                normalizedId.includes('/react/')
-              ) {
-                return 'react-vendor'
-              }
-              if (normalizedId.includes('@radix-ui') || normalizedId.includes('/vaul/')) return 'radix'
-              if (normalizedId.includes('@hey-api/client-fetch')) return 'api-client'
-              if (normalizedId.includes('zustand')) return 'state'
-              if (normalizedId.includes('tailwind-merge') || normalizedId.includes('/clsx/')) return 'style-utils'
-              if (normalizedId.includes('date-fns')) return 'date'
-              if (normalizedId.includes('marked')) return 'markdown'
-              if (normalizedId.includes('@tiptap/pm') || normalizedId.includes('/prosemirror-')) return 'prosemirror'
-              if (normalizedId.includes('@tiptap/extension-')) return 'tiptap-extensions'
-              if (normalizedId.includes('@tiptap/')) return 'tiptap'
-              if (normalizedId.includes('tippy.js') || normalizedId.includes('@popperjs')) return 'tippy'
-              return
-            }
-
-            if (normalizedId.includes('/src/generated/')) return 'generated'
-            if (normalizedId.includes('/src/_internal/components/ui/rich-text-editor/')) return 'rich-text-editor'
-            if (normalizedId.includes('/src/_internal/components/ui/data-table/')) return 'data-table'
-            if (normalizedId.includes('/src/_internal/components/ui/flow/')) return 'flow'
-            if (normalizedId.includes('/src/_internal/components/ui/wizard/')) return 'flow'
-            if (normalizedId.includes('/src/_internal/components/ui/date/')) return 'date'
-            if (normalizedId.includes('/src/_internal/components/ui/')) return 'ui'
+            const table = normalizedId.includes('node_modules') ? VENDOR_CHUNKS : APP_CHUNKS
+            return table.find(([, ...fragments]) => fragments.some((f) => normalizedId.includes(f)))?.[0]
           },
         },
       },

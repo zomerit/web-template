@@ -82,6 +82,39 @@ function jsxAttribute(node: ts.JsxOpeningLikeElement, name: string): ts.JsxAttri
   return node.attributes.properties.find((p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText() === name)
 }
 
+/** `import { A, B as C } from '…'` → each local name and where it comes from. */
+function importOrigins(node: ts.ImportDeclaration, origins: Map<string, Origin>) {
+  const bindings = node.importClause?.namedBindings
+  if (!bindings || !ts.isNamedImports(bindings)) return
+  const spec = (node.moduleSpecifier as ts.StringLiteral).text
+  for (const el of bindings.elements) origins.set(el.name.text, { spec, name: el.propertyName?.text ?? el.name.text })
+}
+
+/** `const X = lazy(…)` → the name and where its module comes from. */
+function lazyBinding(node: ts.VariableDeclaration): [string, Origin] | null {
+  const init = node.initializer
+  if (!ts.isIdentifier(node.name) || !init || !ts.isCallExpression(init)) return null
+  if (init.expression.getText() !== 'lazy') return null
+  const origin = lazyOrigin(init)
+  return origin ? [node.name.text, origin] : null
+}
+
+/** `<Route path="…" element={…}>` → its path and every tag its element renders. */
+function routeElement(node: ts.Node): { path: string; tags: string[] } | null {
+  const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : null
+  if (!opening || opening.tagName.getText() !== 'Route') return null
+  const path = jsxAttribute(opening, 'path')?.initializer
+  const element = jsxAttribute(opening, 'element')?.initializer
+  if (!path || !ts.isStringLiteral(path) || !element) return null
+  const tags: string[] = []
+  const collect = (n: ts.Node) => {
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) tags.push(n.tagName.getText())
+    ts.forEachChild(n, collect)
+  }
+  collect(element)
+  return { path: path.text, tags }
+}
+
 function collectRoutes(file: string): RouteInfo[] {
   const sf = parse(file)
   const origins = new Map<string, Origin>()
@@ -89,40 +122,15 @@ function collectRoutes(file: string): RouteInfo[] {
   const elements: { path: string; tags: string[] }[] = []
 
   const visit = (node: ts.Node) => {
-    if (ts.isImportDeclaration(node) && node.importClause?.namedBindings) {
-      const bindings = node.importClause.namedBindings
-      if (ts.isNamedImports(bindings)) {
-        for (const el of bindings.elements) {
-          const spec = (node.moduleSpecifier as ts.StringLiteral).text
-          origins.set(el.name.text, { spec, name: el.propertyName?.text ?? el.name.text })
-        }
-      }
-    }
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      const init = node.initializer
-      if (ts.isCallExpression(init) && init.expression.getText() === 'lazy') {
-        const origin = lazyOrigin(init)
-        if (origin) origins.set(node.name.text, origin)
-      }
-    }
+    if (ts.isImportDeclaration(node)) importOrigins(node, origins)
+    const lazy = ts.isVariableDeclaration(node) ? lazyBinding(node) : null
+    if (lazy) origins.set(...lazy)
     // A local component that only exists to redirect (`<Navigate … />`) renders no page.
     if (ts.isFunctionDeclaration(node) && node.name && node.getText().includes('<Navigate')) {
       redirects.add(node.name.text)
     }
-    const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : null
-    if (opening && opening.tagName.getText() === 'Route') {
-      const path = jsxAttribute(opening, 'path')?.initializer
-      const element = jsxAttribute(opening, 'element')?.initializer
-      if (path && ts.isStringLiteral(path) && element) {
-        const tags: string[] = []
-        const collect = (n: ts.Node) => {
-          if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) tags.push(n.tagName.getText())
-          ts.forEachChild(n, collect)
-        }
-        collect(element)
-        elements.push({ path: path.text, tags })
-      }
-    }
+    const route = routeElement(node)
+    if (route) elements.push(route)
     ts.forEachChild(node, visit)
   }
   visit(sf)
@@ -234,8 +242,9 @@ describe('page folders follow their routes', () => {
   })
 
   it('routes every page folder', () => {
-    const routed = new Set(routes.flatMap((route) => route.pages))
-    const orphans = pageFolders.filter((folder) => !routed.has(folder) && !SHELL_PAGES.includes(folder))
+    // Shell pages render in place of the shell, so they count as routed.
+    const routed = new Set([...routes.flatMap((route) => route.pages), ...SHELL_PAGES])
+    const orphans = pageFolders.filter((folder) => !routed.has(folder))
     expect(orphans).toEqual([])
   })
 })
