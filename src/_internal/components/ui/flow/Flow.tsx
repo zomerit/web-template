@@ -12,7 +12,9 @@ const s = {
   shell: 'relative flex-1 min-h-0',
   root: 'h-full bg-muted',
   // Generous bottom padding so the active step can scroll to the vertical centre.
-  stream: 'flex flex-col items-center gap-0 px-4 pt-8 pb-[45vh] mx-auto w-full max-w-[560px]',
+  // Wide enough for a blocked step's full-width card; every other box keeps its own narrower
+  // max width and stays centred in the column.
+  stream: 'flex flex-col items-center gap-0 px-4 pt-8 pb-[45vh] mx-auto w-full max-w-[760px]',
   wrap: 'w-full flex flex-col items-center',
   // The working tail (RFC 0024 §12.1 R3): a pulsing dot marking the next step
   // forming, shown whenever the run is in flight with no active box on screen.

@@ -151,7 +151,7 @@ describe('the boot guard', () => {
   })
 })
 
-describe('the prompt behind "Fix this"', () => {
+describe('the prompt behind "Fix now"', () => {
   // The studio's own `buildSignalPrompt` describes a React crash ("the page crashed and showed
   // Something went wrong"), which is the wrong story for code that never ran.
   it('says the app never started, not that it crashed', () => {

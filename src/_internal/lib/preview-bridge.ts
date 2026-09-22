@@ -241,7 +241,7 @@ function isModuleFailure(message: string): boolean {
 }
 
 /**
- * The ask behind a module failure's "Fix this".
+ * The ask behind a module failure's "Fix now".
  *
  * Deliberately not left to the studio's `buildSignalPrompt`, whose `error` branch describes a
  * React crash — the wrong story entirely for code that never ran. Its sibling for the
@@ -400,7 +400,7 @@ export function installHmrListeners(hot: HotContext | undefined = import.meta.ho
   hot.on('vite:afterUpdate', () => reportPreviewAlive())
 }
 
-/** The ask behind a build error's "Fix this". */
+/** The ask behind a build error's "Fix now". */
 function buildBuildErrorPrompt(err: { message: string; id?: string; frame?: string; plugin?: string }): string {
   const where = [err.id ? `File: ${err.id}` : null, err.plugin ? `Reported by: ${err.plugin}` : null].filter(
     (line): line is string => line !== null

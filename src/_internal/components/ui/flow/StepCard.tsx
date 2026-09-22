@@ -18,9 +18,13 @@ export type StepCardHandlers = FormStepHandlers & {
 }
 
 const s = {
-  root: (status: FlowStep['status'], tintClass?: string, removing?: boolean) =>
+  root: (status: FlowStep['status'], tintClass?: string, removing?: boolean, wide?: boolean) =>
     cn(
-      'group relative w-full max-w-[480px] rounded-2xl border px-5 py-4 shadow-sm transition-colors flow-step-pop',
+      'group relative w-full rounded-2xl border px-5 py-4 shadow-sm transition-colors flow-step-pop',
+      // A box the user only reads is easiest to read narrow. A box the user has to *answer* is
+      // a form, and a form crammed into a reading column stacks into a very tall card — so a
+      // blocked step takes the stream's full width for as long as it is waiting.
+      wide ? 'max-w-[720px]' : 'max-w-[480px]',
       status === 'active' && 'overflow-hidden',
       tintClass ?? stepSurface(status),
       STATUS_RING[status],
@@ -113,6 +117,9 @@ export function StepCard<Extra extends StepContent = never>({
 }) {
   const canEdit = step.status === 'complete' && !!handlers.onEditStep
   const builtin = builtinStep(step)
+  // …except a bare confirmation gate (a blocked form with no questions), which is one button
+  // and would read as an empty expanse.
+  const wide = step.status === 'blocked' && !(builtin?.kind === 'form' && builtin.questions.length === 0)
   const renderCustom = builtin ? undefined : (renderers as LooseRenderers | undefined)?.[step.kind]
 
   const handleBodyClick = handlers.onLinkClick
@@ -127,7 +134,7 @@ export function StepCard<Extra extends StepContent = never>({
     : undefined
 
   return (
-    <div className={s.root(step.status, step.tint ? tints?.[step.tint] : undefined, removing)}>
+    <div className={s.root(step.status, step.tint ? tints?.[step.tint] : undefined, removing, wide)}>
       <Flex align="center" gap="3">
         <Box grow className="min-w-0">
           <Text role="subheading" as="div" className={s.title}>

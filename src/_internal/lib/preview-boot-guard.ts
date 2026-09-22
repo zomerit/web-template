@@ -75,7 +75,7 @@ export type BootFailure = {
 }
 
 /**
- * The ask behind the bar's "Fix this".
+ * The ask behind the bar's "Fix now".
  *
  * Written here rather than left to the studio's `buildSignalPrompt`, whose `error` branch is
  * about a React crash ("the page crashed and showed Something went wrong"). This is a
