@@ -410,50 +410,6 @@
     padding: 0;
   }
 
-  /* ── Flow step pop-in ─────────────────────────────────────────────────── */
-  /* Bubble entrance for step cards: the back-out bezier overshoots to ~110%
-     before settling at 100%. Once per mount; disabled for reduced motion. */
-  .flow-step-pop {
-    animation: flow-step-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .flow-step-pop {
-      animation: none;
-    }
-  }
-
-  /* ── Flow active-step comet ───────────────────────────────────────────── */
-  /* Indeterminate progress along the bottom edge of the active step card:
-     a glowing gradient streak sweeps left→right, trailed by a fainter echo. */
-  .flow-working-comet {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 45%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, transparent, var(--color-primary) 60%, var(--color-primary));
-    box-shadow: 0 0 8px 1px color-mix(in oklab, var(--color-primary) 60%, transparent);
-    animation: flow-comet 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
-  .flow-working-comet-echo {
-    width: 25%;
-    opacity: 0.35;
-    box-shadow: none;
-    animation-delay: 0.35s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .flow-working-comet {
-      animation: none;
-      left: 0;
-      width: 100%;
-      background: var(--color-primary);
-      opacity: 0.5;
-    }
-    .flow-working-comet-echo {
-      display: none;
-    }
-  }
-
   /* ── Streaming text: per-word fade + blur-in ──────────────────────────── */
   /* Each newly-streamed word mounts once and fades/unblurs into place, as in
      most AI chat interfaces. Stable positional keys mean words already on screen
@@ -493,19 +449,6 @@
   initial-value: 0rem;
 }
 
-@keyframes flow-step-pop {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.985);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
 @keyframes md-fade-word {
   from {
     opacity: 0;
@@ -514,15 +457,6 @@
   to {
     opacity: 1;
     filter: blur(0);
-  }
-}
-
-@keyframes flow-comet {
-  from {
-    left: -45%;
-  }
-  to {
-    left: 100%;
   }
 }
 
