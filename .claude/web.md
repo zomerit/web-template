@@ -38,7 +38,7 @@ src/
 
 ### Compose from ui-kit primitives — don't hand-roll
 
-Build pages and panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing and structure; `const s` Tailwind is the last resort for visual details no primitive covers (a one-off color, `truncate`, a hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished — get it right on the **first** pass.
+Build pages and panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, an absolutely-positioned `div` of `<button>`s as a menu, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing and structure; `const s` Tailwind is the last resort for visual details no primitive covers (a one-off color, `truncate`, a hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished — get it right on the **first** pass.
 
 ```tsx
 <Grid columns={{ initial: '2', sm: '4' }} gap="4">
@@ -100,9 +100,12 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 - **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022)
 - **Inputs:** `Select` any dropdown, single or multi (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
-- **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
-- **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms (0008)
+- **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `Tabs` (0008) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
+- **Menus & triggers:** `DropdownMenu` for **any** actions menu — a list row's `⋯`, a card's overflow, a button's options · `ContextMenu` for a right-click menu · `Popover` for a small transient surface · `Tooltip` for a label on hover · `IconButton` for an icon-only trigger or affordance (0008)
+- **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms, `ConfirmDeleteDialog` when the user must type the name to confirm (0008)
 - **Messages:** `NotificationBar` · `Callout` · toast — see [Messages](#messages--pick-by-where-it-sits)
+
+**This list is the common set, not the inventory.** Before hand-rolling any interactive surface, read `src/_internal/components/ui/` — the kit grows faster than this page, and the primitive you want is usually already there. A menu is the one most often rebuilt by hand: a `useState` + a `useEffect` adding `mousedown`/`keydown` listeners to `document` + an `absolute z-50` panel of `<button>`s is always `DropdownMenu`, which already portals out of scroll containers and brings the focus trap, roving arrow-key navigation, `role="menu"` and `aria-expanded` that the hand-rolled copy silently lacks.
 
 These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick the style by semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
 
