@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.63",
+  "released": "2026-09-22",
+  "impact": "visible",
+  "title": "User Profile Editing Added",
+  "summary": "Users can now view and edit their profile — including name, phone number, and photo — directly from the user menu.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Users can edit their name and phone number from the user menu."
+    },
+    {
+      "kind": "feature",
+      "text": "Users can upload, change, or remove their profile photo."
+    },
+    {
+      "kind": "improvement",
+      "text": "The user menu now shows a Profile option alongside Log off."
+    },
+    {
+      "kind": "improvement",
+      "text": "The user menu footer displays the API version to help with bug reports."
+    }
+  ],
+  "breaking": []
+}
