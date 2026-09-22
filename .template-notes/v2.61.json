@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.61",
+  "released": "2026-09-22",
+  "impact": "visible",
+  "title": "Better app icon and scrolling",
+  "summary": "This update improves how the app appears when installed on a device, adds smarter auto-scrolling for streaming content, and removes an experimental flow component from the public template.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "App icon now displays correctly when installed on Android home screens"
+    },
+    {
+      "kind": "feature",
+      "text": "Streaming content areas now auto-scroll to the latest output without interrupting reading"
+    }
+  ],
+  "breaking": []
+}
