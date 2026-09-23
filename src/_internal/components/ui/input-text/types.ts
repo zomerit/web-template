@@ -28,6 +28,12 @@ export type InputTextProps = Omit<ComponentPropsWithoutRef<'input'>, 'size' | 'v
   /** Called when the ✕ is pressed (after the value is cleared to ''). */
   onClear?: () => void
 
+  /**
+   * For `type="password"`, show a trailing eye toggle that reveals the value as plain text.
+   * Ignored for any other `type`. Default false.
+   */
+  revealable?: boolean
+
   /** Tint the field background when it has a value (filter affordance). */
   tintWhenFilled?: boolean
 

@@ -3,7 +3,7 @@ import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { type InputTextProps, type InputTextSize, type InputTextRadius } from './types'
 import { useState, type ComponentPropsWithoutRef } from 'react'
-import { Close } from '@internal/ui/icons'
+import { Close, Visibility, VisibilityOff } from '@internal/ui/icons'
 const SIZE: Record<InputTextSize, { field: string; text: string; icon: 'xs' | 'sm' | 'md' }> = {
   // 44px under a finger (WCAG 2.5.5); a mouse keeps the dense sizes.
   sm: { field: 'h-8 pointer-coarse:min-h-11', text: 'text-xs', icon: 'xs' },
@@ -58,6 +58,7 @@ export function InputText({
   radius = 'medium',
   clearable = false,
   onClear,
+  revealable = false,
   tintWhenFilled = false,
   invalid = false,
   multiline = false,
@@ -66,14 +67,18 @@ export function InputText({
   inputClassName,
   disabled,
   id,
+  type,
   ...props
 }: InputTextProps) {
   const [internalValue, setInternalValue] = useState(defaultValue ?? '')
+  const [revealed, setRevealed] = useState(false)
   const current = value !== undefined ? value : internalValue
   const filled = current.length > 0
-  // icon + clear affordances only apply to the single-line field.
+  // icon + clear/reveal affordances only apply to the single-line field.
   const hasIcon = !!icon && !multiline
   const showClear = clearable && filled && !multiline
+  const showReveal = revealable && type === 'password' && !multiline
+  const effectiveType = showReveal && revealed ? 'text' : type
 
   function handleChange(next: string) {
     if (value === undefined) setInternalValue(next)
@@ -90,7 +95,7 @@ export function InputText({
       className={cn(
         s.wrap(size, radius, tintWhenFilled && filled, invalid, disabled, multiline),
         s.paddingLeft(hasIcon),
-        s.paddingRight(showClear),
+        s.paddingRight(showClear || showReveal),
         className
       )}
     >
@@ -109,12 +114,23 @@ export function InputText({
       ) : (
         <input
           id={id}
+          type={effectiveType}
           value={current}
           onChange={(e) => handleChange(e.target.value)}
           disabled={disabled}
           aria-invalid={invalid || undefined}
           className={cn(s.input, inputClassName)}
           {...props}
+        />
+      )}
+      {showReveal && (
+        <IconButton
+          type="button"
+          aria-label={revealed ? 'Hide value' : 'Show value'}
+          onClick={() => setRevealed((prev) => !prev)}
+          className={s.clear}
+          icon={revealed ? VisibilityOff : Visibility}
+          iconSize={SIZE[size].icon}
         />
       )}
       {showClear && (
