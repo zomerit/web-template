@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.66",
+  "released": "2026-09-24",
+  "impact": "visible",
+  "title": "Cleaner navigation and smarter wizards",
+  "summary": "The bottom navigation bar is slimmer and more polished, the back button on mobile is now a large easy-to-tap round button, and multi-step wizards let users tap the step indicator to see and jump between all steps.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Bottom navigation bar is slimmer, matching a cleaner, modern app style"
+    },
+    {
+      "kind": "improvement",
+      "text": "Back button on mobile is now a large round button, much easier to tap"
+    },
+    {
+      "kind": "feature",
+      "text": "Tapping the step counter in a wizard now opens a full step list to jump between steps"
+    }
+  ],
+  "breaking": []
+}
