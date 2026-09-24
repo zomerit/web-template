@@ -100,7 +100,8 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 - **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022)
 - **Inputs:** `Select` any dropdown, single or multi (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
-- **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `Tabs` (0008) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
+- **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
+- **Sections:** `PanelSet` + `Panel` for **any** set of tabs, and for titled sections as list-detail / accordion / document / wizard / timeline / columns (0098) — see below. There is no standalone `Tabs` component.
 - **Menus & triggers:** `DropdownMenu` for **any** actions menu — a list row's `⋯`, a card's overflow, a button's options · `ContextMenu` for a right-click menu · `Popover` for a small transient surface · `Tooltip` for a label on hover · `IconButton` for an icon-only trigger or affordance (0008)
 - **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms, `ConfirmDeleteDialog` when the user must type the name to confirm (0008)
 - **Messages:** `NotificationBar` · `Callout` · toast — see [Messages](#messages--pick-by-where-it-sits)
@@ -108,6 +109,33 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 **This list is the common set, not the inventory.** Before hand-rolling any interactive surface, read `src/_internal/components/ui/` — the kit grows faster than this page, and the primitive you want is usually already there. A menu is the one most often rebuilt by hand: a `useState` + a `useEffect` adding `mousedown`/`keydown` listeners to `document` + an `absolute z-50` panel of `<button>`s is always `DropdownMenu`, which already portals out of scroll containers and brings the focus trap, roving arrow-key navigation, `role="menu"` and `aria-expanded` that the hand-rolled copy silently lacks.
 
 These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick the style by semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
+
+### `PanelSet` — one set of sections, any layout
+
+When a page shows titled sections one at a time or side by side, write them once as `<Panel id title>` children of `<PanelSet view="…">` instead of assembling `AccordionItem`s or a hand-rolled tab strip. Change the layout by changing `view`: `tabs`, `list-detail`, `accordion`, `accordion-horizontal`, `document` (one page with a table of contents), `wizard`, `timeline` or `columns`. Every view already has a phone form; to use a _different_ view on the phone, pass a breakpoint object, as `Grid` does.
+
+```tsx
+<PanelSet view={{ initial: 'accordion', md: 'tabs' }} syncUrl>
+  <Panel id="profile" title="Profile">
+    …
+  </Panel>
+  <Panel id="billing" title="Billing" badge={unpaid}>
+    …
+  </Panel>
+  <Panel id="danger" title="Danger zone" hidden={!isOwner}>
+    …
+  </Panel>
+</PanelSet>
+```
+
+- **`Panel` must be a direct child** (arrays, fragments and `cond && <Panel/>` are fine). Never wrap it in a component of your own — use `hidden` to leave one out. `title` is a plain string; `caption` takes JSX for a richer visual label. `badge`, `icon`, `description`, `status` (`complete` / `error` / `warning`), `disabled` decorate it.
+- **`syncUrl`** keeps the open section in `?panel=` so a link lands on it; `syncUrl={{ param: 'tab' }}` names the param (two sets on a page need two names), `history: 'push'` lets browser Back step through a wizard. Never hand-roll `useSearchParams` for a tab.
+- **Per-view settings go in `options`, keyed by view:** `options={{ wizard: { onNext, onComplete, finishLabel }, accordion: { multiple: true }, columns: { columnWidth: 'lg' } }}`. A wizard step blocks Next with `<Panel canAdvance={valid}>`; code inside a panel reaches the set with `usePanelSet()` (e.g. `next()`). Steps that carry their own buttons use `wizard: { footer: false }` with a controlled `value`.
+- **Tabs in a full-height region** (an Aside, a split pane, an editor): `tabs: { fill: true }` — the strip stays put and each body takes the rest (`flex-1 min-h-0`; put your own scroller inside). `tabs: { actions }` puts controls at the end of the strip's row; `aria-label` on the set names the tab list when two are on screen.
+- **Panel bodies remount when the view changes**, so form state inside a panel belongs in the feature's store.
+- `columns` is a layout: moving cards between columns is the feature's job.
+
+**Refactor trigger:** titled sections built from `AccordionItem`s, or a hand-rolled step row / tab strip, is a `PanelSet`. Keep a bare `Accordion` for a single "show more" disclosure.
 
 ### Messages — pick by where it sits
 
