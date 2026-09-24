@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "version": "v2.65",
+  "released": "2026-09-24",
+  "impact": "breaking",
+  "title": "New Flexible Sections Component",
+  "summary": "A new PanelSet component replaces the standalone Tabs component, letting teams display titled sections as tabs, accordions, wizards, timelines, and more from a single unified building block.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New PanelSet lets you show sections as tabs, accordion, wizard, timeline, or side-by-side columns"
+    },
+    {
+      "kind": "feature",
+      "text": "Section layout can automatically switch between styles depending on screen size"
+    },
+    {
+      "kind": "feature",
+      "text": "Active section can be stored in the URL so shared links open the right section"
+    },
+    {
+      "kind": "breaking",
+      "text": "The standalone Tabs component has been removed; replace it with PanelSet"
+    }
+  ],
+  "breaking": [
+    "The standalone Tabs component no longer exists. Any screens using Tabs must be updated to use PanelSet with view=\"tabs\" instead."
+  ]
+}
