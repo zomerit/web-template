@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.68",
+  "released": "2026-09-24",
+  "impact": "visible",
+  "title": "Refined mobile nav bar",
+  "summary": "The floating mobile navigation bar has been visually refreshed with a cleaner glass effect and better positioning, and the build ID in the account menu now displays in a shorter, tidier format.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Mobile nav bar has a cleaner, more polished glass appearance on phones"
+    },
+    {
+      "kind": "improvement",
+      "text": "Mobile nav bar sits higher above the home indicator, reducing crowding at the screen edge"
+    },
+    {
+      "kind": "improvement",
+      "text": "Build ID in the account menu now shows a short version instead of the full string"
+    }
+  ],
+  "breaking": []
+}
