@@ -109,7 +109,19 @@ export * from './Spinner'
 export * from './Switch'
 export * as Table from './table/Table'
 export type { TableSize } from './table/types'
-export * from './Tabs'
+export { Panel } from './panel-set/Panel'
+export { PanelSet } from './panel-set/PanelSet'
+export { usePanelSet } from './panel-set/PanelSetContext'
+export type {
+  PanelProps,
+  PanelSetLabels,
+  PanelSetModel,
+  PanelSetProps,
+  PanelStatus,
+  PanelViewName,
+  PanelViewOptions,
+  PanelViewProps,
+} from './panel-set/types'
 export * from './ModePicker'
 export * from './Toast'
 export * from './Toaster'

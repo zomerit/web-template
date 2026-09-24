@@ -3,7 +3,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import * as Radix from '@radix-ui/react-tabs'
 import { cn } from '@internal/lib'
 
-export function Tabs(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
+/**
+ * The tab strip the `tabs` view draws: Radix Tabs with the kit's sliding underline. Private to
+ * PanelSet — pages use `<PanelSet view="tabs">`, never these parts (RFC 0098).
+ */
+export function TabsRoot(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
 }
 
