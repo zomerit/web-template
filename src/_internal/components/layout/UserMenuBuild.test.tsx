@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@internal/contexts/ThemeContext'
 import { UserMenu } from './UserMenu'
 import { UserMenuBuild } from './UserMenuBuild'
@@ -39,6 +39,10 @@ async function openMenu() {
 describe('UserMenuBuild', () => {
   beforeEach(() => {
     writeText.mockClear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it('shows the build as the last line of the menu', async () => {
@@ -94,5 +98,16 @@ describe('UserMenuBuild', () => {
     // The tick still shows: the build id is on screen either way, and a failed copy is not
     // worth an error state in an account menu.
     expect(await screen.findByText('Copied')).toBeTruthy()
+  })
+
+  it('shows a published build as a short sha but copies it in full', async () => {
+    const sha = '3282191a0f5c7e9b2d4a6c8e0f1a3b5c7d9e1f20'
+    vi.stubEnv('VITE_APP_VERSION', sha)
+    renderMenu()
+    const user = await openMenu()
+
+    await user.click(await screen.findByText(/^Build 3282191$/))
+
+    expect(writeText.mock.calls[0][0]).toContain(`Build: ${sha}`)
   })
 })

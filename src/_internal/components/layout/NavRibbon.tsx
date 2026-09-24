@@ -27,16 +27,23 @@ const s = {
     root: {
       flat: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border',
       // Liquid glass: a floating, mostly clear pill over the content — the page scrolls
-      // underneath and shows through the blur, lit by an inner top highlight. It sits low, in
-      // the home-indicator band, the way iOS floats its tab bar. The offset is `GLASS_BAR_OFFSET`
-      // (lib/read-bar-style.ts), written out here because Tailwind only sees a literal class —
-      // keep the two in step. Opaque again when the user asks for less transparency.
+      // underneath and shows through the blur. It sits low, in the home-indicator band, the way
+      // iOS floats its tab bar. The offset is `GLASS_BAR_OFFSET` (lib/read-bar-style.ts), written
+      // out here because Tailwind only sees a literal class — keep the two in step. Opaque again
+      // when the user asks for less transparency.
+      //
+      // Flat, no drop shadow or inner glow: the edge is iOS 26's specular rim — a 1px gradient
+      // stroke (::before, masked to its padding ring) that catches light at the top-left and
+      // bottom-right and fades along the sides — over a hairline ring that keeps the pill's
+      // outline on a white page, where a white rim alone disappears.
       glass: cn(
-        'flex md:hidden fixed inset-x-3 bottom-[max(0.5rem,calc(var(--safe-bottom)-1.5rem))] z-40 rounded-full',
+        'flex md:hidden fixed inset-x-3 bottom-[max(1rem,calc(var(--safe-bottom)-0.5rem))] z-40 rounded-full',
         'bg-white/15 dark:bg-white/[0.06] backdrop-blur-md backdrop-saturate-[1.8]',
-        'border border-white/40 dark:border-white/15',
-        'shadow-[0_8px_32px_0_rgb(0_0_0/0.2),inset_0_2px_6px_0_rgb(255_255_255/0.5),inset_0_-2px_6px_0_rgb(255_255_255/0.1)]',
-        'dark:shadow-[0_8px_32px_0_rgb(0_0_0/0.5),inset_0_2px_6px_0_rgb(255_255_255/0.15),inset_0_-2px_6px_0_rgb(255_255_255/0.05)]',
+        'ring-1 ring-black/[0.06] dark:ring-white/[0.04]',
+        "before:content-[''] before:absolute before:inset-0 before:rounded-[inherit] before:p-px before:pointer-events-none",
+        'before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]',
+        'before:bg-[linear-gradient(135deg,rgb(255_255_255/0.9),rgb(255_255_255/0.25)_30%,rgb(255_255_255/0.1)_60%,rgb(255_255_255/0.6))]',
+        'dark:before:bg-[linear-gradient(135deg,rgb(255_255_255/0.45),rgb(255_255_255/0.1)_30%,rgb(255_255_255/0.04)_60%,rgb(255_255_255/0.3))]',
         '[@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
       ),
     },
@@ -57,7 +64,6 @@ const s = {
     indicator: (visible: boolean, animate: boolean) =>
       cn(
         'absolute left-0 top-1 h-14 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
-        'shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.35)] dark:shadow-[inset_0_1px_2px_0_rgb(255_255_255/0.12)]',
         animate &&
           'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
         visible ? 'opacity-100' : 'opacity-0'

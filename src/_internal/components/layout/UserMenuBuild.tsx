@@ -13,6 +13,14 @@ const s = {
 /** Shown in place of a build id on a dev server, where the build plugin never runs. */
 const DEV = 'dev'
 
+/** A published build's id is its full commit sha — on screen, git's short form is enough. */
+const SHORT_SHA = 7
+
+/** The on-screen form of a build id: a commit sha shortened, anything else as it is. */
+function displayBuild(build: string) {
+  return /^[0-9a-f]{40}$/i.test(build) ? build.slice(0, SHORT_SHA) : build
+}
+
 type UserMenuBuildProps = {
   /**
    * App-specific lines added to what gets copied — an api version, the open project, whatever
@@ -44,7 +52,7 @@ export function UserMenuBuild({ details = {}, labels = {} }: UserMenuBuildProps)
       `Time: ${new Date().toISOString()}`,
     ]
     // Best-effort: a browser that refuses the clipboard (insecure origin, denied permission)
-    // must not break the menu. The build id is on screen either way.
+    // must not break the menu. The (short) build id is on screen either way.
     void navigator.clipboard?.writeText(lines.join('\n')).catch(() => {})
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
@@ -59,7 +67,9 @@ export function UserMenuBuild({ details = {}, labels = {} }: UserMenuBuildProps)
         copy()
       }}
     >
-      <span className={s.label}>{copied ? (labels.copied ?? 'Copied') : `${labels.build ?? 'Build'} ${build}`}</span>
+      <span className={s.label}>
+        {copied ? (labels.copied ?? 'Copied') : `${labels.build ?? 'Build'} ${displayBuild(build)}`}
+      </span>
       <Icon icon={copied ? Check : ContentCopy} size="xs" className={s.icon} />
     </DropdownMenuItem>
   )
