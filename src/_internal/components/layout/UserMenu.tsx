@@ -117,7 +117,10 @@ export function UserMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}>
+      <DropdownMenuTrigger
+        className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}
+        data-part={inBar ? 'bar-trigger' : undefined}
+      >
         <Avatar
           src={identity.photoUrl}
           className={inBar ? cn(avatarClassName ?? s.avatar, s.bar.avatar) : (avatarClassName ?? s.avatar)}

@@ -34,6 +34,9 @@ const s = {
   primarySpinner: 'border-current/30 border-t-current',
   hamburger:
     'flex items-center justify-center -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
+  // Screen-mode back: the only way back to the section's list on a phone, so it's a big round
+  // thumb target pulled to the panel's left edge (the header's px-4 minus 2 → 8px gutter).
+  back: 'hit-area flex items-center justify-center -ml-2 w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-150 shrink-0 cursor-pointer',
   overflow: {
     trigger:
       'flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
@@ -264,7 +267,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           // In screen mode the button reveals the section's list, not the app nav — and
           // "Sidebar" is the name users are taught for it.
           aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
-          className={cn(s.hamburger, s.touchTarget)}
+          className={sidebarCompact === 'screen' ? s.back : cn(s.hamburger, s.touchTarget)}
           onClick={() => setNavDrawerOpen(true)}
         />
       )}

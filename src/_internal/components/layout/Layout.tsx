@@ -66,6 +66,9 @@ const s = {
     ),
   compactBarBtn:
     'hit-area flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
+  // Screen-mode back — same big round button as PageHeader's, flush with the bar's px-2 edge.
+  compactBarBack:
+    'hit-area flex items-center justify-center w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer',
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
   // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
   // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
@@ -246,7 +249,7 @@ function LayoutShell({
                   variant="unstyled"
                   size="unstyled"
                   aria-label={sidebarAsScreen ? 'Show sidebar' : 'Open navigation'}
-                  className={s.compactBarBtn}
+                  className={sidebarAsScreen ? s.compactBarBack : s.compactBarBtn}
                   onClick={() => setNavDrawerOpen(true)}
                 >
                   <Icon icon={sidebarAsScreen ? ChevronLeft : Menu} size="lg" />

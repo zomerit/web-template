@@ -31,12 +31,12 @@ export const GLASS_BAR_OFFSET = 'max(0.5rem, var(--safe-bottom) - 1.5rem)'
 
 /**
  * What the bar takes from the content, on top of the safe area (`--content-bottom-inset` adds it
- * back). The glass pill sits `GLASS_BAR_OFFSET` up, so it takes its 4.5rem plus that gap, less
+ * back). The glass pill sits `GLASS_BAR_OFFSET` up, so it takes its 4rem plus that gap, less
  * the safe area it overlaps.
  */
 export const BAR_HEIGHT: Record<BarStyle, string> = {
   flat: '4rem',
-  glass: `calc(4.5rem + ${GLASS_BAR_OFFSET} - var(--safe-bottom))`,
+  glass: `calc(4rem + ${GLASS_BAR_OFFSET} - var(--safe-bottom))`,
 }
 
 /**

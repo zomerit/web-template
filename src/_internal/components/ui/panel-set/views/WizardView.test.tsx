@@ -200,4 +200,16 @@ describe('wizard — compact', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
   })
+
+  it('opens the step list from the "Step 1 of 3" toggle and closes it on a pick', async () => {
+    render(<Wizard />)
+    const toggle = screen.getByRole('button', { name: /Step 1 of 3/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('list', { name: 'Steps' })).toBeInTheDocument()
+    expect(step(/Plan/)).toBeDisabled()
+    await userEvent.click(step(/Account/))
+    expect(screen.queryByRole('list', { name: 'Steps' })).not.toBeInTheDocument()
+  })
 })

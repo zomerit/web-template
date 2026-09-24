@@ -1,6 +1,8 @@
-import { useEffectEvent, useLayoutEffect, useRef } from 'react'
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@internal/lib'
 import { Button } from '../../Button'
+import { Icon } from '../../Icon'
+import { ChevronRight } from '../../icons'
 import { Progress } from '../../Progress'
 import { Spinner } from '../../Spinner'
 import { Heading } from '../../typography/Heading'
@@ -17,7 +19,10 @@ const s = {
     compact: 'flex min-w-0 flex-col gap-4',
   },
   steps: {
-    list: 'flex w-56 shrink-0 flex-col gap-1',
+    list: {
+      regular: 'flex w-56 shrink-0 flex-col gap-1',
+      compact: 'flex min-w-0 flex-col gap-1 rounded-md border border-border p-1',
+    },
     button:
       'flex w-full min-w-0 items-start gap-3 rounded-md px-2 py-2 text-start cursor-pointer outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=step]:bg-muted disabled:cursor-default disabled:hover:bg-transparent',
     bubble: (current: boolean) =>
@@ -32,6 +37,9 @@ const s = {
   header: 'flex min-w-0 flex-col gap-1',
   heading: 'outline-none',
   compactHead: 'flex flex-col gap-2',
+  toggle:
+    'flex w-fit items-center gap-1 rounded-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+  chevron: (open: boolean) => cn('text-muted-foreground transition-transform duration-150', open && 'rotate-90'),
   footer: {
     regular: 'flex items-center justify-between gap-3 pt-2',
     compact:
@@ -46,9 +54,28 @@ function stepStatus(panel: PanelDef, model: PanelSetModel): PanelStatus | undefi
   return undefined
 }
 
-function StepList({ model, labels, ariaLabel }: { model: PanelSetModel; labels: PanelSetLabels; ariaLabel?: string }) {
+function StepList({
+  model,
+  labels,
+  ariaLabel,
+  compact = false,
+  id,
+  onPick,
+}: {
+  model: PanelSetModel
+  labels: PanelSetLabels
+  ariaLabel?: string
+  compact?: boolean
+  id?: string
+  onPick?: () => void
+}) {
   return (
-    <ol aria-label={ariaLabel ?? labels.steps} className={s.steps.list} data-part="steps">
+    <ol
+      id={id}
+      aria-label={ariaLabel ?? labels.steps}
+      className={compact ? s.steps.list.compact : s.steps.list.regular}
+      data-part="steps"
+    >
       {model.panels.map((panel) => {
         const current = panel.id === model.active
         const reachable = model.isReachable(panel.id)
@@ -60,7 +87,10 @@ function StepList({ model, labels, ariaLabel }: { model: PanelSetModel; labels: 
               className={s.steps.button}
               disabled={!reachable || model.busy}
               aria-current={current ? 'step' : undefined}
-              onClick={() => model.setActive(panel.id)}
+              onClick={() => {
+                model.setActive(panel.id)
+                onPick?.()
+              }}
             >
               <span className={s.steps.bubble(current && !status)} aria-hidden={status ? undefined : true}>
                 {status ? <StatusGlyph status={status} label={labels.status[status]} /> : panel.index + 1}
@@ -81,11 +111,16 @@ function StepList({ model, labels, ariaLabel }: { model: PanelSetModel; labels: 
   )
 }
 
-/** `wizard` — one step at a time with Back / Next; a step list beside it, or "Step 2 of 5" when narrow. */
+/**
+ * `wizard` — one step at a time with Back / Next; a step list beside it, or, when narrow, a
+ * "Step 2 of 5" toggle that opens the step list above the step.
+ */
 export function WizardView({ model, compact, labels, headingLevel, idFor, options, ariaLabel }: BuiltInViewProps) {
   const firstRef = useRef(true)
   const footerRef = useRef<HTMLDivElement>(null)
   const backdrop = useBackdropColor(footerRef)
+  const stepsId = useId()
+  const [stepsOpen, setStepsOpen] = useState(false)
   const panel = model.panels.find((p) => p.id === model.active)
 
   // Focus the new step's heading when the step changes — not on first render.
@@ -114,14 +149,34 @@ export function WizardView({ model, compact, labels, headingLevel, idFor, option
     <section className={s.step} aria-labelledby={headingId} data-part="step">
       {compact && (
         <div className={s.compactHead}>
-          <Text role="caption" color="muted">
-            {labels.stepOf(panel.index + 1, total)}
-          </Text>
+          <button
+            type="button"
+            className={s.toggle}
+            aria-expanded={stepsOpen}
+            aria-controls={stepsOpen ? stepsId : undefined}
+            onClick={() => setStepsOpen((open) => !open)}
+            data-part="steps-toggle"
+          >
+            <Text role="caption" color="muted">
+              {labels.stepOf(panel.index + 1, total)}
+            </Text>
+            <Icon icon={ChevronRight} size="sm" className={s.chevron(stepsOpen)} aria-hidden />
+          </button>
           <Progress
             value={((panel.index + 1) / total) * 100}
             size="sm"
             aria-label={labels.stepOf(panel.index + 1, total)}
           />
+          {stepsOpen && (
+            <StepList
+              model={model}
+              labels={labels}
+              ariaLabel={ariaLabel}
+              compact
+              id={stepsId}
+              onPick={() => setStepsOpen(false)}
+            />
+          )}
         </div>
       )}
       <div className={s.header}>
