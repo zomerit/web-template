@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "version": "v2.79",
+  "released": "2026-09-25",
+  "impact": "breaking",
+  "title": "Swipe actions left only",
+  "summary": "Row swipe actions now work in one direction only — swipe left to reveal them, matching the standard iOS behavior.",
+  "highlights": [
+    {
+      "kind": "breaking",
+      "text": "Row swipe actions now reveal only by swiping left, as on iOS."
+    },
+    {
+      "kind": "breaking",
+      "text": "Row swipe actions now reveal only by swiping left, as on iOS."
+    },
+    {
+      "kind": "improvement",
+      "text": "Swipe buttons now appear as distinct bordered boxes, matching iOS style."
+    }
+  ],
+  "breaking": [
+    "Row swipe actions now reveal only by swiping left, as on iOS.",
+    "The 'swipe' option on list row actions no longer accepts 'leading' or 'trailing' — replace both with 'true'. There is no longer a right-swipe direction; all swipe actions reveal on a left swipe only."
+  ],
+  "migrations": [
+    {
+      "id": "item-actions-swipe-left-only",
+      "note": "Row swipe actions now reveal only by swiping left, as on iOS.",
+      "guide": "`ItemAction.swipe` (from `@internal/components/ui`) is now a boolean. The `'leading'` and\n`'trailing'` values no longer exist: a row reveals its swipe actions only by swiping **left**,\nas on iOS, and there is no right swipe.\n\n**Find the usages:** search the app's own code (everything outside `src/_internal/`) for\n`swipe: 'leading'`, `swipe: 'trailing'`, and any other expression assigned to `swipe` on an\nitem passed to `ItemActions`' `actions`. Convert every one; leave `src/_internal/` alone.\n\nBefore:\n\n```tsx\nactions={[\n  { id: 'pin', label: 'Pin', icon: Keep, onSelect: pin, swipe: 'leading' },\n  { id: 'delete', label: 'Delete', icon: Delete, destructive: true, onSelect: ask, swipe: 'trailing' },\n]}\n```\n\nAfter:\n\n```tsx\nactions={[\n  { id: 'pin', label: 'Pin', icon: Keep, onSelect: pin, swipe: true },\n  { id: 'delete', label: 'Delete', icon: Delete, destructive: true, onSelect: ask, swipe: true },\n]}\n```\n\nMapping:\n\n- `swipe: 'leading'` and `swipe: 'trailing'` both become `swipe: true`; a conditional\n  (`swipe: cond ? 'trailing' : undefined`) becomes `swipe: cond`.\n- The revealed buttons appear left to right in the order of `actions`. Keep a destructive\n  action last, so it sits furthest from the row.\n- Keep at most two `swipe` actions per row — the rest stay in the `⋯` sheet."
+    }
+  ]
+}
