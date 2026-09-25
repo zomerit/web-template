@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.77",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Cleaner panels and smarter layouts",
+  "summary": "Accordion section headers are now larger and bolder, side navigation lists size themselves to their content, and accordions can now have their open/closed state controlled externally by the page.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Accordion section titles are now larger and bolder for better readability."
+    },
+    {
+      "kind": "improvement",
+      "text": "Side navigation lists now shrink to fit their content instead of a fixed width."
+    },
+    {
+      "kind": "improvement",
+      "text": "Table-of-contents sidebar also sizes itself to fit its entries automatically."
+    },
+    {
+      "kind": "improvement",
+      "text": "Switching the active item in a list no longer causes the sidebar to shift width."
+    },
+    {
+      "kind": "feature",
+      "text": "Accordion open/closed state can now be controlled and saved by the page."
+    }
+  ],
+  "breaking": []
+}
