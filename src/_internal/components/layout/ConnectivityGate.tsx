@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConnectivityStore } from '../../store/connectivity'
 import { ErrorState } from '../ui/ErrorState'
 import { Globe2Cancel } from '@internal/ui/icons'
@@ -14,6 +14,10 @@ const BACKOFF_MAX_MS = 15000
 // A failure landing this soon after a recovery means we're flapping — /api/health answers while
 // the page's own call keeps failing — so each cycle doubles the backoff instead of restarting at 1s.
 const FLAP_WINDOW_MS = 5000
+// How long the api has to stay down before the takeover covers the page. Calls go out in
+// parallel, so one can fail while its siblings are still getting answers — and any answer clears
+// `down`. Showing the panel at once flashed it over a page that was loading fine.
+const SHOW_AFTER_MS = 1500
 
 function formatRelativeSeconds(from: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
@@ -33,6 +37,17 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
   const apiRecovered = useConnectivityStore((s) => s.apiRecovered)
   const delayRef = useRef(BACKOFF_START_MS)
   const recoveredAtRef = useRef<number | null>(null)
+  // Each recovery bumps `retryNonce`, so it names the outage in progress: the panel shows once
+  // this outage has outlasted the grace period, and a later one starts its own wait.
+  const retryNonce = useConnectivityStore((s) => s.retryNonce)
+  const [shownFor, setShownFor] = useState<number | null>(null)
+  const shown = down && shownFor === retryNonce
+
+  useEffect(() => {
+    if (!down) return
+    const timer = setTimeout(() => setShownFor(retryNonce), SHOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [down, retryNonce])
 
   useEffect(() => {
     if (!down) {
@@ -72,7 +87,7 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      {down && (
+      {shown && (
         <div className={s.overlay} data-component="ConnectivityGate" data-part="overlay">
           <ErrorState
             icon={Globe2Cancel}

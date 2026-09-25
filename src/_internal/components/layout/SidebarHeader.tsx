@@ -14,8 +14,10 @@ const s = {
   /**
    * Floating over the list rather than sitting on a plate above it, so a couple of rows stay
    * readable — softened — behind the title, and the large title dissolves into it on the way
-   * past. The hairline only appears once there *is* something scrolled under it
-   * (`--sb-title-progress`, written by `<Sidebar>`).
+   * past. At regular width a hairline appears once there *is* something scrolled under it
+   * (`--sb-title-progress`, written by `<Sidebar>`), setting the header off from the column
+   * beside it. At compact width the sidebar is the whole screen, and the blur alone carries the
+   * edge the way a native navigation bar's does — a line there only cuts the glass in two.
    *
    * The tint is the sidebar's own surface at 70%, never a second colour: a header a shade off
    * the list behind it doesn't read as glass, it reads as a grey band the blur smears into a
@@ -24,7 +26,8 @@ const s = {
    */
   root: (compact: boolean) =>
     cn(
-      'absolute inset-x-0 top-0 z-10 flex shrink-0 items-center gap-2 px-3 pt-3 pb-2 border-b',
+      'absolute inset-x-0 top-0 z-10 flex shrink-0 items-center gap-2 px-3 pt-3 pb-2',
+      !compact && 'border-b',
       'backdrop-blur-xl',
       // At compact width the sidebar is the page (NavSidebar `fluid`), so the plain surface.
       compact ? 'bg-surface/70' : 'bg-surface-sunken/70 dark:bg-surface/70',
@@ -171,7 +174,7 @@ export function SidebarHeader({
       )}
       data-component="SidebarHeader"
       style={
-        floating
+        floating && !compact
           ? {
               borderBottomColor:
                 'color-mix(in srgb, var(--color-border) calc(var(--sb-title-progress, 0) * 100%), transparent)',

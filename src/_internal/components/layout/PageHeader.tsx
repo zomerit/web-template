@@ -30,8 +30,8 @@ const s = {
    * `p-1.5 sm:p-1` onto its own header buttons.
    */
   touchTarget: 'hit-area w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
-  // Spinner defaults to `border-t-primary`, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
-  primarySpinner: 'border-current/30 border-t-current',
+  // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
+  primarySpinner: 'border-t-current border-r-current',
   hamburger:
     'flex items-center justify-center -ml-1 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer',
   // Screen-mode back: the only way back to the section's list on a phone, so it's a big round

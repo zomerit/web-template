@@ -115,7 +115,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     writeStored('contrast', next)
   }
 
-  return <ThemeContext.Provider value={{ theme, preference, setPreference, toggle, contrast, toggleContrast }}>{children}</ThemeContext.Provider>
+  return (
+    <ThemeContext.Provider value={{ theme, preference, setPreference, toggle, contrast, toggleContrast }}>
+      {children}
+    </ThemeContext.Provider>
+  )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components -- hook colocated with its provider

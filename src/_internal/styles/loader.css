@@ -1,3 +1,12 @@
+/* The boot loader — injected into index.html by vite.config.ts's `internalHtml()`, so it paints
+   before any script runs. The kit's `<Spinner size="xl">` draws the same ring, so a wait that
+   starts here and carries on inside a page looks like one wait.
+
+   Colours come from the app's own theme tokens: a built app's stylesheet is linked in the head,
+   so they resolve on first paint; the fallbacks cover the dev server, which injects the
+   stylesheet from JS a moment later. Dark mode follows the `.dark` class — set on <html> by
+   `loader-theme.js` from the theme the user picked (or the OS setting), before first paint —
+   not `prefers-color-scheme`, which would show a light loader to a user who chose dark. */
 #app-loader {
   position: fixed;
   inset: 0;
@@ -6,26 +15,25 @@
   gap: 20px;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--color-surface, #fff);
   z-index: 9999;
   transition: opacity 0.25s ease-out;
 }
-@media (prefers-color-scheme: dark) {
-  #app-loader {
-    background: #18181b;
-  }
+.dark #app-loader {
+  background: var(--color-surface, #18181b);
 }
 #app-loader.hidden {
   opacity: 0;
   pointer-events: none;
 }
 .loader-ring {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   border: 3px solid transparent;
-  border-top-color: #3b82f6;
-  border-right-color: #3b82f6;
+  border-top-color: var(--color-primary, #3b82f6);
+  border-right-color: var(--color-primary, #3b82f6);
   animation: loader-spin 0.7s linear infinite;
 }
 .loader-ring::after {
@@ -34,7 +42,7 @@
   inset: 4px;
   border-radius: 50%;
   border: 3px solid transparent;
-  border-bottom-color: #93c5fd;
+  border-bottom-color: color-mix(in oklab, var(--color-primary, #3b82f6) 45%, transparent);
   animation: loader-spin 1.2s linear infinite reverse;
 }
 @keyframes loader-spin {

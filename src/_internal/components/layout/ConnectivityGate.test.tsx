@@ -37,17 +37,19 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
       </ConnectivityGate>
     )
 
-    expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
-
-    // First probe fires after the initial 1s delay.
+    // First probe fires after the initial 1s delay — before the panel shows.
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith('/api/health')
+    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
 
     // Second probe backs off to 2s, not another 1s.
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(500)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -88,8 +90,26 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(useConnectivityStore.getState().down).toBe(false)
   })
+
+  // Parallel calls: one failing while a sibling still gets answered used to flash the panel.
+  it('does not flash the panel when another call recovers the api within the grace period', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
+    render(
+      <ConnectivityGate>
+        <div>page content</div>
+      </ConnectivityGate>
+    )
+
+    act(() => useConnectivityStore.getState().apiFailed(ERROR))
+    await act(() => vi.advanceTimersByTimeAsync(800))
+    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    act(() => useConnectivityStore.getState().apiRecovered())
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+  })
+
   // An outage used to unmount the page, throwing away whatever the user had typed.
-  it('keeps the page mounted through an outage, input included', () => {
+  it('keeps the page mounted through an outage, input included', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
     render(
       <ConnectivityGate>
@@ -100,6 +120,7 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     input.value = 'half-written'
 
     act(() => useConnectivityStore.getState().apiFailed(ERROR))
+    await act(() => vi.advanceTimersByTimeAsync(1500))
     expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
 
     act(() => useConnectivityStore.getState().apiRecovered())
