@@ -117,9 +117,22 @@ A row's actions are written once, as data, and `ItemActions` draws them for the 
   label="Topic actions"
   title={topic.name}
   actions={[
-    { id: 'pin', label: isPinned ? 'Unpin' : 'Pin', icon: isPinned ? KeepOff : Keep, onSelect: () => onPin(topic.id), swipe: 'leading' },
+    {
+      id: 'pin',
+      label: isPinned ? 'Unpin' : 'Pin',
+      icon: isPinned ? KeepOff : Keep,
+      onSelect: () => onPin(topic.id),
+      swipe: 'leading',
+    },
     { id: 'done', label: 'Done', icon: Check, onSelect: () => onDone(topic.id), hidden: !canBeDone },
-    { id: 'delete', label: 'Delete', icon: Delete, destructive: true, onSelect: () => setConfirmOpen(true), swipe: 'trailing' },
+    {
+      id: 'delete',
+      label: 'Delete',
+      icon: Delete,
+      destructive: true,
+      onSelect: () => setConfirmOpen(true),
+      swipe: 'trailing',
+    },
   ]}
 >
   <TopicRow topic={topic} onClick={open} trailing={<ItemActionsTrigger icon={MoreVert} />} />
@@ -301,6 +314,10 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 **The shell is shared:** `src/components/layout/Layout.tsx` composes the primitives from `@internal/components/layout` (`Sidebar`, `PageHeader`, `Main`, `Aside`, `Page`, …). `<Page>` is the page pattern — `PageHeader` over `<Main>` plus an optional `<Aside>` — so feature pages never assemble it.
 
 **Padding is on by default** on `Main`, `Sidebar`, `Aside`, `Page` — no `padded`, no inline `px-*`. Pass **`flush`** only for edge-to-edge content (chat, canvas); `Aside`'s equivalent is `setAsideFlush(true)`; `Main`'s `fill` bypasses the scroll area for panels managing their own layout. `fill` still reserves the compact nav bar's room at the bottom (and the compact action bar's, while a page shows one), so a full-height grid or canvas is never cut off by them — **never add your own bottom padding for the nav bar**, and never `min-height` a cell to push it clear (in an `auto-rows-fr` grid that grows every row instead, which is the opposite of what was asked).
+
+### The boot loader
+
+Until the app mounts, the boot loader covers the screen with the app's splash logo, and rings grow out of it once a boot runs past five seconds. The logo is `public/splash-logo-light.png` or `splash-logo-dark.png` (216 × 216, one per theme, made on the studio's Icons page), falling back to `android-chrome-512x512.png` when the app has none. It waits for `appInit`. To keep it up for the first screen's data too (loaded in `App`'s mount effect), wrap that load in `holdBootLoader(promise)` from `@internal/lib`, e.g. `holdBootLoader(Promise.all([initProject(), initAccess()]))` in `useAppInit`. That way the logo hands over to a finished screen, not a page of spinners. A hold is capped at 20 s, and a later load never brings the loader back. Hold only what the first screen can't draw without; everything else keeps its own skeleton.
 
 ### Compact is `md:`, not `sm:`
 
