@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.75",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Boot screen and smarter date filters",
+  "summary": "The app now shows a branded splash logo while loading, and date filters gain a new date-and-time range option for more precise filtering.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "App shows your splash logo while loading, with animated rings if startup takes longer than five seconds"
+    },
+    {
+      "kind": "feature",
+      "text": "Date filters now support filtering by an exact date-and-time range, down to the minute"
+    },
+    {
+      "kind": "improvement",
+      "text": "The time picker only saves your selection when you confirm, so accidental scrolls are discarded"
+    },
+    {
+      "kind": "improvement",
+      "text": "Boot screen can wait for the first screen's data to load, so users see a finished page rather than spinners"
+    }
+  ],
+  "breaking": []
+}
