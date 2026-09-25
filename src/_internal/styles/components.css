@@ -484,3 +484,15 @@
     transform: rotate(-90deg);
   }
 }
+
+/* WarmupIndicator — the comet (40% of the bar) sweeps from just off the left edge to just off
+   the right. Transform only, so it runs on the compositor and keeps moving while the main
+   thread is busy — which it usually is while a cold server's first answers are rendering. */
+@keyframes warmup-comet {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
