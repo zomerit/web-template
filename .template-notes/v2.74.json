@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.74",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Swipe gestures on list rows",
+  "summary": "List rows now support swipe gestures on touch screens, letting users quickly reach their most-used actions by swiping left or right, while all actions remain accessible via tap, long-press, and the existing menu.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Swipe a row left or right to reveal quick actions on touch screens"
+    },
+    {
+      "kind": "improvement",
+      "text": "Touch-screen users always get a bottom sheet for actions, even on tablets"
+    },
+    {
+      "kind": "improvement",
+      "text": "The three-dot button can now optionally hide on touch screens, saving space"
+    },
+    {
+      "kind": "improvement",
+      "text": "Swiping never accidentally triggers an action — users still tap to confirm"
+    }
+  ],
+  "breaking": []
+}
