@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.69",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Theme picker with System option",
+  "summary": "The account menu's theme toggle has been replaced with a submenu offering Light, Dark, and System (follow the OS) options, and overflow navigation items now appear reliably in the account menu on small screens.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New Theme submenu lets users choose Light, Dark, or follow the OS automatically"
+    },
+    {
+      "kind": "improvement",
+      "text": "Extra nav items that don't fit the mobile bar now always appear in the account menu"
+    },
+    {
+      "kind": "improvement",
+      "text": "Selecting a theme keeps the menu open so users can see the change immediately"
+    }
+  ],
+  "breaking": []
+}
