@@ -20,8 +20,12 @@ const s = {
   header: 'flex min-w-0 flex-col gap-1',
   title: 'flex min-w-0 items-center gap-2',
   toc: {
-    nav: 'sticky top-4 w-56 shrink-0 self-start',
+    /** As wide as its widest entry, up to 224px — past that, entries wrap. */
+    nav: 'sticky top-4 w-max min-w-32 max-w-56 shrink-0 self-start',
     list: 'flex flex-col gap-0.5 border-s border-border',
+    label: 'flex min-w-0 flex-col',
+    /** A zero-height bold copy of the title, so the current entry's weight doesn't resize the list. */
+    sizer: 'invisible h-0 overflow-hidden font-medium',
     entry:
       '-ms-px flex w-full items-center gap-2 border-s-2 border-transparent px-3 py-1.5 text-start text-sm text-muted-foreground cursor-pointer outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=location]:border-primary aria-[current=location]:text-primary aria-[current=location]:font-medium disabled:cursor-default disabled:opacity-50',
   },
@@ -114,7 +118,12 @@ export function DocumentView({ model, compact, labels, headingLevel, idFor, opti
                   }
                 }}
               >
-                {panel.title}
+                <span className={s.toc.label}>
+                  {panel.title}
+                  <span className={s.toc.sizer} aria-hidden>
+                    {panel.title}
+                  </span>
+                </span>
               </button>
             </li>
           ))}

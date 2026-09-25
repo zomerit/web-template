@@ -107,6 +107,7 @@ function PanelSetCore({
     linear: effective === 'wizard' && options.wizard?.linear !== false,
     multipleOpen: options.accordion?.multiple === true,
     wizard: options.wizard,
+    accordion: options.accordion,
   })
 
   const { status: statusOverrides, ...rest } = labelOverrides ?? {}

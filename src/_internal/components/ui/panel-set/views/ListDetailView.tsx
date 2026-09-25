@@ -13,16 +13,19 @@ import type { BuiltInViewProps } from './view-props'
 
 const s = {
   regular: {
-    root: 'flex min-w-0 items-start gap-6',
+    root: 'flex min-w-0 items-start gap-8',
+    /** As wide as its widest row, up to `listWidth` — past that, rows truncate or wrap. */
     list: {
-      sm: 'flex w-56 shrink-0 flex-col gap-1',
-      md: 'flex w-72 shrink-0 flex-col gap-1',
-      lg: 'flex w-86 shrink-0 flex-col gap-1',
+      sm: 'flex w-max min-w-32 max-w-56 shrink-0 flex-col gap-1',
+      md: 'flex w-max min-w-32 max-w-72 shrink-0 flex-col gap-1',
+      lg: 'flex w-max min-w-32 max-w-86 shrink-0 flex-col gap-1',
     },
     content: 'min-w-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
   },
   row: 'flex w-full min-w-0 items-center gap-2 rounded-md px-3 py-2 text-start text-sm text-foreground cursor-pointer outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 data-[state=active]:bg-muted data-[state=active]:font-medium disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
   rowText: 'flex min-w-0 flex-1 flex-col items-start gap-0.5',
+  /** A zero-height bold copy of the caption, so the active row's weight doesn't resize the list. */
+  sizer: 'invisible -mt-0.5 h-0 overflow-hidden font-medium',
   chevron: 'shrink-0 text-subtle-foreground',
   compact: {
     list: 'flex min-w-0 flex-col gap-1',
@@ -32,7 +35,7 @@ const s = {
   },
 }
 
-function RowText({ panel, labels }: { panel: PanelDef; labels: PanelSetLabels }) {
+function RowText({ panel, labels, sized }: { panel: PanelDef; labels: PanelSetLabels; sized?: boolean }) {
   return (
     <span className={s.rowText}>
       <PanelCaption panel={panel} labels={labels} />
@@ -40,6 +43,11 @@ function RowText({ panel, labels }: { panel: PanelDef; labels: PanelSetLabels })
         <Text role="caption" color="muted">
           {panel.description}
         </Text>
+      )}
+      {sized && (
+        <span className={s.sizer} aria-hidden>
+          <PanelCaption panel={panel} labels={labels} />
+        </span>
       )}
     </span>
   )
@@ -62,7 +70,7 @@ function RegularListDetail({ model, labels, keepMounted, options, ariaLabel }: B
       <RadixTabs.List className={s.regular.list[width]} aria-label={ariaLabel}>
         {model.panels.map((panel) => (
           <RadixTabs.Trigger key={panel.id} value={panel.id} disabled={panel.disabled} className={s.row}>
-            <RowText panel={panel} labels={labels} />
+            <RowText panel={panel} labels={labels} sized />
           </RadixTabs.Trigger>
         ))}
       </RadixTabs.List>

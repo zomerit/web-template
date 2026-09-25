@@ -18,8 +18,9 @@ export function usePanelSetModel(args: {
   linear: boolean
   multipleOpen: boolean
   wizard: PanelViewOptions['wizard']
+  accordion: PanelViewOptions['accordion']
 }): PanelSetModel {
-  const { panels, binding, value, defaultValue, onValueChange, linear, multipleOpen, wizard } = args
+  const { panels, binding, value, defaultValue, onValueChange, linear, multipleOpen, wizard, accordion } = args
   const [internal, setInternal] = useState<string | null>(null)
   const [passed, setPassed] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
@@ -43,7 +44,13 @@ export function usePanelSetModel(args: {
 
   const reachable = reachableIds(panels, passed, linear)
   const { active, explicit } = resolveActive({ panels, requested, defaultValue, reachable, linear })
-  const open = openState ?? (explicit && active ? [active] : [])
+  const openControlled = accordion?.open !== undefined
+  const open = accordion?.open ?? openState ?? (explicit && active ? [active] : [])
+
+  function writeOpen(ids: string[]) {
+    if (!openControlled) setOpenState(ids)
+    accordion?.onOpenChange?.(ids)
+  }
 
   function setActive(id: string, via: PanelChangeVia = 'user') {
     if (!reachable.includes(id)) return
@@ -51,11 +58,11 @@ export function usePanelSetModel(args: {
       request(id, via)
       onValueChange?.(id)
     }
-    if (openState !== null && !openState.includes(id)) setOpenState(multipleOpen ? [...openState, id] : [id])
+    if ((openControlled || openState !== null) && !open.includes(id)) writeOpen(multipleOpen ? [...open, id] : [id])
   }
 
   function setOpen(ids: string[]) {
-    setOpenState(ids)
+    writeOpen(ids)
     const opened = ids.find((id) => !open.includes(id))
     if (opened && reachable.includes(opened) && opened !== requested) {
       request(opened, 'user')

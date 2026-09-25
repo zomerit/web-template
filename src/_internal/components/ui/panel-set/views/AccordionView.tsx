@@ -15,6 +15,8 @@ const s = {
     cards: 'rounded-lg border border-border bg-surface px-4',
   },
   header: 'flex min-w-0 flex-col items-start gap-0.5',
+  /** Bigger than the kit trigger's `text-sm`: here the header titles a whole section. */
+  trigger: 'text-lg font-semibold',
 }
 
 /** `accordion` — the kit's Accordion; also the compact form of `accordion-horizontal`. */
@@ -35,7 +37,7 @@ export function AccordionView({ model, keepMounted, labels, options }: BuiltInVi
 
   const items = model.panels.map((panel) => (
     <AccordionItem key={panel.id} value={panel.id} disabled={panel.disabled} className={s.item[variant]}>
-      <AccordionTrigger>
+      <AccordionTrigger className={s.trigger}>
         <span className={s.header}>
           <PanelCaption panel={panel} labels={labels} />
           {panel.description && (

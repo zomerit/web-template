@@ -192,6 +192,17 @@ describe('PanelSet — accordion', () => {
     expect(screen.getByRole('button', { name: /Alpha/ })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('button', { name: /Beta/ })).toHaveAttribute('aria-expanded', 'true')
   })
+
+  it('takes the open panels from the page when controlled', async () => {
+    const onOpenChange = vi.fn()
+    render(<Accordion options={{ accordion: { multiple: true, open: ['a', 'b'], onOpenChange } }} />)
+    expect(screen.getByRole('button', { name: /Alpha/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /Beta/ })).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(screen.getByRole('button', { name: /Alpha/ }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(['b'])
+    // The page did not follow, so Alpha stays open.
+    expect(screen.getByRole('button', { name: /Alpha/ })).toHaveAttribute('aria-expanded', 'true')
+  })
 })
 
 describe('PanelSet — responsive view', () => {

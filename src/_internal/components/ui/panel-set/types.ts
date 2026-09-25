@@ -51,8 +51,17 @@ export type PanelViewOptions = {
     /** Tweaks for a chrome-styled strip; `cn`-merged over the kit classes. */
     classNames?: { bar?: string; list?: string; trigger?: string; content?: string }
   }
-  'list-detail'?: { listWidth?: 'sm' | 'md' | 'lg' }
-  accordion?: { multiple?: boolean; variant?: 'plain' | 'cards' }
+  'list-detail'?: {
+    /** The list is as wide as its widest row, capped here: 224 / 288 / 344px. Default `md`. */
+    listWidth?: 'sm' | 'md' | 'lg'
+  }
+  accordion?: {
+    multiple?: boolean
+    variant?: 'plain' | 'cards'
+    /** Controlled open panels — for a page that keeps them (stored per user, opened by a search). */
+    open?: string[]
+    onOpenChange?: (ids: string[]) => void
+  }
   'accordion-horizontal'?: { stripWidth?: 'sm' | 'md' }
   document?: { toc?: boolean; tocPosition?: 'start' | 'end' }
   wizard?: {
