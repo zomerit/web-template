@@ -14,4 +14,16 @@
     stored === 'dark' ||
     (stored !== 'light' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
+
+  // The status bar follows `theme-color` (an installed iOS app paints the band above the page
+  // with it, Android its system bar), and index.html's is fixed to the light surface — so a dark
+  // loader would sit under a white band until React mounts and `syncThemeColorMeta` takes over.
+  // Same colours as loader.css's fallbacks: the loader's own background, before the theme loads.
+  var meta = document.querySelector('meta[name="theme-color"]:not([media])')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.appendChild(meta)
+  }
+  meta.content = dark ? '#18181b' : '#ffffff'
 })()

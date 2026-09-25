@@ -10,9 +10,11 @@
  * from `--safe-top-fill` rather than hard-coded here — one source of truth, and an app that
  * rethemes its chrome gets the matching status bar for free.
  *
- * iOS ignores `theme-color` in a Home Screen app: it takes the band from the page itself and
- * picks the clock's ink from what is painted there. The status-bar style meta stays `default`
- * (see vite.config.ts): `black-translucent` shortens the web view by the status-bar height.
+ * An installed iOS app (status-bar style `default`, see vite.config.ts) paints the status-bar
+ * band above the page with `theme-color` too — live, on every change — and picks the clock's
+ * ink to suit it (verified on the iOS 18 simulator, 2026-09-25). The page itself never reaches
+ * that band, so this meta is the only way to colour it. Before React mounts, the boot script
+ * (`styles/loader-theme.js`) sets it to the loader's colour.
  *
  * The value is passed through in whatever colour syntax the token uses — `oklch(...)` for the
  * theme palette. A browser too old to parse that simply keeps the manifest's `theme_color`, and
