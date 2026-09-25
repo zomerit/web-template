@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { cn } from '../../../lib'
+import { cn } from '@internal/lib'
 
 const s = {
   wrap: 'relative',

@@ -19,10 +19,10 @@ export interface ItemAction {
   /** Leave the action out (e.g. "Done" on an item that is already done) without a conditional array. */
   hidden?: boolean
   /**
-   * Also reveal it by swiping the row on a touch screen: `leading` swipes right, `trailing`
-   * swipes left. Keep it to the one or two actions used most; the rest stay in the menu.
+   * Also reveal it by swiping the row left on a touch screen, as on iOS. Keep it to the one or
+   * two actions used most; the rest stay in the menu. Buttons appear in the actions' order.
    */
-  swipe?: 'leading' | 'trailing'
+  swipe?: boolean
 }
 
 interface ItemActionsProps {
@@ -50,7 +50,7 @@ const s = {
  * A list row's actions, drawn for the device. Under a mouse the `⋯` appears on hover and opens a
  * `DropdownMenu`. Under a finger — or at compact width — they open as a bottom action sheet, from
  * the `⋯` or from touch-and-hold anywhere on the row, and actions marked `swipe` are also revealed
- * by swiping the row.
+ * by swiping the row left.
  *
  * ```tsx
  * <ItemActions label="Topic actions" title={topic.name} actions={actions}>
@@ -66,8 +66,7 @@ export function ItemActions({ actions, label, title, children }: ItemActionsProp
   const sheet = touch || widthClass === 'compact'
   const longPress = useLongPress(() => setOpen(true))
   const visible = actions.filter((a) => !a.hidden)
-  const leading = visible.filter((a) => a.swipe === 'leading')
-  const trailing = visible.filter((a) => a.swipe === 'trailing')
+  const swipe = visible.filter((a) => a.swipe)
 
   const row = sheet ? (
     children
@@ -87,8 +86,8 @@ export function ItemActions({ actions, label, title, children }: ItemActionsProp
 
   return (
     <ItemActionsContext.Provider value={{ open, setOpen, sheet, label }}>
-      {touch && leading.length + trailing.length > 0 ? (
-        <SwipeRow leading={leading} trailing={trailing} longPress={longPress} className={s.hold}>
+      {touch && swipe.length > 0 ? (
+        <SwipeRow actions={swipe} longPress={longPress} className={s.hold}>
           {row}
         </SwipeRow>
       ) : (

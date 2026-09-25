@@ -54,7 +54,7 @@ function setup({ swipe = false } = {}) {
       label: 'Delete',
       onSelect: remove,
       destructive: true,
-      ...(swipe && { swipe: 'trailing' as const }),
+      swipe,
     },
   ]
   render(
@@ -162,12 +162,13 @@ describe('ItemActions swipe', () => {
     fireEvent.click(row)
   }
 
-  it('reveals the trailing actions on a left swipe, without opening the row', () => {
+  it('reveals the actions on a left swipe, without opening the row', () => {
     stubWidth(false)
     const { onRow, remove, row } = setup({ swipe: true })
 
     swipe(row, [200, 20], [140, 22])
-    expect(swipePanel().style.width).toBe('72px')
+    // One 72px button plus the 8px gap between it and the row.
+    expect(swipePanel().style.width).toBe('80px')
     expect(onRow).not.toHaveBeenCalled()
 
     fireEvent.click(within(swipePanel()).getByRole('button', { name: 'Delete' }))
@@ -183,6 +184,16 @@ describe('ItemActions swipe', () => {
     expect(swipePanel().style.width).toBe('0px')
     swipe(row, [200, 20], [150, 120])
     expect(swipePanel().style.width).toBe('0px')
+  })
+
+  it('ignores a right swipe on a closed row', () => {
+    stubWidth(false)
+    const { onRow, row } = setup({ swipe: true })
+
+    swipe(row, [100, 20], [200, 20])
+    expect(swipePanel().style.width).toBe('0px')
+    // Not claimed as a swipe, so the tap-shaped click that follows still opens the row.
+    expect(onRow).toHaveBeenCalledOnce()
   })
 
   it('closes on a tap on the open row instead of opening it', () => {

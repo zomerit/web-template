@@ -3,23 +3,24 @@ import type { MouseEvent, PointerEvent, RefObject } from 'react'
 
 /** Width of one swipe button — iOS's ~74pt, rounded to the 4px grid. */
 export const SWIPE_BUTTON_WIDTH = 72
+/** Space before each swipe button: between the row and the first, and between buttons. */
+export const SWIPE_GAP = 8
 
-// A finger this far from the left edge is the browser's (iOS) back gesture, not a leading swipe.
-const EDGE_GUARD = 20
 // Movement before the gesture picks an axis — under the long press's 10px drift tolerance.
 const AXIS_SLOP = 8
 // Past the open position the row follows at a fifth of the finger's speed.
 const RUBBER_BAND = 0.2
 
-type Gesture = { x0: number; y0: number; base: number; axis: 'x' | 'y' | null; fromEdge: boolean }
+type Gesture = { x0: number; y0: number; base: number; axis: 'x' | 'y' | null }
 
 /**
- * Swipe-to-reveal for one row: `offset` is how far the row has slid (positive = leading actions
- * showing). Touch and pen only — a mouse drag is a text selection. The row snaps open at half the
- * actions' width and never runs an action on its own: the user taps a revealed button. A tap on
- * the row, a touch anywhere else, or a scroll closes it.
+ * Swipe-left-to-reveal for one row, as on iOS: `offset` is how far the row has slid left (always
+ * `<= 0`). Touch and pen only — a mouse drag is a text selection. A right swipe on a closed row is
+ * left to the browser (the back gesture, a carousel). The row snaps open at half the actions'
+ * width and never runs an action on its own: the user taps a revealed button. A tap on the row, a
+ * touch anywhere else, or a scroll closes it.
  */
-export function useSwipe(rootRef: RefObject<HTMLElement | null>, leadingWidth: number, trailingWidth: number) {
+export function useSwipe(rootRef: RefObject<HTMLElement | null>, width: number) {
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
   const gesture = useRef<Gesture | null>(null)
@@ -53,7 +54,7 @@ export function useSwipe(rootRef: RefObject<HTMLElement | null>, leadingWidth: n
     if (g?.axis !== 'x') return
     swiped.current = true
     setDragging(false)
-    setOffset((o) => (o > leadingWidth / 2 ? leadingWidth : o < -trailingWidth / 2 ? -trailingWidth : 0))
+    setOffset((o) => (o < -width / 2 ? -width : 0))
   }
 
   const handlers = {
@@ -61,7 +62,7 @@ export function useSwipe(rootRef: RefObject<HTMLElement | null>, leadingWidth: n
       // A swipe that ended without a click must not eat the next tap.
       swiped.current = false
       if (e.pointerType === 'mouse' || !e.isPrimary) return
-      gesture.current = { x0: e.clientX, y0: e.clientY, base: offset, axis: null, fromEdge: e.clientX < EDGE_GUARD }
+      gesture.current = { x0: e.clientX, y0: e.clientY, base: offset, axis: null }
     },
     onPointerMove: (e: PointerEvent) => {
       const g = gesture.current
@@ -71,16 +72,14 @@ export function useSwipe(rootRef: RefObject<HTMLElement | null>, leadingWidth: n
       if (!g.axis) {
         if (Math.hypot(dx, dy) < AXIS_SLOP) return
         g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-        // Vertical: the list is scrolling (`touch-action: pan-y` hands it to the browser).
-        if (g.axis === 'y') return void (gesture.current = null)
+        // Vertical: the list is scrolling (`touch-action: pan-y` hands it to the browser). Right,
+        // on a closed row: there is nothing to reveal that way.
+        if (g.axis === 'y' || (g.base === 0 && dx > 0)) return void (gesture.current = null)
         ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
         setDragging(true)
       }
-      const max = g.fromEdge ? 0 : leadingWidth
-      const min = -trailingWidth
-      let next = g.base + dx
-      if (next > max) next = max + (next - max) * RUBBER_BAND
-      if (next < min) next = min + (next - min) * RUBBER_BAND
+      let next = Math.min(g.base + dx, 0)
+      if (next < -width) next = -width + (next + width) * RUBBER_BAND
       setOffset(next)
     },
     onPointerUp: settle,
