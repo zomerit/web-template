@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.73",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Better list row actions",
+  "summary": "List rows now have a built-in actions menu that works correctly on phones, tablets, and desktops, including touch-and-hold to open actions on mobile.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "List rows support a unified actions menu that adapts to every device"
+    },
+    {
+      "kind": "feature",
+      "text": "On phones, row actions open in a bottom sheet titled with the item's name"
+    },
+    {
+      "kind": "feature",
+      "text": "Touch-and-hold anywhere on a row opens its actions, just like a right-click"
+    },
+    {
+      "kind": "improvement",
+      "text": "Hover-only buttons stay visible on touch screens instead of becoming invisible traps"
+    }
+  ],
+  "breaking": []
+}
