@@ -110,27 +110,29 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 
 ### `ItemActions` — a list row's actions, on every device
 
-A row's actions are written once, as data, and `ItemActions` draws them for the device: under a mouse the `⋯` appears on hover and opens a `DropdownMenu`; on a touch screen the `⋯` is always visible; on a phone (compact width) it opens a bottom action sheet titled with the item's name; and touch-and-hold anywhere on the row opens the same actions. Wrap the row, and put `<ItemActionsTrigger />` in it where the `⋯` belongs:
+A row's actions are written once, as data, and `ItemActions` draws them for the device. Under a mouse, the `⋯` appears on hover and opens a `DropdownMenu`. Under a finger (and at compact width), the `⋯` opens a bottom action sheet titled with the item's name, touch-and-hold anywhere on the row opens the same sheet, and actions marked `swipe` are also revealed by swiping the row. Wrap the row (it carries `group`), and put `<ItemActionsTrigger />` in it where the `⋯` belongs:
 
 ```tsx
 <ItemActions
   label="Topic actions"
   title={topic.name}
   actions={[
-    { id: 'pin', label: isPinned ? 'Unpin' : 'Pin', icon: isPinned ? KeepOff : Keep, onSelect: () => onPin(topic.id) },
+    { id: 'pin', label: isPinned ? 'Unpin' : 'Pin', icon: isPinned ? KeepOff : Keep, onSelect: () => onPin(topic.id), swipe: 'leading' },
     { id: 'done', label: 'Done', icon: Check, onSelect: () => onDone(topic.id), hidden: !canBeDone },
-    { id: 'delete', label: 'Delete', icon: Delete, destructive: true, onSelect: () => setConfirmOpen(true) },
+    { id: 'delete', label: 'Delete', icon: Delete, destructive: true, onSelect: () => setConfirmOpen(true), swipe: 'trailing' },
   ]}
 >
   <TopicRow topic={topic} onClick={open} trailing={<ItemActionsTrigger icon={MoreVert} />} />
 </ItemActions>
 ```
 
-- **The trigger already stops its press** from selecting the row and from starting a long press — no `stopPropagation` at the call site. The `click` that ends a long press is swallowed, so the row doesn't also open.
-- **`label` names the trigger** ("Topic actions"); **`title`** heads the phone sheet so the user sees which item it acts on. `hidden` leaves an action out without building the array conditionally.
+- **The trigger already stops its press** from selecting the row and from starting a long press — no `stopPropagation` at the call site. The `click` that ends a long press or a swipe is swallowed, so the row doesn't also open.
+- **`label` names the trigger** ("Topic actions"); **`title`** heads the sheet so the user sees which item it acts on. `hidden` leaves an action out without building the array conditionally.
 - **An action that asks first** (delete) opens its `AlertDialog` from `onSelect`, as with `DropdownMenuItem`; keep the dialog beside the row.
-- **`ItemActions` renders a `display: contents` wrapper**, so the row keeps its place in the list's flex or grid — but in a `<ul>`, put it inside the `<li>`.
-- **Never a hand-rolled swipe-to-reveal as the only way to an action.** A swipe has no keyboard or one-tap equivalent (WCAG 2.5.1) and fights the list's scroll; `ItemActions` is the one path, on every device.
+- **`swipe: 'leading'`** (swipe right) or **`'trailing'`** (swipe left) on the one or two actions used most — the rest stay in the sheet. A swipe only reveals the buttons (a destructive one in red); the user still taps one, so a stray swipe never deletes anything. Only on a touch screen; a tap on the open row, a touch elsewhere or a scroll closes it.
+- **How the `⋯` hides is the trigger's choice:** `idle="collapse"` gives its space back to the row under a mouse until the row is hovered (the label reflows on hover; `fade`, the default, keeps the space); `touch="hidden"` takes it off a touch screen, leaving touch-and-hold and swipe as the way in. A hidden `⋯` stays reachable by a screen reader and a keyboard. Use `touch="hidden"` only when the list's rows plainly invite a touch — people don't guess that a row holds more.
+- **`ItemActions` renders a `display: contents` wrapper** (a real box once it can swipe), so the row keeps its place in the list's flex or grid — but in a `<ul>`, put it inside the `<li>`.
+- **Never a hand-rolled swipe-to-reveal.** On its own a swipe has no keyboard or one-tap equivalent (WCAG 2.5.1) and fights the list's scroll; `swipe` on an `ItemAction` keeps the same action in the sheet and menu.
 
 These share a `size` / `radius` / `clearable` / tint prop vocabulary (0016–0022). Layout (0020) and typography (0021/0031) primitives are closed-enum (`gap="4"`, `role="body"`) — prefer them over `const s`. `Text`/`Heading` take no `size`; pick the style by semantic `role` (`display` | `title` | `heading` | `subheading` | `body` | `label` | `caption` | `footnote`).
 
@@ -319,7 +321,7 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 The kit meets WCAG 2.2 AA, and AAA for contrast (via High contrast), touch target size, focus appearance and motion — the help page _Accessibility_ (`quality/accessibility` in the docs tool) tells users so, and lists what stays theirs. Code you write outside the primitives inherits none of it unless it follows these:
 
 - **Target size is keyed to the pointer, not the width** — a tablet is still a finger. A control that can grow takes `pointer-coarse:min-h-11` (44px under a finger, desktop size under a mouse); one that must stay small (a checkbox-sized toggle, a close ×) takes the `hit-area` utility, which grows the tap area to 44×44 without moving anything. Never `md:` for a target size.
-- **A control shown on hover must still be visible on a touch screen** — a finger has no hover. Never `opacity-0 group-hover:opacity-100`: under a finger that is an invisible button still taking taps. Use the `hover-reveal` utility instead (with `group` on the row), which hides only where hovering is possible and reveals on the row's hover, keyboard focus and an open menu. A row's `⋯` menu is `ItemActions`, which does this already.
+- **A control shown on hover must still be visible on a touch screen** — a finger has no hover. Never `opacity-0 group-hover:opacity-100`: under a finger that is an invisible button still taking taps. Use the `hover-reveal` utility instead (with `group` on the row), which hides only where hovering is possible and reveals on the row's hover, keyboard focus and an open menu; `hover-collapse` does the same and gives the space back while hidden. A row's `⋯` menu is `ItemActions`, which does this already.
 - **Focus:** never `outline-none` without a replacement (`focus-visible:ring-2 focus-visible:ring-ring`, `ring-inset` inside a menu or list), and never a faded ring (`ring-ring/30`) — the ring must be solid to reach 3:1.
 - **Names and keys:** every icon-only control has an `aria-label`; a `Checkbox`/`Switch`/`Radio` has `label` or `aria-label`; a clickable row or card is a link or button, or takes `tabIndex={0}` and handles Enter and Space. Pass a custom field's `id` and `aria-describedby` through, as the kit's inputs do, so `Form` can wire its label and error.
 - **Colour:** ink and borders from semantic tokens only — High contrast retunes the tokens, so a raw palette colour keeps its default contrast in AAA mode. Never convey a state by colour alone.
