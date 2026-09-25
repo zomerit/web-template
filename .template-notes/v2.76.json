@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.76",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Date picker scrolling in dialogs fixed",
+  "summary": "Scrolling through time selector wheels inside a modal dialog now works correctly instead of being frozen.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Time picker wheels no longer freeze when opened inside a modal dialog"
+    }
+  ],
+  "breaking": []
+}
