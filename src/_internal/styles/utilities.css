@@ -31,6 +31,23 @@
     }
   }
 
+  /* A control that appears only while its row is hovered — a list row's `⋯`, a message's copy
+     button. Hidden only where hovering is possible: a finger has no hover, so on a touch screen
+     `opacity-0 group-hover:opacity-100` leaves an invisible button the user can still hit, and
+     this keeps it visible instead. Reveals on the nearest `.group` ancestor's hover or keyboard
+     focus, on its own focus, and while the menu it opens is open (`data-state="open"`). */
+  @media (hover: hover) {
+    .hover-reveal {
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+    :where(.group:hover, .group:focus-within) .hover-reveal,
+    .hover-reveal:focus-visible,
+    .hover-reveal[data-state='open'] {
+      opacity: 1;
+    }
+  }
+
   /* Hide scrollbar while preserving scroll behavior */
   .no-scrollbar {
     scrollbar-width: none;

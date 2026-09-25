@@ -54,6 +54,7 @@ export type {
 } from './form/types'
 export * from './Icon'
 export * from './IconButton'
+export * from './ItemActions'
 export * from './input-number/InputNumber'
 export type { InputNumberProps } from './input-number/types'
 export * from './input-text/InputText'

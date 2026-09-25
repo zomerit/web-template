@@ -10,8 +10,8 @@ import { ChevronRight } from './icons'
 const ITEM =
   'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm rounded-md cursor-pointer select-none outline-none transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[disabled]:opacity-50 data-[disabled]:pointer-events-none'
 
-export function DropdownMenu({ children }: { children: ReactNode }) {
-  return <Radix.Root>{children}</Radix.Root>
+export function DropdownMenu(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
+  return <Radix.Root {...props} />
 }
 
 export function DropdownMenuTrigger(props: ComponentPropsWithoutRef<typeof Radix.Trigger>) {
