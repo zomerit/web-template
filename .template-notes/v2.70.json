@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.70",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Smoother loading and connectivity",
+  "summary": "The app now opens in the correct light or dark theme instantly, loading spinners look more polished, and the \"Can't reach the server\" message no longer flashes on screen unnecessarily during startup or brief network hiccups.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "App no longer flickers into the wrong theme on first load"
+    },
+    {
+      "kind": "fix",
+      "text": "\"Can't reach the server\" banner no longer flashes during normal startup"
+    },
+    {
+      "kind": "improvement",
+      "text": "Failed requests are automatically retried before showing an error"
+    },
+    {
+      "kind": "improvement",
+      "text": "Loading spinner now matches the boot screen for a seamless wait experience"
+    },
+    {
+      "kind": "fix",
+      "text": "Sidebar header no longer shows a dividing line on mobile screens"
+    }
+  ],
+  "breaking": []
+}
