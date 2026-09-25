@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.72",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Smoother Loading Progress Bar",
+  "summary": "The loading bar that appears when the app is starting up now animates more smoothly, even when the app is busy processing data in the background.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Loading bar stays smooth and fluid even when the app is under heavy load"
+    }
+  ],
+  "breaking": []
+}
