@@ -2,10 +2,9 @@ import { cn } from '@internal/lib'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
-// The same ring the boot loader draws (`styles/loader.css`, before React mounts), so a wait
-// that starts at boot and carries on inside a page reads as one wait, not two different ones:
-// a two-sided arc in the primary, and — from `lg` up, where there is room for it — a lighter
-// inner arc turning the other way. `xl` is the boot loader's own size, for a whole-page wait.
+// A two-sided arc in the primary, and — from `lg` up, where there is room for it — a lighter
+// inner arc turning the other way. `xl` is for a whole-page wait. (The boot loader, before React
+// mounts, shows the app's icon instead — `styles/loader.css`.)
 const spinnerVariants = cva(
   [
     'relative inline-block rounded-full border-transparent border-t-primary border-r-primary shrink-0',

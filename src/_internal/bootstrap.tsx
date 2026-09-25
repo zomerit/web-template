@@ -16,6 +16,7 @@ import {
   reportPreviewAlive,
   reportPreviewCrash,
 } from '@internal/lib'
+import { BootLoaderGate } from '@internal/BootLoaderGate'
 import { OrientationGate } from '@internal/ui/OrientationGate'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
@@ -61,12 +62,11 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
             </BrowserRouter>
             <WarmupIndicator />
             <OrientationGate />
+            <BootLoaderGate />
           </TextScaleProvider>
         </ThemeProvider>
       </StrictMode>
     )
-    loader?.classList.add('hidden')
-    setTimeout(() => loader?.remove(), 300)
   }
 
   function showFatalError(err: unknown) {

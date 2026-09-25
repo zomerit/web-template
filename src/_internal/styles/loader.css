@@ -1,6 +1,17 @@
 /* The boot loader — injected into index.html by vite.config.ts's `internalHtml()`, so it paints
-   before any script runs. The kit's `<Spinner size="xl">` draws the same ring, so a wait that
-   starts here and carries on inside a page looks like one wait.
+   before any script runs, and removed by `bootstrap()` once `appInit` (and every api call it
+   waits on) has finished and the app mounts.
+
+   It shows the app's splash logo for the theme (`/splash-logo-light.png` or `-dark.png`, made on
+   the Icons page), or the plain app icon (`/android-chrome-512x512.png`) in an app that has none
+   yet — `loader-theme.js` picks one and sets `--app-splash-logo` once it has loaded. A quick
+   boot ends there: the logo is up for a moment and hands over to the app. Only a boot that runs
+   past the ripple delay — a cold server, a slow network — adds rings growing out of the logo, so
+   a wait worth noticing looks alive, and a fast one never flashes a spinner. The delay is plain CSS
+   (`animation-delay`), so it holds even while the main thread is busy parsing the bundle.
+
+   The element is still `.loader-ring`: that markup lives in each app's vite.config.ts, which the
+   _internal sync doesn't reach, so the class name outlives the ring it used to draw.
 
    Colours come from the app's own theme tokens: a built app's stylesheet is linked in the head,
    so they resolve on first paint; the fallbacks cover the dev server, which injects the
@@ -26,27 +37,72 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* The logo on its own — no tile, no outline, shown as drawn. Nothing shows until the file has
+   loaded; the rings still come if the wait runs long. */
 .loader-ring {
+  --loader-ripple-delay: 5s;
   position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 3px solid transparent;
-  border-top-color: var(--color-primary, #3b82f6);
-  border-right-color: var(--color-primary, #3b82f6);
-  animation: loader-spin 0.7s linear infinite;
+  width: 72px;
+  height: 72px;
+  background: var(--app-splash-logo, none) center / contain no-repeat;
+  animation: loader-appear 0.3s ease-out 0.1s backwards;
 }
+
+/* Two rings, half a cycle apart. Each starts just outside the logo's box (1.42× its width clears
+   even a square logo's corners), so a ring never crosses it, and grows while it fades. Before the
+   delay the ring sits at `opacity: 0` — no fill-mode, so the first keyframe only applies once it
+   starts. The rings take the theme's ink — near-black on the light loader, white on the dark —
+   so they read as part of the page rather than a brand accent beside the logo. */
+.loader-ring::before,
 .loader-ring::after {
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: 0;
   border-radius: 50%;
-  border: 3px solid transparent;
-  border-bottom-color: color-mix(in oklab, var(--color-primary, #3b82f6) 45%, transparent);
-  animation: loader-spin 1.2s linear infinite reverse;
+  border: 2px solid var(--color-foreground, #18181b);
+  opacity: 0;
+  pointer-events: none;
+  animation: loader-ripple 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) var(--loader-ripple-delay) infinite;
 }
-@keyframes loader-spin {
+.dark .loader-ring::before,
+.dark .loader-ring::after {
+  border-color: var(--color-foreground, #fafafa);
+}
+.loader-ring::after {
+  animation-delay: calc(var(--loader-ripple-delay) + 1.2s);
+}
+
+@keyframes loader-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes loader-ripple {
+  from {
+    opacity: 0.6;
+    transform: scale(1.42);
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* Reduce motion: no growing rings and no zoom-in — past the same delay the logo breathes
+   (opacity only), which still says "working" without anything moving across the screen. */
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring {
+    animation: loader-breathe 1.6s ease-in-out var(--loader-ripple-delay) infinite alternate;
+  }
+  .loader-ring::before,
+  .loader-ring::after {
+    display: none;
+  }
+}
+@keyframes loader-breathe {
+  to {
+    opacity: 0.5;
   }
 }

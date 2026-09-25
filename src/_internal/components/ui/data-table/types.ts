@@ -44,6 +44,7 @@ export type FilterType =
   | 'date'
   | 'date-time'
   | 'date-range'
+  | 'date-time-range'
   | 'week'
 
 export type FilterField = {

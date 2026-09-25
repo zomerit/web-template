@@ -135,7 +135,7 @@ export function InputDate({
               inline
               value={timeValue}
               onChange={(d) => commit(d)}
-              onMinuteSelect={() => setOpen(false)}
+              onConfirm={() => setOpen(false)}
               disabled={disabled}
               className={s.timeSide}
             />

@@ -6,8 +6,8 @@
  * `main.tsx`'s static import graph. That covers every failure *after* the app starts and
  * none of the failures that stop it starting: a missing export, a file that no longer
  * exists, a transform error. In exactly those cases `main.tsx` never evaluates, so the
- * bridge never installs, nothing reaches the studio, and the `#app-loader` spinner — which
- * only `mount()` removes — spins for ever. The user sees an app that is "still loading",
+ * bridge never installs, nothing reaches the studio, and the `#app-loader` boot loader — which
+ * only `mount()` removes — stays up for ever. The user sees an app that is "still loading",
  * and the only trace of the real error is in the browser's own devtools.
  *
  * So this file is injected as its **own** module script, ahead of `/src/main.tsx`

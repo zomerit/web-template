@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '../../Button'
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover'
 import { DatePicker } from '../../date/DatePicker'
+import { TimePicker } from '../../date/TimePicker'
 import { InputDate } from '../../date/InputDate'
 import { InputText } from '../../input-text/InputText'
 import { Select } from '../../select/Select'
@@ -16,6 +17,8 @@ const s = {
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input'
     ),
   numberInput: 'w-16 bg-transparent outline-none placeholder:text-subtle-foreground',
+  timeRow: 'mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground',
+  timeField: 'flex items-center gap-1',
   rangeTrigger: (tinted: boolean) =>
     cn(
       'inline-flex items-center gap-1.5 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs cursor-pointer transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -140,8 +143,15 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
     )
   }
 
-  if (field.type === 'date-range') {
-    return <DateRangeFilterControl field={field} value={value as DateRangeValue | undefined} onChange={onChange} />
+  if (field.type === 'date-range' || field.type === 'date-time-range') {
+    return (
+      <DateRangeFilterControl
+        field={field}
+        withTime={field.type === 'date-time-range'}
+        value={value as DateRangeValue | undefined}
+        onChange={onChange}
+      />
+    )
   }
 
   // week
@@ -155,12 +165,20 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
   )
 }
 
+function atTime(date: Date, hours: number, minutes: number): Date {
+  const next = new Date(date)
+  next.setHours(hours, minutes, 0, 0)
+  return next
+}
+
 function DateRangeFilterControl({
   field,
+  withTime,
   value,
   onChange,
 }: {
   field: FilterField
+  withTime: boolean
   value: DateRangeValue | undefined
   onChange: (value: DateRangeValue | undefined) => void
 }) {
@@ -170,12 +188,17 @@ function DateRangeFilterControl({
   const [openedAt] = useState(() => Date.now())
   const range = value ? { from: new Date(value.from ?? openedAt), to: value.to ? new Date(value.to) : null } : null
 
+  function format(date: Date) {
+    const day = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    if (!withTime) return day
+    return `${day} ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })}`
+  }
+
   function label() {
     if (!range) return field.label
-    const fromLabel = range.from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    const fromLabel = format(range.from)
     if (!range.to) return fromLabel
-    const toLabel = range.to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-    return `${fromLabel} – ${toLabel}`
+    return `${fromLabel} – ${format(range.to)}`
   }
 
   return (
@@ -194,10 +217,35 @@ function DateRangeFilterControl({
               onChange(undefined)
               return
             }
-            onChange({ from: r.from.getTime(), to: r.to ? r.to.getTime() : undefined })
-            if (r.to) setOpen(false)
+            if (!withTime) {
+              onChange({ from: r.from.getTime(), to: r.to ? r.to.getTime() : undefined })
+              if (r.to) setOpen(false)
+              return
+            }
+            // Keep the picked times across day changes; a fresh range spans whole days.
+            const from = range ? atTime(r.from, range.from.getHours(), range.from.getMinutes()) : atTime(r.from, 0, 0)
+            const to = r.to
+              ? range?.to
+                ? atTime(r.to, range.to.getHours(), range.to.getMinutes())
+                : atTime(r.to, 23, 59)
+              : undefined
+            onChange({ from: from.getTime(), to: to?.getTime() })
           }}
         />
+        {withTime && range && (
+          <div className={s.timeRow}>
+            <span className={s.timeField}>
+              From
+              <TimePicker value={range.from} onChange={(d) => onChange({ from: d.getTime(), to: value?.to })} />
+            </span>
+            {range.to && (
+              <span className={s.timeField}>
+                To
+                <TimePicker value={range.to} onChange={(d) => onChange({ from: value?.from, to: d.getTime() })} />
+              </span>
+            )}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   )

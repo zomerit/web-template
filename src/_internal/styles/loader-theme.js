@@ -26,4 +26,20 @@
     document.head.appendChild(meta)
   }
   meta.content = dark ? '#18181b' : '#ffffff'
+
+  // The boot loader's logo (loader.css reads `--app-splash-logo`): the splash logo drawn for this
+  // theme (made on the Icons page), else — an app that has none yet — the plain app icon. Set once
+  // the file has loaded, so the logo appears whole rather than a missing-image gap.
+  var root = document.documentElement
+  function useLogo(src) {
+    root.style.setProperty('--app-splash-logo', 'url("' + src + '")')
+  }
+  var splash = new Image()
+  splash.onload = function () {
+    useLogo(splash.src)
+  }
+  splash.onerror = function () {
+    useLogo('/android-chrome-512x512.png')
+  }
+  splash.src = dark ? '/splash-logo-dark.png' : '/splash-logo-light.png'
 })()

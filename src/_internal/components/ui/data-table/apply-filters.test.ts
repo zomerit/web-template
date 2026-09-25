@@ -37,6 +37,13 @@ describe('applyFilters', () => {
     expect(
       ids(applyFilters(ROWS, [field('at', 'date-range')], { at: { from: day(2026, 3, 2, 0), to: day(2026, 3, 9, 0) } }))
     ).toEqual(['1', '2'])
+    expect(
+      ids(
+        applyFilters(ROWS, [field('at', 'date-time-range')], {
+          at: { from: day(2026, 3, 2, 0), to: day(2026, 3, 9, 0) },
+        })
+      )
+    ).toEqual(['1'])
     expect(ids(applyFilters(ROWS, [field('at', 'week')], { at: day(2026, 3, 8, 0) }))).toEqual(['2'])
   })
 })

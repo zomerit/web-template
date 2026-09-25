@@ -49,7 +49,13 @@ function setup({ swipe = false } = {}) {
   const actions: ItemAction[] = [
     { id: 'rename', label: 'Rename', onSelect: rename },
     { id: 'done', label: 'Done', onSelect: vi.fn(), hidden: true },
-    { id: 'delete', label: 'Delete', onSelect: remove, destructive: true, ...(swipe && { swipe: 'trailing' as const }) },
+    {
+      id: 'delete',
+      label: 'Delete',
+      onSelect: remove,
+      destructive: true,
+      ...(swipe && { swipe: 'trailing' as const }),
+    },
   ]
   render(
     <ItemActions label="Topic actions" title="Groceries" actions={actions}>

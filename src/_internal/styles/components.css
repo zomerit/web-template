@@ -469,6 +469,13 @@
   }
 }
 
+/* Spinner — the arc's turn (also borrowed by one-off rings drawn outside the kit). */
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* OrientationGate — the phone glyph tips upright and holds there, which is the instruction the
    copy gives in words. Rotation only, so `motion-reduce` simply drops it. */
 @keyframes portrait-nudge {

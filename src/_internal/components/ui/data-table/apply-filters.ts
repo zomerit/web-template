@@ -59,6 +59,13 @@ function matches(field: FilterField, cell: unknown, filter: FilterValue): boolea
       // Whole days: `to` is the picked day, so the range runs to that day's end.
       return (from === undefined || ms >= startOfDay(from)) && (to === undefined || ms < startOfDay(to) + DAY_MS)
     }
+    case 'date-time-range': {
+      const { from, to } = filter as DateRangeValue
+      const ms = toMs(cell)
+      if (ms === null) return false
+      // Minute precision: `to` covers its whole picked minute.
+      return (from === undefined || ms >= from) && (to === undefined || ms < to + MINUTE_MS)
+    }
     case 'week': {
       const ms = toMs(cell)
       const start = startOfDay(filter as number)
