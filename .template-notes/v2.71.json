@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.71",
+  "released": "2026-09-25",
+  "impact": "visible",
+  "title": "Status Bar Color on Load Fixed",
+  "summary": "The status bar now shows the correct color immediately when the app loads, even before the main interface appears.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Status bar no longer flashes the wrong color on dark mode startup"
+    }
+  ],
+  "breaking": []
+}
