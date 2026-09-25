@@ -10,6 +10,7 @@ import { previewBootGuard } from './src/_internal/scripts/preview-boot-guard-plu
 
 function internalHtml(): Plugin {
   const loaderCss = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader.css'), 'utf-8')
+  const loaderTheme = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader-theme.js'), 'utf-8')
   return {
     name: 'internal-html',
     transformIndexHtml() {
@@ -20,15 +21,18 @@ function internalHtml(): Plugin {
         // `default`, never `black-translucent`: with the translucent style iOS moves the web view up
         // under the status bar without growing it, so the page is short by exactly
         // safe-area-inset-top and the last strip of the screen is a blank band the page cannot
-        // paint (verified on the iOS 18 simulator, 2026-09). `default` still hands the page the
-        // whole screen with viewport-fit=cover, the safe-area insets keep the chrome clear of the
-        // clock and the home indicator, and iOS picks the clock's ink from the page itself.
+        // paint (verified on the iOS 18 simulator, 2026-09). The trade-off: `default` starts the
+        // page *below* the status bar (safe-area-inset-top is 0 — iOS paints that band itself), but
+        // the page gets the rest of the screen, bottom inset included. A full-height page won over a
+        // usable status-bar band (re-measured 2026-09-25).
         {
           tag: 'meta',
           attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
           injectTo: 'head',
         },
         { tag: 'meta', attrs: { name: 'msapplication-TileColor', content: '#000000' }, injectTo: 'head' },
+        // Before the loader's first paint: puts `.dark` on <html> when the app will open dark.
+        { tag: 'script', children: loaderTheme, injectTo: 'head' },
         { tag: 'style', children: loaderCss, injectTo: 'head' },
         {
           tag: 'div',
