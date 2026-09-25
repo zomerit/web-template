@@ -1,4 +1,4 @@
-import type { ReactNode, ComponentPropsWithoutRef } from 'react'
+import type { ReactNode, ComponentPropsWithoutRef, ComponentPropsWithRef } from 'react'
 import * as Radix from '@radix-ui/react-popover'
 import { cn } from '@internal/lib'
 
@@ -18,7 +18,7 @@ export function PopoverClose(props: ComponentPropsWithoutRef<typeof Radix.Close>
   return <Radix.Close {...props} />
 }
 
-interface PopoverContentProps extends ComponentPropsWithoutRef<typeof Radix.Content> {
+interface PopoverContentProps extends ComponentPropsWithRef<typeof Radix.Content> {
   children: ReactNode
 }
 
