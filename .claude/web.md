@@ -110,7 +110,7 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 
 ### `ItemActions` — a list row's actions, on every device
 
-A row's actions are written once, as data, and `ItemActions` draws them for the device. Under a mouse, the `⋯` appears on hover and opens a `DropdownMenu`. Under a finger (and at compact width), the `⋯` opens a bottom action sheet titled with the item's name, touch-and-hold anywhere on the row opens the same sheet, and actions marked `swipe` are also revealed by swiping the row. Wrap the row (it carries `group`), and put `<ItemActionsTrigger />` in it where the `⋯` belongs:
+A row's actions are written once, as data, and `ItemActions` draws them for the device. Under a mouse, the `⋯` appears on hover and opens a `DropdownMenu`. Under a finger (and at compact width), the `⋯` opens a bottom action sheet titled with the item's name, touch-and-hold anywhere on the row opens the same sheet, and actions marked `swipe` are also revealed by swiping the row left. Wrap the row (it carries `group`), and put `<ItemActionsTrigger />` in it where the `⋯` belongs:
 
 ```tsx
 <ItemActions
@@ -122,7 +122,7 @@ A row's actions are written once, as data, and `ItemActions` draws them for the 
       label: isPinned ? 'Unpin' : 'Pin',
       icon: isPinned ? KeepOff : Keep,
       onSelect: () => onPin(topic.id),
-      swipe: 'leading',
+      swipe: true,
     },
     { id: 'done', label: 'Done', icon: Check, onSelect: () => onDone(topic.id), hidden: !canBeDone },
     {
@@ -131,7 +131,7 @@ A row's actions are written once, as data, and `ItemActions` draws them for the 
       icon: Delete,
       destructive: true,
       onSelect: () => setConfirmOpen(true),
-      swipe: 'trailing',
+      swipe: true,
     },
   ]}
 >
@@ -142,7 +142,7 @@ A row's actions are written once, as data, and `ItemActions` draws them for the 
 - **The trigger already stops its press** from selecting the row and from starting a long press — no `stopPropagation` at the call site. The `click` that ends a long press or a swipe is swallowed, so the row doesn't also open.
 - **`label` names the trigger** ("Topic actions"); **`title`** heads the sheet so the user sees which item it acts on. `hidden` leaves an action out without building the array conditionally.
 - **An action that asks first** (delete) opens its `AlertDialog` from `onSelect`, as with `DropdownMenuItem`; keep the dialog beside the row.
-- **`swipe: 'leading'`** (swipe right) or **`'trailing'`** (swipe left) on the one or two actions used most — the rest stay in the sheet. A swipe only reveals the buttons (a destructive one in red); the user still taps one, so a stray swipe never deletes anything. Only on a touch screen; a tap on the open row, a touch elsewhere or a scroll closes it.
+- **`swipe: true`** on the one or two actions used most — the rest stay in the sheet. Swiping the row **left** reveals them, as on iOS: separate bordered boxes beside the row, in the actions' order (put a destructive one last). There is no right swipe. A swipe only reveals the buttons; the user still taps one, so a stray swipe never deletes anything. Only on a touch screen; a tap on the open row, a touch elsewhere or a scroll closes it.
 - **How the `⋯` hides is the trigger's choice:** `idle="collapse"` gives its space back to the row under a mouse until the row is hovered (the label reflows on hover; `fade`, the default, keeps the space); `touch="hidden"` takes it off a touch screen, leaving touch-and-hold and swipe as the way in. A hidden `⋯` stays reachable by a screen reader and a keyboard. Use `touch="hidden"` only when the list's rows plainly invite a touch — people don't guess that a row holds more.
 - **`ItemActions` renders a `display: contents` wrapper** (a real box once it can swipe), so the row keeps its place in the list's flex or grid — but in a `<ul>`, put it inside the `<li>`.
 - **Never a hand-rolled swipe-to-reveal.** On its own a swipe has no keyboard or one-tap equivalent (WCAG 2.5.1) and fights the list's scroll; `swipe` on an `ItemAction` keeps the same action in the sheet and menu.
