@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent, PointerEvent, RefObject } from 'react'
+
+/** Width of one swipe button — iOS's ~74pt, rounded to the 4px grid. */
+export const SWIPE_BUTTON_WIDTH = 72
+
+// A finger this far from the left edge is the browser's (iOS) back gesture, not a leading swipe.
+const EDGE_GUARD = 20
+// Movement before the gesture picks an axis — under the long press's 10px drift tolerance.
+const AXIS_SLOP = 8
+// Past the open position the row follows at a fifth of the finger's speed.
+const RUBBER_BAND = 0.2
+
+type Gesture = { x0: number; y0: number; base: number; axis: 'x' | 'y' | null; fromEdge: boolean }
+
+/**
+ * Swipe-to-reveal for one row: `offset` is how far the row has slid (positive = leading actions
+ * showing). Touch and pen only — a mouse drag is a text selection. The row snaps open at half the
+ * actions' width and never runs an action on its own: the user taps a revealed button. A tap on
+ * the row, a touch anywhere else, or a scroll closes it.
+ */
+export function useSwipe(rootRef: RefObject<HTMLElement | null>, leadingWidth: number, trailingWidth: number) {
+  const [offset, setOffset] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const gesture = useRef<Gesture | null>(null)
+  const swiped = useRef(false)
+
+  const close = () => setOffset(0)
+
+  // An open row closes when the user moves on: a touch outside it, or any scroll.
+  useEffect(() => {
+    if (offset === 0 || dragging) return
+    const onPointerDown = (e: globalThis.PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOffset(0)
+    }
+    // Only a scroll that moves this row — some other scroller on the page (a carousel, a log
+    // following its tail) must not snap it shut under the finger reaching for a button.
+    const onScroll = (e: Event) => {
+      const row = rootRef.current
+      if (row && (e.target === document || (e.target instanceof Node && e.target.contains(row)))) setOffset(0)
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('scroll', onScroll, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('scroll', onScroll, true)
+    }
+  }, [offset, dragging, rootRef])
+
+  const settle = () => {
+    const g = gesture.current
+    gesture.current = null
+    if (g?.axis !== 'x') return
+    swiped.current = true
+    setDragging(false)
+    setOffset((o) => (o > leadingWidth / 2 ? leadingWidth : o < -trailingWidth / 2 ? -trailingWidth : 0))
+  }
+
+  const handlers = {
+    onPointerDown: (e: PointerEvent) => {
+      // A swipe that ended without a click must not eat the next tap.
+      swiped.current = false
+      if (e.pointerType === 'mouse' || !e.isPrimary) return
+      gesture.current = { x0: e.clientX, y0: e.clientY, base: offset, axis: null, fromEdge: e.clientX < EDGE_GUARD }
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const g = gesture.current
+      if (!g) return
+      const dx = e.clientX - g.x0
+      const dy = e.clientY - g.y0
+      if (!g.axis) {
+        if (Math.hypot(dx, dy) < AXIS_SLOP) return
+        g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+        // Vertical: the list is scrolling (`touch-action: pan-y` hands it to the browser).
+        if (g.axis === 'y') return void (gesture.current = null)
+        ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
+        setDragging(true)
+      }
+      const max = g.fromEdge ? 0 : leadingWidth
+      const min = -trailingWidth
+      let next = g.base + dx
+      if (next > max) next = max + (next - max) * RUBBER_BAND
+      if (next < min) next = min + (next - min) * RUBBER_BAND
+      setOffset(next)
+    },
+    onPointerUp: settle,
+    onPointerCancel: settle,
+    onClickCapture: (e: MouseEvent) => {
+      const endsSwipe = swiped.current
+      swiped.current = false
+      const onRow = offset !== 0 && !(e.target as Element).closest('[data-part="swipe-actions"]')
+      if (!endsSwipe && !onRow) return
+      // Neither the click that ends a swipe nor a tap on an open row opens the row; the tap closes it.
+      e.preventDefault()
+      e.stopPropagation()
+      if (!endsSwipe) close()
+    },
+  }
+
+  return { offset, dragging, close, handlers }
+}

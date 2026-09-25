@@ -48,6 +48,34 @@
     }
   }
 
+  /* `hover-reveal` that also gives its space back while hidden, so the row's label runs to the
+     edge until the row is hovered (and reflows when it is). Same reveal triggers. Written as
+     "hidden unless" so it overrides the control's own `display` (`flex`, `inline-flex`). */
+  @media (hover: hover) {
+    .group:not(:hover, :focus-within) .hover-collapse:not([data-state='open']) {
+      display: none;
+    }
+  }
+
+  /* Off screen under a finger, for a control whose job a touch gesture already does (a row's `⋯`
+     beside touch-and-hold and swipe). Visually hidden rather than removed: a screen reader still
+     reaches it, and it shows itself when a keyboard focuses it. Beats `pointer-coarse:min-w-11`. */
+  @media (pointer: coarse) {
+    .touch-hidden:not(:focus-visible) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      min-width: 0;
+      min-height: 0;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   /* Hide scrollbar while preserving scroll behavior */
   .no-scrollbar {
     scrollbar-width: none;

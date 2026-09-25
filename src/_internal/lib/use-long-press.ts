@@ -31,7 +31,6 @@ export interface LongPressHandlers {
  */
 export function useLongPress(onLongPress: () => void, { delay = 500, moveTolerance = 10 }: LongPressOptions = {}) {
   const callback = useRef(onLongPress)
-  callback.current = onLongPress
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const origin = useRef<{ x: number; y: number } | null>(null)
   const fired = useRef(false)
@@ -41,6 +40,9 @@ export function useLongPress(onLongPress: () => void, { delay = 500, moveToleran
     origin.current = null
   }
 
+  useEffect(() => {
+    callback.current = onLongPress
+  }, [onLongPress])
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const handlers: LongPressHandlers = {

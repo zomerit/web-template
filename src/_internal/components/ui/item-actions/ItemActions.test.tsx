@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ItemActions, ItemActionsTrigger } from './ItemActions'
@@ -22,10 +22,15 @@ beforeAll(() => {
 
 const originalMatchMedia = window.matchMedia
 
-/** Regular width (≥768px) when `wide`, compact otherwise; every other query is false. */
+/** A desktop (regular width, mouse with hover) when `wide`, else a phone (compact width, finger). */
 function stubWidth(wide: boolean) {
+  stubDevice({ wide, touch: !wide })
+}
+
+function stubDevice({ wide, touch }: { wide: boolean; touch: boolean }) {
+  const matching = [wide && '(min-width: 768px)', !touch && '(pointer: fine)', !touch && '(hover: hover)']
   window.matchMedia = ((media: string) => ({
-    matches: wide && media === '(min-width: 768px)',
+    matches: matching.includes(media),
     media,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -37,14 +42,14 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function setup() {
+function setup({ swipe = false } = {}) {
   const onRow = vi.fn()
   const rename = vi.fn()
   const remove = vi.fn()
   const actions: ItemAction[] = [
     { id: 'rename', label: 'Rename', onSelect: rename },
     { id: 'done', label: 'Done', onSelect: vi.fn(), hidden: true },
-    { id: 'delete', label: 'Delete', onSelect: remove, destructive: true },
+    { id: 'delete', label: 'Delete', onSelect: remove, destructive: true, ...(swipe && { swipe: 'trailing' as const }) },
   ]
   render(
     <ItemActions label="Topic actions" title="Groceries" actions={actions}>
@@ -127,5 +132,69 @@ describe('ItemActions at compact width', () => {
     act(() => vi.advanceTimersByTime(600))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('ItemActions on a touch screen at regular width (a tablet)', () => {
+  it('opens the sheet, not a menu anchored to the ⋯', async () => {
+    stubDevice({ wide: true, touch: true })
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Topic actions' }))
+    expect(screen.getByRole('dialog', { name: 'Groceries' })).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+})
+
+describe('ItemActions swipe', () => {
+  const swipePanel = () => document.querySelector<HTMLElement>('[data-part="swipe-actions"]')!
+
+  function swipe(row: HTMLElement, from: [number, number], to: [number, number]) {
+    fireEvent.pointerDown(row, { pointerType: 'touch', clientX: from[0], clientY: from[1] })
+    fireEvent.pointerMove(row, { pointerType: 'touch', clientX: (from[0] + to[0]) / 2, clientY: (from[1] + to[1]) / 2 })
+    fireEvent.pointerMove(row, { pointerType: 'touch', clientX: to[0], clientY: to[1] })
+    fireEvent.pointerUp(row, { pointerType: 'touch', clientX: to[0], clientY: to[1] })
+    fireEvent.click(row)
+  }
+
+  it('reveals the trailing actions on a left swipe, without opening the row', () => {
+    stubWidth(false)
+    const { onRow, remove, row } = setup({ swipe: true })
+
+    swipe(row, [200, 20], [140, 22])
+    expect(swipePanel().style.width).toBe('72px')
+    expect(onRow).not.toHaveBeenCalled()
+
+    fireEvent.click(within(swipePanel()).getByRole('button', { name: 'Delete' }))
+    expect(remove).toHaveBeenCalledOnce()
+    expect(swipePanel().style.width).toBe('0px')
+  })
+
+  it('snaps back when the swipe is short, and ignores a vertical drag', () => {
+    stubWidth(false)
+    const { row } = setup({ swipe: true })
+
+    swipe(row, [200, 20], [180, 20])
+    expect(swipePanel().style.width).toBe('0px')
+    swipe(row, [200, 20], [150, 120])
+    expect(swipePanel().style.width).toBe('0px')
+  })
+
+  it('closes on a tap on the open row instead of opening it', () => {
+    stubWidth(false)
+    const { onRow, row } = setup({ swipe: true })
+
+    swipe(row, [200, 20], [120, 20])
+    fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 50, clientY: 20 })
+    fireEvent.pointerUp(row, { pointerType: 'touch', clientX: 50, clientY: 20 })
+    fireEvent.click(row)
+
+    expect(swipePanel().style.width).toBe('0px')
+    expect(onRow).not.toHaveBeenCalled()
+  })
+
+  it('is not offered under a mouse', () => {
+    stubWidth(true)
+    setup({ swipe: true })
+    expect(document.querySelector('[data-part="swipe-actions"]')).toBeNull()
   })
 })
