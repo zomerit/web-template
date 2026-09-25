@@ -6,7 +6,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { BAR_HEIGHT, partitionNav } from './lib'
 import { useLayout } from './LayoutContext'
 import { useLayoutCapabilities } from './use-layout-capabilities'
-import { NavSlotPlacementContext } from './nav-slot-placement'
+import { NavOverflowContext, NavSlotPlacementContext } from './nav-slot-placement'
 const s = {
   desktop: {
     root: 'hidden md:flex flex-col w-18 shrink-0 bg-muted border-r border-border dark:border-border-strong',
@@ -248,7 +248,9 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
           ))}
           {userSlot && (
             <div className={s.mobile.user(glass)} data-part="user">
-              <NavSlotPlacementContext value="bottom-bar">{renderUser(overflow)}</NavSlotPlacementContext>
+              <NavSlotPlacementContext value="bottom-bar">
+                <NavOverflowContext value={overflow}>{renderUser(overflow)}</NavOverflowContext>
+              </NavSlotPlacementContext>
             </div>
           )}
         </div>

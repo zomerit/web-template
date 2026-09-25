@@ -1,6 +1,8 @@
 import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-dropdown-menu'
 import { cn } from '@internal/lib'
+import { Icon } from './Icon'
+import { ChevronRight } from './icons'
 
 // One row geometry for every item kind. 32px under a mouse, 44px under a finger (WCAG 2.5.5
 // target size — keyed to the pointer, not the width, so a tablet gets it too). Keyboard focus is
@@ -99,16 +101,56 @@ interface DropdownMenuRadioItemProps extends ComponentPropsWithoutRef<typeof Rad
 
 export function DropdownMenuRadioItem({ children, indicator, className, ...props }: DropdownMenuRadioItemProps) {
   return (
-    <Radix.RadioItem
-      className={cn(ITEM, 'justify-between text-foreground data-[highlighted]:bg-muted', className)}
-      {...props}
-    >
+    <Radix.RadioItem className={cn(ITEM, 'text-foreground data-[highlighted]:bg-muted', className)} {...props}>
       {children}
-      <Radix.ItemIndicator>
+      <Radix.ItemIndicator className="ms-auto">
         <span aria-hidden className="text-primary text-xs">
           {indicator ?? '✓'}
         </span>
       </Radix.ItemIndicator>
     </Radix.RadioItem>
+  )
+}
+
+export function DropdownMenuSub(props: ComponentPropsWithoutRef<typeof Radix.Sub>) {
+  return <Radix.Sub {...props} />
+}
+
+/** The row that opens a submenu — a regular item with a chevron at the end. */
+export function DropdownMenuSubTrigger({
+  children,
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof Radix.SubTrigger> & { children: ReactNode }) {
+  return (
+    <Radix.SubTrigger
+      className={cn(ITEM, 'text-foreground data-[highlighted]:bg-muted data-[state=open]:bg-muted', className)}
+      {...props}
+    >
+      {children}
+      <Icon icon={ChevronRight} size="sm" className="ms-auto text-subtle-foreground" />
+    </Radix.SubTrigger>
+  )
+}
+
+export function DropdownMenuSubContent({
+  children,
+  className,
+  collisionPadding = 8,
+  ...props
+}: ComponentPropsWithoutRef<typeof Radix.SubContent> & { children: ReactNode }) {
+  return (
+    <Radix.Portal>
+      <Radix.SubContent
+        collisionPadding={collisionPadding}
+        className={cn(
+          'z-50 min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </Radix.SubContent>
+    </Radix.Portal>
   )
 }

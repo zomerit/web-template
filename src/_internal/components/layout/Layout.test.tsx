@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -73,6 +74,53 @@ describe('Layout at compact width', () => {
     renderShell()
     const bar = screen.getByRole('navigation', { name: 'Primary (compact)', hidden: true })
     expect(bar).toHaveTextContent('Account')
+  })
+})
+
+describe('NavRibbon overflow at compact width', () => {
+  const SIX: NavItem[] = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((label) => ({
+    icon: Storage,
+    label,
+    href: `/${label.toLowerCase()}`,
+  }))
+
+  // A plain <UserMenu> node, not the render-prop form: the overflow must still reach it.
+  async function renderWith(navItems: NavItem[]) {
+    render(
+      <MemoryRouter>
+        <Layout
+          navItems={navItems}
+          userSlot={
+            <UserMenu
+              identity={{ name: 'Ada', fallback: 'A' }}
+              items={[
+                { label: 'Profile', onSelect: () => {} },
+                { label: 'Log off', onSelect: () => {}, destructive: true },
+              ]}
+            />
+          }
+        >
+          <p>page</p>
+        </Layout>
+      </MemoryRouter>
+    )
+    const bar = screen.getByRole('navigation', { name: 'Primary (compact)', hidden: true })
+    await userEvent.click(within(bar).getByText('Account'))
+    return bar
+  }
+
+  it('keeps four items beside Account and moves the rest into its menu, after Profile', async () => {
+    const bar = await renderWith(SIX)
+    expect(within(bar).queryByText('Five')).toBeNull()
+    const labels = (await screen.findAllByRole('menuitem')).map((el) => el.textContent)
+    expect(labels.slice(0, 3)).toEqual(['Profile', 'Five', 'Six'])
+  })
+
+  it('leaves the menu alone when every item fits beside Account', async () => {
+    await renderWith(SIX.slice(0, 4))
+    const labels = (await screen.findAllByRole('menuitem')).map((el) => el.textContent)
+    expect(labels).not.toContain('Four')
+    expect(labels[0]).toBe('Profile')
   })
 })
 

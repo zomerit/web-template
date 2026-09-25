@@ -1,19 +1,24 @@
 import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTheme } from '@internal/contexts/ThemeContext'
+import { useTheme, type ThemePreference } from '@internal/contexts/ThemeContext'
 import { cn } from '@internal/lib'
-import { AccountCircle, Contrast, DarkMode, LightMode } from '@internal/ui/icons'
+import { AccountCircle, Contrast, DarkMode, DesktopWindows, LightMode } from '@internal/ui/icons'
 import {
   Avatar,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Icon,
 } from '../ui'
-import { useNavSlotPlacement } from './nav-slot-placement'
+import { useNavOverflow, useNavSlotPlacement } from './nav-slot-placement'
 import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
 
 const s = {
@@ -34,8 +39,12 @@ const s = {
 }
 
 interface UserMenuLabels {
-  switchToLight?: string
-  switchToDark?: string
+  /** The submenu holding the theme choice and high contrast. Defaults to "Theme". */
+  theme?: string
+  light?: string
+  dark?: string
+  /** Follow the OS setting. Defaults to "System". */
+  system?: string
   /** The high-contrast (WCAG AAA) toggle, a checkbox item. Defaults to "High contrast". */
   highContrast?: string
   /** Label under the avatar in the compact bottom bar. Defaults to "Account". */
@@ -46,7 +55,10 @@ interface UserMenuProps {
   identity: UserMenuIdentity
   /** Declarative app items (Profile, Feedback, Log off, …). */
   items?: UserMenuItem[]
-  /** Responsive nav items folded in at compact width (RFC 0030 §4.1). */
+  /**
+   * Responsive nav items folded in at compact width (RFC 0030 §4.1). Defaults to what NavRibbon's
+   * bottom bar couldn't fit; they render right after the first app item (Profile).
+   */
   overflowItems?: NavItem[]
   labels?: UserMenuLabels
   /** Render the identity name alongside the avatar in the trigger. */
@@ -79,13 +91,13 @@ function partitionByGroup(items: UserMenuItem[]): UserMenuItem[][] {
 
 /**
  * Managed user/account menu shown at the end of the nav (RFC 0030 §4.1). Owns the
- * avatar trigger, the built-in theme toggle, and responsive nav overflow, so the
+ * avatar trigger, the built-in theme submenu, and responsive nav overflow, so the
  * layout modes no longer hand-roll a standalone theme button or account menu.
  */
 export function UserMenu({
   identity,
   items = [],
-  overflowItems = [],
+  overflowItems: overflowItemsProp,
   labels = {},
   showName = false,
   side,
@@ -98,13 +110,16 @@ export function UserMenu({
   footer,
 }: UserMenuProps) {
   const navigate = useNavigate()
-  const { theme, toggle, contrast, toggleContrast } = useTheme()
-  const themeIsDark = theme === 'dark'
-  const themeLabel = themeIsDark
-    ? (labels.switchToLight ?? 'Switch to light mode')
-    : (labels.switchToDark ?? 'Switch to dark mode')
+  const { theme, preference, setPreference, contrast, toggleContrast } = useTheme()
+  const themeOptions = [
+    { value: 'light', label: labels.light ?? 'Light', icon: LightMode },
+    { value: 'dark', label: labels.dark ?? 'Dark', icon: DarkMode },
+    { value: 'system', label: labels.system ?? 'System', icon: DesktopWindows },
+  ] as const
 
   const inBar = useNavSlotPlacement() === 'bottom-bar'
+  const contextOverflow = useNavOverflow()
+  const overflowItems = overflowItemsProp ?? contextOverflow
 
   const appItems = items.filter((i) => !i.destructive)
   const destructiveItems = items.filter((i) => i.destructive)
@@ -114,6 +129,21 @@ export function UserMenu({
     item.onSelect?.()
     if (item.href) navigate(item.href)
   }
+
+  // Always closed by a separator — the kit's Theme submenu follows whatever comes last.
+  const overflowSection = (separatorBefore: boolean) =>
+    overflowItems.length > 0 && (
+      <>
+        {separatorBefore && <DropdownMenuSeparator />}
+        {overflowItems.map((item) => (
+          <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
+            <Icon icon={item.icon} size="sm" />
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+      </>
+    )
 
   return (
     <DropdownMenu>
@@ -137,54 +167,53 @@ export function UserMenu({
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side ?? (inBar ? 'top' : undefined)} align={align} sideOffset={sideOffset}>
-        {/* Responsive nav overflow — only present at compact width. */}
-        {overflowItems.length > 0 && (
-          <>
-            {overflowItems.map((item) => (
-              <DropdownMenuItem key={item.href} onSelect={() => navigate(item.href)}>
-                <Icon icon={item.icon} size="sm" />
-                {item.label}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-          </>
-        )}
-
-        {/* Declarative app items, separated by group. */}
+        {/* Declarative app items, separated by group. The responsive nav overflow (compact width
+            only) sits right after the first item — Profile — in a section of its own. */}
         {appGroups.map((group, idx) => (
           <Fragment key={group[0]?.group ?? idx}>
             {idx > 0 && <DropdownMenuSeparator />}
-            {group.map((item) => (
-              <DropdownMenuItem key={item.label} onSelect={() => runItem(item)}>
-                {item.icon && <Icon icon={item.icon} size="sm" />}
-                {item.label}
-              </DropdownMenuItem>
+            {group.map((item, itemIdx) => (
+              <Fragment key={item.label}>
+                <DropdownMenuItem onSelect={() => runItem(item)}>
+                  {item.icon && <Icon icon={item.icon} size="sm" />}
+                  {item.label}
+                </DropdownMenuItem>
+                {idx === 0 && itemIdx === 0 && overflowSection(true)}
+              </Fragment>
             ))}
           </Fragment>
         ))}
+        {appGroups.length === 0 && overflowSection(false)}
 
-        {/* Built-in: theme toggle (kit-owned). */}
-        <DropdownMenuItem
-          onSelect={(e) => {
-            e.preventDefault()
-            toggle()
-          }}
-        >
-          <Icon icon={themeIsDark ? LightMode : DarkMode} size="sm" />
-          {themeLabel}
-        </DropdownMenuItem>
-
-        {/* Built-in: high contrast — the WCAG AAA alternate theme (7:1 text). */}
-        <DropdownMenuCheckboxItem
-          checked={contrast === 'more'}
-          onSelect={(e) => {
-            e.preventDefault()
-            toggleContrast()
-          }}
-        >
-          <Icon icon={Contrast} size="sm" />
-          {labels.highContrast ?? 'High contrast'}
-        </DropdownMenuCheckboxItem>
+        {/* Built-in: theme submenu (kit-owned) — Light / Dark / System, then high contrast, the
+            WCAG AAA alternate theme (7:1 text). Picking keeps the menu open to show the effect. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Icon icon={theme === 'dark' ? DarkMode : LightMode} size="sm" />
+            {labels.theme ?? 'Theme'}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={preference} onValueChange={(v) => setPreference(v as ThemePreference)}>
+              {themeOptions.map((option) => (
+                <DropdownMenuRadioItem key={option.value} value={option.value} onSelect={(e) => e.preventDefault()}>
+                  <Icon icon={option.icon} size="sm" />
+                  {option.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem
+              checked={contrast === 'more'}
+              onSelect={(e) => {
+                e.preventDefault()
+                toggleContrast()
+              }}
+            >
+              <Icon icon={Contrast} size="sm" />
+              {labels.highContrast ?? 'High contrast'}
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
 
         {/* Destructive items (Log off) pinned to the bottom. */}
         {destructiveItems.length > 0 && (
