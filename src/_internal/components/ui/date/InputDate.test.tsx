@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { Dialog, DialogContent, DialogTitle } from '../Dialog'
 import { InputDate } from './InputDate'
 
 describe('InputDate — parse/format round-trip (RFC 0069 §5.3)', () => {
@@ -61,5 +62,26 @@ describe('InputDate — parse/format round-trip (RFC 0069 §5.3)', () => {
     await user.tab()
 
     expect(onValueChange).toHaveBeenLastCalledWith(null)
+  })
+})
+
+describe('InputDate — inside a modal Dialog', () => {
+  it('lets the time wheels scroll past the dialog scroll lock', async () => {
+    const user = userEvent.setup()
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Edit row</DialogTitle>
+          <InputDate withTime defaultValue={new Date(2026, 0, 15, 9, 30)} />
+        </DialogContent>
+      </Dialog>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Choose date' }))
+    const hours = await screen.findByRole('listbox', { name: 'Hour' })
+    const wheel = new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true })
+    hours.dispatchEvent(wheel)
+
+    expect(wheel.defaultPrevented).toBe(false)
   })
 })

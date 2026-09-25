@@ -22,16 +22,43 @@ interface PopoverContentProps extends ComponentPropsWithoutRef<typeof Radix.Cont
   children: ReactNode
 }
 
+// A modal Dialog locks scrolling with react-remove-scroll, which cancels every wheel/touchmove
+// that bubbles to `document` from outside the dialog. Popover content is portaled out of it, so
+// its scrollables (a long list, the time wheels) would be frozen. Keep those events local.
+function stopScrollLockBubbling(node: HTMLDivElement) {
+  const stop = (event: Event) => event.stopPropagation()
+  node.addEventListener('wheel', stop)
+  node.addEventListener('touchmove', stop)
+  return () => {
+    node.removeEventListener('wheel', stop)
+    node.removeEventListener('touchmove', stop)
+  }
+}
+
 export function PopoverContent({
   children,
   className,
   sideOffset = 6,
   collisionPadding = 8,
+  ref,
   ...props
 }: PopoverContentProps) {
+  function setRef(node: HTMLDivElement | null) {
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+    if (!node) return
+    const cleanup = stopScrollLockBubbling(node)
+    return () => {
+      cleanup()
+      if (typeof ref === 'function') ref(null)
+      else if (ref) ref.current = null
+    }
+  }
+
   return (
     <Radix.Portal>
       <Radix.Content
+        ref={setRef}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
