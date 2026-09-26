@@ -10,8 +10,12 @@ import { Sidebar } from './Sidebar'
 import type { Breadcrumb, HeaderAction } from './types'
 
 const s = {
-  root: 'flex flex-col gap-2 h-full',
-  header: 'shrink-0',
+  // `relative`: at compact width the PageHeader can float over the body (see its `root`).
+  root: 'relative flex flex-col gap-2 h-full',
+  // A floating PageHeader (compact width) is out of flow, and its wrapper would still take the
+  // gap — leaving the scroll area 0.5rem short of the header's top edge, so content would clip
+  // under the scrim instead of passing up through it. The header adds that gap to the offset.
+  header: 'shrink-0 has-[>[data-floating]]:contents',
   body: 'flex gap-5 flex-1 min-h-0',
 }
 

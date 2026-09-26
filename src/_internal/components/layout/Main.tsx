@@ -5,7 +5,9 @@ import { MAIN_ID } from './main-id'
 
 const s = {
   root: 'flex-1 min-w-0 overflow-hidden',
-  content: 'flex flex-col gap-4',
+  // A floating PageHeader (compact width) overlays the top of the page, so the content starts
+  // under it and scrolls up behind its scrim. 0 whenever it sits in flow.
+  content: 'flex flex-col gap-4 [padding-top:var(--page-header-offset)]',
   // Bottom padding tracks the compact nav bar + safe area (RFC 0030 §5), plus PageHeader's
   // compact action bar while one is on screen (`--bottom-action-bar-height`, 0 otherwise) — and
   // no more: the content scrolls under the floating bar to the screen edge, the way a native list
@@ -18,7 +20,7 @@ const s = {
   // (calendar grid, canvas, board) lays itself out inside this box, so if the box runs to the
   // bottom edge its last row sits under the bar — and the page has no supported way to find out
   // how much room the bars take. Reserve it here, once. At regular width the inset is 0.
-  fill: '[padding-bottom:calc(var(--content-bottom-inset)+var(--bottom-action-bar-height))]',
+  fill: '[padding-top:var(--page-header-offset)] [padding-bottom:calc(var(--content-bottom-inset)+var(--bottom-action-bar-height))]',
 }
 
 interface MainProps {

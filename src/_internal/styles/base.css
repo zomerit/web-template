@@ -15,6 +15,9 @@
     /* What PageHeader's compact action bar takes from the content, on top of the app's
        --content-bottom-inset. PageHeader sets it while the bar is on screen (RFC 0030 §5). */
     --bottom-action-bar-height: 0px;
+    /* How much of the page a floating (compact-width) PageHeader covers. PageHeader sets
+       it while it floats; Main pads its content by it. */
+    --page-header-offset: 0px;
   }
 
   /*

@@ -1,6 +1,6 @@
 import { cn } from '@internal/lib'
 import { ChevronLeft, Menu, MoreHoriz } from '@internal/ui/icons'
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../ui/Button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
 import { Icon } from '../ui/Icon'
@@ -14,12 +14,26 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 import { useSafeTopBand } from './use-safe-top-band'
 
 const s = {
-  // `ownsSafeTop` — the header is the topmost chrome on a phone, so it runs to the top edge and
-  // takes the status-bar inset on top of its own padding (see `useSafeTopBand`). At regular width
-  // and under an app HeaderBar the shell keeps the inset, and this stays a plain pt-4/pt-6.
-  root: (ownsSafeTop: boolean) =>
+  /**
+   * `ownsSafeTop` — the header is the topmost chrome on a phone, so it runs to the top edge and
+   * takes the status-bar inset on top of its own padding (see `useSafeTopBand`). At regular width
+   * and under an app HeaderBar the shell keeps the inset, and this stays a plain pt-4/pt-6.
+   *
+   * `floating` — at compact width it floats over the page as the same scrim a compact
+   * `SidebarHeader` is: the page's own background, solid through the band (`--safe-top`) and
+   * fading to nothing at the header's bottom edge, so content scrolling up dissolves into it
+   * instead of stopping at a hard edge. `Main` starts its content below it via
+   * `--page-header-offset`. No line — it would cut the fade in two.
+   */
+  root: (floating: boolean, ownsSafeTop: boolean) =>
     cn(
       'flex flex-col gap-1.5 px-4 pt-4 pb-2 md:px-6 md:pt-6',
+      floating &&
+        cn(
+          'absolute inset-x-0 top-0 z-10',
+          'bg-[linear-gradient(to_bottom,var(--color-background)_var(--safe-top,0px),transparent)]',
+          '[@media(prefers-reduced-transparency:reduce)]:bg-background'
+        ),
       ownsSafeTop && 'pt-[calc(1rem+var(--safe-top))] md:pt-6'
     ),
   leading: 'flex items-center gap-2',
@@ -228,6 +242,23 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const ownsSafeTop = navLeadingDrawer && !hasHeaderSlot
   useSafeTopBand(ownsSafeTop)
 
+  // At compact width the header floats over the page (see `s.root`), out of flow — so publish how
+  // much of the page it covers, plus the Page's own header/body gap, for `Main` to start its
+  // content under. Measured rather than guessed: breadcrumbs, a wrapped title and the text scale
+  // all change it.
+  const rootRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!navLeadingDrawer || !el) return
+    const root = document.documentElement.style
+    const ro = new ResizeObserver(() => root.setProperty('--page-header-offset', `calc(${el.offsetHeight}px + 0.5rem)`))
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.setProperty('--page-header-offset', '0px')
+    }
+  }, [navLeadingDrawer])
+
   const adjacentPrevActions = actions.filter((a) => a.modifiers?.includes('adjacent-prev'))
   const titleAdjacentActions = actions.filter((a) => a.modifiers?.includes('title-adjacent'))
   const trailingActions = actions.filter(
@@ -286,7 +317,12 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const headerTrailing = compact ? [...secondaryActions, ...overflowActions] : []
 
   return (
-    <div className={s.root(ownsSafeTop)} data-component="PageHeader">
+    <div
+      ref={rootRef}
+      className={s.root(navLeadingDrawer, ownsSafeTop)}
+      data-component="PageHeader"
+      data-floating={navLeadingDrawer || undefined}
+    >
       <div className={s.header.contentRow}>
         <div className={s.header.titleStack}>
           {titleRow}
