@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
@@ -20,6 +20,13 @@ import { BootLoaderGate } from '@internal/BootLoaderGate'
 import { OrientationGate } from '@internal/ui/OrientationGate'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
+
+// Dev sign-in's "signed in as" pill (RFC 0101). The flag is a build-time constant, so a production
+// bundle drops the import along with the branch.
+const DevUserBadge =
+  import.meta.env.VITE_DEV_BYPASS_AUTH === 'true'
+    ? lazy(() => import('./components/dev-sign-in/DevUserBadge').then((m) => ({ default: m.DevUserBadge })))
+    : null
 
 interface BootstrapOptions {
   App: React.ComponentType
@@ -61,6 +68,11 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
               <App />
             </BrowserRouter>
             <WarmupIndicator />
+            {DevUserBadge && (
+              <Suspense fallback={null}>
+                <DevUserBadge />
+              </Suspense>
+            )}
             <OrientationGate />
             <BootLoaderGate />
           </TextScaleProvider>

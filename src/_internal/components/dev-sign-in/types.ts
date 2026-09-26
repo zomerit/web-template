@@ -1,0 +1,23 @@
+export type DevAccount = {
+  id: string
+  email: string
+  firstName?: string | null
+  lastName?: string | null
+}
+
+export type DevSignInBody = { email: string; firstName?: string; lastName?: string }
+
+/** The shape of a generated-SDK call: `data` on success, `error` when the api answered with one. */
+type ApiResult<T> = { data?: T | null; error?: unknown; response?: Response }
+
+/**
+ * The app's generated calls for `GET /auth/test/accounts` and `POST /auth/test`. Passed in, like
+ * `startLogin`'s authorize-url call, because the generated SDK belongs to the app.
+ */
+export type DevSignInApi = {
+  listAccounts: () => Promise<ApiResult<{ accounts?: DevAccount[] }>>
+  signIn: (body: DevSignInBody) => Promise<ApiResult<{ token?: string } | unknown>>
+}
+
+/** `signed-in`: boot the app. `unavailable`: no api answered — the caller decides what then. */
+export type DevSignInResult = 'signed-in' | 'unavailable'

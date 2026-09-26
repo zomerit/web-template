@@ -463,6 +463,15 @@ export function reportPreviewAlive(): void {
 }
 
 /**
+ * Tell the studio which test user this frame is signed in as (RFC 0101 §6.5) — dev sign-in only.
+ * `frame` is the iframe's name, so a side-by-side preview can tell its two frames apart.
+ */
+export function reportPreviewUser(email: string): void {
+  if (!inPreview()) return
+  postToStudio({ __sapilonPreviewUser: true, email, frame: window.name, ts: Date.now() })
+}
+
+/**
  * Wrap `console` and the global error events so the studio sees what the app sees.
  * Safe to call more than once — the second call is a no-op.
  */

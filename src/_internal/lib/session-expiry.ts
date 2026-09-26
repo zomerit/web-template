@@ -1,5 +1,5 @@
 import { StatusCodes } from 'http-status-codes'
-import { STORAGE_KEY__TOKEN } from '../constants'
+import { clearToken } from './session-token'
 
 // When the last sign-in restart happened. A sign-in that immediately yields another rejected token
 // (a server that can't verify what it signs) would otherwise bounce between the app and the login
@@ -34,11 +34,8 @@ export function restartSignIn(now = Date.now()): boolean {
   } catch {
     // ignore
   }
-  try {
-    localStorage.removeItem(STORAGE_KEY__TOKEN)
-  } catch {
-    // ignore — the reload still sends the user back through sign-in
-  }
+  // Both stores, keeping a dev sign-in frame's test user: the reload signs it back in as them.
+  clearToken()
   location.reload()
   return true
 }

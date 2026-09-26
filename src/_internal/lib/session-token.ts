@@ -1,0 +1,116 @@
+import { STORAGE_KEY__TOKEN } from '../constants'
+
+/**
+ * Where the session token lives — the one place that reads or writes it (RFC 0101 §6.2).
+ *
+ * Normally `localStorage['token']`, shared by every tab: one browser, one signed-in user.
+ *
+ * Under dev sign-in (`VITE_DEV_BYPASS_AUTH=true`, the Build Server preview and local dev) the
+ * token lives in `sessionStorage` instead, under a key scoped to the frame's `window.name`. Every
+ * tab has its own sessionStorage, and two same-origin iframes in one tab — the studio's side-by-side
+ * preview — share one but carry different names, so each tab and each frame can be a different
+ * test user.
+ *
+ * Reads fall back to `localStorage`, and clears remove both: an app whose own `app-init.ts` still
+ * writes `localStorage` (a project that hasn't taken the migration, Sapilon's own apps) keeps
+ * working with the `_internal` code that goes through here.
+ */
+
+const DEV_USER_KEY = 'dev-user'
+
+/** Dev sign-in is on for this build. Vite replaces the flag with a constant at build time. */
+export function devSignInEnabled(): boolean {
+  return import.meta.env.VITE_DEV_BYPASS_AUTH === 'true'
+}
+
+// Read once: an app that later sets `window.name` itself must not move its own session.
+let frameName: string | undefined
+
+/** `token` in an unnamed top-level tab, `token@preview-b` in a frame named `preview-b`. */
+export function frameKey(base: string): string {
+  if (frameName === undefined) {
+    try {
+      frameName = window.name || ''
+    } catch {
+      frameName = ''
+    }
+  }
+  return frameName ? `${base}@${frameName}` : base
+}
+
+/** Tests only — forget the cached frame name. */
+export function resetFrameKeyForTests(): void {
+  frameName = undefined
+}
+
+function read(storage: () => Storage, key: string): string | undefined {
+  try {
+    return storage().getItem(key) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
+function write(storage: () => Storage, key: string, value: string): boolean {
+  try {
+    storage().setItem(key, value)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function remove(storage: () => Storage, key: string): void {
+  try {
+    storage().removeItem(key)
+  } catch {
+    // storage unavailable — nothing stored there to remove
+  }
+}
+
+const local = () => localStorage
+const session = () => sessionStorage
+
+/** The token dev sign-in stored for this tab or frame, ignoring any shared `localStorage` one. */
+export function getFrameToken(): string | undefined {
+  return devSignInEnabled() ? read(session, frameKey(STORAGE_KEY__TOKEN)) : undefined
+}
+
+/** The session token to send, if any. */
+export function getToken(): string | undefined {
+  return getFrameToken() ?? read(local, STORAGE_KEY__TOKEN)
+}
+
+/** Stores a new session token. */
+export function setToken(token: string): void {
+  if (devSignInEnabled() && write(session, frameKey(STORAGE_KEY__TOKEN), token)) {
+    // A token the old bypass left behind would otherwise answer for frames that have none.
+    remove(local, STORAGE_KEY__TOKEN)
+    return
+  }
+  write(local, STORAGE_KEY__TOKEN, token)
+}
+
+/**
+ * Drops the token — the api rejected it. Under dev sign-in the frame keeps who it was, so the next
+ * boot signs back in as the same test user without asking (RFC 0101 P3).
+ */
+export function clearToken(): void {
+  remove(session, frameKey(STORAGE_KEY__TOKEN))
+  remove(local, STORAGE_KEY__TOKEN)
+}
+
+/** Logout: drops the token and, under dev sign-in, who this frame was signed in as. */
+export function endSession(): void {
+  clearToken()
+  remove(session, frameKey(DEV_USER_KEY))
+}
+
+/** The test user this tab or frame signed in as through dev sign-in, if any. */
+export function getDevUser(): string | undefined {
+  return devSignInEnabled() ? read(session, frameKey(DEV_USER_KEY)) : undefined
+}
+
+export function setDevUser(email: string): void {
+  write(session, frameKey(DEV_USER_KEY), email)
+}
