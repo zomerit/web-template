@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme, type ThemePreference } from '@internal/contexts/ThemeContext'
 import { cn } from '@internal/lib'
-import { AccountCircle, Contrast, DarkMode, DesktopWindows, LightMode } from '@internal/ui/icons'
+import { AccountCircle, Contrast, DarkMode, DesktopWindows, LightMode, RestartAlt } from '@internal/ui/icons'
 import {
   Avatar,
   DropdownMenu,
@@ -49,6 +49,8 @@ interface UserMenuLabels {
   highContrast?: string
   /** Label under the avatar in the compact bottom bar. Defaults to "Account". */
   account?: string
+  /** The built-in item that reloads the app from the server. Defaults to "Restart". */
+  restart?: string
 }
 
 interface UserMenuProps {
@@ -214,6 +216,15 @@ export function UserMenu({
             </DropdownMenuCheckboxItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+
+        {/* Built-in: restart. A full reload is the one move that guarantees both halves of "start
+            clean": the newest published build (no waiting on `installVersionCheck`'s interval) and
+            every piece of data fetched fresh from the server, with no in-memory state carried over.
+            Preferences (theme, layout) and the sign-in live in storage, so they survive it. */}
+        <DropdownMenuItem onSelect={() => window.location.reload()}>
+          <Icon icon={RestartAlt} size="sm" />
+          {labels.restart ?? 'Restart'}
+        </DropdownMenuItem>
 
         {/* Destructive items (Log off) pinned to the bottom. */}
         {destructiveItems.length > 0 && (

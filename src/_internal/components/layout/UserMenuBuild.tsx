@@ -27,6 +27,7 @@ type UserMenuBuildProps = {
    * the app knows that the kit cannot. Empty values are dropped.
    */
   details?: Record<string, string | null | undefined>
+  /** The on-screen prefix before the build id. Defaults to "Version:". */
   labels?: { build?: string; copied?: string }
 }
 
@@ -43,7 +44,7 @@ export function UserMenuBuild({ details = {}, labels = {} }: UserMenuBuildProps)
 
   const copy = () => {
     const lines = [
-      `Build: ${build}`,
+      `Version: ${build}`,
       ...Object.entries(details)
         .filter(([, value]) => value?.trim())
         .map(([label, value]) => `${label}: ${value}`),
@@ -68,7 +69,7 @@ export function UserMenuBuild({ details = {}, labels = {} }: UserMenuBuildProps)
       }}
     >
       <span className={s.label}>
-        {copied ? (labels.copied ?? 'Copied') : `${labels.build ?? 'Build'} ${displayBuild(build)}`}
+        {copied ? (labels.copied ?? 'Copied') : `${labels.build ?? 'Version:'} ${displayBuild(build)}`}
       </span>
       <Icon icon={copied ? Check : ContentCopy} size="xs" className={s.icon} />
     </DropdownMenuItem>

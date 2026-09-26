@@ -50,18 +50,18 @@ describe('UserMenuBuild', () => {
     await openMenu()
 
     // No VITE_APP_VERSION under test — the same state a dev server is in.
-    expect(await screen.findByText(/^Build dev$/)).toBeTruthy()
+    expect(await screen.findByText(/^Version: dev$/)).toBeTruthy()
   })
 
   it('copies a diagnostic blob including the app-supplied details', async () => {
     renderMenu({ API: '1.4.0', Project: 'acme' })
     const user = await openMenu()
 
-    await user.click(await screen.findByText(/^Build dev$/))
+    await user.click(await screen.findByText(/^Version: dev$/))
 
     expect(writeText).toHaveBeenCalledTimes(1)
     const blob = writeText.mock.calls[0][0]
-    expect(blob).toContain('Build: dev')
+    expect(blob).toContain('Version: dev')
     expect(blob).toContain('API: 1.4.0')
     expect(blob).toContain('Project: acme')
     expect(blob).toContain('Browser: ')
@@ -71,7 +71,7 @@ describe('UserMenuBuild', () => {
     renderMenu({ API: '1.4.0', Project: '' })
     const user = await openMenu()
 
-    await user.click(await screen.findByText(/^Build dev$/))
+    await user.click(await screen.findByText(/^Version: dev$/))
 
     const blob = writeText.mock.calls[0][0]
     expect(blob).not.toContain('Project:')
@@ -81,7 +81,7 @@ describe('UserMenuBuild', () => {
     renderMenu()
     const user = await openMenu()
 
-    await user.click(await screen.findByText(/^Build dev$/))
+    await user.click(await screen.findByText(/^Version: dev$/))
 
     expect(await screen.findByText('Copied')).toBeTruthy()
   })
@@ -93,7 +93,7 @@ describe('UserMenuBuild', () => {
       throw new Error('denied')
     })
 
-    await user.click(await screen.findByText(/^Build dev$/))
+    await user.click(await screen.findByText(/^Version: dev$/))
 
     // The tick still shows: the build id is on screen either way, and a failed copy is not
     // worth an error state in an account menu.
@@ -106,8 +106,8 @@ describe('UserMenuBuild', () => {
     renderMenu()
     const user = await openMenu()
 
-    await user.click(await screen.findByText(/^Build 3282191$/))
+    await user.click(await screen.findByText(/^Version: 3282191$/))
 
-    expect(writeText.mock.calls[0][0]).toContain(`Build: ${sha}`)
+    expect(writeText.mock.calls[0][0]).toContain(`Version: ${sha}`)
   })
 })
