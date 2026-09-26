@@ -5,9 +5,10 @@ import { Icon } from '@internal/ui/Icon'
 import { AccountCircle, KeyboardArrowDown } from '@internal/ui/icons'
 import { PARAM_DEV_SIGN_IN } from './resolve-dev-sign-in'
 
+// Bottom-right, above the compact nav and action bars (the NavRibbon's user menu sits bottom-left).
 const s = {
   trigger:
-    'fixed bottom-3 left-3 z-40 flex max-w-[min(18rem,calc(100vw-24px))] items-center gap-1.5 rounded-full border border-border bg-surface-raised/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+    'fixed right-3 bottom-[calc(0.75rem+var(--bottom-nav-height,0px)+var(--bottom-action-bar-height,0px))] z-40 flex max-w-[min(18rem,calc(100vw-24px))] items-center gap-1.5 rounded-full border border-border bg-surface-raised/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
   email: 'truncate',
 }
 
@@ -52,7 +53,7 @@ export function DevUserBadge() {
           <Icon icon={KeyboardArrowDown} size="xs" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start">
+      <DropdownMenuContent side="top" align="end">
         <DropdownMenuItem onSelect={switchUser}>Switch user</DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
       </DropdownMenuContent>

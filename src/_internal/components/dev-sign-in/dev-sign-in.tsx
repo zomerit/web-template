@@ -42,6 +42,8 @@ function showPage(props: PageProps): Promise<void> {
   return new Promise((resolve) => {
     const host = document.createElement('div')
     host.setAttribute('data-component', 'dev-sign-in-root')
+    // Over the app's (still empty) `#root`, which fills the screen while the body doesn't scroll.
+    host.style.cssText = 'position:fixed;inset:0;overflow-y:auto;z-index:50'
     document.body.appendChild(host)
     const loader = document.getElementById(LOADER_ID)
     const loaderDisplay = loader?.style.display ?? ''

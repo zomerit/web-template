@@ -32,7 +32,7 @@ type Props = {
 }
 
 const s = {
-  page: 'min-h-dvh w-full bg-background text-foreground flex justify-center px-4 py-10 overflow-y-auto',
+  page: 'min-h-full w-full bg-background text-foreground flex justify-center px-4 py-10',
   column: 'w-full max-w-md',
   row: 'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11',
   rowText: 'min-w-0 flex-1 flex flex-col',
