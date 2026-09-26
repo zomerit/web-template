@@ -15,6 +15,7 @@ export {
   apiLogout,
   apiSession,
   apiTest,
+  apiTestAccounts,
   apiUpdateAccount,
   type Options,
 } from './sdk.gen'
@@ -30,6 +31,9 @@ export type {
   GetAuthAuthorizeUrlResponse,
   GetAuthAuthorizeUrlResponses,
   GetAuthCallbackData,
+  GetAuthTestAccountsData,
+  GetAuthTestAccountsResponse,
+  GetAuthTestAccountsResponses,
   GetData,
   GetFaviconIcoData,
   GetFaviconIcoResponses,

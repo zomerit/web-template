@@ -1,11 +1,11 @@
 // Customization surface — set baseURL, add interceptors, or attach monitoring.
 import { client } from '@/generated/client.gen'
-import { STORAGE_KEY__TOKEN } from '@internal/constants'
+import { getToken } from '@internal/lib/session-token'
 import { fetchWithApiError, registerErrorInterceptors } from '@internal/lib/http-interceptors'
 
 client.setConfig({
   baseUrl: '/api',
-  auth: () => localStorage.getItem(STORAGE_KEY__TOKEN) ?? undefined,
+  auth: () => getToken(),
   fetch: fetchWithApiError,
 })
 

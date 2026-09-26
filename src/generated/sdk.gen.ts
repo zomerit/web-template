@@ -11,6 +11,8 @@ import type {
   GetAuthAuthorizeUrlData,
   GetAuthAuthorizeUrlResponses,
   GetAuthCallbackData,
+  GetAuthTestAccountsData,
+  GetAuthTestAccountsResponses,
   GetData,
   GetFaviconIcoData,
   GetFaviconIcoResponses,
@@ -134,6 +136,14 @@ export const apiTest = <ThrowOnError extends boolean = false>(options: Options<P
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  })
+
+export const apiTestAccounts = <ThrowOnError extends boolean = false>(
+  options?: Options<GetAuthTestAccountsData, ThrowOnError>
+) =>
+  (options?.client ?? client).get<GetAuthTestAccountsResponses, unknown, ThrowOnError>({
+    url: '/auth/test/accounts',
+    ...options,
   })
 
 export const apiCreateFileUpload = <ThrowOnError extends boolean = false>(

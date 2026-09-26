@@ -203,6 +203,8 @@ export type GetAuthCallbackData = {
 export type PostAuthTestData = {
   body: {
     email: string
+    firstName?: string
+    lastName?: string
   }
   path?: never
   query?: never
@@ -215,6 +217,29 @@ export type PostAuthTestResponses = {
    */
   200: unknown
 }
+
+export type GetAuthTestAccountsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/auth/test/accounts'
+}
+
+export type GetAuthTestAccountsResponses = {
+  /**
+   * Accounts in a dev database, listed by the dev sign-in page (RFC 0101)
+   */
+  200: {
+    accounts: Array<{
+      id: string
+      email: string
+      firstName?: string | null
+      lastName?: string | null
+    }>
+  }
+}
+
+export type GetAuthTestAccountsResponse = GetAuthTestAccountsResponses[keyof GetAuthTestAccountsResponses]
 
 export type PostFilesUploadsData = {
   body: {

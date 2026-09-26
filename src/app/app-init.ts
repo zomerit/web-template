@@ -1,24 +1,36 @@
-import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest } from '@/api'
+import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest, apiTestAccounts } from '@/api'
 import { BootErrorCode, ROUTE_GENERAL_ERROR } from '@/app/constants'
-import { STORAGE_KEY__TOKEN } from '@internal/constants'
-import { apiFailureDetail, isUnauthorizedError } from '@internal/lib/api-error'
-import { completeLogin, startLogin } from '@internal/lib'
+import { isUnauthorizedError } from '@internal/lib/api-error'
+import { completeLogin, getToken, setToken, startLogin } from '@internal/lib'
 
 function trimmedPath() {
   return window.location.pathname.replace(/^\/|\/$/g, '')
 }
 
 export async function appInit(): Promise<boolean | void> {
-  // Checked *before* VITE_MOCK on purpose: both flags travel together in the bootstrapped
-  // .env.development.local, and the moment there is a real API to answer, a live JWT is the
-  // right answer. Mock mode first would park `mock-token` in localStorage and turn every
-  // call to that API into a 401 "Invalid token".
-  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true' && (await devBypassSignIn())) return
+  // Dev sign-in (the Build Server preview and local dev): with no session, a page to pick or
+  // create a test user stands in for Cognito, and `/api/auth/test` (served only when the api runs
+  // with NODE_ENV=dev) mints the session. Checked *before* VITE_MOCK on purpose: both flags travel
+  // together in the bootstrapped .env.development.local, and the moment there is a real API to
+  // answer, a live JWT is the right answer. The import is dynamic so production bundles never
+  // carry the page.
+  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
+    const { devSignIn } = await import('@internal/components/dev-sign-in')
+    const result = await devSignIn(
+      { listAccounts: () => apiTestAccounts(), signIn: (body) => apiTest({ body }) },
+      { defaultEmail: import.meta.env.VITE_DEV_EMAIL }
+    )
+    if (result === 'signed-in') return
+    // No api answered. With mock mode also on that's expected — fall through to it.
+    if (import.meta.env.VITE_MOCK !== 'true') {
+      throw new Error("Dev sign-in couldn't reach the api. Start it with `npm -w api run dev`, then try again.")
+    }
+  }
 
   // Preview mode (VITE_MOCK=true) — the Sapilon platform builds with this flag so
   // the app renders inside its preview iframe without a live backend or Cognito.
   if (import.meta.env.VITE_MOCK === 'true') {
-    localStorage.setItem(STORAGE_KEY__TOKEN, 'mock-token')
+    setToken('mock-token')
     return
   }
 
@@ -32,7 +44,7 @@ export async function appInit(): Promise<boolean | void> {
 
   if (trimmedPath() === 'login-callback') return finishLogin()
 
-  if (!localStorage.getItem(STORAGE_KEY__TOKEN)) {
+  if (!getToken()) {
     await redirectToLogin()
     return false
   }
@@ -40,37 +52,11 @@ export async function appInit(): Promise<boolean | void> {
   return connectToApi()
 }
 
-/**
- * Dev-only auth bypass: set VITE_DEV_BYPASS_AUTH=true in .env.development.local to skip Cognito.
- * Calls /api/auth/test (requires NODE_ENV=dev on the API) to get a real signed JWT — never ships
- * to production. True once a token is stored; false to fall through to mock mode.
- */
-async function devBypassSignIn(): Promise<boolean> {
-  const email = import.meta.env.VITE_DEV_EMAIL
-  const { data, error } = await apiTest({ body: { email } })
-  const token = (data as { token?: string } | undefined)?.token
-  if (!error && token) {
-    localStorage.setItem(STORAGE_KEY__TOKEN, token)
-    return true
-  }
-  // The bypass yielded no token. With mock mode also on that's the expected state — fall
-  // through to it; otherwise there's no backend to fall back to, so surface the failure.
-  if (import.meta.env.VITE_MOCK === 'true') return false
-  throw new Error(
-    error
-      ? // An `error` means the api answered and refused — most often an email with no
-        // account. Name the real cause, so the reader isn't sent off to restart a server
-        // that was already up.
-        `Dev auth bypass failed for ${email || '(VITE_DEV_EMAIL is not set)'} — ${apiFailureDetail(error)}`
-      : 'Dev auth bypass failed — no token returned from /api/auth/test.'
-  )
-}
-
 async function finishLogin(): Promise<false> {
   try {
     // Redeems the code with the PKCE verifier this tab kept (or an older api's `sid`).
     const { token, returnTo } = await completeLogin((body) => apiSession({ body }))
-    localStorage.setItem(STORAGE_KEY__TOKEN, token)
+    setToken(token)
     window.location.replace(returnTo)
   } catch (err) {
     // Reloading this URL would fail the same way — let "Try again" start a fresh sign-in.

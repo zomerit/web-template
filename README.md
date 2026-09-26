@@ -10,7 +10,7 @@ Generic React 19 + TypeScript + Vite frontend boilerplate.
 - **React Router v7**
 - **Zustand** state management
 - **PWA** support via `vite-plugin-pwa`
-- **OIDC authentication** — dev bypass via `VITE_DEV_BYPASS_AUTH`
+- **OIDC authentication** — a test-user sign-in page in dev via `VITE_DEV_BYPASS_AUTH`
 - **React Compiler** — no `useMemo`/`useCallback`/`React.memo`
 
 ## Bootstrap a new project

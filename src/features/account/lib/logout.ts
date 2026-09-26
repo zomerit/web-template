@@ -1,5 +1,5 @@
 import { apiLogout } from '@/api'
-import { STORAGE_KEY__TOKEN } from '@internal/constants'
+import { devSignOut, endSession } from '@internal/lib/session-token'
 
 /**
  * Logs the current user off.
@@ -11,11 +11,15 @@ import { STORAGE_KEY__TOKEN } from '@internal/constants'
  * session and lands on the sign-in page.
  *
  * The call goes out while the token is still in storage — the endpoint is authenticated.
- * When it can't answer (OIDC unconfigured, as in the dev bypass and preview builds, or the
- * api unreachable) we still clear the token and reload, so logging off at least ends *this*
- * browser's session.
+ * When it can't answer (OIDC unconfigured, as in preview builds, or the api unreachable) we still
+ * end the session and reload, so logging off at least ends *this* browser's session.
+ *
+ * Under dev sign-in (the Build Server preview, local dev) there is no provider session at all:
+ * `devSignOut` ends the session and returns to the app's start, which shows the test-user page.
  */
 export async function logout() {
+  if (devSignOut()) return
+
   let redirectUrl: string | undefined
   try {
     const { data } = await apiLogout()
@@ -24,6 +28,6 @@ export async function logout() {
     // Network failure — fall through to the local-only logout below.
   }
 
-  localStorage.removeItem(STORAGE_KEY__TOKEN)
+  endSession()
   window.location.href = redirectUrl ?? '/'
 }
