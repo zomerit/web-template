@@ -393,10 +393,12 @@ const s = {
 
 **Sign-in is already provided.** `src/app/app-init.ts` starts sign-in with `startLogin` (authorization code + PKCE), `login-callback` finishes it with `completeLogin` for a session token, and the api's `_internal/features/auth` validates that token — signature and expiry — on every request. A session lasts `SESSION_TTL_SECONDS` (12 hours by default); when it lapses the next call answers 401 and the app signs in again by itself. "Add login" / "implement authentication" is **never** a new login page, a `users`/password table or a second token scheme — build on what exists: which routes need a session, what happens after first sign-in, the app-local `users` row keyed off the session.
 
-**The Build Server preview never shows the sign-in screen, by design:** the sandbox sets `VITE_DEV_BYPASS_AUTH=true` and `VITE_DEV_EMAIL` (the owning user), so `appInit` gets a token from `POST /api/auth/test` (served only when the api runs with `NODE_ENV=dev`); the sandbox api has no OIDC config for the real redirect.
+**On the Build Server (and in local dev) a test-user page stands in for sign-in, by design.** The sandbox sets `VITE_DEV_BYPASS_AUTH=true` and `VITE_DEV_EMAIL` (the owning user), so with no session `appInit` shows the dev sign-in page from `@internal/components/dev-sign-in`, where the user picks themselves ("You", listed first), an existing test user or a new one, and `POST /api/auth/test` (served only when the api runs with `NODE_ENV=dev`) mints the session. The sandbox api has no OIDC config for the real redirect.
 
-- **Never** set `VITE_DEV_BYPASS_AUTH=false` or remove the bypass to "fix" or "test" login — the preview stops booting.
-- Asked how login works or why they're already signed in: the preview signs users in as themselves; the real sign-in, sign-out and signing back in first run on the Rehearsal Server, so test that journey there (help page "The servers").
+- **Several users at once:** each browser tab, and each frame of the preview's side-by-side view, keeps its own session. `?dev-as=<email>` signs a tab in as that user directly. This is how the user tries an invite, a shared record or "only the owner can edit" before publishing.
+- **Session code goes through the token helpers** from `@internal/lib`: `getToken()`, `setToken()`, `clearToken()` and `endSession()` (logout). Never `localStorage['token']` — under dev sign-in the token isn't there.
+- **Never** set `VITE_DEV_BYPASS_AUTH=false`, remove the dev sign-in, or build a login page to "fix" or "test" login — the preview stops booting.
+- Asked how login works: the Build Server preview shows the test-user page; the real sign-in screen, and signing out and back in through it, first run on the Rehearsal Server, so test that journey there (help page "The servers").
 - The session's `roles` is `[]` in every environment, real sign-in included, so an `x-roles` gate is unreachable for everyone — don't add one without flagging that gap to the user.
 
 ## File uploads
@@ -418,7 +420,7 @@ Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `Api
 Tests are keyed to features **by path** (RFC 0039): the Tests page maps each file to a feature and a layer from where it lives, so a test anywhere else counts toward nothing.
 
 - **unit** — `lib/` logic, at `src/features/<name>/lib/<fn>.test.ts` beside the helper, run by `npm test` (vitest, node environment). Pure logic only: formatters, calculations, parsers, store-free helpers. Import `describe`/`it`/`expect` from `vitest`; no DOM, no component rendering, no real network — stub the generated client with `vi.mock('@/generated', () => ({ apiGetThings: vi.fn() }))`.
-- **e2e** — a user journey, at `e2e/<name>/<journey>.spec.ts` in the workspace root (one folder per feature, never `e2e/<name>.spec.ts`), run by Playwright (`npm run test:e2e` from the root). Find elements by role and accessible name (`page.getByRole('button', { name: 'Save' })`), which checks the accessibility tree as a side effect — never `data-testid` or the `data-component`/`data-part` tags.
+- **e2e** — a user journey, at `e2e/<name>/<journey>.spec.ts` in the workspace root (one folder per feature, never `e2e/<name>.spec.ts`), run by Playwright (`npm run test:e2e` from the root). Find elements by role and accessible name (`page.getByRole('button', { name: 'Save' })`), which checks the accessibility tree as a side effect — never `data-testid` or the `data-component`/`data-part` tags. A journey is signed in as the owner by itself; one that needs a second user opens `/?dev-as=<name>@example.test`.
 - **No component tests** for now: user-visible behaviour belongs to e2e.
 - **When you edit a feature that has tests, leave them green** — run `npm test` before finishing.
 
