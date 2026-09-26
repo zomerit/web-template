@@ -6,12 +6,16 @@
    the Icons page), or the plain app icon (`/android-chrome-512x512.png`) in an app that has none
    yet — `loader-theme.js` picks one and sets `--app-splash-logo` once it has loaded. A quick
    boot ends there: the logo is up for a moment and hands over to the app. Only a boot that runs
-   past the ripple delay — a cold server, a slow network — adds rings growing out of the logo, so
-   a wait worth noticing looks alive, and a fast one never flashes a spinner. The delay is plain CSS
-   (`animation-delay`), so it holds even while the main thread is busy parsing the bundle.
+   past the pulse delay — a cold server, a slow network — starts the pulse: a faint copy of the
+   logo swells out from behind it and fades, while the logo itself gives a small beat, then a
+   second's rest before the next one. A wait worth noticing looks alive, and a fast one never
+   flashes a spinner. The delay is plain CSS (`animation-delay`), so it holds even while the main
+   thread is busy parsing the bundle.
 
    The element is still `.loader-ring`: that markup lives in each app's vite.config.ts, which the
-   _internal sync doesn't reach, so the class name outlives the ring it used to draw.
+   _internal sync doesn't reach, so the class name outlives the ring it used to draw. The logo and
+   its echo are its two pseudo-elements — `::before` the echo, `::after` the logo — so the echo
+   always paints behind, whatever stacking context the animations create.
 
    Colours come from the app's own theme tokens: a built app's stylesheet is linked in the head,
    so they resolve on first paint; the fallbacks cover the dev server, which injects the
@@ -39,38 +43,36 @@
 }
 
 /* The logo on its own — no tile, no outline, shown as drawn. Nothing shows until the file has
-   loaded; the rings still come if the wait runs long. */
+   loaded; the pulse still comes if the wait runs long. */
 .loader-ring {
-  --loader-ripple-delay: 5s;
+  --loader-pulse-delay: 5s;
+  /* One beat: 1.4s of swell-and-fade, then 1s at rest (the tail of the keyframes holds still —
+     CSS has no pause between iterations). */
+  --loader-pulse-cycle: 2.4s;
   position: relative;
   width: 72px;
   height: 72px;
-  background: var(--app-splash-logo, none) center / contain no-repeat;
   animation: loader-appear 0.3s ease-out 0.1s backwards;
 }
-
-/* Two rings, half a cycle apart. Each starts just outside the logo's box (1.42× its width clears
-   even a square logo's corners), so a ring never crosses it, and grows while it fades. Before the
-   delay the ring sits at `opacity: 0` — no fill-mode, so the first keyframe only applies once it
-   starts. The rings take the theme's ink — near-black on the light loader, white on the dark —
-   so they read as part of the page rather than a brand accent beside the logo. */
 .loader-ring::before,
 .loader-ring::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--color-foreground, #18181b);
-  opacity: 0;
+  background: var(--app-splash-logo, none) center / contain no-repeat;
   pointer-events: none;
-  animation: loader-ripple 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) var(--loader-ripple-delay) infinite;
 }
-.dark .loader-ring::before,
-.dark .loader-ring::after {
-  border-color: var(--color-foreground, #fafafa);
+
+/* The echo: the same logo, faint, growing out from behind while it fades. Before the delay it
+   sits at `opacity: 0` — no fill-mode, so the first keyframe only applies once it starts. */
+.loader-ring::before {
+  opacity: 0;
+  animation: loader-echo var(--loader-pulse-cycle) linear var(--loader-pulse-delay) infinite;
 }
+
+/* The logo gives a small beat as each echo leaves it. */
 .loader-ring::after {
-  animation-delay: calc(var(--loader-ripple-delay) + 1.2s);
+  animation: loader-beat var(--loader-pulse-cycle) linear var(--loader-pulse-delay) infinite;
 }
 
 @keyframes loader-appear {
@@ -79,26 +81,44 @@
     transform: scale(0.92);
   }
 }
-@keyframes loader-ripple {
-  from {
-    opacity: 0.6;
-    transform: scale(1.42);
+@keyframes loader-echo {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.45, 1);
   }
-  to {
+  58%,
+  100% {
     opacity: 0;
-    transform: scale(2.6);
+    transform: scale(1.9);
+  }
+}
+@keyframes loader-beat {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: scale(1.05);
+    animation-timing-function: ease-in-out;
+  }
+  30%,
+  100% {
+    transform: scale(1);
   }
 }
 
-/* Reduce motion: no growing rings and no zoom-in — past the same delay the logo breathes
+/* Reduce motion: no echo, no beat and no zoom-in — past the same delay the logo breathes
    (opacity only), which still says "working" without anything moving across the screen. */
 @media (prefers-reduced-motion: reduce) {
   .loader-ring {
-    animation: loader-breathe 1.6s ease-in-out var(--loader-ripple-delay) infinite alternate;
+    animation: loader-breathe 1.6s ease-in-out var(--loader-pulse-delay) infinite alternate;
   }
-  .loader-ring::before,
-  .loader-ring::after {
+  .loader-ring::before {
     display: none;
+  }
+  .loader-ring::after {
+    animation: none;
   }
 }
 @keyframes loader-breathe {

@@ -387,7 +387,7 @@ describe('status-bar band at compact width', () => {
     expect(shellReservesBand()).toBe(true)
   })
 
-  it('gives a sidebar screen the band so its rows blur through the glass', async () => {
+  it('gives a sidebar screen the band so its rows fade up into it', async () => {
     document.documentElement.style.setProperty('--nav-sidebar-compact', 'screen')
     renderArrival('/list', <ScreenListPage />)
     await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))

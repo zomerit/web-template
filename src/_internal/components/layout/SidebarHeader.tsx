@@ -13,24 +13,27 @@ import { useSafeTopBand } from './use-safe-top-band'
 const s = {
   /**
    * Floating over the list rather than sitting on a plate above it, so a couple of rows stay
-   * readable — softened — behind the title, and the large title dissolves into it on the way
-   * past. At regular width a hairline appears once there *is* something scrolled under it
-   * (`--sb-title-progress`, written by `<Sidebar>`), setting the header off from the column
-   * beside it. At compact width the sidebar is the whole screen, and the blur alone carries the
-   * edge the way a native navigation bar's does — a line there only cuts the glass in two.
+   * readable behind the title, and the large title dissolves into it on the way past.
    *
-   * The tint is the sidebar's own surface at 70%, never a second colour: a header a shade off
-   * the list behind it doesn't read as glass, it reads as a grey band the blur smears into a
-   * gradient. That is also why there is no `backdrop-saturate` here — saturating a near-grey
-   * backdrop pushes a hue out of it that belongs to nothing on screen.
+   * At compact width the sidebar is the whole screen (NavSidebar `fluid`) and the header runs
+   * into the status-bar band, so it is a scrim, not glass: the page's own surface, solid through
+   * the band (`--safe-top`) and fading to nothing at the header's bottom edge. Rows scrolling up
+   * dissolve into it and the band reads as part of the page rather than a strip laid over it.
+   * No line there — it would cut the fade in two.
+   *
+   * At regular width it stays glass, and a hairline appears once there *is* something scrolled
+   * under it (`--sb-title-progress`, written by `<Sidebar>`), setting the header off from the
+   * column beside it. The tint is the sidebar's own surface at 70%, never a second colour: a
+   * header a shade off the list behind it doesn't read as glass, it reads as a grey band the
+   * blur smears into a gradient. That is also why there is no `backdrop-saturate` here —
+   * saturating a near-grey backdrop pushes a hue out of it that belongs to nothing on screen.
    */
   root: (compact: boolean) =>
     cn(
       'absolute inset-x-0 top-0 z-10 flex shrink-0 items-center gap-2 px-3 pt-3 pb-2',
-      !compact && 'border-b',
-      'backdrop-blur-xl',
-      // At compact width the sidebar is the page (NavSidebar `fluid`), so the plain surface.
-      compact ? 'bg-surface/70' : 'bg-surface-sunken/70 dark:bg-surface/70',
+      compact
+        ? 'bg-[linear-gradient(to_bottom,var(--color-surface)_var(--safe-top,0px),transparent)]'
+        : 'border-b backdrop-blur-xl bg-surface-sunken/70 dark:bg-surface/70',
       compact
         ? '[@media(prefers-reduced-transparency:reduce)]:bg-surface'
         : '[@media(prefers-reduced-transparency:reduce)]:bg-surface-sunken [@media(prefers-reduced-transparency:reduce)]:dark:bg-surface',
@@ -167,8 +170,8 @@ export function SidebarHeader({
     <div
       className={cn(
         floating ? s.root(compact) : s.rootStatic(compact),
-        // Glass all the way to the top edge: the rows pass through the band and blur into it,
-        // which is the whole reason this header can own it. The padding keeps the title and the
+        // Material all the way to the top edge: the rows pass up through the band and fade into
+        // it, which is the whole reason this header can own it. The padding keeps the title and the
         // actions clear of the clock. `<Sidebar>` measures the taller bar, so the list follows.
         ownsSafeTop && 'pt-[calc(0.75rem+var(--safe-top))]'
       )}

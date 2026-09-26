@@ -10,7 +10,7 @@ import { Sidebar } from './Sidebar'
 import type { Breadcrumb, HeaderAction } from './types'
 
 const s = {
-  root: 'flex flex-col gap-5 h-full',
+  root: 'flex flex-col gap-2 h-full',
   header: 'shrink-0',
   body: 'flex gap-5 flex-1 min-h-0',
 }

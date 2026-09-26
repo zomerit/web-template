@@ -41,14 +41,14 @@ describe('Main padded', () => {
     // now reports its own height while it is on screen, and 0 otherwise.
     render(<Main>content</Main>)
     expect(screen.getByRole('main').className).toContain(
-      '[padding-bottom:calc(1.5rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))]'
+      '[padding-bottom:calc(1rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))]'
     )
   })
 
   it('keeps the safe area at regular width', () => {
     // No compact nav bar exists at md+, but an installed iPad app still has a home indicator —
-    // a flat pb-6 there would run the last row under it.
+    // a flat pb-4 there would run the last row under it.
     render(<Main>content</Main>)
-    expect(screen.getByRole('main').className).toContain('md:[padding-bottom:calc(1.5rem+var(--safe-bottom))]')
+    expect(screen.getByRole('main').className).toContain('md:[padding-bottom:calc(1rem+var(--safe-bottom))]')
   })
 })
