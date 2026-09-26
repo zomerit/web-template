@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.82",
+  "released": "2026-09-26",
+  "impact": "internal",
+  "title": "Improved automated testing guidelines",
+  "summary": "Internal guidance for automated tests has been updated to clarify which methods should be used when locating buttons and other elements during testing.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Automated tests now follow clearer rules for finding buttons and interactive elements reliably."
+    }
+  ],
+  "breaking": []
+}
