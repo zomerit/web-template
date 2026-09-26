@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.80",
+  "released": "2026-09-26",
+  "impact": "visible",
+  "title": "Smoother loading and layout polish",
+  "summary": "The app's loading animation, mobile sidebar header, and page spacing have been refined for a cleaner, more native feel.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Loading screen now shows a gentle pulse instead of expanding rings while waiting"
+    },
+    {
+      "kind": "improvement",
+      "text": "On mobile, sidebar list rows now fade up into the header instead of blurring through glass"
+    },
+    {
+      "kind": "improvement",
+      "text": "Bottom padding on scrollable pages is slightly reduced for a tighter, more balanced layout"
+    },
+    {
+      "kind": "improvement",
+      "text": "Spacing between the page header and content is tightened for a more compact appearance"
+    }
+  ],
+  "breaking": []
+}
