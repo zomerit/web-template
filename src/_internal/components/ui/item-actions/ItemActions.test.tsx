@@ -139,6 +139,24 @@ describe('ItemActions at compact width', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('marks the row held while the finger rests on it and while its sheet is open', () => {
+    stubWidth(false)
+    vi.useFakeTimers()
+    const { row } = setup()
+    const wrapper = row.parentElement!
+
+    fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 10, clientY: 10 })
+    expect(wrapper).toHaveAttribute('data-held')
+    fireEvent.pointerMove(row, { pointerType: 'touch', clientX: 10, clientY: 40 })
+    expect(wrapper).not.toHaveAttribute('data-held')
+
+    fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 10, clientY: 10 })
+    act(() => vi.advanceTimersByTime(500))
+    fireEvent.pointerUp(row, { pointerType: 'touch' })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(wrapper).toHaveAttribute('data-held')
+  })
 })
 
 describe('ItemActions on a touch screen at regular width (a tablet)', () => {

@@ -44,6 +44,11 @@ const s = {
   // `display: contents` — the wrapper exists for its event handlers only; the row keeps its own
   // place in the list's flex/grid.
   root: 'contents',
+  // The row paints as pressed while a finger rests on it and while its actions are open, so the
+  // user sees which item the sheet or menu acts on — a touch screen has no hover to show it.
+  // `!` beats the row's own background; the row is the wrapper's child (the swipe track's under
+  // a `SwipeRow`).
+  held: '[&[data-held]>*]:bg-muted! [&[data-held]>[data-part=track]>*]:bg-muted!',
 }
 
 /**
@@ -64,7 +69,9 @@ export function ItemActions({ actions, label, title, children }: ItemActionsProp
   const touch = pointer === 'coarse'
   // A finger gets the sheet at any width: a touch-and-hold has no `⋯` to anchor a menu to.
   const sheet = touch || widthClass === 'compact'
-  const longPress = useLongPress(() => setOpen(true))
+  const [pressing, setPressing] = useState(false)
+  const longPress = useLongPress(() => setOpen(true), { onPressChange: setPressing })
+  const held = pressing || open
   const visible = actions.filter((a) => !a.hidden)
   const swipe = visible.filter((a) => a.swipe)
 
@@ -87,11 +94,16 @@ export function ItemActions({ actions, label, title, children }: ItemActionsProp
   return (
     <ItemActionsContext.Provider value={{ open, setOpen, sheet, label }}>
       {touch && swipe.length > 0 ? (
-        <SwipeRow actions={swipe} longPress={longPress} className={s.hold}>
+        <SwipeRow actions={swipe} longPress={longPress} held={held} className={cn(s.hold, s.held)}>
           {row}
         </SwipeRow>
       ) : (
-        <div data-component="ItemActions" className={cn(s.root, s.hold)} {...longPress}>
+        <div
+          data-component="ItemActions"
+          data-held={held || undefined}
+          className={cn(s.root, s.hold, s.held)}
+          {...longPress}
+        >
           {row}
         </div>
       )}

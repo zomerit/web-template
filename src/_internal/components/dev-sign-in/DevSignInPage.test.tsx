@@ -57,7 +57,9 @@ describe('DevSignInPage', () => {
   })
 
   it('still offers you and a new user when the list could not load', () => {
-    render(<DevSignInPage api={api()} defaultEmail="owner@example.com" accountsError="HTTP 404" onSignedIn={() => {}} />)
+    render(
+      <DevSignInPage api={api()} defaultEmail="owner@example.com" accountsError="HTTP 404" onSignedIn={() => {}} />
+    )
     expect(screen.getByText(/Couldn't load test users/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Create and sign in' })).toBeInTheDocument()
   })

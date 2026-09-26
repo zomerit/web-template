@@ -6,6 +6,11 @@ export interface LongPressOptions {
   delay?: number
   /** How far the finger may drift (px) before the press becomes a scroll and is abandoned. */
   moveTolerance?: number
+  /**
+   * The finger went down (`true`) or the press ended — lifted, drifted into a scroll, or fired
+   * (`false`). For painting the pressed item while the finger rests on it.
+   */
+  onPressChange?: (pressing: boolean) => void
 }
 
 export interface LongPressHandlers {
@@ -29,20 +34,26 @@ export interface LongPressHandlers {
  * - Android's own long-press `contextmenu` (link/image menu) is suppressed while pressing.
  *   iOS's callout is CSS: put `[-webkit-touch-callout:none]` on the same element.
  */
-export function useLongPress(onLongPress: () => void, { delay = 500, moveTolerance = 10 }: LongPressOptions = {}) {
+export function useLongPress(
+  onLongPress: () => void,
+  { delay = 500, moveTolerance = 10, onPressChange }: LongPressOptions = {}
+) {
   const callback = useRef(onLongPress)
+  const pressChange = useRef(onPressChange)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const origin = useRef<{ x: number; y: number } | null>(null)
   const fired = useRef(false)
 
   const cancel = () => {
     clearTimeout(timer.current)
+    if (origin.current) pressChange.current?.(false)
     origin.current = null
   }
 
   useEffect(() => {
     callback.current = onLongPress
-  }, [onLongPress])
+    pressChange.current = onPressChange
+  }, [onLongPress, onPressChange])
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const handlers: LongPressHandlers = {
@@ -52,9 +63,11 @@ export function useLongPress(onLongPress: () => void, { delay = 500, moveToleran
       if (e.pointerType === 'mouse' || !e.isPrimary) return
       cancel()
       origin.current = { x: e.clientX, y: e.clientY }
+      pressChange.current?.(true)
       timer.current = setTimeout(() => {
         origin.current = null
         fired.current = true
+        pressChange.current?.(false)
         callback.current()
       }, delay)
     },

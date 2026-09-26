@@ -29,12 +29,14 @@ interface SwipeRowProps {
   actions: ItemAction[]
   /** The row's touch-and-hold handlers, run alongside the swipe's own. */
   longPress: LongPressHandlers
+  /** Paint the row as pressed — see `ItemActions`. */
+  held?: boolean
   className?: string
   children: ReactNode
 }
 
 /** `ItemActions` on a touch screen when some actions take `swipe`: the row slides left over them. */
-export function SwipeRow({ actions, longPress, className, children }: SwipeRowProps) {
+export function SwipeRow({ actions, longPress, held, className, children }: SwipeRowProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const width = actions.length * (SWIPE_BUTTON_WIDTH + SWIPE_GAP)
   const { offset, dragging, close, handlers } = useSwipe(rootRef, width)
@@ -45,6 +47,7 @@ export function SwipeRow({ actions, longPress, className, children }: SwipeRowPr
       ref={rootRef}
       data-component="ItemActions"
       data-part="swipe-row"
+      data-held={held || undefined}
       className={cn(s.root, className)}
       onPointerDown={(e: PointerEvent) => {
         longPress.onPointerDown(e)
