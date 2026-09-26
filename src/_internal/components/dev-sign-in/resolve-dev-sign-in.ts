@@ -8,7 +8,7 @@
  * - A remembered user with no session means the api rejected the token (it expired, or the sandbox
  *   restarted with a new secret): sign back in as them without asking. Logout forgets the user.
  * - Under a test driver (`navigator.webdriver`) sign in as the owner, so journeys that open `/`
- *   keep working.
+ *   keep working — unless this frame just signed out, which asks for the page.
  * - Otherwise, the page.
  */
 
@@ -23,6 +23,8 @@ export type DevSignInInput = {
   devUser: string | undefined
   webdriver: boolean
   defaultEmail: string | undefined
+  /** This frame signed out: it asked for the page, test driver or not. */
+  signedOut?: boolean
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -31,13 +33,20 @@ export function isEmail(value: string | null | undefined): value is string {
   return !!value && EMAIL.test(value.trim())
 }
 
-export function resolveDevSignIn({ search, token, devUser, webdriver, defaultEmail }: DevSignInInput): DevSignInStep {
+export function resolveDevSignIn({
+  search,
+  token,
+  devUser,
+  webdriver,
+  defaultEmail,
+  signedOut,
+}: DevSignInInput): DevSignInStep {
   const as = search.get(PARAM_DEV_AS)?.trim()
   if (isEmail(as)) return { kind: 'sign-in', email: as }
   if (search.has(PARAM_DEV_SIGN_IN)) return { kind: 'page', lastUsed: devUser }
   if (token) return { kind: 'boot' }
   if (devUser) return { kind: 'sign-in', email: devUser }
-  if (webdriver && defaultEmail) return { kind: 'sign-in', email: defaultEmail }
+  if (webdriver && defaultEmail && !signedOut) return { kind: 'sign-in', email: defaultEmail }
   return { kind: 'page', lastUsed: devUser }
 }
 

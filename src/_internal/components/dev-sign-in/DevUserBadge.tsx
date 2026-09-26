@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { endSession, getDevUser, getFrameToken } from '@internal/lib/session-token'
+import { devSignOut, getDevUser, getFrameToken } from '@internal/lib/session-token'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@internal/ui/DropdownMenu'
 import { Icon } from '@internal/ui/Icon'
 import { AccountCircle, KeyboardArrowDown } from '@internal/ui/icons'
@@ -35,8 +35,7 @@ export function DevUserBadge() {
   }
 
   function signOut() {
-    endSession()
-    location.reload()
+    devSignOut()
   }
 
   return (

@@ -6,7 +6,9 @@ import {
   getDevUser,
   getFrameToken,
   getToken,
+  isSignedOut,
   resetFrameKeyForTests,
+  devSignOut,
   setDevUser,
   setToken,
 } from './session-token'
@@ -69,5 +71,35 @@ describe('with dev sign-in', () => {
 
     endSession()
     expect(getDevUser()).toBeUndefined()
+  })
+
+  it('logout marks the frame signed out until the next sign-in', () => {
+    setToken('alice')
+    setDevUser('alice@example.test')
+    endSession()
+    expect(isSignedOut()).toBe(true)
+    setDevUser('bob@example.test')
+    expect(isSignedOut()).toBe(false)
+  })
+
+  it('devSignOut ends the session and returns to the start, where the page shows', () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    setToken('alice')
+    setDevUser('alice@example.test')
+
+    expect(devSignOut()).toBe(true)
+    expect(getToken()).toBeUndefined()
+    expect(getDevUser()).toBeUndefined()
+    expect(assign).toHaveBeenCalledWith('/')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('devSignOut without dev sign-in', () => {
+  it('does nothing, leaving the real logout to the caller', () => {
+    setToken('t1')
+    expect(devSignOut()).toBe(false)
+    expect(getToken()).toBe('t1')
   })
 })

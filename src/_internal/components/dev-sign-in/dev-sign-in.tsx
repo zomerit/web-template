@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
 import { reportPreviewUser } from '@internal/lib/preview-bridge'
-import { getDevUser, getFrameToken } from '@internal/lib/session-token'
+import { getDevUser, getFrameToken, isSignedOut } from '@internal/lib/session-token'
 import { DevSignInPage } from './DevSignInPage'
 import { requestAccounts, requestSignIn } from './request-sign-in'
 import { resolveDevSignIn, usableDefaultEmail, withoutDevParams } from './resolve-dev-sign-in'
@@ -84,6 +84,7 @@ export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string
     devUser: getDevUser(),
     webdriver: navigator.webdriver === true,
     defaultEmail,
+    signedOut: isSignedOut(),
   })
 
   if (step.kind === 'boot') {

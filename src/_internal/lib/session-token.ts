@@ -17,6 +17,8 @@ import { STORAGE_KEY__TOKEN } from '../constants'
  */
 
 const DEV_USER_KEY = 'dev-user'
+// Set by a sign-out, cleared by the next sign-in: this frame asked for the sign-in page.
+const DEV_SIGNED_OUT_KEY = 'dev-signed-out'
 
 /** Dev sign-in is on for this build. Vite replaces the flag with a constant at build time. */
 export function devSignInEnabled(): boolean {
@@ -100,10 +102,33 @@ export function clearToken(): void {
   remove(local, STORAGE_KEY__TOKEN)
 }
 
-/** Logout: drops the token and, under dev sign-in, who this frame was signed in as. */
+/**
+ * Logout: drops the token and, under dev sign-in, who this frame was signed in as. The frame is
+ * marked signed out, so its next boot shows the sign-in page — even under a test driver, which is
+ * otherwise signed in as the owner by itself.
+ */
 export function endSession(): void {
   clearToken()
   remove(session, frameKey(DEV_USER_KEY))
+  if (devSignInEnabled()) write(session, frameKey(DEV_SIGNED_OUT_KEY), '1')
+}
+
+/** This frame signed out and hasn't signed in since. */
+export function isSignedOut(): boolean {
+  return devSignInEnabled() && read(session, frameKey(DEV_SIGNED_OUT_KEY)) === '1'
+}
+
+/**
+ * Logout under dev sign-in (the Build Server preview, local dev): there is no identity provider
+ * session to end, so the session ends here and the app goes back to its start, which shows the
+ * test-user page. Returns false, doing nothing, when dev sign-in is off — the caller then runs the
+ * real logout (`POST /auth/logout` and the provider's end-session page).
+ */
+export function devSignOut(): boolean {
+  if (!devSignInEnabled()) return false
+  endSession()
+  location.assign('/')
+  return true
 }
 
 /** The test user this tab or frame signed in as through dev sign-in, if any. */
@@ -113,4 +138,5 @@ export function getDevUser(): string | undefined {
 
 export function setDevUser(email: string): void {
   write(session, frameKey(DEV_USER_KEY), email)
+  remove(session, frameKey(DEV_SIGNED_OUT_KEY))
 }

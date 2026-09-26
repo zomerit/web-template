@@ -45,6 +45,13 @@ describe('resolveDevSignIn', () => {
     })
   })
 
+  it('shows the page after a sign-out, even to a test driver', () => {
+    expect(resolveDevSignIn({ ...base, search: q(''), webdriver: true, signedOut: true })).toEqual({
+      kind: 'page',
+      lastUsed: undefined,
+    })
+  })
+
   it('otherwise shows the page', () => {
     expect(resolveDevSignIn({ ...base, search: q('') })).toEqual({ kind: 'page', lastUsed: undefined })
   })
