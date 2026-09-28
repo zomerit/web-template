@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.83",
+  "released": "2026-09-28",
+  "impact": "visible",
+  "title": "Users Stay Signed In Longer",
+  "summary": "Sessions now automatically refresh in the background, so users remain signed in for up to 30 days without being interrupted by sign-in prompts.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Users stay signed in for up to 30 days via automatic background session renewal."
+    },
+    {
+      "kind": "improvement",
+      "text": "Failed requests caused by an expired session are automatically retried after renewal."
+    },
+    {
+      "kind": "improvement",
+      "text": "Plain icon buttons on mobile now have a subtle background, making them easier to tap."
+    }
+  ],
+  "breaking": []
+}
