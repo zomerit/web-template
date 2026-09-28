@@ -29,12 +29,12 @@ const s = {
   // fills the avatar directly rather than sitting on a bg-muted chip.
   avatarEmpty: 'rounded-full text-muted-foreground',
   name: 'min-w-0 truncate text-[13px] font-medium text-foreground',
-  // Compact bottom bar: mirror NavRibbon's bar links — a full cell, 32px glyph over a 10px label.
+  // Compact bottom bar: no label — the avatar is as tall as a bar link's glyph + gap + label
+  // (32 + 4 + 10 = 46px), so it fills the cell and sits level with its neighbours.
   bar: {
     trigger:
       'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-foreground transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-    avatar: 'w-8 h-8 shrink-0',
-    label: 'text-[10px] font-medium leading-none',
+    avatar: 'size-[46px] shrink-0',
   },
 }
 
@@ -47,7 +47,7 @@ interface UserMenuLabels {
   system?: string
   /** The high-contrast (WCAG AAA) toggle, a checkbox item. Defaults to "High contrast". */
   highContrast?: string
-  /** Label under the avatar in the compact bottom bar. Defaults to "Account". */
+  /** Accessible name of the avatar in the compact bottom bar (no visible label). Defaults to "Account". */
   account?: string
   /** The built-in item that reloads the app from the server. Defaults to "Restart". */
   restart?: string
@@ -152,6 +152,7 @@ export function UserMenu({
       <DropdownMenuTrigger
         className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}
         data-part={inBar ? 'bar-trigger' : undefined}
+        aria-label={inBar ? (labels.account ?? 'Account') : undefined}
       >
         <Avatar
           src={identity.photoUrl}
@@ -162,11 +163,7 @@ export function UserMenu({
         >
           {identity.fallback ?? <Icon icon={AccountCircle} className="h-full w-full" />}
         </Avatar>
-        {inBar ? (
-          <span className={s.bar.label}>{labels.account ?? 'Account'}</span>
-        ) : (
-          showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>
-        )}
+        {!inBar && showName && identity.name && <span className={nameClassName ?? s.name}>{identity.name}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side ?? (inBar ? 'top' : undefined)} align={align} sideOffset={sideOffset}>
         {/* Declarative app items, separated by group. The responsive nav overflow (compact width

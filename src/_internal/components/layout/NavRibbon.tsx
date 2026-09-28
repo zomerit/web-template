@@ -84,11 +84,11 @@ const s = {
       ),
     label: (glass: boolean) => cn('font-medium leading-none', glass ? 'text-[10px]' : 'text-[11px] md:text-[10px]'),
     // Same cell as a link, so the account item spaces evenly with the nav items beside it. Glass
-    // shrinks UserMenu's avatar to sit with the smaller 24px glyphs.
+    // shrinks UserMenu's avatar to the smaller link's height: 24px glyph + 2px gap + 10px label.
     user: (glass: boolean) =>
       cn(
         'flex items-stretch justify-center flex-1 min-w-0 h-full',
-        glass && '[&_[data-part=bar-trigger]]:gap-0.5 [&_[data-part=bar-trigger]>:first-child]:size-7'
+        glass && '[&_[data-part=bar-trigger]>:first-child]:size-9'
       ),
   },
 }
