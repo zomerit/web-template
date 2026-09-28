@@ -15,8 +15,10 @@ const s = {
   wheelWrap:
     'relative h-36 overflow-hidden rounded-md bg-muted/30 [perspective:220px] focus-within:ring-2 focus-within:ring-ring before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-10 before:bg-gradient-to-b before:from-surface before:to-transparent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-10 after:bg-gradient-to-t after:from-surface after:to-transparent',
   // py-14 = (h-36 − h-8) / 2, so the first and last options can reach the centre band.
+  // overflow-x-hidden + touch-pan-y: the scaled selected option is wider than the column, and
+  // overflow-y-auto alone makes x `auto` too, so a finger drag could pan it sideways.
   column:
-    'relative h-full overflow-y-auto overscroll-contain snap-y snap-mandatory px-1 py-14 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+    'relative h-full overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain snap-y snap-mandatory px-1 py-14 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
   selectedBand:
     'pointer-events-none absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-md border border-border bg-surface/80',
   option: (selected: boolean) =>
