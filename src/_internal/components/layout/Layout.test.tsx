@@ -70,10 +70,11 @@ describe('Layout at compact width', () => {
     await waitFor(() => expect(drawer).toHaveTextContent('closed'))
   })
 
-  it('gives the account menu a label in the bottom bar, like the nav items', () => {
+  it('names the account menu in the bottom bar, without a visible label', () => {
     renderShell()
     const bar = screen.getByRole('navigation', { name: 'Primary (compact)', hidden: true })
-    expect(bar).toHaveTextContent('Account')
+    expect(within(bar).getByRole('button', { name: 'Account', hidden: true })).toBeTruthy()
+    expect(bar).not.toHaveTextContent('Account')
   })
 })
 
@@ -105,7 +106,7 @@ describe('NavRibbon overflow at compact width', () => {
       </MemoryRouter>
     )
     const bar = screen.getByRole('navigation', { name: 'Primary (compact)', hidden: true })
-    await userEvent.click(within(bar).getByText('Account'))
+    await userEvent.click(within(bar).getByLabelText('Account'))
     return bar
   }
 
