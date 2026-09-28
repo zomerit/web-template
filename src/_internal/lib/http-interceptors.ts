@@ -2,15 +2,18 @@ import type { Client } from '@hey-api/client-fetch'
 import { useConnectivityStore } from '../store/connectivity'
 import { toApiError } from './api-error'
 import { isRejectedSession, restartSignIn } from './session-expiry'
+import { configureSessionRefresh, refreshSession } from './session-refresh'
 import { trackWarmup } from './warmup'
 
 // Layer 1 (RFC 0072 §5.1) — normalizes every SDK failure into ApiError and, for `environmental`
 // failures, flips the connectivity store so <ConnectivityGate> can take over (§5.2). Call once
 // per app from src/app/http.ts, right after client.setConfig.
 export function registerErrorInterceptors(client: Client): void {
+  configureSessionRefresh(client.getConfig().baseUrl)
   client.interceptors.response.use((response, request) => {
     if (response.ok) useConnectivityStore.getState().apiRecovered()
-    // A rejected session is not this page's failure — send the user back to sign in.
+    // A rejected session is not this page's failure — send the user back to sign in. (By now
+    // fetchWithApiError has already tried to refresh it; this 401 is the refresh failing too.)
     else if (isRejectedSession(response, request)) restartSignIn()
     return response
   })
@@ -67,14 +70,31 @@ async function sendWithRetry(request: Request): Promise<Response> {
 // becomes an ApiError before it ever reaches a store's catch block. The hey-api client does NOT
 // try/catch its own `fetch` call, so a thrown error here bypasses interceptors entirely — the
 // connectivity store must be flipped right here, not just in the error interceptor above.
-// It is also where every api call passes through the warmup tracker (<WarmupIndicator>), and
-// where a read the server did not answer is retried (`sendWithRetry`).
+// It is also where every api call passes through the warmup tracker (<WarmupIndicator>), where
+// a read the server did not answer is retried (`sendWithRetry`), and where a lapsed session is
+// refreshed and the call resent (`sendWithSessionRefresh`, RFC 0103).
 export async function fetchWithApiError(request: Request): Promise<Response> {
   try {
-    return await trackWarmup(() => sendWithRetry(request))
+    return await trackWarmup(() => sendWithSessionRefresh(request))
   } catch (err) {
     const apiError = toApiError(err, undefined, request)
     useConnectivityStore.getState().apiFailed(apiError)
     throw apiError
   }
+}
+
+// Sends `request`; when the api rejects the session it carried, refreshes the session and resends
+// the call once with the new token. A refresh that fails hands the 401 back, and the response
+// interceptor restarts sign-in as before.
+async function sendWithSessionRefresh(request: Request): Promise<Response> {
+  // Kept before sending: a Request's body can be read only once.
+  const replay = request.headers.has('Authorization') ? request.clone() : undefined
+  const response = await sendWithRetry(request)
+  if (!replay || !isRejectedSession(response, request)) return response
+
+  const token = await refreshSession()
+  if (!token) return response
+  const headers = new Headers(replay.headers)
+  headers.set('Authorization', `Bearer ${token}`)
+  return sendWithRetry(new Request(replay, { headers }))
 }

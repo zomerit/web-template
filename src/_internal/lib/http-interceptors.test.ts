@@ -94,3 +94,58 @@ describe('fetchWithApiError', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('fetchWithApiError — a lapsed session (RFC 0103)', () => {
+  const authed = (method = 'GET') =>
+    new Request('http://app.test/api/topics', {
+      method,
+      headers: { Authorization: 'Bearer stale' },
+      ...(method === 'POST' && { body: '{"name":"x"}' }),
+    })
+  const unauthorized = () => new Response(null, { status: 401 })
+  const refreshed = (token = 'fresh') => new Response(JSON.stringify({ token }), { status: 200 })
+
+  beforeEach(() => {
+    localStorage.clear()
+    useConnectivityStore.setState({ down: false, lastError: null, lastAttemptAt: null, retryNonce: 0 })
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('refreshes the session and resends the call with the new token, body and all', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(unauthorized())
+      .mockResolvedValueOnce(refreshed())
+      .mockResolvedValueOnce(ok())
+    vi.stubGlobal('fetch', fetchMock)
+
+    const response = await fetchWithApiError(authed('POST'))
+
+    expect(response.status).toBe(200)
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/auth/refresh')
+    const resent = fetchMock.mock.calls[2][0] as Request
+    expect(resent.headers.get('Authorization')).toBe('Bearer fresh')
+    expect(await resent.text()).toBe('{"name":"x"}')
+    expect(localStorage.getItem('token')).toBe('fresh')
+  })
+
+  it('hands the 401 back when the refresh is refused', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(unauthorized())
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect((await fetchWithApiError(authed())).status).toBe(401)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves a 401 on a call that carried no token alone', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(unauthorized())
+    vi.stubGlobal('fetch', fetchMock)
+
+    expect((await fetchWithApiError(new Request('http://app.test/api/auth/session'))).status).toBe(401)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})

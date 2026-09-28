@@ -44,6 +44,14 @@ const s = {
    * `p-1.5 sm:p-1` onto its own header buttons.
    */
   touchTarget: 'hit-area w-10 h-10 md:w-9 md:h-9 tap-target active:scale-[0.96]',
+  /**
+   * On a phone a bare glyph floating over the page has no visible edge, so the plain icon
+   * buttons (hamburger, ⋯, title-adjacent and secondary icons) sit on a soft round `muted`
+   * disc there — the same fill as the screen-mode `back` button, light enough not to compete
+   * with the title. Back to the flat rounded-md glyph where the pointer is a mouse. Filled
+   * buttons (`back`, `accent`) already show their edge and skip it.
+   */
+  outline: 'rounded-full md:rounded-md max-md:bg-muted',
   // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
   primarySpinner: 'border-t-current border-r-current',
   hamburger:
@@ -117,7 +125,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
           type="button"
           aria-label={action.label ?? action.tooltip}
           onClick={action.handler}
-          className={cn(s.action.titleAdjacentIcon, s.touchTarget)}
+          className={cn(s.action.titleAdjacentIcon, s.touchTarget, s.outline)}
           icon={action.icon}
           iconSize="lg"
           disabled={isDisabled}
@@ -161,7 +169,7 @@ function PageHeaderAction({ action, titleAdjacent = false }: { action: HeaderAct
         type="button"
         aria-label={action.label ?? action.tooltip}
         onClick={action.handler}
-        className={cn(isAccent ? s.accentIcon : s.action.icon(isDanger), s.touchTarget)}
+        className={cn(isAccent ? s.accentIcon : cn(s.action.icon(isDanger), s.outline), s.touchTarget)}
         icon={action.icon}
         iconSize="lg"
         disabled={isDisabled}
@@ -189,7 +197,7 @@ function OverflowMenu({ actions }: { actions: HeaderAction[] }) {
   if (actions.length === 0) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(s.overflow.trigger, s.touchTarget)} aria-label="More actions">
+      <DropdownMenuTrigger className={cn(s.overflow.trigger, s.touchTarget, s.outline)} aria-label="More actions">
         <Icon icon={MoreHoriz} size="lg" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}>
@@ -298,7 +306,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           // In screen mode the button reveals the section's list, not the app nav — and
           // "Sidebar" is the name users are taught for it.
           aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
-          className={sidebarCompact === 'screen' ? s.back : cn(s.hamburger, s.touchTarget)}
+          className={sidebarCompact === 'screen' ? s.back : cn(s.hamburger, s.touchTarget, s.outline)}
           onClick={() => setNavDrawerOpen(true)}
         />
       )}

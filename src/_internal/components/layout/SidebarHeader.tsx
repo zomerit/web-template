@@ -61,7 +61,10 @@ const s = {
         : circle
           ? 'rounded-full bg-muted text-foreground hover:bg-border active:bg-border-strong'
           : cn(
-              'rounded-full md:rounded-md active:bg-border',
+              // On a phone a bare glyph has no visible edge, so it sits on a soft `muted` disc
+              // (the `circle` fill) that marks the target without shouting. Gone where the
+              // pointer is a mouse.
+              'rounded-full md:rounded-md max-md:bg-muted active:bg-border',
               danger
                 ? 'text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground active:bg-destructive-subtle'
                 : 'text-muted-foreground hover:text-foreground active:text-foreground'
