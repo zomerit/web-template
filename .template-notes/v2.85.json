@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.85",
+  "released": "2026-09-28",
+  "impact": "visible",
+  "title": "Navigation and time picker polish",
+  "summary": "The account icon in the navigation bar is now slightly larger for better visibility, and the time picker no longer shifts sideways when scrolling on touch devices.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Account icon in the nav bar is now larger and easier to tap."
+    },
+    {
+      "kind": "fix",
+      "text": "Time picker no longer drifts sideways when scrolling on a touchscreen."
+    }
+  ],
+  "breaking": []
+}
