@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.84",
+  "released": "2026-09-28",
+  "impact": "visible",
+  "title": "Cleaner nav bar and sign-in fix",
+  "summary": "The account button in the compact bottom navigation bar now shows only the avatar without a text label, and a bug where initial app data failed to load after signing in has been fixed.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Account button in the bottom bar now shows only the avatar, no text label"
+    },
+    {
+      "kind": "fix",
+      "text": "App data now loads correctly immediately after signing in"
+    }
+  ],
+  "breaking": []
+}
