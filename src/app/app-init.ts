@@ -20,7 +20,8 @@ export async function appInit(): Promise<boolean | void> {
       { listAccounts: () => apiTestAccounts(), signIn: (body) => apiTest({ body }) },
       { defaultEmail: import.meta.env.VITE_DEV_EMAIL }
     )
-    if (result === 'signed-in') return
+    // Not a bare return: connectToApi loads the initial data (account, topics, contacts) before the UI shows.
+    if (result === 'signed-in') return connectToApi()
     // No api answered. With mock mode also on that's expected — fall through to it.
     if (import.meta.env.VITE_MOCK !== 'true') {
       throw new Error("Dev sign-in couldn't reach the api. Start it with `npm -w api run dev`, then try again.")
