@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.86",
+  "released": "2026-09-29",
+  "impact": "visible",
+  "title": "Refined Back Button Icon",
+  "summary": "The back navigation button now uses a cleaner arrow icon instead of a chevron across all app layouts.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Back button now shows a cleaner arrow icon on mobile and compact views"
+    }
+  ],
+  "breaking": []
+}
