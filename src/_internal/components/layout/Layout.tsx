@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { ChevronLeft, Menu } from '@internal/ui/icons'
+import { ArrowBackIos, Menu } from '@internal/ui/icons'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from '../ui/Button'
@@ -252,7 +252,7 @@ function LayoutShell({
                   className={sidebarAsScreen ? s.compactBarBack : s.compactBarBtn}
                   onClick={() => setNavDrawerOpen(true)}
                 >
-                  <Icon icon={sidebarAsScreen ? ChevronLeft : Menu} size="lg" />
+                  <Icon icon={sidebarAsScreen ? ArrowBackIos : Menu} size="lg" />
                 </Button>
               </div>
             )}

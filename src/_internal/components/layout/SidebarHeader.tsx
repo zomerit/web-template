@@ -189,15 +189,17 @@ export function SidebarHeader({
       }
     >
       {leading}
-      <span
-        className={s.title}
-        data-part="title"
-        // Fallback 0, not 1: at rest the large title below carries the name, and until the
-        // first scroll frame writes the property this is the only value there is.
-        style={titleFollowsScroll ? { opacity: 'var(--sb-title-progress, 0)' } : undefined}
-      >
-        {title}
-      </span>
+      {title && (
+        <span
+          className={s.title}
+          data-part="title"
+          // Fallback 0, not 1: at rest the large title below carries the name, and until the
+          // first scroll frame writes the property this is the only value there is.
+          style={titleFollowsScroll ? { opacity: 'var(--sb-title-progress, 0)' } : undefined}
+        >
+          {title}
+        </span>
+      )}
 
       {(rowActions.length > 0 || overflowHeaderActions.length > 0) && (
         <div className={s.actions} data-part="actions">
