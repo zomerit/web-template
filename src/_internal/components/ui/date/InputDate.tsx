@@ -32,7 +32,7 @@ const s = {
   input: 'flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-subtle-foreground',
   button:
     'hit-area shrink-0 flex items-center justify-center w-6 h-6 text-primary hover:text-primary hover:bg-transparent dark:hover:bg-transparent transition-colors',
-  popoverBody: (withTimePicker: boolean) => cn(withTimePicker && 'flex items-center gap-3'),
+  popoverBody: (withTimePicker: boolean) => cn(withTimePicker && 'flex items-center gap-3 [&>:first-child]:flex-1'),
   timeSide: 'mt-0 border-t-0 pt-0 border-l pl-3',
 }
 
@@ -115,7 +115,7 @@ export function InputDate({
           />
         </div>
       </PopoverAnchor>
-      <PopoverContent className="w-auto p-3">
+      <PopoverContent className="w-auto max-md:w-[calc(100vw-16px)] p-3">
         <div className={s.popoverBody(withTime)}>
           <DatePicker
             mode="single"

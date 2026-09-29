@@ -1,7 +1,7 @@
 import { useLayoutClass } from '@internal/lib'
 import type { SidebarCompact } from './lib'
 
-export type AsideMode = 'pinned' | 'overlay' | 'sheet'
+export type AsideMode = 'pinned' | 'overlay' | 'page'
 export type HeaderActionMode = 'inline' | 'bottom-bar'
 
 export type LayoutCapabilities = {
@@ -38,7 +38,7 @@ export function useLayoutCapabilities(
 
   return {
     canPinAside: !compact,
-    asideMode: compact ? 'sheet' : asidePinned ? 'pinned' : 'overlay',
+    asideMode: compact ? 'page' : asidePinned ? 'pinned' : 'overlay',
     sidebarMode: compact ? sidebarCompact : 'column',
     navPresentation: compact ? 'bar' : 'rail',
     navLeadingDrawer: compact,

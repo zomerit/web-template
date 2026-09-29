@@ -2,11 +2,12 @@ import { format } from 'date-fns'
 import { cn } from '@internal/lib'
 import { IconButton } from '../IconButton'
 import { Button } from '../Button'
-import { ChevronLeft, ChevronRight } from '@internal/ui/icons'
+import { ArrowBackIosNew, ArrowForwardIos } from '@internal/ui/icons'
 
 const s = {
   root: 'flex items-center justify-between mb-2',
-  nav: 'flex items-center justify-center w-11 h-11 pointer-fine:w-7 pointer-fine:h-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer',
+  // Big round targets either side of the caption: they're the most-tapped control after the days.
+  nav: 'flex items-center justify-center w-12 h-12 pointer-fine:w-9 pointer-fine:h-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96] transition-[background-color,color,transform] cursor-pointer',
   caption: 'flex items-center gap-0.5',
   today:
     'flex items-center justify-center w-11 h-11 pointer-fine:w-7 pointer-fine:h-7 rounded-md hover:bg-muted transition-colors cursor-pointer',
@@ -39,7 +40,7 @@ export function CalendarHeader({
         aria-label="Previous month"
         onClick={onPrev}
         className={s.nav}
-        icon={ChevronLeft}
+        icon={ArrowBackIosNew}
         iconSize="md"
       />
       <div className={s.caption}>
@@ -57,7 +58,7 @@ export function CalendarHeader({
         aria-label="Next month"
         onClick={onNext}
         className={s.nav}
-        icon={ChevronRight}
+        icon={ArrowForwardIos}
         iconSize="md"
       />
     </div>

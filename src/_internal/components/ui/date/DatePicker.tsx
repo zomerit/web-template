@@ -27,8 +27,11 @@ import type {
 } from './types'
 
 const s = {
-  // Wider on mobile so the larger touch targets (40px days) fit: 7 × 40 + 6 × 2 gap.
-  root: 'flex flex-col w-[320px] max-w-full pointer-fine:w-[260px]',
+  // Fills its container (a sheet, a page, a phone-width popover); touch days shrink to fit a
+  // narrow one. The floors hold where the container sizes to its content (a popover, a centred
+  // column): 320px fits seven 44px touch days — capped by the viewport (not `%`, which is cyclic
+  // there) so a phone never scrolls sideways — and 260px the dense mouse ones.
+  root: 'flex flex-col w-full pointer-coarse:min-w-[min(320px,calc(100vw-5.5rem))] pointer-fine:min-w-[260px]',
 }
 
 function seedMonth(props: DatePickerProps): Date {

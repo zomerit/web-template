@@ -1,7 +1,6 @@
 import { cn, useLayoutClass } from '@internal/lib'
-import { Close, Keep } from '@internal/ui/icons'
-import { useRef } from 'react'
-import { Drawer } from 'vaul'
+import { ArrowBackIosNew, Close, Keep } from '@internal/ui/icons'
+import { useEffect, useRef } from 'react'
 import type { HeaderAction } from './types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
@@ -34,13 +33,20 @@ const s = {
   pinActive: 'text-primary hover:text-primary-hover',
   content: 'flex-1 overflow-hidden',
   backdrop: 'absolute inset-0 z-30',
-  sheet: {
-    overlay: 'fixed inset-0 z-50 bg-overlay',
-    content:
-      'fixed inset-x-0 bottom-0 z-50 mt-24 flex max-h-[92vh] flex-col outline-none bg-surface border-t border-border rounded-t-xl pb-[var(--safe-bottom)]',
-    grabber: 'mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-border',
-    // A plain scroller, as in Dialog's sheet: a ScrollArea's viewport is `h-full`, and a percentage
-    // height never resolves in a sheet sized by max-height, so long content grew instead of scrolling.
+  // Compact width: the aside is a page of its own. Fixed over the whole viewport at the overlay
+  // tier, so it covers the app header and the bottom nav bar (z-40) — a pushed page hides the tab
+  // bar, as on iOS. Dialogs/Selects opened from inside portal to the end of <body>, after it, and
+  // still stack above. It paints the safe-area bands itself since it runs to both screen edges.
+  page: {
+    root: cn(
+      'fixed inset-0 z-50 flex flex-col bg-surface outline-none',
+      'pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
+      'motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-200'
+    ),
+    header: 'flex items-center gap-2 h-14 px-2 border-b border-border shrink-0',
+    // Same big round back as PageHeader's screen-mode back.
+    back: 'hit-area flex items-center justify-center w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-150 shrink-0 cursor-pointer',
+    title: 'flex-1 min-w-0 text-base font-semibold text-foreground truncate',
     scroll: 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
   },
 }
@@ -53,6 +59,7 @@ function AsideHeaderActions({
   showPin,
   asidePinned,
   toggleAsidePinned,
+  variant = 'panel',
 }: {
   asideTitle: string | null
   asideActions: HeaderAction[]
@@ -60,10 +67,22 @@ function AsideHeaderActions({
   showPin: boolean
   asidePinned: boolean
   toggleAsidePinned: () => void
+  /** `page`: compact full-screen presentation — a leading back button replaces the trailing close. */
+  variant?: 'panel' | 'page'
 }) {
+  const isPage = variant === 'page'
   return (
-    <div className={s.header} data-part="header">
-      {asideTitle && <span className={s.title}>{asideTitle}</span>}
+    <div className={isPage ? s.page.header : s.header} data-part="header">
+      {isPage && (
+        <IconButton
+          onClick={closeAside}
+          className={s.page.back}
+          aria-label="Back"
+          icon={ArrowBackIosNew}
+          iconSize="md"
+        />
+      )}
+      {asideTitle && <span className={isPage ? s.page.title : s.title}>{asideTitle}</span>}
 
       <div className={cn(s.actions, !asideTitle && 'flex-1 justify-end')}>
         {asideActions.map((action, i) =>
@@ -100,16 +119,18 @@ function AsideHeaderActions({
           </Tooltip>
         )}
 
-        <Tooltip content="Close panel">
-          <IconButton onClick={closeAside} className={s.btn} aria-label="Close panel" icon={Close} iconSize="sm" />
-        </Tooltip>
+        {!isPage && (
+          <Tooltip content="Close panel">
+            <IconButton onClick={closeAside} className={s.btn} aria-label="Close panel" icon={Close} iconSize="sm" />
+          </Tooltip>
+        )}
       </div>
     </div>
   )
 }
 
-/** Compact-width presentation: the aside content in a vaul bottom sheet (RFC 0030 §4). */
-function AsideSheet({
+/** Compact-width presentation: the aside as a full-screen page with a back button, over the nav bar. */
+function AsidePage({
   open,
   closeAside,
   asideTitle,
@@ -124,43 +145,53 @@ function AsideSheet({
   asideContent: React.ReactNode
   asideFlush: boolean
 }) {
-  // No snap point: vaul moves a drawer down by (1 − snap point) of the viewport, which put the
-  // sheet's bottom 8% off-screen. The sheet's max-height already sets how tall it can grow.
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    // Focus the page itself (not its first control, which would pop the keyboard), so a screen
+    // reader lands in it and Escape reaches the handler below.
+    ref.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) closeAside()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, closeAside])
+
+  if (!open) return null
+
   return (
-    <Drawer.Root open={open} onOpenChange={(o) => !o && closeAside()}>
-      <Drawer.Portal>
-        <Drawer.Overlay className={s.sheet.overlay} />
-        <Drawer.Content
-          className={s.sheet.content}
-          aria-label="Detail panel"
-          data-component="Aside"
-          data-part="sheet"
-          // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
-          // root. Focus the sheet itself (not its first control, which would pop the keyboard).
-          onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
-        >
-          <div aria-hidden className={s.sheet.grabber} />
-          {/* No pin control or resize handle on touch (RFC 0030 §4). */}
-          <AsideHeaderActions
-            asideTitle={asideTitle}
-            asideActions={asideActions}
-            closeAside={closeAside}
-            showPin={false}
-            asidePinned={false}
-            toggleAsidePinned={closeAside}
-          />
-          {asideFlush ? (
-            <div className={s.content} data-part="content">
-              {asideContent}
-            </div>
-          ) : (
-            <div className={s.sheet.scroll} data-part="content">
-              <div className="p-4">{asideContent}</div>
-            </div>
-          )}
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={asideTitle ?? 'Detail panel'}
+      className={s.page.root}
+      data-component="Aside"
+      data-part="page"
+    >
+      {/* No pin control or resize handle on touch (RFC 0030 §4). */}
+      <AsideHeaderActions
+        asideTitle={asideTitle}
+        asideActions={asideActions}
+        closeAside={closeAside}
+        showPin={false}
+        asidePinned={false}
+        toggleAsidePinned={closeAside}
+        variant="page"
+      />
+      {asideFlush ? (
+        <div className={s.content} data-part="content">
+          {asideContent}
+        </div>
+      ) : (
+        <div className={s.page.scroll} data-part="content">
+          <div className="p-4">{asideContent}</div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -182,10 +213,10 @@ export function Aside() {
   const { pointer } = useLayoutClass()
   const asideRef = useRef<HTMLElement>(null)
 
-  // Compact width → bottom sheet instead of the right-edge overlay.
-  if (asideMode === 'sheet') {
+  // Compact width → a full-screen page instead of the right-edge overlay.
+  if (asideMode === 'page') {
     return (
-      <AsideSheet
+      <AsidePage
         open={isAsideOpen}
         closeAside={closeAside}
         asideTitle={asideTitle}

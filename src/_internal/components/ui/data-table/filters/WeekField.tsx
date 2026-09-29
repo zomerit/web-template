@@ -55,7 +55,7 @@ export function WeekField({ value, placeholder, weekStartsOn = 1, onValueChange 
             {week ? weekRangeLabel(week) : placeholder}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-3">
+        <PopoverContent className="w-auto max-md:w-[calc(100vw-16px)] p-3">
           <DatePicker
             mode="week"
             value={week}

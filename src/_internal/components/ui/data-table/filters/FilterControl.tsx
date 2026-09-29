@@ -208,7 +208,7 @@ function DateRangeFilterControl({
           {label()}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-3">
+      <PopoverContent className="w-auto max-md:w-[calc(100vw-16px)] p-3">
         <DatePicker
           mode="range"
           value={range}

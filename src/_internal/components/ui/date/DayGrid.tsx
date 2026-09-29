@@ -6,12 +6,13 @@ import { Button } from '../Button'
 
 export type { DayState }
 
-// Touch first: 44px days under a finger (WCAG 2.5.5 — seven fit DatePicker's 320px), the dense
-// sizes under a mouse. Keyed to the pointer, not the width: a tablet is still a finger.
+// Touch first: 44px days under a finger (WCAG 2.5.5 — seven fit DatePicker's 320px), narrowing
+// only when the picker's container is narrower than that; the dense sizes under a mouse. Keyed to
+// the pointer, not the width: a tablet is still a finger.
 const SIZE: Record<DatePickerSize, string> = {
-  sm: 'h-11 w-11 text-sm pointer-fine:h-7 pointer-fine:w-7 pointer-fine:text-xs',
-  md: 'h-11 w-11 text-base pointer-fine:h-8 pointer-fine:w-8 pointer-fine:text-sm',
-  lg: 'h-11 w-11 text-lg pointer-fine:h-9 pointer-fine:w-9 pointer-fine:text-base',
+  sm: 'h-11 w-full max-w-11 text-sm pointer-fine:h-7 pointer-fine:w-7 pointer-fine:text-xs',
+  md: 'h-11 w-full max-w-11 text-base pointer-fine:h-8 pointer-fine:w-8 pointer-fine:text-sm',
+  lg: 'h-11 w-full max-w-11 text-lg pointer-fine:h-9 pointer-fine:w-9 pointer-fine:text-base',
 }
 
 const DAY_LABEL: Intl.DateTimeFormatOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
@@ -21,7 +22,7 @@ const s = {
   weekRow: 'grid grid-cols-7',
   weekDay:
     'flex items-center justify-center h-7 pointer-fine:h-auto text-xs pointer-fine:text-[11px] font-medium text-subtle-foreground',
-  grid: 'grid grid-cols-7 gap-0.5 justify-items-center',
+  grid: 'grid grid-cols-7 gap-y-0.5 justify-items-center',
   cell: (size: DatePickerSize, state: DayState, extra?: string) =>
     cn(
       'flex items-center justify-center rounded-md transition-[background-color,color,box-shadow,font-size,font-weight] duration-150',
