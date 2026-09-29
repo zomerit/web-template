@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.87",
+  "released": "2026-09-29",
+  "impact": "visible",
+  "title": "Refined Back Button Icon",
+  "summary": "The back navigation arrow icon has been updated to a slightly cleaner, better-centered design across the app layout.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Back navigation arrow has a cleaner, more centered appearance on mobile screens."
+    }
+  ],
+  "breaking": []
+}
