@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.88",
+  "released": "2026-09-29",
+  "impact": "visible",
+  "title": "Detail panel goes full-screen on mobile",
+  "summary": "On phones, the detail side panel now opens as a full-screen page with a back button instead of a bottom sheet, and date pickers fit properly on small screens.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Detail panel opens full-screen on mobile with a back button"
+    },
+    {
+      "kind": "improvement",
+      "text": "Date pickers now fit the screen width on phones without clipping"
+    },
+    {
+      "kind": "improvement",
+      "text": "Calendar month navigation buttons are larger and easier to tap"
+    }
+  ],
+  "breaking": []
+}
