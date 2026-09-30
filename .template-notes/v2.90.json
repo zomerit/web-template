@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.90",
+  "released": "2026-09-30",
+  "impact": "visible",
+  "title": "Tidier Images in Rich Text",
+  "summary": "Images inserted into rich text editors now display at a consistent, capped size and fit neatly within their container instead of stretching or overflowing.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Images in text editors no longer grow too tall or stretch out of proportion."
+    }
+  ],
+  "breaking": []
+}
