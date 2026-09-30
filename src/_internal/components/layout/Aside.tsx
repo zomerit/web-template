@@ -1,12 +1,13 @@
 import { cn, useLayoutClass } from '@internal/lib'
 import { ArrowBackIosNew, Close, Keep } from '@internal/ui/icons'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { HeaderAction } from './types'
-import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import { ScrollArea } from '../ui/ScrollArea'
 import { Tooltip } from '../ui/Tooltip'
+import { headerBackClass, headerIconClass, HeaderRow, useHeaderIconSize } from './HeaderRow'
 import { ASIDE_MIN_WIDTH, getAsideMaxWidth, useLayout } from './LayoutContext'
+import { HEADER_HAIRLINE_STYLE, useHeaderProgress } from './use-header-progress'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
 const s = {
@@ -22,15 +23,9 @@ const s = {
   handle: 'absolute left-0 top-0 bottom-0 w-3 -ml-1.5 cursor-col-resize z-10 flex items-stretch group',
   handleLine:
     'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
-  header: 'flex items-center gap-2 px-3 py-2.5 border-b border-border shrink-0',
-  title: 'flex-1 min-w-0 text-sm font-semibold text-foreground truncate',
-  actions: 'flex items-center gap-0.5 shrink-0',
-  btn: cn(
-    'hit-area flex items-center justify-center w-7 h-7 rounded-md cursor-pointer',
-    'text-muted-foreground hover:text-foreground',
-    'hover:bg-muted transition-colors duration-150'
-  ),
-  pinActive: 'text-primary hover:text-primary-hover',
+  // The shared header row, with the hairline every region header draws once content scrolls
+  // under it (the aside writes `--header-progress` from its own scroller).
+  header: 'border-b shrink-0',
   content: 'flex-1 overflow-hidden',
   backdrop: 'absolute inset-0 z-30',
   // Compact width: the aside is a page of its own. Fixed over the whole viewport at the overlay
@@ -43,16 +38,16 @@ const s = {
       'pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
       'motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-200'
     ),
-    header: 'flex items-center gap-2 h-14 px-2 border-b border-border shrink-0',
-    // Same big round back as PageHeader's screen-mode back.
-    back: 'hit-area flex items-center justify-center w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-150 shrink-0 cursor-pointer',
-    title: 'flex-1 min-w-0 text-base font-semibold text-foreground truncate',
     scroll: 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
   },
 }
 
-/** Renders the title + custom/icon/label actions + close button shared by aside & sheet. */
-function AsideHeaderActions({
+/**
+ * The aside's header: the shared `HeaderRow`, so it lines up with the page's and the sidebar's,
+ * and its actions follow the same `placement` rules. Its own chrome — pin and close, or the back
+ * button when it is a page — sits around them.
+ */
+function AsideHeader({
   asideTitle,
   asideActions,
   closeAside,
@@ -71,60 +66,51 @@ function AsideHeaderActions({
   variant?: 'panel' | 'page'
 }) {
   const isPage = variant === 'page'
+  const iconSize = useHeaderIconSize()
   return (
-    <div className={isPage ? s.page.header : s.header} data-part="header">
-      {isPage && (
-        <IconButton
-          onClick={closeAside}
-          className={s.page.back}
-          aria-label="Back"
-          icon={ArrowBackIosNew}
-          iconSize="md"
-        />
-      )}
-      {asideTitle && <span className={isPage ? s.page.title : s.title}>{asideTitle}</span>}
-
-      <div className={cn(s.actions, !asideTitle && 'flex-1 justify-end')}>
-        {asideActions.map((action, i) =>
-          action.custom ? (
-            <span key={i}>{action.custom}</span>
-          ) : action.icon ? (
-            <Tooltip key={i} content={action.tooltip ?? action.label ?? ''}>
-              <IconButton
-                onClick={action.handler}
-                className={s.btn}
-                aria-label={action.tooltip ?? action.label}
-                icon={action.icon}
-                iconSize="sm"
-              />
-            </Tooltip>
-          ) : (
-            <Tooltip key={i} content={action.tooltip ?? action.label ?? ''}>
-              <Button unstyled onClick={action.handler} className={s.btn} aria-label={action.tooltip ?? action.label}>
-                {action.label}
-              </Button>
-            </Tooltip>
-          )
-        )}
-
-        {showPin && (
-          <Tooltip content={asidePinned ? 'Unpin panel' : 'Pin panel beside content'}>
+    <div className={s.header} style={HEADER_HAIRLINE_STYLE} data-part="header">
+      <HeaderRow
+        region="aside"
+        title={asideTitle ?? undefined}
+        actions={asideActions}
+        leading={
+          isPage && (
             <IconButton
-              onClick={toggleAsidePinned}
-              className={cn(s.btn, asidePinned && s.pinActive)}
-              aria-label={asidePinned ? 'Unpin panel' : 'Pin panel'}
-              icon={Keep}
-              iconSize="sm"
+              onClick={closeAside}
+              className={headerBackClass}
+              aria-label="Back"
+              icon={ArrowBackIosNew}
+              iconSize="md"
             />
-          </Tooltip>
-        )}
-
-        {!isPage && (
-          <Tooltip content="Close panel">
-            <IconButton onClick={closeAside} className={s.btn} aria-label="Close panel" icon={Close} iconSize="sm" />
-          </Tooltip>
-        )}
-      </div>
+          )
+        }
+        trailing={
+          <>
+            {showPin && (
+              <Tooltip content={asidePinned ? 'Unpin panel' : 'Pin panel beside content'}>
+                <IconButton
+                  onClick={toggleAsidePinned}
+                  className={headerIconClass({ active: asidePinned })}
+                  aria-label={asidePinned ? 'Unpin panel' : 'Pin panel'}
+                  icon={Keep}
+                  iconSize={iconSize}
+                />
+              </Tooltip>
+            )}
+            {!isPage && (
+              <Tooltip content="Close panel">
+                <IconButton
+                  onClick={closeAside}
+                  className={headerIconClass()}
+                  aria-label="Close panel"
+                  icon={Close}
+                  iconSize={iconSize}
+                />
+              </Tooltip>
+            )}
+          </>
+        }
+      />
     </div>
   )
 }
@@ -146,6 +132,8 @@ function AsidePage({
   asideFlush: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
+  useHeaderProgress(ref, viewport)
 
   useEffect(() => {
     if (!open) return
@@ -173,7 +161,7 @@ function AsidePage({
       data-part="page"
     >
       {/* No pin control or resize handle on touch (RFC 0030 §4). */}
-      <AsideHeaderActions
+      <AsideHeader
         asideTitle={asideTitle}
         asideActions={asideActions}
         closeAside={closeAside}
@@ -187,7 +175,7 @@ function AsidePage({
           {asideContent}
         </div>
       ) : (
-        <div className={s.page.scroll} data-part="content">
+        <div ref={setViewport} className={s.page.scroll} data-part="content">
           <div className="p-4">{asideContent}</div>
         </div>
       )}
@@ -212,6 +200,8 @@ export function Aside() {
   const { asideMode } = useLayoutCapabilities({ asidePinned })
   const { pointer } = useLayoutClass()
   const asideRef = useRef<HTMLElement>(null)
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
+  useHeaderProgress(asideRef, viewport)
 
   // Compact width → a full-screen page instead of the right-edge overlay.
   if (asideMode === 'page') {
@@ -288,7 +278,7 @@ export function Aside() {
               </div>
             )}
 
-            <AsideHeaderActions
+            <AsideHeader
               asideTitle={asideTitle}
               asideActions={asideActions}
               closeAside={closeAside}
@@ -302,7 +292,7 @@ export function Aside() {
                 {asideContent}
               </div>
             ) : (
-              <ScrollArea className={s.content} data-part="content">
+              <ScrollArea className={s.content} data-part="content" viewportRef={setViewport}>
                 <div className="p-4">{asideContent}</div>
               </ScrollArea>
             )}

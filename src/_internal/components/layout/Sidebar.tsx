@@ -6,6 +6,7 @@ import { useLayout } from './LayoutContext'
 import { isDrawerDismissingClick, type SidebarCompact } from './lib'
 import { SidebarHeader } from './SidebarHeader'
 import type { HeaderAction } from './types'
+import { HEADER_HAIRLINE_TRAVEL } from './use-header-progress'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
 const s = {
@@ -16,15 +17,6 @@ const s = {
   // title, so the two read as one name changing size rather than two labels swapping.
   largeTitle: 'px-3 pb-2 pt-1 text-[2.125rem] font-bold tracking-tight text-foreground truncate',
 }
-
-/**
- * How far the list scrolls before the header is fully "engaged": its hairline at full strength
- * and, where there is one, the large title swapped for the compact one. With a large title that
- * distance is the title's own height — it is engaged exactly when the big name has gone behind
- * the bar. Without one there is nothing to travel, so the hairline just needs a nudge to say
- * the list has moved.
- */
-const HAIRLINE_TRAVEL = 20
 
 interface SidebarProps {
   title?: string
@@ -56,7 +48,7 @@ interface SidebarProps {
 }
 
 /**
- * Drives `--sb-title-progress` (0 → 1) on the sidebar surface from the list's scroll position,
+ * Drives `--header-progress` (0 → 1) on the sidebar surface from the list's scroll position,
  * the way iOS drives its large-title collapse.
  *
  * Written straight to the DOM rather than held in state: this runs on every scroll frame, and
@@ -87,9 +79,11 @@ function useLargeTitleProgress(enabled: boolean, mountedInto: HTMLElement | null
     if (!header) return
 
     const onScroll = () => {
-      const travel = (enabled && largeTitleRef.current?.offsetHeight) || HAIRLINE_TRAVEL
+      // With a large title the header is fully engaged — hairline at strength, compact title in —
+      // exactly when the big name has gone behind the bar; without one, the usual nudge.
+      const travel = (enabled && largeTitleRef.current?.offsetHeight) || HEADER_HAIRLINE_TRAVEL
       const p = Math.min(1, Math.max(0, viewport.scrollTop / travel))
-      surface.style.setProperty('--sb-title-progress', p.toFixed(3))
+      surface.style.setProperty('--header-progress', p.toFixed(3))
     }
 
     const measure = () => {
@@ -219,7 +213,7 @@ export function Sidebar({
                 aria-hidden
                 data-part="large-title"
                 className={s.largeTitle}
-                style={{ opacity: 'calc(1 - var(--sb-title-progress, 0))' }}
+                style={{ opacity: 'calc(1 - var(--header-progress, 0))' }}
               >
                 {title}
               </div>

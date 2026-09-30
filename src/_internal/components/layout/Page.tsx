@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from 'react'
+import { Children, isValidElement, type ReactNode, useRef, useState } from 'react'
 import type { ApiError } from '../../lib/api-error'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useReconnect } from '../../lib/use-reconnect'
@@ -8,10 +8,13 @@ import { Main } from './Main'
 import { PageHeader } from './PageHeader'
 import { Sidebar } from './Sidebar'
 import type { Breadcrumb, HeaderAction } from './types'
+import { useHeaderProgress } from './use-header-progress'
 
 const s = {
   // `relative`: at compact width the PageHeader can float over the body (see its `root`).
-  root: 'relative flex flex-col gap-2 h-full',
+  // No gap at regular width: the header's hairline is Main's top edge, so content scrolls up to
+  // the line rather than vanishing a strip below it. Main's own top padding keeps it off the line.
+  root: 'relative flex flex-col gap-2 md:gap-0 h-full',
   // A floating PageHeader (compact width) is out of flow, and its wrapper would still take the
   // gap — leaving the scroll area 0.5rem short of the header's top edge, so content would clip
   // under the scrim instead of passing up through it. The header adds that gap to the offset.
@@ -55,6 +58,11 @@ export function Page({
   )
   // The tab / window title names the page too (WCAG 2.4.2), not only the PageHeader.
   useDocumentTitle(title)
+  // The header's hairline fades in as Main scrolls under it — the same line under every region
+  // header. Written on the root so it reaches the header without a re-render.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
+  useHeaderProgress(rootRef, viewport)
   const errorMessage = typeof error === 'string' ? error : error?.message
   // The load failed during an outage and the api is back — try again without waiting for a click.
   useReconnect(() => {
@@ -62,12 +70,12 @@ export function Page({
   })
 
   return (
-    <div className={s.root} data-component="Page">
+    <div ref={rootRef} className={s.root} data-component="Page">
       <div className={s.header} data-part="header">
         <PageHeader title={title} breadcrumbs={breadcrumbs} actions={actions} />
       </div>
       <div className={s.body} data-part="body">
-        <Main flush={flush} fill={fill}>
+        <Main flush={flush} fill={fill} viewportRef={setViewport}>
           {errorMessage ? (
             <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
           ) : (

@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { ScrollArea } from '../ui'
 import { MAIN_ID } from './main-id'
 
@@ -15,7 +15,7 @@ const s = {
   // there is no bar, but an installed iPad app still has a home indicator — so the desktop rule
   // keeps the safe area on top of the normal 1rem rather than dropping to a flat pb-4.
   padded:
-    'px-4 md:px-6 [padding-bottom:calc(1rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))] md:[padding-bottom:calc(1rem+var(--safe-bottom))]',
+    'px-4 md:px-6 md:pt-2 [padding-bottom:calc(1rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))] md:[padding-bottom:calc(1rem+var(--safe-bottom))]',
   // `fill` opts out of the scroll area, not out of the compact bars. A full-height page
   // (calendar grid, canvas, board) lays itself out inside this box, so if the box runs to the
   // bottom edge its last row sits under the bar — and the page has no supported way to find out
@@ -29,9 +29,11 @@ interface MainProps {
   flush?: boolean
   /** Skip ScrollArea and stretch to full height — for panels that manage their own layout (e.g. canvas/diagram views) */
   fill?: boolean
+  /** The scrolling element — `<Page>` reads it to fade in its header's hairline. Not set under `fill`. */
+  viewportRef?: Ref<HTMLDivElement>
 }
 
-export function Main({ children, flush = false, fill = false }: MainProps) {
+export function Main({ children, flush = false, fill = false, viewportRef }: MainProps) {
   if (fill) {
     return (
       // `<main>`, like the padded branch: `fill` is a layout choice, and the page does not stop
@@ -51,7 +53,7 @@ export function Main({ children, flush = false, fill = false }: MainProps) {
     // `fit` is required: Radix's viewport wraps children in a `display: table` div that sizes
     // to content, so without it a wide child (e.g. a many-column table) stretches the whole
     // page past the viewport instead of scrolling inside its own container.
-    <ScrollArea className={s.root} fit>
+    <ScrollArea className={s.root} fit viewportRef={viewportRef}>
       <main
         id={MAIN_ID}
         tabIndex={-1}

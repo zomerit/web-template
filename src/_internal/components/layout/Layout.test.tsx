@@ -363,7 +363,7 @@ describe('status-bar band at compact width', () => {
     renderArrival('/plain')
     const header = await waitFor(() => document.querySelector('[data-component="PageHeader"]')!)
 
-    expect(header.className).toContain('pt-[calc(1rem+var(--safe-top))]')
+    expect(header.className).toContain('pt-[var(--safe-top)]')
     // The shell steps back on a phone only — at regular width the band spans the nav rail and the
     // sidebar column too, and no one header covers it.
     expect(shellReservesBand()).toBe(false)
@@ -394,7 +394,7 @@ describe('status-bar band at compact width', () => {
     await waitFor(() => expect(screen.getByLabelText('drawer')).toHaveTextContent('open'))
 
     const header = document.querySelector('[data-component="SidebarHeader"]')!
-    expect(header.className).toContain('pt-[calc(0.75rem+var(--safe-top))]')
+    expect(header.className).toContain('pt-[var(--safe-top)]')
     expect(shellReservesBand()).toBe(false)
   })
 })
