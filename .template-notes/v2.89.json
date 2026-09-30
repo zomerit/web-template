@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.89",
+  "released": "2026-09-30",
+  "impact": "visible",
+  "title": "Unified headers across all panels",
+  "summary": "The side panel header now matches the page and sidebar headers in height, button size, and action placement rules, so the interface looks consistent across all areas.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Side panel header now aligns visually with the page and sidebar headers"
+    },
+    {
+      "kind": "feature",
+      "text": "Side panel actions now support placement and overflow menu, same as other headers"
+    },
+    {
+      "kind": "improvement",
+      "text": "Header border line now fades in smoothly as you scroll content beneath it"
+    },
+    {
+      "kind": "improvement",
+      "text": "Page content area spacing is more consistent at wider screen sizes"
+    }
+  ],
+  "breaking": []
+}
