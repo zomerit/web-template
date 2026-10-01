@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.91",
+  "released": "2026-10-01",
+  "impact": "visible",
+  "title": "Push notifications now supported",
+  "summary": "Apps can now send push notifications to users even when the app is closed or the screen is off.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Users can receive push notifications while the app is closed or screen is off"
+    },
+    {
+      "kind": "feature",
+      "text": "Tapping a notification opens the app directly to the relevant page"
+    },
+    {
+      "kind": "improvement",
+      "text": "iPhone users outside the installed app are told to install it first"
+    }
+  ],
+  "breaking": []
+}
