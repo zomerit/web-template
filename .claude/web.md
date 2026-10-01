@@ -407,6 +407,16 @@ Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@
 
 **In a rich text field, uploads are opt-in:** `RichTextEditor` (and the app's `RichTextField`) takes `uploads` — `['image']`, `['file']` or both — and offers **nothing** by default. Add a kind only where the requirement asks the field to take a picture or an attachment; a description or notes field is plain rich text. There is deliberately no "image by URL" item.
 
+## Push notifications
+
+The browser half of the Notifications service (RFC 0107) is **`enablePush` / `disablePush` /
+`pushSupport` from `@internal/lib`** — never hand-rolled `pushManager.subscribe` or device
+registration. Ask permission from a user action (`Notification.requestPermission()`), then call
+`enablePush()`; call it again on each start while permission is granted (it refreshes the
+device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-install'` on iPhone
+Safari outside the Home Screen app: say so instead of offering a switch that can't work.
+`public/sw.js` already shows what arrives — don't add a second push handler.
+
 ## Error handling
 
 Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes the generated client can produce.
