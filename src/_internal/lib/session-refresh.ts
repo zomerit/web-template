@@ -15,6 +15,11 @@ export function configureSessionRefresh(baseUrl: string | undefined): void {
   if (baseUrl !== undefined) apiBase = baseUrl.replace(/\/+$/, '')
 }
 
+/** Where the api lives, for `_internal` calls that can't go through the app's generated client. */
+export function getApiBase(): string {
+  return apiBase
+}
+
 /**
  * A new session token, already stored, or `null` when the api refused (no cookie, the identity
  * provider said no, an api without `/auth/refresh`). Every call that asks while a refresh is in
