@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.97",
+  "released": "2026-10-04",
+  "impact": "visible",
+  "title": "Mobile navigation and polish",
+  "summary": "Navigation, the command palette, and several menus have been improved for smaller screens and general usability.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Nav bar now stays visible on phones, showing icons instead of hiding behind a hamburger menu."
+    },
+    {
+      "kind": "fix",
+      "text": "Command palette opens as a proper bottom sheet on phones and scrolls correctly without accidentally closing."
+    },
+    {
+      "kind": "fix",
+      "text": "Picking a theme or toggling high contrast in the user menu now closes the menu immediately."
+    },
+    {
+      "kind": "improvement",
+      "text": "Divider lines in dropdowns and context menus are now more visible."
+    },
+    {
+      "kind": "improvement",
+      "text": "Page header background blends more smoothly with the sidebar on wider screens."
+    }
+  ],
+  "breaking": []
+}
