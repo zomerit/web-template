@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.95",
+  "released": "2026-10-04",
+  "impact": "internal",
+  "title": "Internal Code Organisation Improvement",
+  "summary": "Rehearsal build detection logic has been moved to a shared internal library, with no change to how the app looks or behaves.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Rehearsal build utilities consolidated into a single reusable internal module"
+    }
+  ],
+  "breaking": []
+}
