@@ -58,8 +58,9 @@ const s = {
       'absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center cursor-pointer rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
       tinted ? 'text-primary-foreground/70 hover:text-primary-foreground' : 'text-primary/60 hover:text-primary'
     ),
+  // Popper mode doesn't bound the height, so cap it at the room Radix measured (or 20rem) and let the Viewport scroll.
   content:
-    'z-50 min-w-[var(--radix-select-trigger-width)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+    'z-50 min-w-[var(--radix-select-trigger-width)] max-h-[min(var(--radix-select-content-available-height),20rem)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
   item: 'flex items-center gap-2 rounded-md cursor-pointer select-none outline-none transition-colors duration-100 data-[highlighted]:bg-muted data-[state=checked]:text-primary',
   separator: 'my-1 h-px bg-border',
   groupLabel: 'px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-subtle-foreground',

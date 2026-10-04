@@ -6,12 +6,13 @@ import { Card } from '@internal/ui/Card'
 import { AccountCircle, Search, Warning } from '@internal/ui/icons'
 import { Icon } from '@internal/ui/Icon'
 import { InputText } from '@internal/ui/input-text/InputText'
+import { Select } from '@internal/ui/select/Select'
 import { Flex } from '@internal/ui/layout/Flex'
 import { Heading } from '@internal/ui/typography/Heading'
 import { Text } from '@internal/ui/typography/Text'
 import { requestSignIn } from './request-sign-in'
 import { isEmail, suggestTestEmail } from './resolve-dev-sign-in'
-import type { DevAccount, DevSignInApi } from './types'
+import type { DevAccount, DevRoleChoice, DevSignInApi } from './types'
 
 /** A filter box appears once the list is longer than this. */
 const FILTER_FROM = 8
@@ -24,6 +25,8 @@ type Props = {
   lastUsed?: string
   /** `null` while loading is not a state here: the caller loads before showing the page. */
   accounts?: DevAccount[]
+  /** The roles a new test user can be created into (RFC 0112) — none when the app has no access model. */
+  roleChoices?: DevRoleChoice[]
   /** Why the list couldn't be loaded, when it couldn't. */
   accountsError?: string
   /** A sign-in that failed before the page came up (a `?dev-as` the api refused). */
@@ -55,6 +58,7 @@ export function DevSignInPage({
   defaultEmail,
   lastUsed,
   accounts,
+  roleChoices = [],
   accountsError,
   initialError,
   onSignedIn,
@@ -68,14 +72,15 @@ export function DevSignInPage({
   const [email, setEmail] = useState(() => suggestTestEmail(taken))
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [roleKey, setRoleKey] = useState<string | undefined>()
 
   const needle = filter.trim().toLowerCase()
   const shown = needle ? others.filter((a) => `${displayName(a)} ${a.email}`.toLowerCase().includes(needle)) : others
 
-  async function signIn(target: string, names?: { firstName?: string; lastName?: string }) {
+  async function signIn(target: string, extra?: { firstName?: string; lastName?: string; roleKey?: string }) {
     setBusy(target)
     setError(undefined)
-    const outcome = await requestSignIn(api, { email: target, ...names })
+    const outcome = await requestSignIn(api, { email: target, ...extra })
     if (outcome.kind === 'ok') {
       onSignedIn()
       return
@@ -94,6 +99,7 @@ export function DevSignInPage({
     void signIn(target, {
       firstName: firstName.trim() || undefined,
       lastName: lastName.trim() || undefined,
+      roleKey,
     })
   }
 
@@ -172,6 +178,11 @@ export function DevSignInPage({
                           {account.email}
                         </Text>
                       )}
+                      {account.roles && account.roles.length > 0 && (
+                        <Text role="caption" color="muted" truncate>
+                          {account.roles.join(', ')}
+                        </Text>
+                      )}
                     </span>
                     {busy === account.email ? (
                       <Text role="caption" color="muted">
@@ -205,6 +216,19 @@ export function DevSignInPage({
                   <InputText autoComplete="off" value={lastName} onValueChange={setLastName} />
                 </label>
               </Flex>
+              {roleChoices.length > 0 && (
+                <label className={s.field}>
+                  <Text role="label">Role</Text>
+                  <Select
+                    aria-label="Role"
+                    placeholder="Default role"
+                    items={roleChoices.map((choice) => ({ value: choice.key, label: choice.name }))}
+                    value={roleKey}
+                    clearable
+                    onValueChange={setRoleKey}
+                  />
+                </label>
+              )}
               <Button type="submit" variant="outline" disabled={busy !== null}>
                 {busy === email.trim() ? 'Signing in…' : 'Create and sign in'}
               </Button>

@@ -35,7 +35,7 @@ export function SelectContent({ children, className, ...props }: SelectContentPr
         position="popper"
         sideOffset={4}
         className={cn(
-          'z-50 min-w-[var(--radix-select-trigger-width)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          'z-50 min-w-[var(--radix-select-trigger-width)] max-h-[min(var(--radix-select-content-available-height),20rem)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           className
         )}

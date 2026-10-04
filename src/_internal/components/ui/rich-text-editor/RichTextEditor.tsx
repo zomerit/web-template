@@ -228,15 +228,23 @@ export function RichTextEditor({
   //     forever, because the markdown round-trip (getMarkdown ↔ marked) and the
   //     server's normalization mean `value` never settles. The value came *from*
   //     the parent, so echoing it back is both wrong and the source of the loop.
+  //
+  // Both effects also skip a destroyed editor. `useEditor` builds the editor during render and
+  // destroys it on a 1ms timer unless its own mount effect cancels that first; when effects run
+  // in a later task than the render (a tree that resolved under Suspense, then StrictMode's
+  // re-run), the timer wins and these effects hold a dead instance whose `commands` is null.
+  // `useEditor` creates the replacement in that same effect pass, and the render it triggers
+  // re-runs these effects (the `editor` dep changed) with the live one.
   useEffect(() => {
-    if (!editor || editor.isFocused) return
+    if (!editor || editor.isDestroyed || editor.isFocused) return
     if (value === editor.getMarkdown()) return
     editor.commands.setContent(value, { emitUpdate: false, contentType: 'markdown' })
   }, [value, editor])
 
   // Keep editable in sync with readOnly prop
   useEffect(() => {
-    editor?.setEditable(!readOnly)
+    if (!editor || editor.isDestroyed) return
+    editor.setEditable(!readOnly)
   }, [readOnly, editor])
 
   const handlePicked = (files: File[]) => {

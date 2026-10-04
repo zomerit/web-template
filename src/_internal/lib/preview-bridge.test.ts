@@ -45,6 +45,9 @@ const original = { ...console }
 const originalHistory = { pushState: history.pushState, replaceState: history.replaceState }
 
 beforeEach(() => {
+  // The bridge forwards to whatever console it found at install, and these tests log on purpose —
+  // hundreds of lines in the flood tests — so give it a silent one to forward to.
+  for (const level of ['log', 'info', 'warn', 'error', 'debug'] as const) console[level] = () => {}
   vi.stubEnv('DEV', true)
   delete window.__sapilonPreviewBridge
 })

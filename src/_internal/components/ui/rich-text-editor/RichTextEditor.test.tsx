@@ -1,5 +1,6 @@
+import { StrictMode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RichTextEditor } from './RichTextEditor'
 
 const FILE_ID = '018f2a1c-4e7b-7a52-9c31-6d2e5b8a9f04'
@@ -103,5 +104,36 @@ describe('RichTextEditor — markdown round-trip', () => {
     const headers = document.querySelectorAll('.ProseMirror th')
     expect(headers).toHaveLength(2)
     expect(headers[0]).toHaveTextContent('Name')
+  })
+})
+
+describe('RichTextEditor — StrictMode', () => {
+  afterEach(() => vi.useRealTimers())
+
+  // tiptap's `useEditor` builds the editor during render and destroys it on a 1ms timer unless
+  // its mount effect has cancelled that first. In the browser, effects of a tree that resolved
+  // under Suspense run in a later task than its render, so the timer wins: the effects first see
+  // an editor that is already destroyed, and the live one only arrives on the next render.
+  // `act` flushes effects in the same task and hides that gap — this sibling stands in for the
+  // time that passes between the editor's render and its effects.
+  function TimePasses() {
+    vi.advanceTimersByTime(5)
+    return null
+  }
+
+  it('mounts a readOnly editor without calling into a destroyed instance', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const value = '**Agreed:** launch on _1 March_.\n\n1. Final QA\n2. Announce'
+
+    render(
+      <StrictMode>
+        <RichTextEditor readOnly value={value} />
+        <TimePasses />
+      </StrictMode>
+    )
+
+    const content = document.querySelector('.ProseMirror')
+    expect(content).toHaveTextContent('Final QA')
+    expect(content).toHaveAttribute('contenteditable', 'false')
   })
 })

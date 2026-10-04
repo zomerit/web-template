@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDevUser, resetFrameKeyForTests } from '@internal/lib/session-token'
 import { DevSignInPage } from './DevSignInPage'
@@ -82,6 +83,35 @@ describe('DevSignInPage', () => {
     await waitFor(() =>
       expect(client.signIn).toHaveBeenCalledWith({ email: 'user1@example.test', firstName: 'Bob', lastName: undefined })
     )
+  })
+
+  it('lists each test user’s roles (RFC 0112 §11)', () => {
+    render(<DevSignInPage api={api()} accounts={[account(1, { roles: ['Finance', 'User'] })]} onSignedIn={() => {}} />)
+    expect(screen.getByRole('button', { name: /user1@example.test/ })).toHaveTextContent('Finance, User')
+  })
+
+  it('offers no role choice when the app has no access model', () => {
+    render(<DevSignInPage api={api()} accounts={[]} onSignedIn={() => {}} />)
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull()
+  })
+
+  it('creates a new test user into a chosen role', async () => {
+    const client = api()
+    render(
+      <DevSignInPage
+        api={client}
+        accounts={[]}
+        roleChoices={[
+          { key: 'finance', name: 'Finance' },
+          { key: 'contractor', name: 'Contractor' },
+        ]}
+        onSignedIn={() => {}}
+      />
+    )
+    await userEvent.click(screen.getByRole('combobox', { name: 'Role' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Finance' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create and sign in' }))
+    await waitFor(() => expect(client.signIn).toHaveBeenCalledWith(expect.objectContaining({ roleKey: 'finance' })))
   })
 
   it('keeps the page up with the reason when the api refuses', async () => {

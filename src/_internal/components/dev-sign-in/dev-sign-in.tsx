@@ -7,7 +7,7 @@ import { getDevUser, getFrameToken, isSignedOut } from '@internal/lib/session-to
 import { DevSignInPage } from './DevSignInPage'
 import { requestAccounts, requestSignIn } from './request-sign-in'
 import { resolveDevSignIn, usableDefaultEmail, withoutDevParams } from './resolve-dev-sign-in'
-import type { DevAccount, DevSignInApi, DevSignInResult } from './types'
+import type { DevAccount, DevRoleChoice, DevSignInApi, DevSignInResult } from './types'
 
 const LOADER_ID = 'app-loader'
 
@@ -29,6 +29,7 @@ type PageProps = {
   defaultEmail?: string
   lastUsed?: string
   accounts?: DevAccount[]
+  roleChoices?: DevRoleChoice[]
   accountsError?: string
   initialError?: string
 }
@@ -109,6 +110,7 @@ export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string
     defaultEmail,
     lastUsed: getDevUser() ?? (step.kind === 'page' ? step.lastUsed : undefined),
     accounts: listed.kind === 'ok' ? listed.accounts : undefined,
+    roleChoices: listed.kind === 'ok' ? listed.roleChoices : undefined,
     // An api from before `/auth/test/accounts` answers 404 — the page still offers You and New.
     accountsError: listed.kind === 'failed' ? listed.message : undefined,
     initialError,
