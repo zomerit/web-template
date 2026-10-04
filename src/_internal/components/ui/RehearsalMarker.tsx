@@ -1,22 +1,11 @@
 import { useEffect } from 'react'
-
-const TITLE_PREFIX = 'Rehearsal · '
+import { isRehearsalBuild, rehearsalTitle } from '../../lib/rehearsal-build'
 
 const s = {
   // The frame's top edge, above everything and never in the way of a click.
   edge: 'pointer-events-none fixed inset-x-0 top-0 z-[70] h-[calc(var(--safe-top,0px)+3px)] bg-warning',
   // A small tab hanging from the edge, centred, so it rarely covers a header's own controls.
   tab: 'pointer-events-none fixed left-1/2 top-[calc(var(--safe-top,0px)+3px)] z-[70] -translate-x-1/2 rounded-b-md bg-warning px-3 pb-0.5 text-sm font-semibold text-warning-foreground shadow-sm',
-}
-
-/** True when this build was published to a Rehearsal Server (the publish sets `VITE_SERVER`). */
-export function isRehearsalBuild(): boolean {
-  return (import.meta.env as Record<string, string | undefined>).VITE_SERVER === 'rehearsal'
-}
-
-/** `title` with the Rehearsal prefix, once. */
-export function rehearsalTitle(title: string): string {
-  return title.startsWith(TITLE_PREFIX) ? title : `${TITLE_PREFIX}${title}`
 }
 
 /**

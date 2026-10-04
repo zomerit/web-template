@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { RehearsalMarker, rehearsalTitle } from './RehearsalMarker'
+import { rehearsalTitle } from '../../lib/rehearsal-build'
+import { RehearsalMarker } from './RehearsalMarker'
 
 describe('RehearsalMarker', () => {
   afterEach(() => {
