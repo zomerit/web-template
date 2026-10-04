@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.94",
+  "released": "2026-10-04",
+  "impact": "visible",
+  "title": "Rehearsal environment visual indicator",
+  "summary": "Apps published to the Rehearsal environment now display a clear warning banner and prefixed page title so users always know they are not on the live app.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "A yellow warning bar and 'Rehearsal' label appear on every page of Rehearsal builds"
+    },
+    {
+      "kind": "feature",
+      "text": "Browser tab title is automatically prefixed with 'Rehearsal ·' throughout the app"
+    }
+  ],
+  "breaking": []
+}
