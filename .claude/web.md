@@ -38,7 +38,7 @@ src/
 
 ### Compose from ui-kit primitives — don't hand-roll
 
-Build pages and panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, an absolutely-positioned `div` of `<button>`s as a menu, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing and structure; `const s` Tailwind is the last resort for visual details no primitive covers (a one-off color, `truncate`, a hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished — get it right on the **first** pass.
+Build pages and panels from `@internal/ui` primitives, mirroring a sibling feature's page. A raw `<table>`/`<input>`/`<select>`, an absolutely-positioned `div` of `<button>`s as a menu, ad-hoc flex/grid `div`s, or `text-[15px]`/`text-zinc-500` where a primitive exists is a defect. `Grid`/`Flex`/`Box`/`Section`/`Card` own **all** layout, spacing and structure; `const s` Tailwind is the last resort for visual details no primitive covers (a one-off color, `truncate`, a hover transition). A page whose `const s` is full of `flex`/`grid`/`gap`/`px`/`py` is not finished.
 
 ```tsx
 <Grid columns={{ initial: '2', sm: '4' }} gap="4">
@@ -399,7 +399,9 @@ const s = {
 - **Session code goes through the token helpers** from `@internal/lib`: `getToken()`, `setToken()`, `clearToken()` and `endSession()` (logout). Never `localStorage['token']` — under dev sign-in the token isn't there.
 - **Never** set `VITE_DEV_BYPASS_AUTH=false`, remove the dev sign-in, or build a login page to "fix" or "test" login — the preview stops booting.
 - Asked how login works: the Build Server preview shows the test-user page; the real sign-in screen, and signing out and back in through it, first run on the Rehearsal Server, so test that journey there (help page "The servers").
-- The session's `roles` is `[]` in every environment, real sign-in included, so an `x-roles` gate is unreachable for everyone — don't add one without flagging that gap to the user.
+- **Roles and permissions come from the access plugin** (RFC 0112), not the session. Hide UI the api would refuse with `useAccess().can('edit', 'report/42')` or `<Can action resource>` from `@internal/components` — cosmetic only (nothing shows until access has loaded); the api decides. Never read `session.roles` to authorise, and never add an `is_admin` flag.
+- **Trying a role on the Build Server:** the test-user page shows each user's roles and creates a new test user into a role ("New test user as Finance"); `?dev-as=<email>` signs a tab in as that user, so two roles can be compared side by side.
+- **An app with an admin area** mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail.
 
 ## File uploads
 
