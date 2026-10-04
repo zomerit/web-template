@@ -10,10 +10,14 @@ import { useAllCommands, useCommandPalette } from './CommandProvider'
 import type { Command } from './types'
 
 const s = {
-  content: 'p-0 gap-0 top-[20%] translate-y-0 max-w-lg overflow-hidden flex flex-col max-h-[70vh]',
+  // Desktop: a centred dialog pinned near the top. Phone: a bottom sheet of a fixed height — the
+  // desktop offsets would push it down by the drawer's snap translate and off the screen.
+  content:
+    'p-0 gap-0 overflow-hidden flex flex-col max-h-[70vh] max-md:h-[75dvh] max-md:max-h-[75dvh] md:top-[20%] md:translate-y-0 md:max-w-lg',
   // The field's focus ring would box the whole header — a 2px underline in the ring colour instead.
   search:
     'border-0 border-b border-border rounded-none px-4 h-12 focus-within:border-b-primary focus-within:ring-0 focus-within:shadow-[inset_0_-2px_0_var(--color-ring)]',
+  body: 'flex flex-col min-h-0 h-full',
   list: 'p-2',
   group: 'px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-subtle-foreground first:pt-1',
   row: (active: boolean, disabled: boolean | undefined) =>
@@ -93,55 +97,60 @@ export function CommandPalette({
   const activeId = results[activeIndex] ? `command-option-${results[activeIndex].id}` : undefined
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange} mobileDetent="large">
+    <Dialog open={open} onOpenChange={handleOpenChange} mobileDetent="content">
       <DialogContent className={s.content}>
         <DialogTitle className="sr-only">Command palette</DialogTitle>
-        <InputText
-          icon={Search}
-          value={query}
-          onValueChange={(next) => {
-            setQuery(next)
-            setActiveIndex(0)
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          aria-label={placeholder ?? 'Search commands'}
-          className={s.search}
-          autoFocus
-          role="combobox"
-          aria-expanded
-          aria-controls="command-palette-listbox"
-          aria-activedescendant={activeId}
-        />
-        <ScrollArea fit>
-          <div id="command-palette-listbox" role="listbox" className={s.list}>
-            {results.length === 0 && <div className={s.empty}>{emptyText}</div>}
-            {groups.map(({ group, items }) => (
-              <div key={group || '__ungrouped'}>
-                {group && <div className={s.group}>{group}</div>}
-                {items.map((command) => {
-                  const index = results.indexOf(command)
-                  return (
-                    <div
-                      key={command.id}
-                      id={`command-option-${command.id}`}
-                      role="option"
-                      aria-selected={index === activeIndex}
-                      aria-disabled={command.disabled || undefined}
-                      className={s.row(index === activeIndex, command.disabled)}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => runCommand(command)}
-                    >
-                      {command.icon && <Icon icon={command.icon} size="sm" className={s.rowIcon} />}
-                      <span className={s.rowLabel}>{command.label}</span>
-                      {command.hint && <span className={s.rowHint}>{command.hint}</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
-          </div>
-        </ScrollArea>
+        {/* The sheet's body wrapper is a plain block, so the list's flex-1 had nothing to fill and
+            vaul read every touch-move as a sheet drag. Bound the column and opt it out of dragging
+            (the grab handle above still closes the sheet). */}
+        <div data-vaul-no-drag className={s.body}>
+          <InputText
+            icon={Search}
+            value={query}
+            onValueChange={(next) => {
+              setQuery(next)
+              setActiveIndex(0)
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            aria-label={placeholder ?? 'Search commands'}
+            className={s.search}
+            autoFocus
+            role="combobox"
+            aria-expanded
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={activeId}
+          />
+          <ScrollArea fit>
+            <div id="command-palette-listbox" role="listbox" className={s.list}>
+              {results.length === 0 && <div className={s.empty}>{emptyText}</div>}
+              {groups.map(({ group, items }) => (
+                <div key={group || '__ungrouped'}>
+                  {group && <div className={s.group}>{group}</div>}
+                  {items.map((command) => {
+                    const index = results.indexOf(command)
+                    return (
+                      <div
+                        key={command.id}
+                        id={`command-option-${command.id}`}
+                        role="option"
+                        aria-selected={index === activeIndex}
+                        aria-disabled={command.disabled || undefined}
+                        className={s.row(index === activeIndex, command.disabled)}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => runCommand(command)}
+                      >
+                        {command.icon && <Icon icon={command.icon} size="sm" className={s.rowIcon} />}
+                        <span className={s.rowLabel}>{command.label}</span>
+                        {command.hint && <span className={s.rowHint}>{command.hint}</span>}
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   )

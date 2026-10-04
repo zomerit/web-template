@@ -51,7 +51,7 @@ export function DropdownMenuLabel({ children, className }: { children: ReactNode
 }
 
 export function DropdownMenuSeparator({ className }: { className?: string }) {
-  return <Radix.Separator className={cn('my-1 h-px bg-border', className)} />
+  return <Radix.Separator className={cn('my-1 h-px bg-border-strong', className)} />
 }
 
 interface DropdownMenuItemProps extends ComponentPropsWithoutRef<typeof Radix.Item> {

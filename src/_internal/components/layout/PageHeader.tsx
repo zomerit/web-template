@@ -32,11 +32,15 @@ const s = {
    */
   root: (floating: boolean, ownsSafeTop: boolean) =>
     cn(
-      'flex flex-col md:border-b',
+      // Regular width: the page surface fading to 70% — the same white-to-translucent wash the
+      // sidebar header carries — so the title row reads as part of one family with it.
+      'flex flex-col md:border-b md:bg-gradient-to-b md:from-background md:to-background/70',
       floating &&
         cn(
           'absolute inset-x-0 top-0 z-10',
-          'bg-[linear-gradient(to_bottom,var(--color-background)_var(--safe-top,0px),transparent)]',
+          // Solid through the status-bar band (or, under an app HeaderBar where that is 0, the
+          // top half of the row) and fading to nothing at the bottom edge.
+          'bg-[linear-gradient(to_bottom,var(--color-background)_max(var(--safe-top,0px),50%),transparent)]',
           '[@media(prefers-reduced-transparency:reduce)]:bg-background'
         ),
       ownsSafeTop && 'pt-[var(--safe-top)] md:pt-0'

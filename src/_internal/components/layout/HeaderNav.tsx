@@ -13,7 +13,8 @@ import type { NavItem } from './types'
  * near-black header chrome (light-on-dark in both themes), not page content — one
  * of the documented exceptions to the semantic-token rule, matching HeaderBar.
  *
- * Hidden at compact width: there the header's leading Menu icon opens the NavDrawer.
+ * At compact width every item is icon-only (the active one is highlighted, its label hidden), so the
+ * sections stay one tap away without a hamburger.
  *
  * NavLinks match by prefix (no `end`) so an item stays active — and keeps showing
  * its label — on nested routes (e.g. `/explorer` while on `/explorer/plan`). Since
@@ -23,10 +24,10 @@ import type { NavItem } from './types'
  */
 
 const s = {
-  root: 'hidden md:flex items-center gap-0.5',
+  root: 'flex items-center gap-0.5 shrink-0',
   link: (active: boolean) =>
     cn(
-      'flex items-center gap-1.5 h-9 px-2.5 rounded-md text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
+      'flex items-center gap-1.5 h-9 px-2 md:px-2.5 rounded-md text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
       active ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-100'
     ),
   label: 'leading-none',
@@ -45,7 +46,7 @@ export function HeaderNav({ navItems }: HeaderNavProps) {
             isActive ? (
               <span className={s.link(true)}>
                 <Icon icon={icon} size="md" />
-                <span className={s.label}>{label}</span>
+                <span className={cn(s.label, 'hidden md:inline')}>{label}</span>
               </span>
             ) : (
               <Tooltip content={label} side="bottom">

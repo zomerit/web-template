@@ -185,7 +185,7 @@ export function UserMenu({
         {appGroups.length === 0 && overflowSection(false)}
 
         {/* Built-in: theme submenu (kit-owned) — Light / Dark / System, then high contrast, the
-            WCAG AAA alternate theme (7:1 text). Picking keeps the menu open to show the effect. */}
+            WCAG AAA alternate theme (7:1 text). Picking one applies it and closes the menu. */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <Icon icon={theme === 'dark' ? DarkMode : LightMode} size="sm" />
@@ -194,7 +194,7 @@ export function UserMenu({
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup value={preference} onValueChange={(v) => setPreference(v as ThemePreference)}>
               {themeOptions.map((option) => (
-                <DropdownMenuRadioItem key={option.value} value={option.value} onSelect={(e) => e.preventDefault()}>
+                <DropdownMenuRadioItem key={option.value} value={option.value}>
                   <Icon icon={option.icon} size="sm" />
                   {option.label}
                 </DropdownMenuRadioItem>
@@ -203,10 +203,7 @@ export function UserMenu({
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem
               checked={contrast === 'more'}
-              onSelect={(e) => {
-                e.preventDefault()
-                toggleContrast()
-              }}
+              onSelect={toggleContrast}
             >
               <Icon icon={Contrast} size="sm" />
               {labels.highContrast ?? 'High contrast'}

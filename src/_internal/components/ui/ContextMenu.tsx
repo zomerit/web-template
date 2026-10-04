@@ -51,7 +51,7 @@ export function ContextMenuItem({ destructive, className, ...props }: ContextMen
 }
 
 export function ContextMenuSeparator({ className, ...props }: ComponentPropsWithoutRef<typeof Radix.Separator>) {
-  return <Radix.Separator className={cn('my-1 h-px bg-border', className)} {...props} />
+  return <Radix.Separator className={cn('my-1 h-px bg-border-strong', className)} {...props} />
 }
 
 export function ContextMenuLabel({ className, ...props }: ComponentPropsWithoutRef<typeof Radix.Label>) {
