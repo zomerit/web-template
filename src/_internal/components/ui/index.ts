@@ -21,6 +21,7 @@ export * from './ContextMenu'
 export { DescriptionList } from './DescriptionList'
 export * from './ErrorState'
 export * from './OrientationGate'
+export * from './RehearsalMarker'
 export { DataTable } from './data-table/DataTable'
 export type {
   Column,

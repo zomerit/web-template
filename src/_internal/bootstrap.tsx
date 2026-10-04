@@ -18,6 +18,7 @@ import {
 } from '@internal/lib'
 import { BootLoaderGate } from '@internal/BootLoaderGate'
 import { OrientationGate } from '@internal/ui/OrientationGate'
+import { RehearsalMarker } from '@internal/ui/RehearsalMarker'
 import { WarmupIndicator } from '@internal/ui/WarmupIndicator'
 import pkg from '../../package.json'
 
@@ -68,6 +69,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
               <App />
             </BrowserRouter>
             <WarmupIndicator />
+            <RehearsalMarker />
             {DevUserBadge && (
               <Suspense fallback={null}>
                 <DevUserBadge />
