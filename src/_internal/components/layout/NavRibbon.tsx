@@ -9,7 +9,20 @@ import { useLayoutCapabilities } from './use-layout-capabilities'
 import { NavOverflowContext, NavSlotPlacementContext } from './nav-slot-placement'
 const s = {
   desktop: {
-    root: 'hidden md:flex flex-col w-18 shrink-0 bg-muted border-r border-border dark:border-border-strong',
+    root: {
+      flat: 'hidden md:flex flex-col w-18 shrink-0 bg-muted border-r border-border dark:border-border-strong',
+      // Liquid glass: the same translucent, blurred material and specular rim as the compact pill,
+      // on the side rail. Opaque again when the user asks for less transparency.
+      glass: cn(
+        'hidden md:flex flex-col w-18 shrink-0 relative',
+        'bg-white/20 dark:bg-white/[0.06] backdrop-blur-xl backdrop-saturate-[1.8]',
+        'border-r border-black/[0.06] dark:border-white/[0.06]',
+        "before:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-px before:pointer-events-none",
+        'before:bg-[linear-gradient(180deg,rgb(255_255_255/0.9),rgb(255_255_255/0.2)_40%,rgb(255_255_255/0.5))]',
+        'dark:before:bg-[linear-gradient(180deg,rgb(255_255_255/0.4),rgb(255_255_255/0.05)_40%,rgb(255_255_255/0.25))]',
+        '[@media(prefers-reduced-transparency:reduce)]:bg-muted [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
+      ),
+    },
     nav: 'flex flex-col items-center gap-0.5 flex-1 pt-3 px-1',
     link: (active: boolean) =>
       cn(
@@ -193,7 +206,7 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
   return (
     <>
       {/* Desktop: vertical left strip */}
-      <aside className={s.desktop.root} data-component="NavRibbon">
+      <aside className={s.desktop.root[barStyle]} data-component="NavRibbon">
         <nav className={s.desktop.nav} aria-label="Primary">
           {navItems.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
