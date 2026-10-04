@@ -36,8 +36,19 @@ const RETRY_DELAYS_MS = [500, 1500, 3000]
 const IDEMPOTENT_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 // Answered by a gateway for an api that did not answer (same line as api-error's `environmental`).
-function isGatewayFailure(response: Response): boolean {
-  return response.status >= 502 && response.status <= 504
+// A 503 the app itself chose to send — `{ code, message }`, like "secrets_unavailable" — is an answer,
+// not a server that is still starting up, so it is not worth five seconds of retries.
+async function isGatewayFailure(response: Response): Promise<boolean> {
+  if (response.status < 502 || response.status > 504) return false
+  if (response.status === 503 && response.headers.get('content-type')?.includes('json')) {
+    try {
+      const body = (await response.clone().json()) as { code?: unknown } | null
+      if (typeof body?.code === 'string') return false
+    } catch {
+      // not JSON after all: treat it as the gateway's
+    }
+  }
+  return true
 }
 
 function sleep(ms: number): Promise<void> {
@@ -56,7 +67,7 @@ async function sendWithRetry(request: Request): Promise<Response> {
     try {
       // A clone per attempt: a Request can be sent only once.
       const response = await globalThis.fetch(last ? request : request.clone())
-      if (last || !isGatewayFailure(response)) return response
+      if (last || !(await isGatewayFailure(response))) return response
     } catch (err) {
       // Aborted by the caller, or the device is offline (useOnline's banner covers that) —
       // waiting and trying again cannot help.

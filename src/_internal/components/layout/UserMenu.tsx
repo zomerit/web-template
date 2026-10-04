@@ -201,10 +201,7 @@ export function UserMenu({
               ))}
             </DropdownMenuRadioGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuCheckboxItem
-              checked={contrast === 'more'}
-              onSelect={toggleContrast}
-            >
+            <DropdownMenuCheckboxItem checked={contrast === 'more'} onSelect={toggleContrast}>
               <Icon icon={Contrast} size="sm" />
               {labels.highContrast ?? 'High contrast'}
             </DropdownMenuCheckboxItem>
