@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.98",
+  "released": "2026-10-04",
+  "impact": "visible",
+  "title": "Frosted Glass Sidebar Option",
+  "summary": "The left navigation bar can now display with a frosted glass appearance, and the chat input area has improved reliability around message sending.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Navigation sidebar now supports a translucent frosted glass visual style"
+    },
+    {
+      "kind": "improvement",
+      "text": "Users who prefer reduced transparency automatically see a solid sidebar instead"
+    },
+    {
+      "kind": "improvement",
+      "text": "Chat input now correctly holds or releases messages based on app-defined send rules"
+    }
+  ],
+  "breaking": []
+}
