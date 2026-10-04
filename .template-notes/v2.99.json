@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.99",
+  "released": "2026-10-04",
+  "impact": "internal",
+  "title": "Smarter error handling under load",
+  "summary": "The app now correctly distinguishes between temporary server outages and real error responses, avoiding unnecessary retry delays when the server has already given a clear answer.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "App responds faster when a known error occurs instead of waiting through retries"
+    }
+  ],
+  "breaking": []
+}
