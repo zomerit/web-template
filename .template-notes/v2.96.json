@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.96",
+  "released": "2026-10-04",
+  "impact": "visible",
+  "title": "Improved accessibility for all forms",
+  "summary": "Form fields now properly connect labels, hints, and error messages to their inputs, making forms more accessible for screen reader users.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Screen readers now correctly announce which label belongs to each form field"
+    },
+    {
+      "kind": "improvement",
+      "text": "Error messages and help text are now read aloud by screen readers when a field is focused"
+    }
+  ],
+  "breaking": []
+}
