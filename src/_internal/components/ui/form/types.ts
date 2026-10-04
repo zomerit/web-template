@@ -10,15 +10,7 @@ import type { ReactNode } from 'react'
  * wizard's `WizardField`) the multi-step `Wizard`.
  */
 export type FieldType =
-  | 'text'
-  | 'textarea'
-  | 'number'
-  | 'date'
-  | 'datetime'
-  | 'color'
-  | 'select'
-  | 'multi-select'
-  | 'custom'
+  'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'color' | 'select' | 'multi-select' | 'custom'
 
 export type FieldOption = {
   label: string
@@ -35,6 +27,10 @@ export type FieldInputContext<T> = {
   draft: T
   invalid: boolean
   disabled: boolean
+  /** Put on the editor's focusable control so the field's `<label htmlFor>` names it (WCAG 1.3.1). */
+  id: string
+  /** Id of the field's error / comment, if shown — put on the same control (WCAG 3.3.1). */
+  'aria-describedby'?: string
 }
 
 export type FieldSize = 'sm' | 'md' | 'lg'

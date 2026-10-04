@@ -95,3 +95,61 @@ describe('Form — schema-driven render + submit (RFC 0069 §5.3)', () => {
     expect(screen.queryAllByRole('group')).toHaveLength(0)
   })
 })
+
+type OrgDraft = { name: string; website: string; country: string; size: number | null }
+
+const ORG_FIELDS: Field<OrgDraft>[] = [
+  { key: 'name', label: 'Organization name', span: 2, required: true, section: 'Organization' },
+  {
+    key: 'website',
+    label: 'Website',
+    placeholder: 'https://example.com',
+    comment: 'Your public site',
+    section: 'Organization',
+  },
+  {
+    key: 'country',
+    label: 'Country',
+    type: 'select',
+    section: 'Organization',
+    options: [
+      { value: 'NL', label: 'Netherlands' },
+      { value: 'ZW', label: 'Zimbabwe' },
+    ],
+  },
+  { key: 'size', label: 'Head count', type: 'number', section: 'Billing' },
+]
+
+const ORG: OrgDraft = { name: 'Newcomer Ltd', website: '', country: 'ZW', size: 3 }
+
+describe('Form — labels name their editors (WCAG 1.3.1, 3.3.1)', () => {
+  it('names text and select editors by their label, unsectioned', () => {
+    render(<Form fields={ORG_FIELDS.map(({ section: _, ...f }) => f)} value={ORG} />)
+
+    expect(screen.getByRole('textbox', { name: 'Organization name' })).toHaveValue('Newcomer Ltd')
+    expect(screen.getByRole('textbox', { name: 'Website' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveTextContent('Zimbabwe')
+  })
+
+  it('names every editor in the sectioned `card` layout with two columns', () => {
+    render(<Form fields={ORG_FIELDS} value={ORG} columns={2} sectionVariant="card" />)
+
+    const org = screen.getByRole('group', { name: 'Organization' })
+    expect(org).toContainElement(screen.getByRole('textbox', { name: 'Organization name' }))
+    expect(screen.getByRole('textbox', { name: 'Website' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveTextContent('Zimbabwe')
+    expect(screen.getByRole('spinbutton', { name: 'Head count' })).toBeInTheDocument()
+  })
+
+  it('describes an editor by its comment, then by its error once one shows', async () => {
+    const user = userEvent.setup()
+    render(<Form fields={ORG_FIELDS} value={{ ...ORG, name: '' }} sectionVariant="card" />)
+
+    expect(screen.getByRole('textbox', { name: 'Website' })).toHaveAccessibleDescription('Your public site')
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(screen.getByRole('textbox', { name: 'Organization name' })).toHaveAccessibleDescription(
+      'Organization name is required'
+    )
+  })
+})

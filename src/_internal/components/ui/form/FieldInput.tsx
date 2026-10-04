@@ -13,6 +13,9 @@ type FieldInputProps<T> = {
   invalid: boolean
   disabled: boolean
   size: FieldSize
+  /** Wired to the field's `<label htmlFor>` and its error / comment (WCAG 1.3.1, 3.3.1). */
+  id: string
+  describedBy?: string
   onChange: (value: unknown) => void
   onBlur: () => void
 }
@@ -22,16 +25,29 @@ type FieldInputProps<T> = {
  * Never hand-rolls a raw `<input>`/`<select>` — that's the whole point of the
  * schema: one type → one on-theme, token-bound editor.
  */
-export function FieldInput<T>({ field, draft, value, invalid, disabled, size, onChange, onBlur }: FieldInputProps<T>) {
+export function FieldInput<T>({
+  field,
+  draft,
+  value,
+  invalid,
+  disabled,
+  size,
+  id,
+  describedBy,
+  onChange,
+  onBlur,
+}: FieldInputProps<T>) {
   const type = field.type ?? 'text'
+  const a11y = { id, 'aria-describedby': describedBy }
 
   if (type === 'custom') {
-    return <>{field.input?.({ value, onChange, draft, invalid, disabled })}</>
+    return <>{field.input?.({ value, onChange, draft, invalid, disabled, ...a11y })}</>
   }
 
   if (type === 'textarea') {
     return (
       <InputText
+        {...a11y}
         multiline
         rows={field.rows ?? 4}
         value={(value as string) ?? ''}
@@ -49,6 +65,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'number') {
     return (
       <InputNumber
+        {...a11y}
         value={(value as number | null) ?? null}
         onValueChange={(v) => onChange(v)}
         min={field.min}
@@ -68,6 +85,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'date' || type === 'datetime') {
     return (
       <InputDate
+        {...a11y}
         value={(value as Date | null) ?? null}
         onValueChange={(v) => onChange(v)}
         withTime={type === 'datetime'}
@@ -83,6 +101,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'color') {
     return (
       <ColorPicker
+        {...a11y}
         value={(value as string) ?? ''}
         onValueChange={(v) => onChange(v)}
         onBlur={onBlur}
@@ -97,6 +116,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'select') {
     return (
       <Select
+        {...a11y}
         items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value, disabled: o.disabled }))}
         value={(value as string | undefined) ?? undefined}
         onValueChange={(v) => onChange(v)}
@@ -112,6 +132,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   if (type === 'multi-select') {
     return (
       <Select
+        {...a11y}
         multiple
         items={(field.options ?? []).map((o) => ({ label: o.label, value: o.value, disabled: o.disabled }))}
         value={Array.isArray(value) ? (value as string[]) : value == null || value === '' ? [] : [String(value)]}
@@ -127,6 +148,7 @@ export function FieldInput<T>({ field, draft, value, invalid, disabled, size, on
   // text (default)
   return (
     <InputText
+      {...a11y}
       value={(value as string) ?? ''}
       onValueChange={(v) => onChange(v)}
       placeholder={field.placeholder}
