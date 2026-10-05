@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.101",
+  "released": "2026-10-05",
+  "impact": "visible",
+  "title": "Smoother dialogs and mobile sheets",
+  "summary": "Dialogs and bottom sheets on mobile now display more reliably, with better scrolling, safer spacing around device edges, and a consistent way to show messages inside dialogs.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Dialogs now have a dedicated notification area for errors or status messages"
+    },
+    {
+      "kind": "fix",
+      "text": "Bottom sheets no longer get clipped or block scrolling on mobile devices"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sheet content no longer hidden behind phone home bars or toolbars"
+    }
+  ],
+  "breaking": []
+}
