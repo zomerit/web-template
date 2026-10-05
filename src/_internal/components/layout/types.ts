@@ -15,8 +15,20 @@ export type NavItemModifier = 'desktop-only' | 'primary' | 'overflow' | 'user-me
  * - `desktop-only`  — hidden at compact width.
  * - `title-adjacent` / `adjacent-prev` — PageHeader only: sits beside the title, not in the
  *                     trailing action row.
+ * - `inline`        — PageHeader only: a `primary` action's compact bottom-bar button is as wide as
+ *                     its label and sits at the bar's right, instead of filling the bar.
+ * - `compact-hide-disabled` — PageHeader only: a `primary` action is left out of the compact
+ *                     bottom bar while it is `disabled`, so the bar only shows when it can act.
  */
-export type ActionModifier = 'desktop-only' | 'danger' | 'circle' | 'accent' | 'title-adjacent' | 'adjacent-prev'
+export type ActionModifier =
+  | 'desktop-only'
+  | 'danger'
+  | 'circle'
+  | 'accent'
+  | 'title-adjacent'
+  | 'adjacent-prev'
+  | 'inline'
+  | 'compact-hide-disabled'
 
 /**
  * Where an action goes (RFC 0030 §7) — honoured identically by `PageHeader` and

@@ -57,11 +57,14 @@ const s = {
   // it — an edge-to-edge plate behind a translucent bar is a plate you can see, and it turns the
   // glass back into paint.
   bottomBar: {
-    flat: 'fixed inset-x-0 bottom-0 z-30 flex md:hidden gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
-    glass: 'fixed inset-x-3 z-30 flex md:hidden gap-2 [bottom:calc(var(--content-bottom-inset)+0.5rem)]',
+    flat: 'fixed inset-x-0 bottom-0 z-30 flex md:hidden justify-end gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
+    glass: 'fixed inset-x-3 z-30 flex md:hidden justify-end gap-2 [bottom:calc(var(--content-bottom-inset)+0.5rem)]',
   },
-  bottomPrimary:
-    'flex-1 h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
+  bottomPrimary: (inline: boolean) =>
+    cn(
+      'h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
+      !inline && 'flex-1'
+    ),
   // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
   primarySpinner: 'border-t-current border-r-current',
   hamburger: '-ml-1',
@@ -117,6 +120,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
   const primaryActions = actions.filter(
     (a) =>
       placementOf(a) === 'primary' &&
+      !(a.disabled && a.modifiers?.includes('compact-hide-disabled')) &&
       !a.modifiers?.includes('title-adjacent') &&
       !a.modifiers?.includes('adjacent-prev') &&
       !a.modifiers?.includes('desktop-only')
@@ -204,7 +208,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
               key={action.name ?? action.label ?? i}
               type="button"
               onClick={action.handler}
-              className={s.bottomPrimary}
+              className={s.bottomPrimary(!!action.modifiers?.includes('inline'))}
               startIcon={action.loading ? undefined : action.icon}
               disabled={action.loading || action.disabled}
             >
