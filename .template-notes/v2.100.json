@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.100",
+  "released": "2026-10-05",
+  "impact": "visible",
+  "title": "Smarter mobile action buttons",
+  "summary": "The mobile bottom bar now supports compact label-width buttons and can automatically hide disabled actions, giving app screens a cleaner look on phones.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Primary actions can now appear as compact buttons instead of full-width bars on mobile"
+    },
+    {
+      "kind": "feature",
+      "text": "Disabled primary actions can be hidden from the mobile bar until they become available"
+    },
+    {
+      "kind": "improvement",
+      "text": "Mobile bottom bar buttons now align to the right for a more polished layout"
+    }
+  ],
+  "breaking": []
+}
