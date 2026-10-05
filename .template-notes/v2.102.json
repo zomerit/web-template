@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "version": "v2.102",
+  "released": "2026-10-05",
+  "impact": "breaking",
+  "title": "Apps Can Now Run Under a Path",
+  "summary": "Web apps can now be served under a URL path rather than always at the root, enabling multiple apps to share a single address.",
+  "highlights": [
+    {
+      "kind": "breaking",
+      "text": "Web apps may now be served under a path; load your own static files with withBase()."
+    },
+    {
+      "kind": "breaking",
+      "text": "Web apps may now be served under a path; load your own static files with withBase()."
+    },
+    {
+      "kind": "feature",
+      "text": "Multiple web apps can now share one server address without conflicts."
+    },
+    {
+      "kind": "improvement",
+      "text": "Offline detection now confirms real connectivity, not just network interface status."
+    },
+    {
+      "kind": "improvement",
+      "text": "More space at the bottom of pages on desktop for a cleaner reading experience."
+    }
+  ],
+  "breaking": [
+    "Web apps may now be served under a path; load your own static files with withBase().",
+    "Web apps may now be served under a path; load your own static files with withBase()."
+  ],
+  "migrations": [
+    {
+      "id": "base-aware-static-urls",
+      "note": "Web apps may now be served under a path; load your own static files with withBase().",
+      "guide": "A web app can now be served under a path on its server's one address (`/studio/…` instead of its own\nsubdomain). The platform's boot code already reads the path back from Vite (`import.meta.env.BASE_URL`),\nso everything under `src/_internal/` is done. **Your own code must stop assuming the app lives at `/`.**\n\n## What to change\n\nA literal like `'/logo.png'` works at `/` and 404s at `/studio/`. Find every root-relative URL to one of\n**your app's own static files** (the files in `public/`, and anything else the app requests from its own\norigin that is not `/api`, `/ws` or `/files`) and resolve it with `withBase()`:\n\n```ts\nimport { withBase } from '@internal/lib'\n\n// before\nconst logo = '/logo.png'\nfetch('/data/regions.json')\n// after\nconst logo = withBase('logo.png')\nfetch(withBase('data/regions.json'))\n```\n\n`withBase(file)` takes the file's path **without** a leading slash (a leading slash is tolerated) and\nreturns it under the app's own path: `/logo.png` at `/`, `/studio/logo.png` under `/studio/`.\n\n- **Find them:** run `npm run lint`. The new rule `sapilon/no-root-relative-static-url` flags every\n  string and template literal that starts with `/`, is not `/api`, `/ws` or `/files`, and ends in a\n  static-file extension. Fix each hit the way shown above. Do not disable the rule.\n- **JSX and CSS:** an `<img src=\"/logo.png\">` in JSX is flagged too — use `src={withBase('logo.png')}`.\n  In CSS, prefer a relative `url(./logo.png)` that Vite resolves, or import the file so Vite rewrites it.\n- **Imports are fine.** `import logo from '@/assets/logo.png'` is rewritten by Vite and needs no change.\n- **`/api`, `/ws` and `/files` stay exactly as they are.** They belong to the server, not to an app.\n\n## Two more things that follow from sharing one address\n\n- **Prefix your own `localStorage` keys with the app name** (`web-admin:filters`, not `filters`) when the\n  project has more than one web app: they now share one origin, so one app can overwrite another's key.\n  The platform's own keys (the session, theme, text size, language) are shared on purpose — leave them.\n- **The home app (`web` or `web-home`) must not route under another app's name.** If `web-studio` exists,\n  the home app must have no route at `/studio` — the server answers that path before the home app's\n  router ever sees it. Rename the route.\n\n## `app-init.ts`\n\nIf the app's `src/app/app-init.ts` still reads `window.location.pathname` to recognise `login-callback`\nor the error page, read `appPathname()` from `@internal/lib` instead, build the error-page URL with\n`withBase(ROUTE_GENERAL_ERROR)`, and reset the address to `BASE_URL` rather than `'/'`:\n\n```ts\nimport { appPathname, BASE_URL, withBase } from '@internal/lib'\n\nfunction trimmedPath() {\n  return appPathname().replace(/^\\/|\\/$/g, '')\n}\nwindow.location.href = `${withBase(ROUTE_GENERAL_ERROR)}?${params}`\nwindow.history.replaceState(null, '', BASE_URL)\n```"
+    }
+  ]
+}
