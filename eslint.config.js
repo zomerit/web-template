@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import kit from './src/_internal/eslint/kit.js'
+import sapilon from './src/_internal/eslint/sapilon.js'
 import sonar from './src/_internal/eslint/sonar.js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
@@ -21,13 +22,16 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
-    plugins: { 'unused-imports': unusedImports, kit },
+    plugins: { 'unused-imports': unusedImports, kit, sapilon },
     rules: {
       // A `className` colour on a primitive that paints its own fill (`<Button variant="solid"
       // |"destructive">`, `AlertDialogAction`) silently *replaces* the kit's ink — `cn` is
       // tailwind-merge — so the label ends up on an unchecked background (`text-destructive` on
       // `bg-destructive` is red-on-red). Transparent variants (ghost/outline/unstyled) are exempt.
       'kit/no-filled-ink-override': 'error',
+      // The app may be served under a path (RFC 0117): its own static files resolve with `withBase()`,
+      // never from `/`. `/api`, `/ws` and `/files` stay absolute.
+      'sapilon/no-root-relative-static-url': 'error',
       // `@typescript-eslint/no-unused-vars` has no fixer, so an unused import can only ever be
       // reported. `unused-imports` splits it in two: a fixable import half that `eslint --fix`
       // (run by lint-staged on pre-commit) deletes on its own, and a var half that keeps the

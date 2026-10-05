@@ -8,9 +8,17 @@ import { createProxyConfig, DEFAULT_API_TARGET } from './proxy.config.ts'
 import { appVersion } from './src/_internal/scripts/app-version-plugin.ts'
 import { previewBootGuard } from './src/_internal/scripts/preview-boot-guard-plugin.ts'
 
+/**
+ * Where this app is served (RFC 0117): `/` on its own address, `/<name>/` when a publish puts it on its
+ * server's one address. The platform's boot code reads it back from `import.meta.env.BASE_URL`.
+ */
+const base = process.env.SAPILON_BASE_PATH || '/'
+
 function internalHtml(): Plugin {
   const loaderCss = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader.css'), 'utf-8')
-  const loaderTheme = fs.readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader-theme.js'), 'utf-8')
+  const loaderTheme = fs
+    .readFileSync(path.resolve(import.meta.dirname, 'src/_internal/styles/loader-theme.js'), 'utf-8')
+    .replaceAll('__BASE_URL__', base)
   return {
     name: 'internal-html',
     transformIndexHtml() {
@@ -84,6 +92,7 @@ export default defineConfig(({ mode }) => {
   const port = Number(env.WEB_PORT) || 5173
 
   return {
+    base,
     plugins: [react(), tailwindcss(), internalHtml(), previewBootGuard(), appVersion()],
     server: {
       port,

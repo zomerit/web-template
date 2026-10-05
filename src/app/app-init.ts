@@ -1,10 +1,10 @@
 import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest, apiTestAccounts } from '@/api'
 import { BootErrorCode, ROUTE_GENERAL_ERROR } from '@/app/constants'
 import { isUnauthorizedError } from '@internal/lib/api-error'
-import { completeLogin, getToken, setToken, startLogin } from '@internal/lib'
+import { appPathname, BASE_URL, completeLogin, getToken, setToken, startLogin, withBase } from '@internal/lib'
 
 function trimmedPath() {
-  return window.location.pathname.replace(/^\/|\/$/g, '')
+  return appPathname().replace(/^\/|\/$/g, '')
 }
 
 export async function appInit(): Promise<boolean | void> {
@@ -61,7 +61,7 @@ async function finishLogin(): Promise<false> {
     window.location.replace(returnTo)
   } catch (err) {
     // Reloading this URL would fail the same way — let "Try again" start a fresh sign-in.
-    window.history.replaceState(null, '', '/')
+    window.history.replaceState(null, '', BASE_URL)
     throw err
   }
   return false
@@ -75,7 +75,7 @@ async function redirectToLogin() {
   // flags the CloudFront SPA-fallback case (HTML served for /api/*) for admins.
   if (decision.kind === 'error') {
     const params = new URLSearchParams({ status: BootErrorCode.AUTHORIZE_URL_FAILED, message: decision.message })
-    window.location.href = `/${ROUTE_GENERAL_ERROR}?${params}`
+    window.location.href = `${withBase(ROUTE_GENERAL_ERROR)}?${params}`
     return
   }
 
@@ -98,7 +98,7 @@ async function connectToApi(): Promise<false | void> {
       message:
         'Failed to connect to the api service! Please make sure the api service is running and your network is connected.',
     })
-    window.location.href = `/${ROUTE_GENERAL_ERROR}?${params}`
+    window.location.href = `${withBase(ROUTE_GENERAL_ERROR)}?${params}`
     return false
   }
 
