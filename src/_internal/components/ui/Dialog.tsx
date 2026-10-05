@@ -18,19 +18,13 @@ const MobileContext = createContext<{ isMobile: boolean; detent: SheetDetent }>(
   detent: 'large',
 })
 
-// Detent → vaul snapPoints. vaul accepts fractions of the viewport and CSS-length
-// strings; `content` omits snapPoints so the drawer fits its content.
+// Detent → vaul snapPoints. Only `medium` (half height, drag up to full) needs them. vaul
+// translates the sheet down by `(1 - snapPoint) × viewport` whatever the sheet's own height is,
+// and while that offset is non-zero every swipe drags the sheet instead of scrolling it — so a
+// single-height detent given a snap point (e.g. `large` → 0.92) clips its bottom and can't scroll.
+// The other detents size the sheet with CSS (`detentHeight`) and sit at offset 0.
 function detentSnapPoints(d: SheetDetent): (number | string)[] | undefined {
-  switch (d) {
-    case 'content':
-      return undefined
-    case 'medium':
-      return [0.5, 1]
-    case 'large':
-      return [0.92]
-    case 'full':
-      return [1]
-  }
+  return d === 'medium' ? [0.5, 1] : undefined
 }
 
 export function Dialog({
@@ -72,11 +66,14 @@ interface DialogContentProps extends ComponentPropsWithoutRef<typeof Radix.Conte
   children: ReactNode
 }
 
+// `dvh`, not `vh`: on a phone `vh` is the viewport with the browser toolbars hidden, so a `92vh`
+// sheet runs under the visible toolbar and its last rows can't be reached.
 const detentHeight: Record<SheetDetent, string> = {
-  content: 'max-h-[92vh]', // content sizes itself; cap remains the safety
-  medium: 'h-[50vh] max-h-[50vh]',
-  large: 'max-h-[92vh]',
-  full: 'h-[calc(100vh-var(--safe-top))] max-h-[calc(100vh-var(--safe-top))]',
+  content: 'max-h-[92dvh]', // content sizes itself; cap remains the safety
+  // Full height: the 0.5 snap point shows its top half, dragging up reveals the rest.
+  medium: 'h-[calc(100dvh-var(--safe-top))]',
+  large: 'max-h-[92dvh]',
+  full: 'h-[calc(100dvh-var(--safe-top))]',
 }
 
 export function DialogContent({ children, className, onPointerDownOutside, ...props }: DialogContentProps) {
@@ -91,7 +88,7 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
           className={cn(
             'fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col outline-none',
             detentHeight[detent],
-            'bg-surface border-t border-border rounded-t-xl px-6 pb-6 pt-3',
+            'bg-surface border-t border-border rounded-t-xl px-6 pb-[calc(1.5rem+var(--safe-bottom,0px))] pt-3',
             className
           )}
           // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
@@ -99,7 +96,7 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
           onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
         >
           <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 shrink-0 rounded-full bg-border" />
-          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
         </Drawer.Content>
       </Drawer.Portal>
     )

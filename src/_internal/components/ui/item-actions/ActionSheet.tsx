@@ -6,7 +6,7 @@ import type { ItemAction } from './ItemActions'
 const s = {
   overlay: 'fixed inset-0 z-50 bg-overlay',
   sheet:
-    'fixed inset-x-0 bottom-0 z-50 flex max-h-[92vh] flex-col outline-none bg-surface border-t border-border rounded-t-xl px-2 pt-3 pb-[max(0.5rem,var(--safe-bottom))]',
+    'fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col outline-none bg-surface border-t border-border rounded-t-xl px-2 pt-3 pb-[max(0.5rem,var(--safe-bottom))]',
   handle: 'mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-border',
   title: 'px-3 pb-2 text-sm font-semibold text-muted-foreground truncate',
   list: 'min-h-0 flex-1 overflow-y-auto',
