@@ -25,6 +25,10 @@ new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } })
       "const a = '/not a path.png'",
       'const a = `${base}logo.png`',
       'const a = `/api/${name}.json`',
+      {
+        code: '<input placeholder="/social.png" />',
+        languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+      },
       "const icons = import.meta.glob('/src/assets/*.svg')",
       { code: "const a = '/sw.js'", filename: 'x.test.ts' },
       { code: "const a = '/favicon.ico'", filename: 'src/generated/sdk.gen.ts' },

@@ -12,7 +12,8 @@
 // RFC 0117 §7 — a literal `'/logo.png'` works when the app is served at `/` and 404s when a publish
 // serves it at `/studio/`. The server's own routes stay absolute: they belong to the server, not to an app.
 const SERVER_PATHS = /^\/(?:api|ws|files)(?:[/?#]|$)/
-const STATIC_FILE = /\.(?:png|svg|ico|jpe?g|gif|webp|avif|js|mjs|json|webmanifest|css|woff2?|ttf|txt|xml|pdf|mp3|mp4|webm|wasm)(?:[?#].*)?$/i
+const STATIC_FILE =
+  /\.(?:png|svg|ico|jpe?g|gif|webp|avif|js|mjs|json|webmanifest|css|woff2?|ttf|txt|xml|pdf|mp3|mp4|webm|wasm)(?:[?#].*)?$/i
 
 /** Whether `value` is a root-relative path to a static file — `/logo.png`, never `//cdn/x.png` or `/api/x.json`. */
 function isRootRelativeStaticUrl(value) {
@@ -23,11 +24,7 @@ function isRootRelativeStaticUrl(value) {
 function isViteGlobArgument(node) {
   const call = node.parent
   const callee = call?.type === 'CallExpression' ? call.callee : undefined
-  return (
-    callee?.type === 'MemberExpression' &&
-    callee.property.name === 'glob' &&
-    callee.object.type === 'MetaProperty'
-  )
+  return callee?.type === 'MemberExpression' && callee.property.name === 'glob' && callee.object.type === 'MetaProperty'
 }
 
 const noRootRelativeStaticUrl = {
@@ -53,6 +50,8 @@ const noRootRelativeStaticUrl = {
       Literal(node) {
         // `import.meta.glob('/src/…')` takes a path from the Vite project root, not a URL.
         if (isViteGlobArgument(node)) return
+        // A placeholder is an example of what to type, not a request this app makes.
+        if (node.parent?.type === 'JSXAttribute' && node.parent.name.name === 'placeholder') return
         if (typeof node.value === 'string' && isRootRelativeStaticUrl(node.value)) report(node, node.value)
       },
       TemplateLiteral(node) {
