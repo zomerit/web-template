@@ -3,6 +3,8 @@ import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-dialog'
 import { Drawer } from 'vaul'
 import { cn, useIsMobile, useLayoutClass } from '@internal/lib'
+import { NotificationBar } from './NotificationBar'
+import type { NotificationBarProps } from './NotificationBar'
 
 /** Bottom-sheet height presets at compact width (RFC 0030 §6). */
 export type SheetDetent = 'content' | 'medium' | 'large' | 'full'
@@ -135,6 +137,15 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
       </Radix.Content>
     </Radix.Portal>
   )
+}
+
+/**
+ * The dialog's one message about the whole task — a failed submit, a change in progress, a result.
+ * Always the first child of `DialogContent`, above `DialogHeader`, so every dialog shows it in the
+ * same place with the same gap.
+ */
+export function DialogNotification({ className, ...props }: NotificationBarProps) {
+  return <NotificationBar className={cn('mb-4', className)} {...props} />
 }
 
 export function DialogHeader({ children, className }: { children: ReactNode; className?: string }) {
