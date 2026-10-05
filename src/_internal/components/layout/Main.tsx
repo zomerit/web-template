@@ -12,10 +12,11 @@ const s = {
   // compact action bar while one is on screen (`--bottom-action-bar-height`, 0 otherwise) — and
   // no more: the content scrolls under the floating bar to the screen edge, the way a native list
   // does, and the last row stops its usual 1rem above whatever bar is there. At regular width
-  // there is no bar, but an installed iPad app still has a home indicator — so the desktop rule
-  // keeps the safe area on top of the normal 1rem rather than dropping to a flat pb-4.
+  // there is no bar, so nothing marks where the page ends: 1rem read as content cut off at the
+  // window edge. Desktop leaves a 3rem run-out instead — still with the safe area on top, since an
+  // installed iPad app has a home indicator.
   padded:
-    'px-4 md:px-6 md:pt-2 [padding-bottom:calc(1rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))] md:[padding-bottom:calc(1rem+var(--safe-bottom))]',
+    'px-4 md:px-6 md:pt-2 [padding-bottom:calc(1rem+var(--content-bottom-inset)+var(--bottom-action-bar-height))] md:[padding-bottom:calc(3rem+var(--safe-bottom))]',
   // `fill` opts out of the scroll area, not out of the compact bars. A full-height page
   // (calendar grid, canvas, board) lays itself out inside this box, so if the box runs to the
   // bottom edge its last row sits under the bar — and the page has no supported way to find out

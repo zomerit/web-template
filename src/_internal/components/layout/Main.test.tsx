@@ -46,9 +46,9 @@ describe('Main padded', () => {
   })
 
   it('keeps the safe area at regular width', () => {
-    // No compact nav bar exists at md+, but an installed iPad app still has a home indicator —
-    // a flat pb-4 there would run the last row under it.
+    // No compact nav bar exists at md+, so the page ends on a 3rem run-out rather than at the
+    // window edge — and an installed iPad app still has a home indicator to clear on top of it.
     render(<Main>content</Main>)
-    expect(screen.getByRole('main').className).toContain('md:[padding-bottom:calc(1rem+var(--safe-bottom))]')
+    expect(screen.getByRole('main').className).toContain('md:[padding-bottom:calc(3rem+var(--safe-bottom))]')
   })
 })
