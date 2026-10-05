@@ -179,6 +179,7 @@ When a page shows titled sections one at a time or side by side, write them once
 ### Messages — pick by where it sits
 
 - **`NotificationBar`** — **first** in a page, panel, dialog or form, for what concerns the whole surface: a failed load or submit, a read-only/gated state, a change in progress. `type` `info` | `success` | `warning` | `error` (fixed bold glyph; `error`/`warning` are `role="alert"`), optional `title` and `actions`, the message as children. A solid `notice-*` fill, the loudest thing on screen — **one** per surface, never for routine hints. Buttons in `actions` take the bar's ink: pass plain `variant="outline"`/`"ghost"`, never a color.
+- **In a dialog** the bar is `DialogNotification` (same props as `NotificationBar`), the **first child of `DialogContent`, above `DialogHeader`** — it carries the gap below itself, so never add a margin or place a bar elsewhere in a dialog.
 - **`Callout`** — **inline**, right beside the field, row, step or button it is about, for a note or failure about that one thing. Soft tint, `Callout.Root color` + `Callout.Text`; never a substitute for the bar at the top of a surface.
 - **toast** — floating, for news that comes and goes on its own.
 - A page's **initial** load failure is none of these — it is `<Page error>` (see [Error handling](#error-handling)). Never hand-roll a message: a tinted/bordered `div`, or a red `Text` (`className="text-destructive"`), is always one of the three.
