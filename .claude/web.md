@@ -232,6 +232,16 @@ Token **names** never change — only values; a new name would need registering 
 
 `type` for all feature code. `interface` is reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`), so it signals a primitive wrapper.
 
+## Served under a path (RFC 0117)
+
+A project's web apps share **one address**: `web` is served at `/`, and `web-<name>` at `/<name>`. Your app may therefore live under a path, never assume it is at `/`.
+
+- **Never hard-code `/` for your own static files.** Resolve them with `withBase('logo.png')` from `@internal/lib` (an `<img>`, a `fetch` of a file in `public/`, a manifest or worker URL). `/api`, `/ws` and `/files` stay absolute — they belong to the server, not to your app. Lint enforces it (`sapilon/no-root-relative-static-url`); never disable the rule.
+- **Routes are relative to the app.** The router's basename already includes the path (`bootstrap` adds it), so `<Link to="/tasks">` and `navigate('/tasks')` are right as written. For a full-page navigation to your own route use `withBase(…)`, and read the current route with `appPathname()` rather than `location.pathname`.
+- **One origin means one `localStorage`.** Prefix your own keys with the app name (`web-admin:filters`) when the project has more than one web app. The platform's keys (session, theme, text size, language) are shared on purpose.
+- **The home app must not route under another app's name.** If `web-admin` exists, the home app has no route at `/admin` — the server answers that path before the home app's router sees it. Checkup flags it.
+- **Folders named `web-api`, `web-files`, `web-assets` and `web-ws` are refused** — those paths belong to the server.
+
 ## Features
 
 A **feature** is a vertical slice: a folder (`src/features/<name>/`) and a URL segment (`/<name>`, `/api/<name>`) owning its pages, i18n, Zustand state, lib and types.
