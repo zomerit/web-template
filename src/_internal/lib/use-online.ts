@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { withBase } from './base-url'
 
 // `navigator.onLine` is only "has a network interface" — it reads false on VPNs, virtual
 // adapters and after sleep/wake while the internet works. So the banner needs a real request.
 async function reachable() {
   try {
-    await fetch(`/favicon.ico?_=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
+    await fetch(`${withBase('favicon.ico')}?_=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })
     return true
   } catch {
     return false

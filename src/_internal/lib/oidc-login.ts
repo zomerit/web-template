@@ -1,4 +1,5 @@
 import { apiFailureDetail } from './api-error'
+import { BASE_URL } from './base-url'
 import { signInNatively } from './native-shell'
 import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
 
@@ -70,7 +71,7 @@ function takeTransaction(): LoginTransaction | null {
 
 /** Only a path on this origin — never `//host` or a full URL. */
 function safeReturnTo(path: string | undefined): string {
-  return path && path.startsWith('/') && !path.startsWith('//') ? path : '/'
+  return path && path.startsWith('/') && !path.startsWith('//') ? path : BASE_URL
 }
 
 /** `navigated`: sign-in already moved this tab on (the iOS shell's sheet returned) — do nothing. */
@@ -85,7 +86,9 @@ export async function startLogin(
   getAuthorizeUrl: (query: { back: string; codeChallenge?: string }) => Promise<AuthorizeUrlResult>
 ): Promise<LoginStartDecision> {
   const pkce = canUseSessionStorage() ? await createPkcePair() : null
-  const back = location.origin + location.pathname
+  // RFC 0117 §7 — the app's own base (`https://web.x.com/studio/`), not the page it happens to be on: the
+  // api returns to `<back>login-callback`, which this app's router resolves under its mount.
+  const back = location.origin + BASE_URL
   const result = await getAuthorizeUrl(pkce ? { back, codeChallenge: pkce.challenge } : { back })
   const decision = resolveLoginRedirect(result)
 
@@ -142,7 +145,7 @@ export async function completeLogin(
 
   const sid = params.get('sid')
   if (!sid) throw new Error('Sign-in failed — the sign-in response carried no code.')
-  return { token: await redeem(exchange, { sid }), returnTo: '/' }
+  return { token: await redeem(exchange, { sid }), returnTo: BASE_URL }
 }
 
 async function redeem(

@@ -30,6 +30,8 @@
   // The boot loader's logo (loader.css reads `--app-splash-logo`): the splash logo drawn for this
   // theme (made on the Icons page), else — an app that has none yet — the plain app icon. Set once
   // the file has loaded, so the logo appears whole rather than a missing-image gap.
+  // The app's own base (RFC 0117): the build replaces __BASE_URL__ with `/` or `/<name>/`.
+  var base = '__BASE_URL__'
   var root = document.documentElement
   function useLogo(src) {
     root.style.setProperty('--app-splash-logo', 'url("' + src + '")')
@@ -39,7 +41,7 @@
     useLogo(splash.src)
   }
   splash.onerror = function () {
-    useLogo('/android-chrome-512x512.png')
+    useLogo(base + 'android-chrome-512x512.png')
   }
-  splash.src = dark ? '/splash-logo-dark.png' : '/splash-logo-light.png'
+  splash.src = base + (dark ? 'splash-logo-dark.png' : 'splash-logo-light.png')
 })()

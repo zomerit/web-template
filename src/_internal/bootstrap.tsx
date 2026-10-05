@@ -16,6 +16,7 @@ import {
   reportPreviewAlive,
   reportPreviewCrash,
 } from '@internal/lib'
+import { baseRouterPath } from '@internal/lib/base-url'
 import { BootLoaderGate } from '@internal/BootLoaderGate'
 import { OrientationGate } from '@internal/ui/OrientationGate'
 import { RehearsalMarker } from '@internal/ui/RehearsalMarker'
@@ -35,7 +36,8 @@ interface BootstrapOptions {
   // Throw to abort with a fatal error UI.
   appInit?: () => Promise<boolean | void>
   // Read once at mount time (after appInit resolves) — lets an app prefix every route
-  // with a path segment it only knows once boot has resolved (e.g. a project key).
+  // with a path segment it only knows once boot has resolved (e.g. a project key). Relative to the
+  // app's own mount (RFC 0117): `/p/acme` here is `/studio/p/acme` when the app is served at `/studio/`.
   getBasename?: () => string
 }
 
@@ -65,7 +67,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
       <StrictMode>
         <ThemeProvider>
           <TextScaleProvider>
-            <BrowserRouter basename={getBasename?.()}>
+            <BrowserRouter basename={`${baseRouterPath()}${getBasename?.() ?? ''}` || undefined}>
               <App />
             </BrowserRouter>
             <WarmupIndicator />

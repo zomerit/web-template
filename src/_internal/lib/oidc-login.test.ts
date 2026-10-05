@@ -28,7 +28,8 @@ describe('oidc login', () => {
     let challenge = ''
     const decision = await startLogin(async (query) => {
       challenge = query.codeChallenge ?? ''
-      expect(query.back).toBe(`${location.origin}/tasks`)
+      // RFC 0117 §7 — the app's base, not the page it is on.
+      expect(query.back).toBe(`${location.origin}/`)
       return { data: { authorizeUrl: AUTHORIZE_URL, state: 'nonce..pkce' } }
     })
     expect(decision).toEqual({ kind: 'redirect', authorizeUrl: AUTHORIZE_URL })
@@ -117,5 +118,34 @@ describe('oidc login', () => {
     await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
     const exchange = vi.fn().mockResolvedValue({ error: { status: 401, message: 'Sign-in could not be completed.' } })
     await expect(completeLogin(exchange, '?code=abc&state=s')).rejects.toThrow(/Sign-in could not be completed/)
+  })
+})
+
+describe('oidc login under a path (RFC 0117 §7)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it('returns to the app’s own base, and a legacy exchange lands on it', async () => {
+    vi.resetModules()
+    vi.stubEnv('BASE_URL', '/studio/')
+    sessionStorage.clear()
+    window.history.replaceState(null, '', '/studio/p/acme/dashboard')
+    const { startLogin: start, completeLogin: complete } = await import('./oidc-login')
+
+    let back = ''
+    await start(async (query) => {
+      back = query.back
+      return { data: { authorizeUrl: AUTHORIZE_URL, state: 'nonce..pkce' } }
+    })
+    expect(back).toBe(`${location.origin}/studio/`)
+
+    const exchange = vi.fn().mockResolvedValue({ data: { token: 'bearer' } })
+    await expect(complete(exchange, '?code=abc&state=nonce..pkce')).resolves.toEqual({
+      token: 'bearer',
+      returnTo: '/studio/p/acme/dashboard',
+    })
+    await expect(complete(exchange, '?sid=exchange-token')).resolves.toEqual({ token: 'bearer', returnTo: '/studio/' })
   })
 })
