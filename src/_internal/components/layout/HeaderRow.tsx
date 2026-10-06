@@ -1,6 +1,7 @@
 import { cn } from '@internal/lib'
 import { MoreHoriz } from '@internal/ui/icons'
 import type { CSSProperties, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
 import { Icon } from '../ui/Icon'
@@ -173,6 +174,8 @@ interface HeaderRowProps {
   titleAs?: 'h1' | 'span'
   /** e.g. the sidebar's large-title fade, driven by a CSS custom property. */
   titleStyle?: CSSProperties
+  /** Makes the title a link to this in-app path (e.g. a project name that goes to its dashboard). */
+  titleTo?: string
   /** Before the title — a back or menu button, a picker, an avatar. */
   leading?: ReactNode
   actions?: HeaderAction[]
@@ -192,6 +195,7 @@ export function HeaderRow({
   title,
   titleAs = 'span',
   titleStyle,
+  titleTo,
   leading,
   actions = [],
   labels = false,
@@ -223,7 +227,7 @@ export function HeaderRow({
         ))}
         {title && (
           <Title className={s.title(region)} style={titleStyle} data-part="title">
-            {title}
+            {titleTo ? <Link to={titleTo}>{title}</Link> : title}
           </Title>
         )}
         {after.map((a, i) => (

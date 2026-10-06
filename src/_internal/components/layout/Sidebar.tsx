@@ -1,6 +1,7 @@
 import { cn } from '@internal/lib'
 import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { ScrollArea } from '../ui'
 import { useLayout } from './LayoutContext'
 import { isDrawerDismissingClick, type SidebarCompact } from './lib'
@@ -20,6 +21,8 @@ const s = {
 
 interface SidebarProps {
   title?: string
+  /** Makes the title (header and large title) a link to this in-app path. */
+  titleTo?: string
   actions?: HeaderAction[]
   /** Rendered before the title in the sidebar header (e.g. a back button). */
   leading?: ReactNode
@@ -110,6 +113,7 @@ function useLargeTitleProgress(enabled: boolean, mountedInto: HTMLElement | null
 
 export function Sidebar({
   title,
+  titleTo,
   actions,
   leading,
   children,
@@ -191,6 +195,7 @@ export function Sidebar({
     <div ref={surfaceRef} className={s.surface} data-part="sidebar-surface">
       <SidebarHeader
         title={title ?? ''}
+        titleTo={titleTo}
         actions={actions}
         leading={leading}
         titleFollowsScroll={largeTitle}
@@ -215,7 +220,13 @@ export function Sidebar({
                 className={s.largeTitle}
                 style={{ opacity: 'calc(1 - var(--header-progress, 0))' }}
               >
-                {title}
+                {titleTo ? (
+                  <Link to={titleTo} tabIndex={-1}>
+                    {title}
+                  </Link>
+                ) : (
+                  title
+                )}
               </div>
             )}
             <div className={s.inner(flush)} data-part="body" onClick={onBodyClick}>

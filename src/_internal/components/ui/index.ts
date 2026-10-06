@@ -23,6 +23,8 @@ export * from './ErrorState'
 export * from './OrientationGate'
 export * from './RehearsalMarker'
 export { DataTable } from './data-table/DataTable'
+export { FilterBar } from './data-table/filters/FilterBar'
+export type { FilterBarProps } from './data-table/filters/FilterBar'
 export type {
   Column,
   ColumnType,
@@ -128,6 +130,8 @@ export * from './ModePicker'
 export * from './Toast'
 export * from './Toaster'
 export * from './Tooltip'
+export { Tree } from './tree/Tree'
+export type { TreeIcon, TreeIconSize, TreeNodeState, TreeProps } from './tree/types'
 export * from './typography/Heading'
 export * from './typography/Text'
 export type { HeadingProps, TextAlign, TextColor, TextProps, TextRole, TextWeight } from './typography/types'

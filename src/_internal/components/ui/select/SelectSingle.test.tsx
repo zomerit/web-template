@@ -2,6 +2,7 @@ import { Select } from './Select'
 import type { SelectItem } from './types'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 /** Radix renders the listbox in a portal only once the trigger is opened. */
@@ -60,5 +61,41 @@ describe('Select — grouped items', () => {
 
     expect(screen.queryByText('Recommended for you')).not.toBeInTheDocument()
     expect(screen.getByText('Everything else')).toBeInTheDocument()
+  })
+})
+
+describe('Select — controlled clear', () => {
+  /** A parent that owns the value and clears it with `value={undefined}` (as filter bars do). */
+  function ControlledParent() {
+    const [plan, setPlan] = useState<string | null>(null)
+    return (
+      <Select
+        aria-label="Plan"
+        placeholder="All plans"
+        clearable
+        tintWhenSelected
+        items={[
+          { value: 'a', label: 'Plan A' },
+          { value: 'b', label: 'Plan B' },
+        ]}
+        value={plan ?? undefined}
+        onValueChange={(v) => setPlan(v ?? null)}
+      />
+    )
+  }
+
+  it('shows the placeholder and no Clear button after pick → clear', async () => {
+    render(<ControlledParent />)
+    const trigger = screen.getByRole('combobox', { name: 'Plan' })
+
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('option', { name: 'Plan A' }))
+    expect(trigger).toHaveTextContent('Plan A')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(trigger).toHaveTextContent('All plans')
+    expect(trigger).toHaveAttribute('data-placeholder')
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument()
   })
 })

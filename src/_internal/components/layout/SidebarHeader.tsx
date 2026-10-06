@@ -41,6 +41,8 @@ const s = {
 
 interface SidebarHeaderProps {
   title: string
+  /** Makes the title a link to this in-app path. */
+  titleTo?: string
   actions?: HeaderAction[]
   /** Rendered before the title — a back affordance, a picker, an avatar. */
   leading?: ReactNode
@@ -62,6 +64,7 @@ interface SidebarHeaderProps {
 
 export function SidebarHeader({
   title,
+  titleTo,
   actions,
   leading,
   titleFollowsScroll = false,
@@ -90,6 +93,7 @@ export function SidebarHeader({
         <HeaderRow
           region="sidebar"
           title={title}
+          titleTo={titleTo}
           leading={leading}
           actions={actions}
           // Fallback 0, not 1: at rest the large title below carries the name, and until the

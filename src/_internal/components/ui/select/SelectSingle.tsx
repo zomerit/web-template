@@ -1,7 +1,7 @@
 import { cn } from '@internal/lib'
 import { ArrowDropDown, Close } from '@internal/ui/icons'
 import * as Radix from '@radix-ui/react-select'
-import { Fragment, useState, type MouseEvent } from 'react'
+import { Fragment, useRef, useState, type MouseEvent } from 'react'
 import { Icon } from '../Icon'
 import { SelectSearch } from './SelectSearch'
 import { RADIUS, SIZE } from './style'
@@ -90,22 +90,35 @@ export function SelectSingle(props: SingleSelectProps) {
     onValueChange,
   } = props
 
+  // Controlled whenever the parent passes the `value` key — `value={undefined}` means "cleared",
+  // not "uncontrolled". Checking `value !== undefined` fell back to a stale internal pick.
+  const controlled = 'value' in props
   const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue)
-  const current = value !== undefined ? value : internalValue
+  const current = controlled ? value : internalValue
   const { query, setQuery, filtered } = useSelectSearch(items)
+
+  // On touch, tapping the trigger of an open select dismisses it on pointerdown and then the
+  // trigger's click re-opens it — a close-and-reopen flicker. Swallow the open that follows a
+  // trigger-tap dismissal so the tap just closes.
+  const [open, setOpen] = useState(false)
+  const tapClosedAt = useRef(0)
+  function handleOpenChange(next: boolean) {
+    if (next && Date.now() - tapClosedAt.current < 500) return
+    setOpen(next)
+  }
 
   const optionCount = items.filter(isSelectOption).length
   const showSearch = search === true || (search === 'auto' && optionCount > searchThreshold)
 
   function handleChange(next: string) {
-    if (value === undefined) setInternalValue(next)
+    if (!controlled) setInternalValue(next)
     onValueChange?.(next)
   }
 
   function handleClear(e: MouseEvent) {
     e.stopPropagation()
     e.preventDefault()
-    if (value === undefined) setInternalValue(undefined)
+    setInternalValue(undefined)
     onValueChange?.(undefined)
   }
 
@@ -113,7 +126,13 @@ export function SelectSingle(props: SingleSelectProps) {
   const tinted = tintWhenSelected && !!current
 
   return (
-    <Radix.Root value={current ?? ''} onValueChange={handleChange} disabled={disabled || loading}>
+    <Radix.Root
+      value={current ?? ''}
+      onValueChange={handleChange}
+      open={open}
+      onOpenChange={handleOpenChange}
+      disabled={disabled || loading}
+    >
       <div className="relative">
         <Radix.Trigger
           aria-label={ariaLabel}
@@ -124,7 +143,7 @@ export function SelectSingle(props: SingleSelectProps) {
           <Radix.Value placeholder={placeholder} />
           {!showClear && (
             <Radix.Icon className={s.caret(tinted)}>
-              <Icon icon={ArrowDropDown} size={SIZE[size].caret} />
+              <Icon icon={ArrowDropDown} size={SIZE[size].caret} className="pointer-coarse:size-7" />
             </Radix.Icon>
           )}
         </Radix.Trigger>
@@ -135,7 +154,14 @@ export function SelectSingle(props: SingleSelectProps) {
         )}
       </div>
       <Radix.Portal container={container}>
-        <Radix.Content position="popper" sideOffset={4} className={s.content}>
+        <Radix.Content
+          position="popper"
+          sideOffset={4}
+          className={s.content}
+          onPointerDownOutside={(e) => {
+            if (e.target instanceof Element && e.target.closest('[role="combobox"]')) tapClosedAt.current = Date.now()
+          }}
+        >
           {showSearch && <SelectSearch query={query} onQueryChange={setQuery} placeholder={searchPlaceholder} />}
           <Radix.Viewport>
             {filtered.length === 0 && <div className={s.empty}>No results</div>}
