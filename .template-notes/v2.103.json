@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.103",
+  "released": "2026-10-06",
+  "impact": "visible",
+  "title": "Tree view and navigation improvements",
+  "summary": "This update adds a new Tree component for displaying hierarchical data, makes sidebar and page titles linkable, and fixes several dropdown and touch interaction bugs.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New Tree component for files, categories, or any nested hierarchy — keyboard-navigable and mobile-friendly"
+    },
+    {
+      "kind": "feature",
+      "text": "Sidebar and page titles can now link directly to another page in your app"
+    },
+    {
+      "kind": "fix",
+      "text": "Dropdown filter selections now clear correctly when controlled by a parent filter bar"
+    },
+    {
+      "kind": "fix",
+      "text": "Tapping a dropdown on a touchscreen no longer causes it to flicker closed and reopen"
+    }
+  ],
+  "breaking": []
+}
