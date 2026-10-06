@@ -97,7 +97,7 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 
 **Refactor trigger:** when you touch a page that hand-rolls any of these, replace it with the primitive.
 
-- **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022)
+- **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022) · `Tree` any hierarchy (files, a schema, nested categories) — controlled, keyboard-navigable, grows into a phone list below `md`
 - **Inputs:** `Select` any dropdown, single or multi (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
 - **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
