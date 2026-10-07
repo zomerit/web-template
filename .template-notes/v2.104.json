@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.104",
+  "released": "2026-10-07",
+  "impact": "visible",
+  "title": "Smarter layout in detail panels",
+  "summary": "Detail panels and tree menus now resize based on their own available space, so they display correctly even when sidebars or other panels are open alongside them.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Detail panels now collapse columns based on their own width, not the window size"
+    },
+    {
+      "kind": "fix",
+      "text": "Detail panels no longer show too many columns when sidebars are open nearby"
+    },
+    {
+      "kind": "improvement",
+      "text": "Tree menu expand/collapse arrows are slightly larger and easier to see"
+    }
+  ],
+  "breaking": []
+}
