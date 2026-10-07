@@ -23,8 +23,8 @@ const s = {
       selected ? 'bg-primary-subtle text-primary-subtle-foreground' : 'text-foreground hover:bg-muted'
     ),
   chevron: (expanded: boolean) =>
-    cn('shrink-0 text-subtle-foreground motion-safe:transition-transform', !expanded && '-rotate-90'),
-  chevronPlaceholder: 'w-3 shrink-0',
+    cn('shrink-0 -mx-0.5 text-muted-foreground motion-safe:transition-transform', !expanded && '-rotate-90'),
+  chevronPlaceholder: 'w-4 shrink-0',
   icon: 'shrink-0',
   rawIcon: 'shrink-0 inline-flex [&>svg]:w-full [&>svg]:h-full',
   label: 'truncate flex-1',
@@ -219,7 +219,7 @@ function TreeLevel<TNode>(props: LevelProps<TNode>) {
         onClick={() => onNodeClick?.(node, state)}
       >
         {branch ? (
-          <Icon icon={KeyboardArrowDown} size="xs" className={s.chevron(expanded)} />
+          <Icon icon={KeyboardArrowDown} size="md" className={s.chevron(expanded)} />
         ) : (
           !flushLeaves && <span className={s.chevronPlaceholder} />
         )}

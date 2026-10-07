@@ -7,7 +7,6 @@ import { Check, ContentCopy, OpenInNew } from './icons'
 import { Box } from './layout/Box'
 import { Flex } from './layout/Flex'
 import { Grid } from './layout/Grid'
-import type { Responsive } from './layout/types'
 import { Link } from './Link'
 import { Text } from './typography/Text'
 
@@ -35,19 +34,22 @@ type DescriptionListProps = {
   className?: string
 }
 
-// Desktop column count → responsive grid that steps down on narrow viewports.
-const COLS: Record<2 | 3 | 4, Responsive<'1' | '2' | '3' | '4'>> = {
-  2: { initial: '1', sm: '2' },
-  3: { initial: '1', sm: '2', lg: '3' },
-  4: { initial: '1', sm: '2', lg: '4' },
+// Max column count → a grid that steps down with the list's *own* width (container queries),
+// not the window's: beside an open Sidebar and Aside a wide window still leaves a narrow card.
+const COLS: Record<2 | 3 | 4, string> = {
+  2: 'grid-cols-1 @md:grid-cols-2',
+  3: 'grid-cols-1 @md:grid-cols-2 @xl:grid-cols-3',
+  4: 'grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4',
 }
 
 const s = {
   // overflow-hidden clips the first column's left border (offset into the grid's -ml-5 gutter)
-  root: 'overflow-hidden',
-  grid: '-ml-5',
-  // pb on every row but the last keeps the left borders touching, so the separators read as one continuous line
-  cell: (last: boolean) => cn('min-w-0 border-l border-border pl-5 pr-5', !last && 'pb-5'),
+  // and the last row's padding (pulled under the edge by -mb-5)
+  root: '@container overflow-hidden',
+  grid: (columns: 2 | 3 | 4) => cn('-ml-5 -mb-5', COLS[columns]),
+  // pb on every cell keeps the left borders touching, so the separators read as one continuous
+  // line; which cells end up on the last row depends on the width, so the grid clips it instead
+  cell: 'min-w-0 border-l border-border pl-5 pr-5 pb-5',
   // text-sm so a Link value (which inherits font-size) matches the label-role value Text
   valueRow: 'min-w-0 text-sm',
   // wrap and break long values/URLs instead of truncating
@@ -102,16 +104,16 @@ function ItemValue({ item }: { item: DescriptionItem }) {
 
 /**
  * Multi-column key-value info card — the "resource details" pattern from console-style UIs
- * (AWS console etc.). Responsive: collapses to fewer columns as the viewport narrows; values
+ * (AWS console etc.). Responsive: collapses to fewer columns as its own width narrows; values
  * truncate within their column. For schema-driven display with format/hide logic, use
  * `ObjectViewer` instead.
  */
 export function DescriptionList({ items, columns = 3, className }: DescriptionListProps) {
   return (
     <Box className={cn(s.root, className)}>
-      <Grid columns={COLS[columns]} className={s.grid}>
-        {items.map((item, i) => (
-          <Flex key={item.label} direction="column" gap="1" className={s.cell(i >= items.length - columns)}>
+      <Grid className={s.grid(columns)}>
+        {items.map((item) => (
+          <Flex key={item.label} direction="column" gap="1" className={s.cell}>
             <Text role="label" weight="semibold" className={s.text}>
               {item.label}
             </Text>
