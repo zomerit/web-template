@@ -49,15 +49,25 @@ const s = {
       // stroke (::before, masked to its padding ring) that catches light at the top-left and
       // bottom-right and fades along the sides — over a hairline ring that keeps the pill's
       // outline on a white page, where a white rim alone disappears.
+      //
+      // The backdrop is clamped toward the theme so the ink reads over anything: contrast(0.5)
+      // squeezes it to the middle grey band, then brightness lifts it (light) or sinks it (dark).
+      // Without it, dark ink vanishes on a black page in light mode, and light ink on a white one
+      // in dark mode. Brightness alone can't do it — it multiplies, so black stays black. Written
+      // as one filter because Tailwind's backdrop utilities always run brightness before contrast
+      // (via a variable so the -webkit- copy older iOS Safari needs stays in step).
       glass: cn(
         'flex md:hidden fixed inset-x-3 bottom-[max(1rem,calc(var(--safe-bottom)-0.5rem))] z-40 rounded-full',
-        'bg-white/15 dark:bg-white/[0.06] backdrop-blur-md backdrop-saturate-[1.8]',
-        'ring-1 ring-black/[0.06] dark:ring-white/[0.04]',
+        'bg-white/25 dark:bg-black/20',
+        '[--glass-filter:blur(12px)_contrast(0.5)_brightness(1.3)_saturate(1.8)]',
+        'dark:[--glass-filter:blur(12px)_contrast(0.5)_brightness(0.6)_saturate(1.8)]',
+        '[-webkit-backdrop-filter:var(--glass-filter)] [backdrop-filter:var(--glass-filter)]',
+        'ring-1 ring-black/[0.06] dark:ring-white/[0.1]',
         "before:content-[''] before:absolute before:inset-0 before:rounded-[inherit] before:p-px before:pointer-events-none",
         'before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]',
         'before:bg-[linear-gradient(135deg,rgb(255_255_255/0.9),rgb(255_255_255/0.25)_30%,rgb(255_255_255/0.1)_60%,rgb(255_255_255/0.6))]',
         'dark:before:bg-[linear-gradient(135deg,rgb(255_255_255/0.45),rgb(255_255_255/0.1)_30%,rgb(255_255_255/0.04)_60%,rgb(255_255_255/0.3))]',
-        '[@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
+        '[@media(prefers-reduced-transparency:reduce)]:bg-surface [@media(prefers-reduced-transparency:reduce)]:[--glass-filter:none]'
       ),
     },
     inner: {
