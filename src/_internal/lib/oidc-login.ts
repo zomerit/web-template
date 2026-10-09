@@ -132,6 +132,8 @@ export async function completeLogin(
   search: string = location.search
 ): Promise<{ token: string; returnTo: string }> {
   const params = new URLSearchParams(search)
+  const refused = params.get('error')
+  if (refused) throw new Error(refusalMessage(refused, params.get('error_description')))
   const code = params.get('code')
 
   if (code) {
@@ -146,6 +148,20 @@ export async function completeLogin(
   const sid = params.get('sid')
   if (!sid) throw new Error('Sign-in failed — the sign-in response carried no code.')
   return { token: await redeem(exchange, { sid }), returnTo: BASE_URL }
+}
+
+/**
+ * What to tell someone the provider turned away. Cognito wraps a sign-up trigger's own words
+ * ("PreSignUp failed with error Sign-up is by invitation only…. ") — those are written for people
+ * (RFC 0121 §9), so they are shown as they are; anything else gets a plain sentence.
+ */
+export function refusalMessage(error: string, description: string | null): string {
+  const fromTrigger = /^\s*Pre ?Sign ?Up failed with error\s*/i
+  if (description && fromTrigger.test(description)) {
+    return description.replace(fromTrigger, '').trim().replace(/\.+$/, '.')
+  }
+  if (error === 'access_denied') return 'Sign-in was cancelled. Please sign in again.'
+  return 'Sign-in failed. Please sign in again.'
 }
 
 async function redeem(

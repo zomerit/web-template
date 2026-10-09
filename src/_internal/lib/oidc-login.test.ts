@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { completeLogin, createPkcePair, startLogin } from './oidc-login'
+import { completeLogin, createPkcePair, refusalMessage, startLogin } from './oidc-login'
 
 const AUTHORIZE_URL = 'https://auth.example.com/oauth2/authorize?client_id=x'
 
@@ -147,5 +147,21 @@ describe('oidc login under a path (RFC 0117 §7)', () => {
       returnTo: '/studio/p/acme/dashboard',
     })
     await expect(complete(exchange, '?sid=exchange-token')).resolves.toEqual({ token: 'bearer', returnTo: '/studio/' })
+  })
+
+  // RFC 0121 §9 — an invite-only app turns away a Google account nobody invited; the person is told why.
+  it('shows why the provider refused the sign-in, without redeeming anything', async () => {
+    const exchange = vi.fn()
+    const search =
+      '?error=invalid_request&error_description=PreSignUp+failed+with+error+Sign-up+is+by+invitation+only.+Ask+an+admin+to+invite+you%2C+then+sign+in+again..+'
+    await expect(completeLogin(exchange, search)).rejects.toThrow(
+      'Sign-up is by invitation only. Ask an admin to invite you, then sign in again.'
+    )
+    expect(exchange).not.toHaveBeenCalled()
+  })
+
+  it('words other refusals plainly', () => {
+    expect(refusalMessage('access_denied', null)).toBe('Sign-in was cancelled. Please sign in again.')
+    expect(refusalMessage('server_error', '<script>')).toBe('Sign-in failed. Please sign in again.')
   })
 })
