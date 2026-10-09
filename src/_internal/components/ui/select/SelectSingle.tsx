@@ -149,7 +149,7 @@ export function SelectSingle(props: SingleSelectProps) {
         </Radix.Trigger>
         {showClear && (
           <button type="button" aria-label="Clear" onClick={handleClear} className={s.clear(tinted)}>
-            <Icon icon={Close} size={SIZE[size].caret} />
+            <Icon icon={Close} size={SIZE[size].clear} />
           </button>
         )}
       </div>

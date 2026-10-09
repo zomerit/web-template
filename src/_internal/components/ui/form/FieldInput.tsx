@@ -91,7 +91,7 @@ export function FieldInput<T>({
         withTime={type === 'datetime'}
         placeholder={field.placeholder}
         disabled={disabled}
-        clearable={!field.required}
+        required={field.required}
         size={size}
         className={s.field.control}
       />

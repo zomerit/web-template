@@ -57,6 +57,8 @@ export type FilterField = {
   options?: { label: string; value: string }[]
   /** Week starts on this day (0 = Sun, 1 = Mon). Default 1. */
   weekStartsOn?: 0 | 1
+  /** The filter must always hold a value, so its date controls get no clear (×) button. */
+  required?: boolean
 }
 
 export type NumberRange = { min?: number; max?: number }

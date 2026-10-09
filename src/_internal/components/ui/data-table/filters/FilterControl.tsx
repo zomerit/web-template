@@ -1,8 +1,9 @@
 import { cn } from '@internal/lib'
-import { CalendarToday, Search } from '@internal/ui/icons'
+import { CalendarToday, Close, Search } from '@internal/ui/icons'
 import { useState } from 'react'
 import { Button } from '../../Button'
-import { Popover, PopoverContent, PopoverTrigger } from '../../Popover'
+import { IconButton } from '../../IconButton'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../../Popover'
 import { DatePicker } from '../../date/DatePicker'
 import { TimePicker } from '../../date/TimePicker'
 import { InputDate } from '../../date/InputDate'
@@ -19,13 +20,17 @@ const s = {
   numberInput: 'w-16 bg-transparent outline-none placeholder:text-subtle-foreground',
   timeRow: 'mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground',
   timeField: 'flex items-center gap-1',
-  rangeTrigger: (tinted: boolean) =>
+  rangeWrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1.5 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs cursor-pointer transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring',
       tinted
         ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border'
         : 'bg-surface border-input hover:border-border-strong'
     ),
+  rangeTrigger: 'inline-flex items-center gap-1.5 self-stretch cursor-pointer outline-none',
+  // A small round ×; hit-area keeps the 44px touch target without growing the field.
+  clear:
+    'hit-area shrink-0 flex items-center justify-center w-5 h-5 pointer-coarse:min-w-0 pointer-coarse:min-h-0 rounded-full text-muted-foreground hover:text-foreground transition-colors',
 }
 
 export type FilterControlProps = {
@@ -123,7 +128,7 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
       <InputDate
         placeholder={field.label}
         size="sm"
-        clearable
+        required={field.required}
         value={value !== undefined ? new Date(value as number) : null}
         onValueChange={(d) => onChange(d ? d.getTime() : undefined)}
       />
@@ -136,7 +141,7 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
         withTime
         placeholder={field.label}
         size="sm"
-        clearable
+        required={field.required}
         value={value !== undefined ? new Date(value as number) : null}
         onValueChange={(d) => onChange(d ? d.getTime() : undefined)}
       />
@@ -203,11 +208,25 @@ function DateRangeFilterControl({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button unstyled type="button" className={s.rangeTrigger(!!range)} startIcon={CalendarToday}>
-          {label()}
-        </Button>
-      </PopoverTrigger>
+      <PopoverAnchor asChild>
+        <div className={s.rangeWrap(!!range)}>
+          <PopoverTrigger asChild>
+            <Button unstyled type="button" className={s.rangeTrigger} startIcon={CalendarToday}>
+              {label()}
+            </Button>
+          </PopoverTrigger>
+          {range && !field.required && (
+            <IconButton
+              type="button"
+              aria-label={`Clear ${field.label}`}
+              onClick={() => onChange(undefined)}
+              className={s.clear}
+              icon={Close}
+              iconSize="xs"
+            />
+          )}
+        </div>
+      </PopoverAnchor>
       <PopoverContent className="w-auto max-md:w-[calc(100vw-16px)] p-3">
         <DatePicker
           mode="range"

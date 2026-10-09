@@ -91,8 +91,8 @@ export type InputDateProps = {
   min?: Date
   max?: Date
   disabled?: boolean
-  clearable?: boolean
-  clearButtonPlacement?: 'before-calendar' | 'replace-calendar'
+  /** The field must hold a date, so it gets no clear (×) button. */
+  required?: boolean
   size?: DatePickerSize
   radius?: 'none' | 'small' | 'medium' | 'large' | 'full'
   className?: string

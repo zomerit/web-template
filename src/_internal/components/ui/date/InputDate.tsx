@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { CalendarToday } from '@internal/ui/icons'
+import { CalendarToday, Close } from '@internal/ui/icons'
 import { useState } from 'react'
 import { IconButton } from '../IconButton'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../Popover'
@@ -32,6 +32,9 @@ const s = {
   input: 'flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-subtle-foreground',
   button:
     'hit-area shrink-0 flex items-center justify-center w-6 h-6 text-primary hover:text-primary hover:bg-transparent dark:hover:bg-transparent transition-colors',
+  // A small round ×; hit-area keeps the 44px touch target without growing the field.
+  clear:
+    'hit-area shrink-0 flex items-center justify-center w-5 h-5 pointer-coarse:min-w-0 pointer-coarse:min-h-0 rounded-full text-muted-foreground hover:text-foreground transition-colors',
   popoverBody: (withTimePicker: boolean) => cn(withTimePicker && 'flex items-center gap-3 [&>:first-child]:flex-1'),
   timeSide: 'mt-0 border-t-0 pt-0 border-l pl-3',
 }
@@ -46,6 +49,7 @@ export function InputDate({
   min,
   max,
   disabled,
+  required = false,
   size = 'md',
   radius = 'medium',
   className,
@@ -62,6 +66,8 @@ export function InputDate({
   const [open, setOpen] = useState(false)
   const [timeDraft] = useState(() => defaultValue ?? value ?? new Date())
   const timeValue = current ?? timeDraft
+  // Typed-but-uncommitted text counts too, so the × also empties a half-typed date.
+  const showClear = !required && !disabled && (current !== null || text !== '')
 
   function commit(next: Date | null) {
     if (value === undefined) setInternalValue(next)
@@ -111,8 +117,19 @@ export function InputDate({
               if (e.key === 'Enter') handleBlur()
             }}
             aria-invalid={invalid || invalidProp || undefined}
+            aria-required={required || undefined}
             className={s.input}
           />
+          {showClear && (
+            <IconButton
+              type="button"
+              aria-label="Clear date"
+              onClick={() => commit(null)}
+              className={s.clear}
+              icon={Close}
+              iconSize={SIZE[size].icon}
+            />
+          )}
         </div>
       </PopoverAnchor>
       <PopoverContent className="w-auto max-md:w-[calc(100vw-16px)] p-3">

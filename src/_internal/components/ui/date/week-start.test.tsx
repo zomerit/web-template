@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DatePicker } from './DatePicker'
 import { defaultWeekStart, setDefaultWeekStart, weekStartForLocale } from './week-start'
 
@@ -29,6 +29,16 @@ describe('setDefaultWeekStart', () => {
 })
 
 describe('DatePicker week start', () => {
+  // Day buttons are named with the host's default locale; Checkup runs with LANG set but empty,
+  // which makes ICU fall back to the root locale ("2026 M01 4, Sun") — pin the names to en-US.
+  const toLocaleDateString = Date.prototype.toLocaleDateString
+  beforeEach(() => {
+    vi.spyOn(Date.prototype, 'toLocaleDateString').mockImplementation(function (this: Date, _locales, options) {
+      return toLocaleDateString.call(this, 'en-US', options)
+    })
+  })
+  afterEach(() => vi.restoreAllMocks())
+
   // The first day button in the month grid — its accessible name is the full date, weekday first.
   const firstDay = () => screen.getAllByRole('button', { name: /, \d{4}$/ })[0].getAttribute('aria-label')
 
