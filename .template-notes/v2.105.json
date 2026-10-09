@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "version": "v2.105",
+  "released": "2026-10-09",
+  "impact": "breaking",
+  "title": "Date fields get a clear button",
+  "summary": "Date fields now show a clear button once filled, and sign-in error messages are clearer when access is denied.",
+  "highlights": [
+    {
+      "kind": "breaking",
+      "text": "Date fields show a clear button once filled; mark a field required to hide it."
+    },
+    {
+      "kind": "breaking",
+      "text": "Date fields show a clear button once filled; mark a field required to hide it."
+    },
+    {
+      "kind": "improvement",
+      "text": "Users see a plain explanation when sign-in is refused or cancelled."
+    }
+  ],
+  "breaking": [
+    "Date fields show a clear button once filled; mark a field required to hide it.",
+    "Date fields now show a clear (×) button by default once a value is entered. If a date field must always hold a value, mark it as required to hide the clear button. Review all date fields in your app and set required where appropriate."
+  ],
+  "migrations": [
+    {
+      "id": "input-date-required",
+      "note": "Date fields show a clear button once filled; mark a field required to hide it.",
+      "guide": "`InputDate` (from `@internal/components/ui`) no longer takes `clearable` or\n`clearButtonPlacement`. Every `InputDate` now shows a small × that empties it once it holds a\ndate; the new `required` prop hides the × for a field that must always hold a date. Date filters\nin `FilterBar` / `DataTable` follow the same rule: they show the × once set, unless their\n`FilterField` has `required: true`.\n\n**Find the usages:** search the app's own code (everything outside `src/_internal/`) for\n`<InputDate` and `clearButtonPlacement`. Leave `src/_internal/` alone.\n\nMapping:\n\n- `clearable` / `clearable={true}` — delete the prop; the × is now the default.\n- `clearable={false}`, or no `clearable` at all on a field that must not be emptied (a due date\n  a record can't exist without) — add `required`.\n- `clearable={!x}` — becomes `required={x}`.\n- `clearButtonPlacement` — delete it; it never had an effect.\n\nBefore:\n\n```tsx\n<InputDate clearable value={due} onValueChange={setDue} />\n<InputDate value={startsAt} onValueChange={setStartsAt} />\n```\n\nAfter (the second field must always hold a date):\n\n```tsx\n<InputDate value={due} onValueChange={setDue} />\n<InputDate required value={startsAt} onValueChange={setStartsAt} />\n```\n\nAn `InputDate` whose `onValueChange` assumes a `Date` (never `null`) must either handle `null`\nor get `required`."
+    }
+  ]
+}
