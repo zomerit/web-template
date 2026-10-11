@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.107",
+  "released": "2026-10-11",
+  "impact": "internal",
+  "title": "Safer upgrades and input handling",
+  "summary": "This update improves how template upgrades protect your team's customizations, and fixes a technical issue that could cause the app to freeze when users paste long text into input fields.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "App no longer freezes when users paste long text into input fields"
+    },
+    {
+      "kind": "improvement",
+      "text": "Template upgrades now preserve your team's file changes instead of overwriting them"
+    }
+  ],
+  "breaking": []
+}
