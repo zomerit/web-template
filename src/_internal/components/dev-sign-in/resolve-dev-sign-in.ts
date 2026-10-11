@@ -27,7 +27,8 @@ export type DevSignInInput = {
   signedOut?: boolean
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Domain labels can't contain a dot, so the regex can't backtrack (`[^\s@]+\.[^\s@]+` is quadratic).
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 export function isEmail(value: string | null | undefined): value is string {
   return !!value && EMAIL.test(value.trim())
