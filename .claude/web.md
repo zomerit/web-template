@@ -438,6 +438,10 @@ Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `Api
 - **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — no hand-rolled error ternaries. A later failure on a loaded page is call-scoped: a `NotificationBar` or `Callout`, by where it sits ([Messages](#messages--pick-by-where-it-sits)).
 - Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in the shared layout.
 
+## Regular expressions on user input
+
+A regex that backtracks freezes the tab on a long paste, and the same check is usually copied into the api, where it blocks every request. Write validation regexes so no two quantified parts can match the same characters — e.g. an email is `/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/`, not `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`. Checkup reports offenders as `sonarjs/super-linear-regex`: fix the ones that run on user input or api responses, and waive the ones that only run on text the project controls.
+
 ## Testing
 
 Tests are keyed to features **by path** (RFC 0039): the Tests page maps each file to a feature and a layer from where it lives, so a test anywhere else counts toward nothing.
