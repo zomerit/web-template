@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.112",
+  "released": "2026-10-12",
+  "impact": "visible",
+  "title": "Smarter alerts and voice support",
+  "summary": "Pages and panels now support a dedicated notification area that pins important alerts above the content, and the template adds built-in support for microphone recording and audio playback.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Pages and side panels now show pinned alerts that stay visible while scrolling"
+    },
+    {
+      "kind": "feature",
+      "text": "Multiple alerts stack neatly, ordered by severity, with overflow folded away"
+    },
+    {
+      "kind": "feature",
+      "text": "Built-in support added for microphone recording and audio playback in apps"
+    },
+    {
+      "kind": "improvement",
+      "text": "Error callouts on sign-in now properly announce themselves to screen readers"
+    }
+  ],
+  "breaking": []
+}
