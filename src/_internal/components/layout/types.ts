@@ -63,6 +63,18 @@ export interface HeaderAction {
   disabled?: boolean
 }
 
+/**
+ * The app's Ask entry (its AI assistant): the first nav item on a desktop, a round floating
+ * button on a phone. The kit draws the entry and the layer it opens (`Layout`'s `askPanel`);
+ * the app owns what is inside the panel.
+ */
+export interface AskEntry {
+  label: string
+  icon: AppIcon
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
 export interface NavItem {
   icon: AppIcon
   label: string

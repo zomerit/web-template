@@ -8,7 +8,8 @@ import { ScrollArea } from '../ui/ScrollArea'
 import { Tooltip, TooltipProvider } from '../ui/Tooltip'
 import { useLayout } from './LayoutContext'
 import { navPanelItemClass, navPanelItemLabelClass } from './nav-panel-item'
-import type { NavItem } from './types'
+import { AskPanelRow } from './Ask'
+import type { AskEntry, NavItem } from './types'
 
 const EXPANDED_WIDTH = 220
 const COLLAPSED_WIDTH = 56
@@ -107,9 +108,11 @@ interface NavPanelProps {
   bottomSlot?: ReactNode
   /** Logo / product name at the head of the panel. Hidden while collapsed. */
   brandSlot?: ReactNode
+  /** The app's Ask entry, drawn as the first row. */
+  ask?: AskEntry
 }
 
-export function NavPanel({ navItems, userSlot, bottomSlot, brandSlot }: NavPanelProps) {
+export function NavPanel({ navItems, userSlot, bottomSlot, brandSlot, ask }: NavPanelProps) {
   const { isNavPanelCollapsed: collapsed, toggleNavPanel } = useLayout()
 
   const sections = navItems && navItems.length > 0 ? groupNavItems(navItems) : []
@@ -144,6 +147,12 @@ export function NavPanel({ navItems, userSlot, bottomSlot, brandSlot }: NavPanel
             toggle
           )}
         </div>
+
+        {ask && (
+          <div className={s.nav.root(collapsed)} data-part="ask">
+            <AskPanelRow ask={ask} collapsed={collapsed} />
+          </div>
+        )}
 
         {sections.length > 0 && (
           <ScrollArea className="flex-1 overflow-hidden">

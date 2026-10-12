@@ -26,6 +26,7 @@ export type {
   ActionModifier,
   ActionPlacement,
   ActionRole,
+  AskEntry,
   Breadcrumb,
   HeaderAction,
   NavItem,

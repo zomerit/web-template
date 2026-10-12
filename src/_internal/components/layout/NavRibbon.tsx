@@ -1,7 +1,8 @@
 import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@internal/lib'
 import { Icon } from '../ui'
-import type { NavItem } from './types'
+import type { AskEntry, NavItem } from './types'
+import { AskRibbonButton } from './Ask'
 import { NavLink, useLocation } from 'react-router-dom'
 import { BAR_HEIGHT, partitionNav } from './lib'
 import { useLayout } from './LayoutContext'
@@ -124,6 +125,9 @@ interface NavRibbonProps {
    * overflow list is empty.
    */
   userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
+  /** Desktop only: drawn above the nav links. Phones get the floating button from `Layout`. */
+  ask?: AskEntry
+  /** @deprecated Use `ask`. */
   askSlot?: ReactNode
 }
 
@@ -165,7 +169,7 @@ function useSlidingIndicator(enabled: boolean) {
   return { containerRef, indicator }
 }
 
-export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
+export function NavRibbon({ navItems, userSlot, ask, askSlot }: NavRibbonProps) {
   const { navBarStyle: barStyle, hasNavDrawer, setNavDrawerOpen, sidebarCompact } = useLayout()
   // `sidebarCompact` has to come from the context: the capability hook defaults it to `drawer`
   // for callers that have no business knowing, and this one does.
@@ -218,6 +222,7 @@ export function NavRibbon({ navItems, userSlot, askSlot }: NavRibbonProps) {
       {/* Desktop: vertical left strip */}
       <aside className={s.desktop.root[barStyle]} data-component="NavRibbon">
         <nav className={s.desktop.nav} aria-label="Primary">
+          {ask && <AskRibbonButton ask={ask} />}
           {navItems.map(({ icon, label, href }) => (
             <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
               {({ isActive }) => (

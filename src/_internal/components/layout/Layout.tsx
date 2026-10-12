@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { TooltipProvider } from '../ui/Tooltip'
+import { AskFloatingButton, AskLayer } from './Ask'
 import { Aside } from './Aside'
 import { ConnectivityGate } from './ConnectivityGate'
 import { LayoutProvider, useLayout } from './LayoutContext'
@@ -15,7 +16,7 @@ import { NavPanel } from './NavPanel'
 import { NavRibbon } from './NavRibbon'
 import { NavSidebar } from './NavSidebar'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
-import type { NavItem, NavMode, SidebarTab } from './types'
+import type { AskEntry, NavItem, NavMode, SidebarTab } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 
 const RIBBON_WIDTH = 16
@@ -110,7 +111,16 @@ export interface LayoutProps {
   sidebarTabs?: SidebarTab[]
   hideSidebar?: boolean
   userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
+  /**
+   * The app's Ask entry (its AI assistant): the first nav item on a desktop, a round floating
+   * button on a phone. While `ask.open`, `askPanel` is shown — a panel on the right edge on a
+   * desktop, a full-screen sheet on a phone.
+   */
+  ask?: AskEntry
+  /** @deprecated Use `ask` — the kit draws the entry and its layer. Still rendered at the foot of the rail. */
   askSlot?: ReactNode
+  /** What the Ask layer shows: the app's own header and content. */
+  askPanel?: ReactNode
   brandSlot?: ReactNode
   /** Sidebar nav mode only: app-owned custom items at the foot of the NavPanel. */
   navBottomSlot?: ReactNode
@@ -125,6 +135,8 @@ function LayoutShell({
   sidebarTabs,
   hideSidebar: hideSidebarProp = false,
   userSlot,
+  ask,
+  askPanel,
   askSlot,
   brandSlot,
   navBottomSlot,
@@ -189,10 +201,16 @@ function LayoutShell({
       </a>
       {headerSlot}
       <div className={s.shell} data-part="shell">
-        {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} askSlot={askSlot} />}
+        {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} ask={ask} askSlot={askSlot} />}
 
         {isNavPanel && (
-          <NavPanel navItems={navItems} userSlot={panelUserSlot} bottomSlot={navBottomSlot} brandSlot={brandSlot} />
+          <NavPanel
+            navItems={navItems}
+            userSlot={panelUserSlot}
+            bottomSlot={navBottomSlot}
+            brandSlot={brandSlot}
+            ask={ask}
+          />
         )}
 
         {/* Left-edge drawer: opens on hamburger press at compact width */}
@@ -269,6 +287,8 @@ function LayoutShell({
         </div>
         <Aside />
       </div>
+      {ask && <AskFloatingButton ask={ask} />}
+      {ask && <AskLayer ask={ask}>{askPanel}</AskLayer>}
     </div>
   )
 }
