@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.109",
+  "released": "2026-10-12",
+  "impact": "visible",
+  "title": "People management panel added",
+  "summary": "Admins can now view, invite, suspend, and manage roles for all users in the app from a new People panel, and the user menu item has been renamed from Profile to Account.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New People panel lets admins list, invite, suspend, and assign roles to users"
+    },
+    {
+      "kind": "feature",
+      "text": "Invite dialog supports name, email, and role selection with inline error messages"
+    },
+    {
+      "kind": "feature",
+      "text": "Individual user detail view shows roles, history, and suspend or restore actions"
+    },
+    {
+      "kind": "improvement",
+      "text": "User menu item renamed from Profile to Account"
+    }
+  ],
+  "breaking": []
+}
