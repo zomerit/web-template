@@ -14,13 +14,13 @@ function UserSlot() {
   const account = useAccountStore((s) => s.account)
   const apiVersion = useAccountStore((s) => s.version?.version)
   const name = account ? [account.firstName, account.lastName].filter(Boolean).join(' ') || account.email : ''
-  const [profileOpen, setProfileOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
 
   const items: UserMenuItem[] = [
     {
-      label: $t.userMenu.profile,
+      label: $t.userMenu.account,
       icon: Person,
-      onSelect: () => setProfileOpen(true),
+      onSelect: () => setAccountOpen(true),
     },
     {
       label: $t.userMenu.logOff,
@@ -40,7 +40,7 @@ function UserSlot() {
         // So a bug report can carry the build: clicking copies it with the api version.
         footer={<UserMenuBuild details={{ API: apiVersion }} />}
       />
-      <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+      <ProfileDialog open={accountOpen} onOpenChange={setAccountOpen} />
     </>
   )
 }

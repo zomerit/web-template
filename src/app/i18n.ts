@@ -7,11 +7,11 @@ const en = {
     home: 'Home',
   },
   userMenu: {
-    profile: 'Profile',
+    account: 'Account',
     logOff: 'Log off',
   },
   profile: {
-    title: 'Profile',
+    title: 'Account',
     description: 'Your name, phone number and photo.',
     firstName: 'First name',
     lastName: 'Last name',
@@ -57,11 +57,11 @@ const nl: typeof en = {
     home: 'Home',
   },
   userMenu: {
-    profile: 'Profiel',
+    account: 'Account',
     logOff: 'Afmelden',
   },
   profile: {
-    title: 'Profiel',
+    title: 'Account',
     description: 'Je naam, telefoonnummer en foto.',
     firstName: 'Voornaam',
     lastName: 'Achternaam',
