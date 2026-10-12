@@ -104,7 +104,7 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 - **Sections:** `PanelSet` + `Panel` for **any** set of tabs, and for titled sections as list-detail / accordion / document / wizard / timeline / columns (0098) — see below. There is no standalone `Tabs` component.
 - **Menus & triggers:** `ItemActions` + `ItemActionsTrigger` for **a list row's actions** (see below) · `DropdownMenu` for any other actions menu — a card's overflow, a button's options · `ContextMenu` for a right-click menu · `Popover` for a small transient surface · `Tooltip` for a label on hover · `IconButton` for an icon-only trigger or affordance (0008)
 - **Objects & modals:** `Form` (schema-driven, `Field<T>[]`) to edit an object, `ObjectViewer` (same schema) to display one (0023) · `Dialog` / `AlertDialog` for modals and destructive confirms, `ConfirmDeleteDialog` when the user must type the name to confirm (0008)
-- **Messages:** `NotificationBar` · `Callout` · toast — see [Messages](#messages--pick-by-where-it-sits)
+- **Messages:** `notifications` prop / `useNotification()` · `toast()` · `Callout` — see [Messages](#messages--pick-by-where-it-sits)
 
 **This list is the common set, not the inventory.** Before hand-rolling any interactive surface, read `src/_internal/components/ui/` — the kit grows faster than this page, and the primitive you want is usually already there. A menu is the one most often rebuilt by hand: a `useState` + a `useEffect` adding `mousedown`/`keydown` listeners to `document` + an `absolute z-50` panel of `<button>`s is always `DropdownMenu`, which already portals out of scroll containers and brings the focus trap, roving arrow-key navigation, `role="menu"` and `aria-expanded` that the hand-rolled copy silently lacks.
 
@@ -178,10 +178,18 @@ When a page shows titled sections one at a time or side by side, write them once
 
 ### Messages — pick by where it sits
 
-- **`NotificationBar`** — **first** in a page, panel, dialog or form, for what concerns the whole surface: a failed load or submit, a read-only/gated state, a change in progress. `type` `info` | `success` | `warning` | `error` (fixed bold glyph; `error`/`warning` are `role="alert"`), optional `title` and `actions`, the message as children. A solid `notice-*` fill, the loudest thing on screen — **one** per surface, never for routine hints. Buttons in `actions` take the bar's ink: pass plain `variant="outline"`/`"ghost"`, never a color.
-- **In a dialog** the bar is `DialogNotification` (same props as `NotificationBar`), the **first child of `DialogContent`, above `DialogHeader`** — it carries the gap below itself, so never add a margin or place a bar elsewhere in a dialog.
-- **`Callout`** — **inline**, right beside the field, row, step or button it is about, for a note or failure about that one thing. Soft tint, `Callout.Root color` + `Callout.Text`; never a substitute for the bar at the top of a surface.
-- **toast** — floating, for news that comes and goes on its own.
+Ask what the message is about, and whether it stays until the cause is gone.
+
+| The message is…                                                                                                  | Use                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A **state** of the whole page, panel or dialog (a failed load or submit, read-only, gated, a change in progress) | **Pinned notification:** `notifications` prop of `Page` / `DialogContent`, or `useNotification()` |
+| **News** that comes and goes on its own (saved, copied, sent)                                                    | **`toast()`**                                                                                     |
+| About **one part** (a field, row, card, step)                                                                    | **`Callout`**, inline where it applies                                                            |
+| A page that failed to load at all                                                                                | `<Page error>`                                                                                    |
+
+- **Pinned notifications** sit between the header and the content and stay while you scroll. Pass `notifications={[cond && { type, title, message, actions }]}` (falsy entries are skipped), or call `useNotification({ type, … })` from any component inside the surface — a component that only drew a bar becomes a hook. `type` is `info` | `success` | `warning` | `error`; `title` and/or `message` are required; `actions` is `{ label, handler, icon?, busy? }[]`. **Several are fine:** the area orders them (error first), fits them to a quarter of the surface and folds the rest behind one row. Give it a stable `id` to dedupe, and `closable: true` (with `id`) for news the user can be done with — never for a state they still have to act on. Inside an `Aside`, a hook lands in the Aside; a page with no `<Page>` places `<NotificationArea />` itself.
+- **`toast()`** — an **event**, never called in render. `toast({ type, title, message?, actions?, id? })`. The same `id` replaces the toast in place. Errors stay until closed; an action is a shortcut for something reachable elsewhere.
+- **`Callout`** — **inline** and quiet: `<Callout type="warning" title="…" actions={[…]}>message</Callout>`. The compound `Callout.Root color` + `Callout.Text` form stays for hints; it is a `status`, so pass `role="alert"` on one the user must notice. Never a substitute for a pinned notification.
 - A page's **initial** load failure is none of these — it is `<Page error>` (see [Error handling](#error-handling)). Never hand-roll a message: a tinted/bordered `div`, or a red `Text` (`className="text-destructive"`), is always one of the three.
 
 ### Icons
@@ -362,7 +370,7 @@ Every region of the app shell has **one name**, used identically by the agent, b
 - **Layout** — the whole shell; its optional app-wide top bar is **HeaderBar**, with **HeaderNav** inside.
 - **NavRibbon** (icon rail) or **NavPanel** (labelled panel) — the primary nav, one picked by `navMode`; the NavRibbon becomes a bottom bar at compact width.
 - **NavSidebar** — the contextual section (the tree, the list), filled by `<Sidebar>`; at compact width a **NavDrawer**, or the whole content region in screen mode (same `data-component`, `data-part="screen"`). `NavPanel` _replaces_ it: `Layout` gates both Sidebar placements on `!isNavPanel`, so a page's `<Sidebar>` renders nothing in that mode.
-- **Page** — **PageHeader** (title row, breadcrumbs, actions) over **Main** (the content).
+- **Page** — **PageHeader** (title row, breadcrumbs, actions), then the **NotificationArea** (pinned notifications, when there are any), over **Main** (the content). An Aside and a dialog have their own NotificationArea under their header / at the top.
 - **Aside** — the pinnable detail panel on the right; a full-screen page with a back button at compact width, covering the nav bar.
 - **Ask** — the app's AI assistant, when it has one: `Layout`'s `ask` entry is the first nav item (`data-part="ask"`; a round floating **AskButton** at compact width), and `askPanel` is drawn in the **AskLayer** — a non-modal panel on the right edge above the Aside, a full-screen sheet on a phone. The app owns the panel's content and its header; never hand-roll a floating AI button or a second panel.
 
@@ -431,12 +439,23 @@ device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-instal
 Safari outside the Home Screen app: say so instead of offering a switch that can't work.
 `public/sw.js` already shows what arrives — don't add a second push handler.
 
+## Audio — voice features
+
+Recording and playing speech goes through **`@internal/lib/audio`** (imported from that subpath, not
+`@internal/lib`, so apps without audio don't bundle its worklets): `startMicPcm({ sampleRate: 16000,
+onChunk, onLevel })` gives the microphone as 16 kHz PCM16 chunks and its level, `playAudio({ base64,
+contentType })` plays a clip (`done`, `stop()`), and `createVad()` turns levels into `speech` /
+`silence`. Start the mic from the click handler itself (Safari only starts audio from a gesture),
+and say what to do when it throws `AudioStartError` (`reason: 'denied'` → how to allow the
+microphone). Speech-to-text and text-to-speech come from the api's `ai.speech` (see api conventions);
+never call a speech provider from the browser with a key.
+
 ## Error handling
 
 Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `ApiError` (`@internal/lib/api-error`): a guaranteed human-readable `.message` plus a `kind` — `'environmental'` (network/502-504), `'page'` (404/403/other 4xx, or a 500 on a GET), or `'call'` (4xx/500 on a mutation, 401). Pages and stores never special-case the raw shapes the generated client can produce.
 
 - **Stores:** `error: string | null`, set from `errorMessage(err, fallback)` / `apiError.message` — never `String(err)`. **Never render a raw `error` object** in JSX.
-- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — no hand-rolled error ternaries. A later failure on a loaded page is call-scoped: a `NotificationBar` or `Callout`, by where it sits ([Messages](#messages--pick-by-where-it-sits)).
+- **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — no hand-rolled error ternaries. A later failure on a loaded page is call-scoped: a pinned notification or a `Callout`, by where it sits ([Messages](#messages--pick-by-where-it-sits)).
 - Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in the shared layout.
 
 ## Regular expressions on user input
