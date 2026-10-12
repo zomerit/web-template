@@ -412,7 +412,7 @@ const s = {
 - Asked how login works: the Build Server preview shows the test-user page; the real sign-in screen, and signing out and back in through it, first run on the Rehearsal Server, so test that journey there (help page "The servers").
 - **Roles and permissions come from the access plugin** (RFC 0112), not the session. Hide UI the api would refuse with `useAccess().can('edit', 'report/42')` or `<Can action resource>` from `@internal/components` — cosmetic only (nothing shows until access has loaded); the api decides. Never read `session.roles` to authorise, and never add an `is_admin` flag.
 - **Trying a role on the Build Server:** the test-user page shows each user's roles and creates a new test user into a role ("New test user as Finance"); `?dev-as=<email>` signs a tab in as that user, so two roles can be compared side by side.
-- **An app with an admin area** mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail.
+- **An app with an admin area** mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail. To list, invite, suspend and give roles to the app's people too, mount `PeoplePanel` beside it with `accessPeopleTransport()`.
 
 ## File uploads
 
