@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.110",
+  "released": "2026-10-12",
+  "impact": "visible",
+  "title": "Built-in AI Assistant Entry",
+  "summary": "Apps can now add an AI assistant button through Layout, which appears in the navigation on desktop and as a floating button on phones, opening a panel or full-screen sheet.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New built-in AI assistant button appears automatically in app navigation"
+    },
+    {
+      "kind": "feature",
+      "text": "On phones, a floating button opens the assistant as a full-screen sheet"
+    },
+    {
+      "kind": "feature",
+      "text": "On desktop, the assistant opens as a side panel without blocking the page"
+    },
+    {
+      "kind": "improvement",
+      "text": "Phone back button and browser Back gesture both close the assistant sheet"
+    }
+  ],
+  "breaking": []
+}
