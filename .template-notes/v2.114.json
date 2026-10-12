@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.114",
+  "released": "2026-10-12",
+  "impact": "visible",
+  "title": "Custom Icons in Notifications",
+  "summary": "Notification bars can now display a custom icon instead of the default type icon, allowing teams to show things like a spinner for in-progress actions.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Notification bars now support custom icons, such as a loading spinner."
+    }
+  ],
+  "breaking": []
+}
