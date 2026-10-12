@@ -98,8 +98,9 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
     const ok = await write(() => transport.setRoles(person.id, next))
     if (ok) {
       toast({
+        type: 'info',
         title: 'Roles updated',
-        description: `${nameOf(person)} now has ${next.length ? next.join(', ') : 'no extra roles'}.`,
+        message: `${nameOf(person)} now has ${next.length ? next.join(', ') : 'no extra roles'}.`,
       })
       setUndoRoles({ id: person.id, roles: before })
     }

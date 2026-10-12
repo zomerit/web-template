@@ -1,10 +1,15 @@
-import { createContext, useContext, useRef } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-dialog'
 import { Drawer } from 'vaul'
 import { cn, useIsMobile, useLayoutClass } from '@internal/lib'
 import { NotificationBar } from './NotificationBar'
 import type { NotificationBarProps } from './NotificationBar'
+import { createNotificationStore } from '../layout/notifications/notification-store'
+import { NotificationArea } from '../layout/notifications/NotificationArea'
+import { NotificationSurfaceContext } from '../layout/notifications/NotificationSurfaceContext'
+import { useNotification, useSurfaceNotifications } from '../layout/notifications/use-notification'
+import type { MaybeNotification, NotificationItem } from './notification-item'
 
 /** Bottom-sheet height presets at compact width (RFC 0030 §6). */
 export type SheetDetent = 'content' | 'medium' | 'large' | 'full'
@@ -64,6 +69,11 @@ export function DialogClose(props: ComponentPropsWithoutRef<typeof Radix.Close>)
 
 interface DialogContentProps extends ComponentPropsWithoutRef<typeof Radix.Content> {
   children: ReactNode
+  /**
+   * Notifications about the whole dialog, pinned above its scrolling body (RFC 0125). Falsy
+   * entries are skipped, so conditions read inline: `notifications={[error && {…}]}`.
+   */
+  notifications?: MaybeNotification[]
 }
 
 // `dvh`, not `vh`: on a phone `vh` is the viewport with the browser toolbars hidden, so a `92vh`
@@ -76,15 +86,25 @@ const detentHeight: Record<SheetDetent, string> = {
   full: 'h-[calc(100dvh-var(--safe-top))]',
 }
 
-export function DialogContent({ children, className, onPointerDownOutside, ...props }: DialogContentProps) {
+export function DialogContent({
+  children,
+  className,
+  notifications,
+  onPointerDownOutside,
+  ...props
+}: DialogContentProps) {
   const { isMobile, detent } = useContext(MobileContext)
   const contentRef = useRef<HTMLDivElement>(null)
+  const [store] = useState(createNotificationStore)
+  useSurfaceNotifications(store, notifications ?? [])
+  const area = <NotificationArea store={store} surfaceRef={contentRef} label="Dialog notifications" />
 
   if (isMobile) {
     return (
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Drawer.Content
+          ref={contentRef}
           className={cn(
             'fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col outline-none',
             detentHeight[detent],
@@ -96,7 +116,10 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
           onOpenAutoFocus={(e) => (e.currentTarget as HTMLElement).focus({ preventScroll: true })}
         >
           <div aria-hidden className="mx-auto mb-4 h-1.5 w-12 shrink-0 rounded-full bg-border" />
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+          <NotificationSurfaceContext value={store}>
+            <div className="shrink-0 pb-4 empty:hidden">{area}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+          </NotificationSurfaceContext>
         </Drawer.Content>
       </Drawer.Portal>
     )
@@ -110,7 +133,7 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
         className={cn(
           'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
           // A short window (or zoomed text) scrolls the dialog rather than cutting it off.
-          'w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto bg-surface border border-border rounded-xl shadow-xl p-6 outline-none',
+          'w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-surface border border-border rounded-xl shadow-xl p-0 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}
@@ -130,19 +153,29 @@ export function DialogContent({ children, className, onPointerDownOutside, ...pr
         }}
         {...props}
       >
-        {children}
+        <NotificationSurfaceContext value={store}>
+          <div className="shrink-0 px-6 pt-6 empty:hidden">{area}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-6 [div:not(:empty)+&]:pt-4">{children}</div>
+        </NotificationSurfaceContext>
       </Radix.Content>
     </Radix.Portal>
   )
 }
 
 /**
+ * @deprecated Use the `notifications` prop of `DialogContent` or `useNotification()` (RFC 0125).
+ *
  * The dialog's one message about the whole task — a failed submit, a change in progress, a result.
  * Always the first child of `DialogContent`, above `DialogHeader`, so every dialog shows it in the
  * same place with the same gap.
  */
 export function DialogNotification({ className, ...props }: NotificationBarProps) {
-  return <NotificationBar className={cn('mb-4', className)} {...props} />
+  // Posts to the dialog's area. A call with `actions` or `icon` (nodes the item can't carry)
+  // keeps drawing inline until it is migrated.
+  const { type, title, children, onClose, actions, icon } = props
+  const inline = actions != null || icon != null || (title != null && typeof title !== 'string') || !!props.role
+  useNotification(inline ? null : ({ type, title, message: children, onClose } as NotificationItem))
+  return inline ? <NotificationBar className={cn('mb-4', className)} {...props} /> : null
 }
 
 export function DialogHeader({ children, className }: { children: ReactNode; className?: string }) {

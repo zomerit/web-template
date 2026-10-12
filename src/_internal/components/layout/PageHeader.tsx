@@ -1,6 +1,6 @@
 import { cn } from '@internal/lib'
 import { ArrowBackIosNew, Menu } from '@internal/ui/icons'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import { Spinner } from '../ui/Spinner'
@@ -74,9 +74,11 @@ interface PageHeaderProps {
   title: string
   breadcrumbs?: Breadcrumb[]
   actions?: HeaderAction[]
+  /** Pinned content at the end of the floating header (the page's notifications), so the content offset includes it. */
+  below?: ReactNode
 }
 
-export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeaderProps) {
+export function PageHeader({ title, breadcrumbs = [], actions = [], below }: PageHeaderProps) {
   const { headerActionMode, navLeadingDrawer } = useLayoutCapabilities()
   const {
     setNavDrawerOpen,
@@ -196,6 +198,8 @@ export function PageHeader({ title, breadcrumbs = [], actions = [] }: PageHeader
           ))}
         </nav>
       )}
+
+      {navLeadingDrawer && below}
 
       {/* Compact: primary actions become a fixed full-width bottom toolbar. Hidden while a
           screen-mode Sidebar covers the page — the bar is fixed, so `inert` on the content

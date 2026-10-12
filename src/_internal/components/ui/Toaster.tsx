@@ -1,13 +1,15 @@
-import { cn } from '../../lib'
 import { useToastStore } from '../../lib/use-toast'
-import { Icon } from './Icon'
-import { Toast, ToastClose, ToastDescription, ToastTitle } from './Toast'
-import { Error } from './icons'
+import { NotificationBarView } from './NotificationBar'
+import { Toast } from './Toast'
+
+/** Past this many, the older toasts tuck behind the newest. */
+const VISIBLE = 3
 
 /**
  * Drop-in companion to <ToastViewport />.
  * Render once near the viewport — it reads from the toast store and
- * renders active toasts automatically.
+ * renders active toasts automatically. Each is a notification bar (RFC 0125), so a toast and a
+ * pinned notification are the same shape.
  *
  * Usage in App.tsx:
  *   <ToastProvider>
@@ -22,35 +24,34 @@ export function Toaster() {
 
   return (
     <>
-      {toasts.map((t) => (
+      {toasts.map((t, i) => (
         <Toast
-          key={t.id}
-          variant={t.variant}
+          // The generation restarts Radix's timer when the same id is shown again.
+          key={`${t.id}:${t.generation}`}
+          type={t.type === 'error' || t.type === 'warning' ? 'foreground' : 'background'}
           duration={t.duration}
           onOpenChange={(open) => {
             if (!open) remove(t.id)
           }}
+          data-stacked={i < toasts.length - VISIBLE ? '' : undefined}
           defaultOpen
         >
-          {t.variant === 'error' && (
-            <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
-              <Icon icon={Error} size="lg" />
-            </span>
-          )}
-          <div className="flex-1 min-w-0">
-            <ToastTitle className={cn(t.variant === 'error' && 'text-destructive-subtle-foreground')}>
-              {t.title}
-            </ToastTitle>
-            {t.description && (
-              <ToastDescription className={cn(t.variant === 'error' && 'text-destructive-subtle-foreground/90')}>
-                {t.description}
-              </ToastDescription>
-            )}
-          </div>
-          <ToastClose
-            className={cn(
-              t.variant === 'error' && 'text-destructive-subtle-foreground hover:text-destructive-subtle-foreground'
-            )}
+          <NotificationBarView
+            item={{
+              ...t,
+              // An action is a shortcut: once it has run, the toast has done its job.
+              actions: t.actions?.map((a) => ({
+                ...a,
+                handler: () => {
+                  a.handler()
+                  remove(t.id)
+                },
+              })),
+            }}
+            onClose={() => {
+              t.onClose?.()
+              remove(t.id)
+            }}
           />
         </Toast>
       ))}

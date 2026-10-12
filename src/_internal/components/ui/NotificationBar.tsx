@@ -1,9 +1,12 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { cn } from '../../lib'
+import { Button } from './Button'
 import { Icon } from './Icon'
+import type { NotificationAction, NotificationItem } from './notification-item'
+import { Spinner } from './Spinner'
 import { CheckCircleW700, Close, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
 
-export type NotificationBarType = 'info' | 'success' | 'warning' | 'error'
+export type NotificationBarType = NotificationItem['type']
 
 /**
  * Solid fills (the `notice-*` tokens), so the bar outranks everything around it — the soft tint
@@ -81,17 +84,72 @@ export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div
   title?: ReactNode
   /** The bar's own buttons, beside the message. */
   actions?: ReactNode
+  /** Replaces the type's glyph in the rail — e.g. a `Spinner` for work in progress. */
+  icon?: ReactNode
   /** Pass to make the bar dismissible: a close button appears and calls this. */
   onClose?: () => void
 }
 
+/** `actions` as kit buttons; they pick up the bar's ink through the `TYPES[type].button` selectors. */
+function NotificationActions({ actions }: { actions: NotificationAction[] }) {
+  return (
+    <>
+      {actions.map((a) => (
+        <Button
+          key={a.label}
+          type="button"
+          size="sm"
+          variant="outline"
+          startIcon={a.busy ? undefined : a.icon}
+          disabled={a.disabled || a.busy}
+          onClick={a.handler}
+        >
+          {a.busy && <Spinner size="sm" />}
+          {a.label}
+        </Button>
+      ))}
+    </>
+  )
+}
+
+/** The bar's drawing for a `NotificationItem`, used by `NotificationArea` and the toaster. Announcing is the host's job. */
+export function NotificationBarView({ item, onClose }: { item: NotificationItem; onClose?: () => void }) {
+  const { type, title, message, actions } = item
+  return (
+    <div data-component="NotificationBar" data-type={type} className={s.root(type)}>
+      <span className={s.rail} data-part="rail">
+        <Icon icon={TYPES[type].icon} size="md" />
+      </span>
+      <div className={s.body} data-part="body">
+        <div className={s.message} data-part="message">
+          {title && <div className={s.title}>{title}</div>}
+          {message && <div>{message}</div>}
+        </div>
+        {actions && actions.length > 0 && (
+          <div className={s.actions(type)} data-part="actions">
+            <NotificationActions actions={actions} />
+          </div>
+        )}
+      </div>
+      {onClose && (
+        <button type="button" aria-label="Dismiss" className={s.close} data-part="close" onClick={onClose}>
+          <Icon icon={Close} size="sm" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 /**
+ * @deprecated Use the `notifications` prop of `Page`/`DialogContent`, `useNotification()`, or an
+ * inline `Callout` (RFC 0125).
+ *
  * The notification at the top of a page, panel or form: what the user should know about the whole
  * surface before reading it — a failed load, a read-only state, a gate, a change in progress. It
  * always comes first in its surface; a message about one field, row or step is an inline `Callout`
  * where it applies, and one that comes and goes on its own is a toast.
  *
- * Four types, each with a fixed glyph. `error` and `warning` are `role="alert"`, announced as they
+ * Four types, each with its own glyph; `icon` swaps it for something else, such as a spinner. `error` and `warning` are `role="alert"`, announced as they
  * appear; `info` and `success` are `role="status"`. Pass `role` to override. `onClose` adds a close
  * button, for news the user can be done with — never for a state they still have to act on.
  */
@@ -99,6 +157,7 @@ export function NotificationBar({
   type,
   title,
   actions,
+  icon,
   onClose,
   children,
   className,
@@ -112,7 +171,7 @@ export function NotificationBar({
       {...props}
     >
       <span className={s.rail} data-part="rail">
-        <Icon icon={TYPES[type].icon} size="md" />
+        {icon ?? <Icon icon={TYPES[type].icon} size="md" />}
       </span>
       <div className={s.body} data-part="body">
         <div className={s.message} data-part="message">

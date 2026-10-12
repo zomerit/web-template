@@ -116,7 +116,7 @@ export function DevSignInPage({
         </Flex>
 
         {error && (
-          <Callout.Root color="destructive">
+          <Callout.Root role="alert" color="destructive">
             <Callout.Icon icon={Warning} />
             <Callout.Text>{error}</Callout.Text>
           </Callout.Root>

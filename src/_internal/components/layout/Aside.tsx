@@ -1,12 +1,15 @@
 import { cn, useLayoutClass } from '@internal/lib'
 import { ArrowBackIosNew, Close, Keep } from '@internal/ui/icons'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { HeaderAction } from './types'
 import { IconButton } from '../ui/IconButton'
 import { ScrollArea } from '../ui/ScrollArea'
 import { Tooltip } from '../ui/Tooltip'
 import { headerBackClass, headerIconClass, useHeaderIconSize } from './header-icon'
 import { HeaderRow } from './HeaderRow'
+import { createNotificationStore, type NotificationStore } from './notifications/notification-store'
+import { NotificationArea } from './notifications/NotificationArea'
+import { NotificationSurfaceContext } from './notifications/NotificationSurfaceContext'
 import { ASIDE_MIN_WIDTH, getAsideMaxWidth, useLayout } from './LayoutContext'
 import { HEADER_HAIRLINE_STYLE, useHeaderProgress } from './use-header-progress'
 import { useLayoutCapabilities } from './use-layout-capabilities'
@@ -33,6 +36,7 @@ const s = {
   // tier, so it covers the app header and the bottom nav bar (z-40) — a pushed page hides the tab
   // bar, as on iOS. Dialogs/Selects opened from inside portal to the end of <body>, after it, and
   // still stack above. It paints the safe-area bands itself since it runs to both screen edges.
+  notifications: 'shrink-0 px-4 pt-3 empty:hidden',
   page: {
     root: cn(
       'fixed inset-0 z-50 flex flex-col bg-surface outline-none',
@@ -116,6 +120,43 @@ function AsideHeader({
   )
 }
 
+/**
+ * The aside's own notification store. New content gets an empty one: keyed on the title and on
+ * open/closed, so a closed record's notifications don't linger on the next.
+ */
+function useAsideNotifications(key: string): NotificationStore {
+  const [current, setCurrent] = useState(() => ({ key, store: createNotificationStore() }))
+  if (current.key !== key) setCurrent({ key, store: createNotificationStore() })
+  return current.key === key ? current.store : createNotificationStore()
+}
+
+/**
+ * Pinned between the header and the scroller; inside the scroller when `pinned` is off (a short
+ * window or very large text). `flush` content has no scroller, so it stays pinned.
+ */
+function AsideNotifications({
+  store,
+  surfaceRef,
+  withShell,
+  flush,
+  slot,
+}: {
+  store: NotificationStore
+  surfaceRef: React.RefObject<HTMLElement | null>
+  withShell: boolean
+  flush: boolean
+  slot: 'pinned' | 'scroller'
+}) {
+  const pinned = useSyncExternalStore(store.subscribe, () => store.getSnapshot().pinned)
+  const here = flush || pinned ? 'pinned' : 'scroller'
+  if (here !== slot) return null
+  return (
+    <div className={slot === 'pinned' ? s.notifications : 'pb-3 empty:hidden'} data-part="notifications">
+      <NotificationArea store={store} withShell={withShell} surfaceRef={surfaceRef} label="Aside notifications" />
+    </div>
+  )
+}
+
 /** Compact-width presentation: the aside as a full-screen page with a back button, over the nav bar. */
 function AsidePage({
   open,
@@ -124,7 +165,9 @@ function AsidePage({
   asideActions,
   asideContent,
   asideFlush,
+  store,
 }: {
+  store: NotificationStore
   open: boolean
   closeAside: () => void
   asideTitle: string | null
@@ -171,15 +214,21 @@ function AsidePage({
         toggleAsidePinned={closeAside}
         variant="page"
       />
-      {asideFlush ? (
-        <div className={s.content} data-part="content">
-          {asideContent}
-        </div>
-      ) : (
-        <div ref={setViewport} className={s.page.scroll} data-part="content">
-          <div className="p-4">{asideContent}</div>
-        </div>
-      )}
+      <AsideNotifications store={store} surfaceRef={ref} withShell flush={asideFlush} slot="pinned" />
+      <NotificationSurfaceContext value={store}>
+        {asideFlush ? (
+          <div className={s.content} data-part="content">
+            {asideContent}
+          </div>
+        ) : (
+          <div ref={setViewport} className={s.page.scroll} data-part="content">
+            <div className="p-4">
+              <AsideNotifications store={store} surfaceRef={ref} withShell flush={asideFlush} slot="scroller" />
+              {asideContent}
+            </div>
+          </div>
+        )}
+      </NotificationSurfaceContext>
     </div>
   )
 }
@@ -203,6 +252,7 @@ export function Aside() {
   const asideRef = useRef<HTMLElement>(null)
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   useHeaderProgress(asideRef, viewport)
+  const store = useAsideNotifications(`${asideTitle ?? ''}|${isAsideOpen}`)
 
   // Compact width → a full-screen page instead of the right-edge overlay.
   if (asideMode === 'page') {
@@ -214,6 +264,7 @@ export function Aside() {
         asideActions={asideActions}
         asideContent={asideContent}
         asideFlush={asideFlush}
+        store={store}
       />
     )
   }
@@ -288,15 +339,33 @@ export function Aside() {
               toggleAsidePinned={toggleAsidePinned}
             />
 
-            {asideFlush ? (
-              <div className={s.content} data-part="content">
-                {asideContent}
-              </div>
-            ) : (
-              <ScrollArea className={s.content} data-part="content" viewportRef={setViewport}>
-                <div className="p-4">{asideContent}</div>
-              </ScrollArea>
-            )}
+            <AsideNotifications
+              store={store}
+              surfaceRef={asideRef}
+              withShell={false}
+              flush={asideFlush}
+              slot="pinned"
+            />
+            <NotificationSurfaceContext value={store}>
+              {asideFlush ? (
+                <div className={s.content} data-part="content">
+                  {asideContent}
+                </div>
+              ) : (
+                <ScrollArea className={s.content} data-part="content" viewportRef={setViewport}>
+                  <div className="p-4">
+                    <AsideNotifications
+                      store={store}
+                      surfaceRef={asideRef}
+                      withShell={false}
+                      flush={asideFlush}
+                      slot="scroller"
+                    />
+                    {asideContent}
+                  </div>
+                </ScrollArea>
+              )}
+            </NotificationSurfaceContext>
           </>
         )}
       </aside>

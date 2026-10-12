@@ -1,14 +1,20 @@
-import { Children, isValidElement, type ReactNode, useRef, useState } from 'react'
+import { Children, isValidElement, type ReactNode, useRef, useState, useSyncExternalStore } from 'react'
 import type { ApiError } from '../../lib/api-error'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useReconnect } from '../../lib/use-reconnect'
 import { ErrorState } from '../ui/ErrorState'
 import { Aside } from './Aside'
 import { Main } from './Main'
+import { createNotificationStore } from './notifications/notification-store'
+import { NotificationArea } from './notifications/NotificationArea'
+import { NotificationSurfaceContext } from './notifications/NotificationSurfaceContext'
+import { useSurfaceNotifications } from './notifications/use-notification'
 import { PageHeader } from './PageHeader'
 import { Sidebar } from './Sidebar'
 import type { Breadcrumb, HeaderAction } from './types'
 import { useHeaderProgress } from './use-header-progress'
+import { useLayoutCapabilities } from './use-layout-capabilities'
+import type { MaybeNotification } from '../ui/notification-item'
 
 const s = {
   // `relative`: at compact width the PageHeader can float over the body (see its `root`).
@@ -20,6 +26,8 @@ const s = {
   // under the scrim instead of passing up through it. The header adds that gap to the offset.
   header: 'shrink-0 has-[>[data-floating]]:contents',
   body: 'flex gap-5 flex-1 min-h-0',
+  // Pinned notifications: between the header and the scroller, lined up with Main's padding.
+  notifications: 'shrink-0 px-4 md:px-6 pt-2 empty:hidden',
 }
 
 interface PageProps {
@@ -35,6 +43,12 @@ interface PageProps {
    * it is set, `onRetry` also runs by itself when the api comes back from an outage.
    */
   error?: ApiError | string | null
+  /**
+   * Notifications about the whole page, pinned between the header and the content (RFC 0125).
+   * Falsy entries are skipped, so conditions read inline: `notifications={[error && {…}]}`.
+   * Components deeper in the page can add more with `useNotification()`.
+   */
+  notifications?: MaybeNotification[]
   onRetry?: () => void
   children: ReactNode
 }
@@ -48,6 +62,7 @@ export function Page({
   flush = false,
   fill = false,
   error,
+  notifications,
   onRetry,
   children,
 }: PageProps) {
@@ -63,6 +78,13 @@ export function Page({
   const rootRef = useRef<HTMLDivElement>(null)
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   useHeaderProgress(rootRef, viewport)
+  const [store] = useState(createNotificationStore)
+  useSurfaceNotifications(store, notifications ?? [])
+  // Re-renders only when the area unpins itself (a short window, very large text), never for a
+  // notification coming or going.
+  const pinned = useSyncExternalStore(store.subscribe, () => store.getSnapshot().pinned)
+  const { navLeadingDrawer } = useLayoutCapabilities()
+  const area = <NotificationArea store={store} withShell surfaceRef={rootRef} />
   const errorMessage = typeof error === 'string' ? error : error?.message
   // The load failed during an outage and the api is back — try again without waiting for a click.
   useReconnect(() => {
@@ -70,20 +92,33 @@ export function Page({
   })
 
   return (
-    <div ref={rootRef} className={s.root} data-component="Page">
-      <div className={s.header} data-part="header">
-        <PageHeader title={title} breadcrumbs={breadcrumbs} actions={actions} />
+    <NotificationSurfaceContext value={store}>
+      <div ref={rootRef} className={s.root} data-component="Page">
+        <div className={s.header} data-part="header">
+          <PageHeader
+            title={title}
+            breadcrumbs={breadcrumbs}
+            actions={actions}
+            below={pinned && navLeadingDrawer ? <div className="px-4 pb-2 empty:hidden">{area}</div> : undefined}
+          />
+        </div>
+        {pinned && !navLeadingDrawer && (
+          <div className={s.notifications} data-part="notifications">
+            {area}
+          </div>
+        )}
+        <div className={s.body} data-part="body">
+          <Main flush={flush} fill={fill} viewportRef={setViewport}>
+            {!pinned && area}
+            {errorMessage ? (
+              <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
+            ) : (
+              mainContent
+            )}
+          </Main>
+          {!errorMessage && slots}
+        </div>
       </div>
-      <div className={s.body} data-part="body">
-        <Main flush={flush} fill={fill} viewportRef={setViewport}>
-          {errorMessage ? (
-            <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
-          ) : (
-            mainContent
-          )}
-        </Main>
-        {!errorMessage && slots}
-      </div>
-    </div>
+    </NotificationSurfaceContext>
   )
 }

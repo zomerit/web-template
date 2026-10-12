@@ -1,7 +1,10 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { cn } from '@internal/lib'
 import { Icon, type IconProps } from './Icon'
+import { Button } from './Button'
 import type { AppIcon } from './icons'
+import { NOTIFICATION_GLYPH, type NotificationAction, type NotificationType } from './notification-item'
+import { Spinner } from './Spinner'
 
 export type CalloutColor = 'default' | 'primary' | 'success' | 'warning' | 'destructive'
 export type CalloutVariant = 'soft' | 'surface' | 'outline'
@@ -44,15 +47,24 @@ const SIZE: Record<CalloutSize, string> = {
 }
 
 interface CalloutRootProps extends ComponentPropsWithoutRef<'div'> {
+  /** `alert` interrupts a screen reader; the default `status` waits its turn. Use `alert` for a failure the user must notice. */
+  role?: 'alert' | 'status' | 'note'
   color?: CalloutColor
   variant?: CalloutVariant
   size?: CalloutSize
 }
 
 // eslint-disable-next-line react-refresh/only-export-components -- compound component (Callout.Root/Icon/Text) exported via a single object
-function CalloutRoot({ color = 'primary', variant = 'soft', size = '2', className, ...props }: CalloutRootProps) {
+function CalloutRoot({
+  role = 'status',
+  color = 'primary',
+  variant = 'soft',
+  size = '2',
+  className,
+  ...props
+}: CalloutRootProps) {
   return (
-    <div role="alert" className={cn('flex items-start', VARIANT[variant][color], SIZE[size], className)} {...props} />
+    <div role={role} className={cn('flex items-start', VARIANT[variant][color], SIZE[size], className)} {...props} />
   )
 }
 
@@ -75,8 +87,66 @@ function CalloutText({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
   return <div className={cn('min-w-0 flex-1 leading-relaxed', className)} {...props} />
 }
 
-export const Callout = {
+const TYPE_COLOR: Record<NotificationType, CalloutColor> = {
+  info: 'primary',
+  success: 'success',
+  warning: 'warning',
+  error: 'destructive',
+}
+
+interface CalloutMessageProps {
+  type: NotificationType
+  /** A bold line above the message. */
+  title?: string
+  actions?: NotificationAction[]
+  size?: CalloutSize
+  className?: string
+  children?: ReactNode
+}
+
+/**
+ * A message about one part of the page, inline where it applies: a field, a row, a card (RFC 0125).
+ * `error` and `warning` are announced as alerts, `info` and `success` as status. For a message
+ * about the whole surface use the `notifications` prop or `useNotification()` instead.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- compound component (Callout / Callout.Root/Icon/Text) exported via a single object
+function CalloutMessage({ type, title, actions, size, className, children }: CalloutMessageProps) {
+  return (
+    <CalloutRoot
+      role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
+      color={TYPE_COLOR[type]}
+      size={size}
+      className={className}
+    >
+      <CalloutIcon icon={NOTIFICATION_GLYPH[type]} />
+      <CalloutText>
+        {title && <div className="font-semibold">{title}</div>}
+        {children}
+        {actions && actions.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-2" data-part="actions">
+            {actions.map((a) => (
+              <Button
+                key={a.label}
+                type="button"
+                size="sm"
+                variant="outline"
+                startIcon={a.busy ? undefined : a.icon}
+                disabled={a.disabled || a.busy}
+                onClick={a.handler}
+              >
+                {a.busy && <Spinner size="sm" />}
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
+      </CalloutText>
+    </CalloutRoot>
+  )
+}
+
+export const Callout = Object.assign(CalloutMessage, {
   Root: CalloutRoot,
   Icon: CalloutIcon,
   Text: CalloutText,
-}
+})

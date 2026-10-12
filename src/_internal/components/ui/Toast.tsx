@@ -13,7 +13,7 @@ export function ToastViewport({ className, ...props }: ComponentPropsWithoutRef<
   return (
     <Radix.Viewport
       className={cn(
-        'fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-95 max-w-[calc(100vw-2rem)] outline-none',
+        'group fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-95 max-w-[calc(100vw-2rem)] outline-none',
         className
       )}
       {...props}
@@ -23,15 +23,20 @@ export function ToastViewport({ className, ...props }: ComponentPropsWithoutRef<
 
 const toastVariants = cva(
   [
-    'flex items-start gap-3 rounded-lg p-4 shadow-lg outline-none',
+    // The fill, rail and ink come from the NotificationBarView inside; the toast is its frame.
+    'rounded-lg outline-none',
+    // Past three, older toasts tuck behind the newest and spread again on hover or focus.
+    'data-[stacked]:pointer-events-none data-[stacked]:h-0 data-[stacked]:overflow-hidden data-[stacked]:opacity-0 data-[stacked]:-mb-2 motion-safe:data-[stacked]:scale-95 motion-safe:data-[stacked]:transition-all',
+    'group-hover:data-[stacked]:pointer-events-auto group-hover:data-[stacked]:mb-0 group-hover:data-[stacked]:h-auto group-hover:data-[stacked]:opacity-100 group-focus-within:data-[stacked]:pointer-events-auto group-focus-within:data-[stacked]:mb-0 group-focus-within:data-[stacked]:h-auto group-focus-within:data-[stacked]:opacity-100',
     'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-right-full',
   ],
   {
     variants: {
+      /** @deprecated Unused since RFC 0125: the toast draws a NotificationBar, whose type sets the colour. */
       variant: {
-        default: 'bg-surface-raised border border-border',
-        success: 'bg-success-subtle border border-success-border',
-        error: 'bg-destructive-subtle border border-destructive-border border-l-4 shadow-destructive/10',
+        default: '',
+        success: '',
+        error: '',
       },
     },
     defaultVariants: {

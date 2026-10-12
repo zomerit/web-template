@@ -2,10 +2,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { act } from 'react'
+import { act, useState } from 'react'
 import { ApiError } from '../../lib/api-error'
 import { useConnectivityStore } from '../../store/connectivity'
 import { LayoutProvider } from './LayoutContext'
+import { useNotification } from './notifications/use-notification'
 import { Page } from './Page'
 
 function renderPage(ui: React.ReactElement) {
@@ -82,5 +83,60 @@ describe('Page error slot (RFC 0072 §5.3)', () => {
     act(() => useConnectivityStore.getState().apiFailed(new ApiError('NETWORK_ERROR', 'down', 'environmental')))
     act(() => useConnectivityStore.getState().apiRecovered())
     expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Page notifications (RFC 0125)', () => {
+  it('pins the notifications prop above the content', () => {
+    renderPage(
+      <Page title="Plan" notifications={[{ type: 'warning', title: 'Read only' }, false]}>
+        <div>plan content</div>
+      </Page>
+    )
+    const area = screen.getByRole('region', { name: 'Notifications' })
+    expect(area).toHaveTextContent('Read only')
+    // Pinned: in the notifications band, or the floating header at compact width — never in Main.
+    expect(area.closest('[data-part="notifications"], [data-component="PageHeader"]')).not.toBeNull()
+    expect(area.closest('[data-component="Main"]')).toBeNull()
+  })
+
+  it('shows notifications posted by a child hook', () => {
+    function Child() {
+      useNotification({ type: 'info', title: 'From child' })
+      return <div>child</div>
+    }
+    renderPage(
+      <Page title="Plan">
+        <Child />
+      </Page>
+    )
+    expect(screen.getByRole('region', { name: 'Notifications' })).toHaveTextContent('From child')
+  })
+
+  it('does not re-render Page when a child notification changes', () => {
+    const renders = vi.fn()
+    function Spy() {
+      renders()
+      return <span>stable</span>
+    }
+    function Child() {
+      const [n, setN] = useState(0)
+      useNotification({ type: 'info', title: `count ${n}` })
+      return (
+        <button type="button" onClick={() => setN(n + 1)}>
+          bump
+        </button>
+      )
+    }
+    renderPage(
+      <Page title="Plan">
+        <Spy />
+        <Child />
+      </Page>
+    )
+    const before = renders.mock.calls.length
+    act(() => screen.getByRole('button', { name: 'bump' }).click())
+    expect(screen.getByRole('region', { name: 'Notifications' })).toHaveTextContent('count 1')
+    expect(renders.mock.calls.length).toBe(before)
   })
 })
