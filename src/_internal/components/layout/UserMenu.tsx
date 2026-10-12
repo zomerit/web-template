@@ -55,11 +55,11 @@ interface UserMenuLabels {
 
 interface UserMenuProps {
   identity: UserMenuIdentity
-  /** Declarative app items (Profile, Feedback, Log off, …). */
+  /** Declarative app items (Account, Feedback, Log off, …). */
   items?: UserMenuItem[]
   /**
    * Responsive nav items folded in at compact width (RFC 0030 §4.1). Defaults to what NavRibbon's
-   * bottom bar couldn't fit; they render right after the first app item (Profile).
+   * bottom bar couldn't fit; they render right after the first app item (Account).
    */
   overflowItems?: NavItem[]
   labels?: UserMenuLabels
@@ -167,7 +167,7 @@ export function UserMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side ?? (inBar ? 'top' : undefined)} align={align} sideOffset={sideOffset}>
         {/* Declarative app items, separated by group. The responsive nav overflow (compact width
-            only) sits right after the first item — Profile — in a section of its own. */}
+            only) sits right after the first item — Account — in a section of its own. */}
         {appGroups.map((group, idx) => (
           <Fragment key={group[0]?.group ?? idx}>
             {idx > 0 && <DropdownMenuSeparator />}

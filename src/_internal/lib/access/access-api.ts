@@ -1,6 +1,12 @@
 import { getApiBase } from '../session-refresh'
 import { getToken } from '../session-token'
 import type {
+  PeoplePage,
+  PeoplePerson,
+  PeopleQuery,
+  PersonDetail,
+} from '../../components/access/people-panel/people-transport'
+import type {
   AccessCatalog,
   AccessExplanation,
   AccessMembers,
@@ -73,6 +79,21 @@ export const accessApi = {
     }),
   check: (query: { accountId: string; action: string; resource: string }) =>
     call<AccessExplanation>('/access/check', { method: 'POST', body: query }),
+  people: (query: PeopleQuery = {}) => {
+    const params = new URLSearchParams()
+    for (const [key, value] of Object.entries(query)) if (value) params.set(key, value)
+    const qs = params.toString()
+    return call<PeoplePage>(`/access/people${qs ? `?${qs}` : ''}`)
+  },
+  person: (id: string) => call<PersonDetail>(`/access/people/${id}`),
+  putPersonRoles: (id: string, roleKeys: string[]) =>
+    call<PeoplePerson>(`/access/people/${id}/roles`, { method: 'PUT', body: { roleKeys } }),
+  suspendPerson: (id: string) => call<PeoplePerson>(`/access/people/${id}/suspend`, { method: 'POST' }),
+  restorePerson: (id: string) => call<PeoplePerson>(`/access/people/${id}/restore`, { method: 'POST' }),
+  invite: (body: { email: string; name?: string; roleKey?: string }) =>
+    call<PeoplePerson>('/access/invitations', { method: 'POST', body }),
+  resendInvitation: (id: string) => call<PeoplePerson>(`/access/invitations/${id}/resend`, { method: 'POST' }),
+  revokeInvitation: (id: string) => call<void>(`/access/invitations/${id}`, { method: 'DELETE' }),
   me: () =>
     call<{
       roles: string[]
