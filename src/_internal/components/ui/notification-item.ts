@@ -18,6 +18,8 @@ export type NotificationItem = NotificationText & {
   id?: string
   type: NotificationType
   actions?: NotificationAction[]
+  /** Replaces the type's glyph in the bar's rail — e.g. a `Spinner` for work in progress. */
+  icon?: ReactNode
   onClose?: () => void
 } & ({ closable?: false } | { closable: true; id: string })
 

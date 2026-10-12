@@ -114,11 +114,11 @@ function NotificationActions({ actions }: { actions: NotificationAction[] }) {
 
 /** The bar's drawing for a `NotificationItem`, used by `NotificationArea` and the toaster. Announcing is the host's job. */
 export function NotificationBarView({ item, onClose }: { item: NotificationItem; onClose?: () => void }) {
-  const { type, title, message, actions } = item
+  const { type, title, message, actions, icon } = item
   return (
     <div data-component="NotificationBar" data-type={type} className={s.root(type)}>
       <span className={s.rail} data-part="rail">
-        <Icon icon={TYPES[type].icon} size="md" />
+        {icon ?? <Icon icon={TYPES[type].icon} size="md" />}
       </span>
       <div className={s.body} data-part="body">
         <div className={s.message} data-part="message">
