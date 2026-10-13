@@ -1,6 +1,6 @@
 import { $t } from '@/app/i18n'
 import { AccountCircle } from '@/icons'
-import { errorMessage, useFileInput } from '@internal/lib'
+import { errorMessage, isServiceOn, useFileInput } from '@internal/lib'
 import {
   Avatar,
   Button,
@@ -99,6 +99,7 @@ function ProfileEditor({ onSaved }: { onSaved: () => void }) {
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const { ref: photoInput, open: openPhotoPicker } = useFileInput()
+  const photosOn = isServiceOn('files')
 
   // Each preview is an object URL holding the picked blob — release it once it is replaced.
   useEffect(() => {
@@ -146,6 +147,8 @@ function ProfileEditor({ onSaved }: { onSaved: () => void }) {
           <Avatar src={shownPhoto} className={s.avatar} fallbackClassName={initials ? s.avatarInitials : s.avatarEmpty}>
             {initials ?? <Icon icon={AccountCircle} className="h-full w-full" />}
           </Avatar>
+          {/* The photo is kept by the Files service (RFC 0127): without it there is nothing to change. */}
+          {photosOn && (
           <Flex gap="2" wrap="wrap">
             <Button type="button" variant="outline" size="sm" onClick={openPhotoPicker}>
               {shownPhoto ? $t.profile.changePhoto : $t.profile.addPhoto}
@@ -156,6 +159,7 @@ function ProfileEditor({ onSaved }: { onSaved: () => void }) {
               </Button>
             )}
           </Flex>
+          )}
           <FileInput
             ref={photoInput}
             accept="image/*"
