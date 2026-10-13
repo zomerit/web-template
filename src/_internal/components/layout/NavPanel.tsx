@@ -10,6 +10,7 @@ import { useLayout } from './LayoutContext'
 import { navPanelItemClass, navPanelItemLabelClass } from './nav-panel-item'
 import { AskPanelRow } from './Ask'
 import type { AskEntry, NavItem } from './types'
+import { tourAnchor } from '../tour/anchors'
 
 const EXPANDED_WIDTH = 220
 const COLLAPSED_WIDTH = 56
@@ -47,6 +48,7 @@ function NavLinkItem({ icon, label, href, collapsed }: NavItem & { collapsed: bo
     <NavLink
       to={href}
       end
+      {...tourAnchor.nav(href)}
       // Collapsed hides the label, so the icon alone would leave the link unnamed.
       aria-label={collapsed ? label : undefined}
       className={({ isActive }) => navPanelItemClass({ active: isActive, collapsed })}

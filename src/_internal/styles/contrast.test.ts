@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+/* eslint-disable sonarjs/super-linear-regex -- these parse the kit's own theme CSS, never input */
+
 /**
  * The theme's WCAG promise, measured: every ink token on every surface it can sit on, in all four
  * modes. The default themes are AA (4.5:1 text, 3:1 UI), high contrast is AAA (7:1 text).

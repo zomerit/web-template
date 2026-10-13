@@ -78,3 +78,10 @@ describe('Tree', () => {
     expect(screen.getByRole('treeitem', { name: 'README.md' })).toHaveFocus()
   })
 })
+
+describe('Tree — Quick help anchors (RFC 0126 §8.2)', () => {
+  it('names each row by its id', () => {
+    render(<Harness />)
+    expect(screen.getByRole('treeitem', { name: /README\.md/ })).toHaveAttribute('data-tour', 'tree:README.md')
+  })
+})

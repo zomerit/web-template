@@ -41,12 +41,17 @@ function saveSettings(key: string | undefined, settings: PersistedSettings) {
   }
 }
 
-// Persisted order may predate the current column set — keep only known keys and
-// append columns added since it was saved, so new columns aren't silently hidden.
-function mergeOrder<Row>(persistedOrder: string[], columns: Column<Row>[]): string[] {
+// A saved order may predate the current column set — keep only known keys, and put each
+// column added since right after the one it follows in `columns`, so a new column is never
+// silently hidden and lands where the app placed it.
+function mergeOrder<Row>(savedOrder: string[], columns: Column<Row>[]): string[] {
   const known = new Set<string>(columns.map((c) => c.key))
-  const order = persistedOrder.filter((key) => known.has(key))
-  for (const c of columns) if (!order.includes(c.key)) order.push(c.key)
+  const order = savedOrder.filter((key) => known.has(key))
+  columns.forEach((c, i) => {
+    if (order.includes(c.key)) return
+    const after = i > 0 ? order.indexOf(columns[i - 1].key) : -1
+    order.splice(after + 1, 0, c.key)
+  })
   return order
 }
 
@@ -105,7 +110,7 @@ export function useDataTable<Row>({
 
   function persist(next: Partial<PersistedSettings>) {
     saveSettings(settingsKey, {
-      order: next.order ?? columnOrder,
+      order: next.order ?? mergeOrder(columnOrder, columns),
       visibility: next.visibility ?? visibility,
       overflow: next.overflow ?? overflow,
     })
@@ -138,8 +143,11 @@ export function useDataTable<Row>({
     setPage(1)
   }
 
+  // Columns can change after mount (built from data that loads later, or a filter): keep the
+  // user's order and append the new ones, as for persisted settings.
+  const order = mergeOrder(columnOrder, columns)
   const columnByKey = new Map<string, Column<Row>>(columns.map((c) => [c.key, c]))
-  const visibleColumns = columnOrder
+  const visibleColumns = order
     .map((key) => columnByKey.get(key))
     .filter((c): c is Column<Row> => !!c && visibility[c.key] !== false)
 
@@ -204,7 +212,7 @@ export function useDataTable<Row>({
     toggleAll,
     allSelected,
     someSelected,
-    columnOrder,
+    columnOrder: order,
     setColumnOrder,
     visibility,
     setVisible,

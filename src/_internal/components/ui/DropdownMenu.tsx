@@ -3,6 +3,7 @@ import * as Radix from '@radix-ui/react-dropdown-menu'
 import { cn } from '@internal/lib'
 import { Icon } from './Icon'
 import { ChevronRight } from './icons'
+import { tourNoClickIf } from '../tour/anchors'
 
 // One row geometry for every item kind. 32px under a mouse, 44px under a finger (WCAG 2.5.5
 // target size — keyed to the pointer, not the width, so a tablet gets it too). Keyboard focus is
@@ -68,6 +69,7 @@ export function DropdownMenuItem({ destructive, className, ...props }: DropdownM
           : 'text-foreground data-[highlighted]:bg-muted',
         className
       )}
+      {...tourNoClickIf(destructive)}
       {...props}
     />
   )

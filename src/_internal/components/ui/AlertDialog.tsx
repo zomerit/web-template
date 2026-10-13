@@ -61,6 +61,8 @@ export function AlertDialogAction({ className, ...props }: ComponentPropsWithout
         'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive-hover transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
+      // Confirms something irreversible: a tour never clicks it (RFC 0126 §7.3).
+      data-tour-no-click=""
       {...props}
     />
   )

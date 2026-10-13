@@ -101,6 +101,16 @@ describe('DataTable — sort + selection (RFC 0069 §5.3)', () => {
     expect(cell.style.maxWidth).toBe('')
   })
 
+  it('shows columns added after mount, such as ones built from data that loads later', () => {
+    const { rerender } = render(
+      <DataTable columns={[COLUMNS[0], { key: 'id', label: 'Id' }]} data={ROWS} rowKey={(r) => r.id} />
+    )
+    expect(screen.queryByRole('columnheader', { name: /Count/ })).toBeNull()
+    rerender(<DataTable columns={[...COLUMNS, { key: 'id', label: 'Id' }]} data={ROWS} rowKey={(r) => r.id} />)
+    // A new column lands where the app put it, not at the end.
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Name', 'Count', 'Id'])
+  })
+
   it('shows the empty message when there is no data', () => {
     render(<DataTable columns={COLUMNS} data={[]} rowKey={(r) => r.id} paginate={false} emptyMessage="Nothing here" />)
     expect(screen.getByText('Nothing here')).toBeInTheDocument()

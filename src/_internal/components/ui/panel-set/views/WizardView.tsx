@@ -12,6 +12,7 @@ import { useBackdropColor } from '../use-backdrop-color'
 import type { PanelDef, PanelSetLabels, PanelSetModel, PanelStatus } from '../types'
 import { headingTag } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   root: {
@@ -85,6 +86,7 @@ function StepList({
             <button
               type="button"
               className={s.steps.button}
+              {...tourAnchor.panel(panel.id)}
               disabled={!reachable || model.busy}
               aria-current={current ? 'step' : undefined}
               onClick={() => {

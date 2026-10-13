@@ -71,6 +71,7 @@ for (const file of walk(SRC, [])) {
       name = name
         .trim()
         .replace(/^type\s+/, '')
+        // eslint-disable-next-line sonarjs/super-linear-regex -- runs on our own source files, not input
         .split(/\s+as\s+/)[0]
         .trim()
       if (!name || NON_ICON.has(name)) continue
@@ -144,7 +145,13 @@ if (missing.length) {
 
 // --- 4. Emit the two registry files ------------------------------------------
 
+// A Material Symbols name that is also a JS global (`Error`) keeps its name: renaming it would
+// break every project's `import { Error } from '@/icons'`.
+const shadowsGlobal = (name: string) =>
+  name in globalThis ? `// eslint-disable-next-line sonarjs/no-globals-shadowing -- the icon's Material Symbols name\n` : ''
+
 const constLine = (name: string) =>
+  shadowsGlobal(name) +
   `export const ${name}: AppIcon = { path: '${paths[name]}'` +
   (filledPaths[name] ? `, filled: '${filledPaths[name]}'` : '') +
   ` }`

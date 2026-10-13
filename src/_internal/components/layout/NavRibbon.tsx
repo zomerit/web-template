@@ -8,6 +8,7 @@ import { BAR_HEIGHT, partitionNav } from './lib'
 import { useLayout } from './LayoutContext'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { NavOverflowContext, NavSlotPlacementContext } from './nav-slot-placement'
+import { tourAnchor } from '../tour/anchors'
 const s = {
   desktop: {
     root: {
@@ -224,7 +225,13 @@ export function NavRibbon({ navItems, userSlot, ask, askSlot }: NavRibbonProps) 
         <nav className={s.desktop.nav} aria-label="Primary">
           {ask && <AskRibbonButton ask={ask} />}
           {navItems.map(({ icon, label, href }) => (
-            <NavLink key={href} to={href} end className={({ isActive }) => s.desktop.link(isActive)}>
+            <NavLink
+              key={href}
+              to={href}
+              end
+              {...tourAnchor.nav(href)}
+              className={({ isActive }) => s.desktop.link(isActive)}
+            >
               {({ isActive }) => (
                 <>
                   <Icon icon={icon} size="xl" filled={isActive} />
@@ -263,6 +270,7 @@ export function NavRibbon({ navItems, userSlot, ask, askSlot }: NavRibbonProps) 
               key={href}
               to={href}
               end
+              {...tourAnchor.nav(href)}
               onClick={(e) => revealSidebarOnReTap(e, href)}
               className={({ isActive }) => s.mobile.link(isActive, glass)}
             >

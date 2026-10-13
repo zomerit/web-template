@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
+import { tourAnchor, tourNoClickIf } from '../tour/anchors'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Spinner } from '../ui/Spinner'
@@ -65,12 +66,20 @@ interface HeaderActionButtonProps {
   labels?: boolean
   /** Beside the title rather than in the trailing row: a text action is an outlined chip. */
   adjacent?: boolean
+  /** Which header draws it, for its Quick help anchor (`page-action:<name>`, RFC 0126). */
+  region?: HeaderRegion
 }
 
 /** One header action, drawn the same way in every header. */
-export function HeaderActionButton({ action, labels = false, adjacent = false }: HeaderActionButtonProps) {
+export function HeaderActionButton({
+  action,
+  labels = false,
+  adjacent = false,
+  region = 'page',
+}: HeaderActionButtonProps) {
   const iconSize = useHeaderIconSize()
   if (action.custom) return <>{action.custom}</>
+  const tour = { ...tourAnchor.action(region, action.name), ...tourNoClickIf(hasModifier(action, 'danger')) }
 
   const loading = action.loading ?? false
   const disabled = loading || (action.disabled ?? false)
@@ -88,7 +97,7 @@ export function HeaderActionButton({ action, labels = false, adjacent = false }:
     )
     if (action.href) {
       return (
-        <a href={action.href} className={className} aria-label={action.label ?? action.tooltip}>
+        <a href={action.href} className={className} aria-label={action.label ?? action.tooltip} {...tour}>
           {content}
         </a>
       )
@@ -100,6 +109,7 @@ export function HeaderActionButton({ action, labels = false, adjacent = false }:
         name={action.name}
         onClick={action.handler}
         className={className}
+        {...tour}
         startIcon={loading ? undefined : action.icon}
         disabled={disabled}
       >
@@ -110,7 +120,7 @@ export function HeaderActionButton({ action, labels = false, adjacent = false }:
 
   const className = headerIcon(hasModifier(action, 'danger'), accent || hasModifier(action, 'circle'), accent)
   const el = action.href ? (
-    <a href={action.href} aria-label={action.label ?? action.tooltip} className={className}>
+    <a href={action.href} aria-label={action.label ?? action.tooltip} className={className} {...tour}>
       <Icon icon={action.icon} size={iconSize} aria-hidden />
     </a>
   ) : (
@@ -120,6 +130,7 @@ export function HeaderActionButton({ action, labels = false, adjacent = false }:
       aria-label={action.label ?? action.tooltip}
       onClick={action.handler}
       className={className}
+      {...tour}
       icon={action.icon}
       iconSize={iconSize}
       disabled={disabled}
@@ -135,7 +146,7 @@ export function HeaderActionButton({ action, labels = false, adjacent = false }:
 }
 
 /** ⋯ menu holding the actions that don't get a button of their own. */
-export function HeaderOverflowMenu({ actions }: { actions: HeaderAction[] }) {
+export function HeaderOverflowMenu({ actions, region = 'page' }: { actions: HeaderAction[]; region?: HeaderRegion }) {
   const iconSize = useHeaderIconSize()
   if (actions.length === 0) return null
   return (
@@ -144,6 +155,7 @@ export function HeaderOverflowMenu({ actions }: { actions: HeaderAction[] }) {
         <IconButton
           type="button"
           aria-label="More actions"
+          {...tourAnchor.actionsMore(region)}
           className={headerIconClass()}
           icon={MoreHoriz}
           iconSize={iconSize}
@@ -155,6 +167,7 @@ export function HeaderOverflowMenu({ actions }: { actions: HeaderAction[] }) {
             key={action.name ?? action.label ?? i}
             className={s.moreItem}
             destructive={hasModifier(action, 'danger')}
+            {...tourAnchor.action(region, action.name)}
             disabled={action.loading || action.disabled}
             onSelect={action.handler}
           >
@@ -223,7 +236,7 @@ export function HeaderRow({
       <div className={s.lead} data-part="lead">
         {leading}
         {before.map((a, i) => (
-          <HeaderActionButton key={keyOf(a, i)} action={a} adjacent />
+          <HeaderActionButton key={keyOf(a, i)} action={a} region={region} adjacent />
         ))}
         {title && (
           <Title className={s.title(region)} style={titleStyle} data-part="title">
@@ -231,15 +244,15 @@ export function HeaderRow({
           </Title>
         )}
         {after.map((a, i) => (
-          <HeaderActionButton key={keyOf(a, i)} action={a} adjacent />
+          <HeaderActionButton key={keyOf(a, i)} action={a} region={region} adjacent />
         ))}
       </div>
       {(buttons.length > 0 || menu.length > 0 || trailing) && (
         <div className={s.actions} data-part="actions">
           {buttons.map((a, i) => (
-            <HeaderActionButton key={keyOf(a, i)} action={a} labels={labels} />
+            <HeaderActionButton key={keyOf(a, i)} action={a} region={region} labels={labels} />
           ))}
-          <HeaderOverflowMenu actions={menu} />
+          <HeaderOverflowMenu actions={menu} region={region} />
           {trailing}
         </div>
       )}

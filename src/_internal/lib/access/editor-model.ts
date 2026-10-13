@@ -48,12 +48,13 @@ export const minLevel = (roles: EditorRole[], people?: EditorAccountStatements[]
 
 /** A role's key from its name — kebab-case, unique among `taken`. */
 export function roleKey(name: string, taken: string[]): string {
+  // Runs of anything else become one `-`, so at most one is left at each end to drop.
   const base =
     name
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'role'
+      .replace(/^-|-$/g, '') || 'role'
   const start = /^[a-z]/.test(base) ? base : `role-${base}`
   let key = start
   for (let n = 2; taken.includes(key); n++) key = `${start}-${n}`

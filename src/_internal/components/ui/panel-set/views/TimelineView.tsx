@@ -8,6 +8,7 @@ import { StatusGlyph } from '../StatusGlyph'
 import type { PanelDef, PanelStatus } from '../types'
 import { headingTag, scrollBehavior } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const MARKER_FILL: Record<PanelStatus, string> = {
   complete: 'bg-success text-success-foreground',
@@ -94,6 +95,7 @@ export function TimelineView({ model, compact, labels, headingLevel, idFor, opti
                   <button
                     type="button"
                     className={s.headingButton}
+                    {...tourAnchor.panel(panel.id)}
                     disabled={panel.disabled}
                     onClick={() => model.setActive(panel.id)}
                   >

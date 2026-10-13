@@ -20,6 +20,7 @@ import {
 } from '../ui'
 import { useNavOverflow, useNavSlotPlacement } from './nav-slot-placement'
 import type { NavItem, UserMenuIdentity, UserMenuItem } from './types'
+import { tourAnchor } from '../tour/anchors'
 
 const s = {
   trigger: 'hit-area rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -153,6 +154,7 @@ export function UserMenu({
         className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}
         data-part={inBar ? 'bar-trigger' : undefined}
         aria-label={inBar ? (labels.account ?? 'Account') : undefined}
+        {...tourAnchor.userMenu}
       >
         <Avatar
           src={identity.photoUrl}

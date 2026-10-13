@@ -73,3 +73,24 @@ describe('HeaderRow', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
 })
+
+describe('HeaderRow — Quick help anchors (RFC 0126 §8.2)', () => {
+  it('names each action by region and name, the ⋯ button and its items too', async () => {
+    renderRow('sidebar', ACTIONS)
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveAttribute('data-tour', 'sidebar-action:add')
+    const more = screen.getByRole('button', { name: 'More actions' })
+    expect(more).toHaveAttribute('data-tour', 'sidebar-actions-more')
+    await userEvent.click(more)
+    expect(await screen.findByRole('menuitem', { name: /Rename/ })).toHaveAttribute(
+      'data-tour',
+      'sidebar-action:rename'
+    )
+  })
+
+  it('marks a danger action so a tour never clicks it', () => {
+    renderRow('page', [{ name: 'delete', label: 'Delete', icon: Edit, modifiers: ['danger'], handler: vi.fn() }])
+    const button = screen.getByRole('button', { name: 'Delete' })
+    expect(button).toHaveAttribute('data-tour', 'page-action:delete')
+    expect(button).toHaveAttribute('data-tour-no-click')
+  })
+})

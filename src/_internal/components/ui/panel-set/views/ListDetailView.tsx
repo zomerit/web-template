@@ -10,6 +10,7 @@ import type { PanelDef, PanelSetLabels } from '../types'
 import { headingTag } from './view-props'
 import { keepMountedProps } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   regular: {
@@ -69,7 +70,13 @@ function RegularListDetail({ model, labels, keepMounted, options, ariaLabel }: B
     >
       <RadixTabs.List className={s.regular.list[width]} aria-label={ariaLabel}>
         {model.panels.map((panel) => (
-          <RadixTabs.Trigger key={panel.id} value={panel.id} disabled={panel.disabled} className={s.row}>
+          <RadixTabs.Trigger
+            key={panel.id}
+            value={panel.id}
+            disabled={panel.disabled}
+            className={s.row}
+            {...tourAnchor.panel(panel.id)}
+          >
             <RowText panel={panel} labels={labels} sized />
           </RadixTabs.Trigger>
         ))}
@@ -145,6 +152,7 @@ function CompactListDetail({ model, labels, headingLevel, idFor, ariaLabel }: Bu
               type="button"
               className={s.row}
               data-panel-id={p.id}
+              {...tourAnchor.panel(p.id)}
               disabled={p.disabled}
               onClick={() => model.setActive(p.id)}
             >

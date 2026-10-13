@@ -28,7 +28,7 @@ afterEach(() => {
   window.matchMedia = originalMatchMedia
 })
 
-function Set(props: Partial<PanelSetProps>) {
+function Sections(props: Partial<PanelSetProps>) {
   return (
     <PanelSet view="list-detail" {...props}>
       <Panel id="a" title="Profile" description="Name and photo">
@@ -47,7 +47,7 @@ function Set(props: Partial<PanelSetProps>) {
 describe('list-detail', () => {
   it('regular: a vertical tablist beside the detail', async () => {
     setViewport(1024)
-    render(<Set />)
+    render(<Sections />)
     const list = screen.getByRole('tablist')
     expect(list).toHaveAttribute('aria-orientation', 'vertical')
     expect(screen.getByText('Profile body')).toBeInTheDocument()
@@ -60,7 +60,7 @@ describe('list-detail', () => {
 
   it('compact: list → detail with focus on the heading → Back to the list with focus on the row', async () => {
     const onValueChange = vi.fn()
-    render(<Set onValueChange={onValueChange} />)
+    render(<Sections onValueChange={onValueChange} />)
     expect(screen.queryByText('Profile body')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /Billing/ }))
@@ -76,7 +76,7 @@ describe('list-detail', () => {
   it('compact: a linked panel opens its detail directly', () => {
     render(
       <MemoryRouter initialEntries={['/?panel=c']}>
-        <Set syncUrl />
+        <Sections syncUrl />
       </MemoryRouter>
     )
     expect(screen.getByRole('heading', { name: 'Team' })).toBeInTheDocument()

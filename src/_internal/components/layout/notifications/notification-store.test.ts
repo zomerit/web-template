@@ -20,6 +20,7 @@ describe('notification store', () => {
     const s = createNotificationStore()
     s.set('a', { type: 'warning', title: '1' })
     s.set('b', { type: 'warning', title: '2' })
+    // eslint-disable-next-line sonarjs/no-element-overwrite -- setting the same id again is the point
     s.set('a', { type: 'warning', title: '1 again' })
     expect(ids(s)).toEqual(['a', 'b'])
   })
@@ -27,6 +28,7 @@ describe('notification store', () => {
   it('removes with null', () => {
     const s = createNotificationStore()
     s.set('a', { type: 'info', title: 'a' })
+    // eslint-disable-next-line sonarjs/no-element-overwrite -- removing what was just set is the point
     s.set('a', null)
     expect(ids(s)).toEqual([])
   })

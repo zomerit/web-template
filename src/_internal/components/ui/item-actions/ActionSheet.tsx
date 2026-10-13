@@ -2,6 +2,7 @@ import { Drawer } from 'vaul'
 import { cn } from '@internal/lib'
 import { Icon } from '../Icon'
 import type { ItemAction } from './ItemActions'
+import { tourNoClickIf } from '../../tour/anchors'
 
 const s = {
   overlay: 'fixed inset-0 z-50 bg-overlay',
@@ -49,6 +50,7 @@ export function ActionSheet({ open, onOpenChange, title, label, actions }: Actio
                 type="button"
                 disabled={a.disabled}
                 className={s.action(a.destructive)}
+                {...tourNoClickIf(a.destructive)}
                 onClick={() => {
                   onOpenChange(false)
                   a.onSelect()

@@ -1,4 +1,5 @@
 import { devSignInEnabled, setToken } from './session-token'
+import { trimTrailing } from './trim-trailing'
 
 /**
  * Keeps a signed-in user signed in (RFC 0103). The api sets an `HttpOnly` refresh cookie at sign-in;
@@ -12,7 +13,7 @@ let inFlight: Promise<string | null> | null = null
 
 /** Where the api lives, as the app's client was configured. Called by `registerErrorInterceptors`. */
 export function configureSessionRefresh(baseUrl: string | undefined): void {
-  if (baseUrl !== undefined) apiBase = baseUrl.replace(/\/+$/, '')
+  if (baseUrl !== undefined) apiBase = trimTrailing(baseUrl, '/')
 }
 
 /** Where the api lives, for `_internal` calls that can't go through the app's generated client. */

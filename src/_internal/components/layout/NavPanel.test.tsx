@@ -71,3 +71,10 @@ describe('NavPanel', () => {
     expect(screen.getByRole('button', { name: 'Expand navigation' })).toBeInTheDocument()
   })
 })
+
+describe('NavPanel — Quick help anchors (RFC 0126 §8.2)', () => {
+  it('names each nav item by its href', () => {
+    renderPanel()
+    expect(screen.getByRole('link', { name: /Projects/ })).toHaveAttribute('data-tour', 'nav:/projects')
+  })
+})

@@ -95,6 +95,10 @@ export function fixtureTransport(options: { pageSize?: number; people?: PeoplePe
       log(id, 'restore')
       return replace(id, { status: 'active' })
     },
+    async deletePerson(id) {
+      find(id)
+      people = people.filter((p) => p.id !== id)
+    },
     async invite({ email, name, roleKey }) {
       if (people.some((p) => p.email.toLowerCase() === email.toLowerCase())) {
         throw new AccessApiError('They are already in the app — change their roles instead.', 409)

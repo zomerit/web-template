@@ -2,11 +2,11 @@ import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
 import { applyFilters } from './apply-filters'
 import { DataTableControlBar } from './DataTableControlBar'
-import { type Column, type DataTableProps } from './types'
+import { type Column, type DataTableProps, type SortState } from './types'
 import { useDataTable } from './use-data-table'
 import { useFilters } from './use-filters'
 import { cn, formatRelativeDate } from '@internal/lib'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { ArrowDownward, ArrowUpward, DragIndicator, UnfoldMore } from '@internal/ui/icons'
 import type { DragEndEvent } from '@dnd-kit/core'
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
@@ -170,6 +170,70 @@ function DataTableRow<Row>({
   )
 }
 
+function HeaderCell<Row>({
+  column,
+  sort,
+  onSort,
+}: {
+  column: Column<Row>
+  sort: SortState | undefined
+  onSort: () => void
+}) {
+  const active = sort?.key === column.key
+  const asc = sort?.dir === 'asc'
+  const align = defaultAlign(column)
+  let ariaSort: 'none' | 'ascending' | 'descending' | undefined
+  if (column.sortable) ariaSort = active ? (asc ? 'ascending' : 'descending') : 'none'
+  // A custom header may hold its own controls, so it can't sit inside a button: the
+  // cell itself takes focus and Enter/Space instead.
+  const customSortable = Boolean(column.header && column.sortable)
+  const onKeyDown = (e: KeyboardEvent<HTMLTableCellElement>) => {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault()
+    onSort()
+  }
+
+  return (
+    <th
+      style={{ width: column.width }}
+      className={cn(s.th(active, align), customSortable && s.thSortable)}
+      aria-sort={ariaSort}
+      tabIndex={customSortable ? 0 : undefined}
+      onClick={customSortable ? onSort : undefined}
+      onKeyDown={customSortable ? onKeyDown : undefined}
+    >
+      <HeaderLabel column={column} active={active} asc={asc} align={align} onSort={onSort} />
+    </th>
+  )
+}
+
+/** What a header cell shows: the column's own header, a sort button, or its plain label. */
+function HeaderLabel<Row>({
+  column,
+  active,
+  asc,
+  align,
+  onSort,
+}: {
+  column: Column<Row>
+  active: boolean
+  asc: boolean
+  align: 'left' | 'center' | 'right'
+  onSort: () => void
+}) {
+  if (column.header) return column.header()
+  if (!column.sortable) return <span className={s.thInner(align)}>{column.label}</span>
+  const icon = active ? (asc ? ArrowUpward : ArrowDownward) : UnfoldMore
+  return (
+    <span className={s.thInner(align)}>
+      <button type="button" className={s.sortButton(align)} onClick={onSort}>
+        {column.label}
+        <Icon icon={icon} size="xs" className={s.sortIcon(active)} />
+      </button>
+    </span>
+  )
+}
+
 export function DataTable<Row>({
   columns,
   data,
@@ -279,57 +343,9 @@ export function DataTable<Row>({
                     />
                   </th>
                 )}
-                {t.visibleColumns.map((column) => {
-                  const active = t.sort?.key === column.key
-                  const align = defaultAlign(column)
-                  const icon = !active ? UnfoldMore : t.sort?.dir === 'asc' ? ArrowUpward : ArrowDownward
-                  const ariaSort = !column.sortable
-                    ? undefined
-                    : !active
-                      ? 'none'
-                      : t.sort?.dir === 'asc'
-                        ? 'ascending'
-                        : 'descending'
-                  // A custom header may hold its own controls, so it can't sit inside a button: the
-                  // cell itself takes focus and Enter/Space instead.
-                  const customSortable = Boolean(column.header && column.sortable)
-                  return (
-                    <th
-                      key={column.key}
-                      style={{ width: column.width }}
-                      className={cn(s.th(active, align), customSortable && s.thSortable)}
-                      aria-sort={ariaSort}
-                      tabIndex={customSortable ? 0 : undefined}
-                      onClick={customSortable ? () => t.toggleSort(column.key) : undefined}
-                      onKeyDown={
-                        customSortable
-                          ? (e) => {
-                              if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
-                              e.preventDefault()
-                              t.toggleSort(column.key)
-                            }
-                          : undefined
-                      }
-                    >
-                      {column.header ? (
-                        column.header()
-                      ) : column.sortable ? (
-                        <span className={s.thInner(align)}>
-                          <button
-                            type="button"
-                            className={s.sortButton(align)}
-                            onClick={() => t.toggleSort(column.key)}
-                          >
-                            {column.label}
-                            <Icon icon={icon} size="xs" className={s.sortIcon(active)} />
-                          </button>
-                        </span>
-                      ) : (
-                        <span className={s.thInner(align)}>{column.label}</span>
-                      )}
-                    </th>
-                  )
-                })}
+                {t.visibleColumns.map((column) => (
+                  <HeaderCell key={column.key} column={column} sort={t.sort} onSort={() => t.toggleSort(column.key)} />
+                ))}
               </tr>
             </thead>
             <tbody>

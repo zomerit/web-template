@@ -9,6 +9,7 @@ import { scrollToPanel } from '../scroll-to-panel'
 import type { PanelDef } from '../types'
 import { headingTag, scrollBehavior } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   root: (fill: boolean) => cn('flex min-w-0 flex-col', fill && 'h-full min-h-0'),
@@ -77,6 +78,7 @@ export function ColumnsView({ model, compact, labels, headingLevel, idFor, optio
       key={panel.id}
       id={idFor(panel.id)}
       data-panel-section={panel.id}
+      {...tourAnchor.panel(panel.id)}
       aria-labelledby={`${idFor(panel.id)}-h`}
       className={cn(s.columnBase(fill), compact ? s.column.compact : s.column[width])}
     >

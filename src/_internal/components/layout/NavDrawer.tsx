@@ -5,6 +5,7 @@ import { cn } from '@internal/lib'
 import { groupNavItems } from './lib'
 import type { NavItem } from './types'
 import type { ReactNode } from 'react'
+import { tourAnchor } from '../tour/anchors'
 
 const s = {
   content:
@@ -56,6 +57,7 @@ export function NavDrawer({
                       key={href}
                       to={href}
                       end
+                      {...tourAnchor.nav(href)}
                       className={({ isActive }) => s.link(isActive)}
                       onClick={() => onOpenChange(false)}
                     >

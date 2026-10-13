@@ -9,6 +9,7 @@ import { useLayout } from './LayoutContext'
 import { navPanelItemClass, navPanelItemLabelClass } from './nav-panel-item'
 import type { AskEntry } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
+import { tourAnchor } from '../tour/anchors'
 
 /** The on-screen keyboard is taken to be up when it eats more than this of the layout viewport. */
 const KEYBOARD_THRESHOLD_PX = 150
@@ -53,6 +54,7 @@ export function AskRibbonButton({ ask }: { ask: AskEntry }) {
       className={s.ribbon(ask.open)}
       aria-expanded={ask.open}
       onClick={() => ask.onOpenChange(!ask.open)}
+      {...tourAnchor.ask}
       data-part="ask"
     >
       <Icon icon={ask.icon} size="xl" filled={ask.open} />
@@ -70,6 +72,7 @@ export function AskPanelRow({ ask, collapsed }: { ask: AskEntry; collapsed: bool
       aria-expanded={ask.open}
       aria-label={collapsed ? ask.label : undefined}
       onClick={() => ask.onOpenChange(!ask.open)}
+      {...tourAnchor.ask}
       data-part="ask"
     >
       <Icon icon={ask.icon} size="md" filled={ask.open} className="shrink-0" />
@@ -107,6 +110,7 @@ export function AskFloatingButton({ ask }: { ask: AskEntry }) {
       aria-label={ask.label}
       aria-expanded={false}
       onClick={() => ask.onOpenChange(true)}
+      {...tourAnchor.ask}
       data-component="AskButton"
     />
   )

@@ -4,6 +4,7 @@ import { Icon } from '../../Icon'
 import { PanelCaption } from '../PanelCaption'
 import { keepMountedProps } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   root: 'flex min-h-64 min-w-0 items-stretch gap-2',
@@ -40,7 +41,11 @@ export function AccordionHorizontalView({ model, labels, keepMounted, options }:
         return (
           <RadixAccordion.Item key={panel.id} value={panel.id} disabled={panel.disabled} className={s.item(open)}>
             <RadixAccordion.Header className={open ? 'sr-only' : 'flex'}>
-              <RadixAccordion.Trigger className={cn(s.trigger, s.strip[strip])} aria-label={panel.title}>
+              <RadixAccordion.Trigger
+                className={cn(s.trigger, s.strip[strip])}
+                aria-label={panel.title}
+                {...tourAnchor.panel(panel.id)}
+              >
                 {panel.icon && <Icon icon={panel.icon} size="sm" aria-hidden />}
                 <span className={s.stripLabel} aria-hidden>
                   {panel.title}

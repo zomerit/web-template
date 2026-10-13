@@ -103,3 +103,16 @@ describe('devSignOut without dev sign-in', () => {
     expect(getToken()).toBe('t1')
   })
 })
+
+describe('endSession and Quick help progress (RFC 0126)', () => {
+  it('drops the per-account tour progress copies and nothing else', () => {
+    localStorage.setItem('tour:progress:acc-1', '[]')
+    localStorage.setItem('tour:progress:acc-1:pending', '[]')
+    localStorage.setItem('tour:sound', 'off')
+    endSession()
+    expect(localStorage.getItem('tour:progress:acc-1')).toBeNull()
+    expect(localStorage.getItem('tour:progress:acc-1:pending')).toBeNull()
+    expect(localStorage.getItem('tour:sound')).toBe('off')
+    localStorage.removeItem('tour:sound')
+  })
+})

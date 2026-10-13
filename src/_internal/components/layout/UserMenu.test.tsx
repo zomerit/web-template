@@ -48,3 +48,10 @@ describe('UserMenu restart', () => {
     expect(items.indexOf('Neu starten')).toBe(items.indexOf('Log off') - 1)
   })
 })
+
+describe('UserMenu — Quick help anchor (RFC 0126 §8.2)', () => {
+  it('names its trigger', () => {
+    const { container } = renderMenu()
+    expect(container.querySelector('[data-tour="user-menu"]')).not.toBeNull()
+  })
+})

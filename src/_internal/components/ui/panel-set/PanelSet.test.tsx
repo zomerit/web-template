@@ -299,3 +299,17 @@ describe('PanelSet — custom views and usePanelSet', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(3)
   })
 })
+
+describe('PanelSet — Quick help anchors (RFC 0126 §8.2)', () => {
+  it('names each tab by its panel id', () => {
+    setViewport(1024)
+    render(<Three />)
+    expect(screen.getByRole('tab', { name: /Beta/ })).toHaveAttribute('data-tour', 'panel:b')
+  })
+
+  it('names each accordion header too', () => {
+    setViewport(1024)
+    render(<Three view="accordion" />)
+    expect(screen.getByRole('button', { name: /Alpha/ })).toHaveAttribute('data-tour', 'panel:a')
+  })
+})

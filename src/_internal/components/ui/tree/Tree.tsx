@@ -5,6 +5,7 @@ import { KeyboardArrowDown } from '../icons'
 import { Box } from '../layout/Box'
 import { Text } from '../typography/Text'
 import type { TreeIconSize, TreeNodeState, TreeProps } from './types'
+import { tourAnchor } from '../../tour/anchors'
 
 const ICON_PX: Record<TreeIconSize, number> = { xs: 12, sm: 16, md: 20, lg: 24 }
 const STEP_UP: Record<TreeIconSize, TreeIconSize> = { xs: 'sm', sm: 'md', md: 'lg', lg: 'lg' }
@@ -207,6 +208,7 @@ function TreeLevel<TNode>(props: LevelProps<TNode>) {
         // The node's id on the row, so a caller can find it in the DOM — scrolling the selected
         // file into view, for one. Not a test selector: e2e picks rows by role.
         data-tree-node={id}
+        {...tourAnchor.tree(id)}
         role="treeitem"
         aria-level={depth + 1}
         aria-setsize={items.length}

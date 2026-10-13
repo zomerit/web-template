@@ -69,7 +69,7 @@ export function defaultFormat(withTime: boolean): string {
 
 export function weekRangeLabel(week: WeekValueLike): string {
   const sameMonth = isSameMonth(week.start, week.end)
-  const startLabel = formatDate(week.start, sameMonth ? 'MMM d' : 'MMM d')
+  const startLabel = formatDate(week.start, 'MMM d')
   const endLabel = formatDate(week.end, 'd')
   return sameMonth ? `${startLabel} – ${endLabel}` : `${startLabel} – ${formatDate(week.end, 'MMM d')}`
 }

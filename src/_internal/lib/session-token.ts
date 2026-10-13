@@ -102,6 +102,18 @@ export function clearToken(): void {
   remove(local, STORAGE_KEY__TOKEN)
 }
 
+/** The Quick help progress copies (RFC 0126, `tour-progress.ts` — not imported, to avoid a cycle). */
+function clearTourProgressCopies(): void {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (key?.startsWith('tour:progress:')) localStorage.removeItem(key)
+    }
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+}
+
 /**
  * Logout: drops the token and, under dev sign-in, who this frame was signed in as. The frame is
  * marked signed out, so its next boot shows the sign-in page — even under a test driver, which is
@@ -109,6 +121,7 @@ export function clearToken(): void {
  */
 export function endSession(): void {
   clearToken()
+  clearTourProgressCopies()
   remove(session, frameKey(DEV_USER_KEY))
   if (devSignInEnabled()) write(session, frameKey(DEV_SIGNED_OUT_KEY), '1')
 }

@@ -4,6 +4,7 @@ import { Text } from '../../typography/Text'
 import { PanelCaption } from '../PanelCaption'
 import { keepMountedProps } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   root: {
@@ -37,7 +38,7 @@ export function AccordionView({ model, keepMounted, labels, options }: BuiltInVi
 
   const items = model.panels.map((panel) => (
     <AccordionItem key={panel.id} value={panel.id} disabled={panel.disabled} className={s.item[variant]}>
-      <AccordionTrigger className={s.trigger}>
+      <AccordionTrigger className={s.trigger} {...tourAnchor.panel(panel.id)}>
         <span className={s.header}>
           <PanelCaption panel={panel} labels={labels} />
           {panel.description && (

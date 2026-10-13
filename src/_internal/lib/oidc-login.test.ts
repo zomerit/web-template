@@ -8,7 +8,7 @@ async function sha256base64url(text: string): Promise<string> {
   return btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
-    .replace(/=+$/, '')
+    .replace(/=/g, '')
 }
 
 describe('oidc login', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { bootLoaderMounted, holdBootLoader, resetBootLoader } from './boot-loader'
+import { bootLoaderMounted, holdBootLoader, resetBootLoader, whenBootLoaderGone } from './boot-loader'
 
 function deferred() {
   let resolve!: () => void
@@ -26,6 +26,27 @@ describe('boot loader', () => {
   afterEach(() => {
     loader()?.remove()
     vi.useRealTimers()
+  })
+
+  it('whenBootLoaderGone resolves when the loader hands over', async () => {
+    const work = deferred()
+    holdBootLoader(work.promise)
+    bootLoaderMounted()
+    let resolved = false
+    void whenBootLoaderGone().then(() => (resolved = true))
+    await Promise.resolve()
+    expect(resolved).toBe(false)
+    work.resolve()
+    await work.promise
+    await Promise.resolve()
+    expect(resolved).toBe(true)
+    // Once gone, it resolves at once.
+    await expect(whenBootLoaderGone()).resolves.toBeUndefined()
+  })
+
+  it('whenBootLoaderGone resolves at once when the page has no loader', async () => {
+    loader()?.remove()
+    await expect(whenBootLoaderGone()).resolves.toBeUndefined()
   })
 
   it('hides on mount when nothing holds it, then removes it after the fade', () => {

@@ -1,6 +1,7 @@
 import { apiFailureDetail } from './api-error'
 import { BASE_URL } from './base-url'
 import { signInNatively } from './native-shell'
+import { trimTrailing } from './trim-trailing'
 import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
 
 /**
@@ -36,7 +37,7 @@ export type SessionExchangeResult = { data?: { token?: string } | null; error?: 
 function base64url(bytes: Uint8Array): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '') // `=` is only ever padding
 }
 
 /** A PKCE verifier and its S256 challenge, or `null` when this context has no Web Crypto. */
@@ -158,7 +159,7 @@ export async function completeLogin(
 export function refusalMessage(error: string, description: string | null): string {
   const fromTrigger = /^\s*Pre ?Sign ?Up failed with error\s*/i
   if (description && fromTrigger.test(description)) {
-    return description.replace(fromTrigger, '').trim().replace(/\.+$/, '.')
+    return `${trimTrailing(description.replace(fromTrigger, '').trim(), '.')}.`
   }
   if (error === 'access_denied') return 'Sign-in was cancelled. Please sign in again.'
   return 'Sign-in failed. Please sign in again.'

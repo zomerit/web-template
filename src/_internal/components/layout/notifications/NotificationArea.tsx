@@ -45,6 +45,21 @@ function plainText(el: Element | null): string {
     : ''
 }
 
+/** How many of the notifications (their `heights`, in order) fit the surface's budget, the fold row included. */
+function fitCount(heights: number[], total: number, foldHeight: number, surface: number): number {
+  // Unknown surface height (not laid out yet): show everything rather than fold on a guess.
+  if (surface <= 0) return total
+  const budget = surface * BUDGET_SHARE
+  let fit = 1
+  let used = 0
+  for (let n = 1; n <= heights.length; n++) {
+    used += heights[n - 1] + (n > 1 ? GAP : 0)
+    if (used + (n < total ? GAP + foldHeight : 0) <= budget) fit = n
+  }
+  // Several notifications that would all fit shouldn't fold just because the fold row doesn't.
+  return used <= budget && heights.length === total ? total : fit
+}
+
 /**
  * The pinned place for a surface's notifications, drawn between its header and its scroller. It
  * orders (error first), dedupes by id, fits them to a quarter of the surface and folds the rest
@@ -81,19 +96,8 @@ export function NotificationArea({
         ? Array.from(copy.children, (c) => (c as HTMLElement).offsetHeight)
         : Array.from(root.querySelectorAll<HTMLElement>('[data-part="item"]'), (c) => c.offsetHeight)
       const foldHeight = foldMeasureRef.current?.offsetHeight ?? 0
-      let fit = total
-      // Unknown surface height (not laid out yet): show everything rather than fold on a guess.
+      const fit = fitCount(heights, total, foldHeight, surface)
       if (surface > 0) {
-        const budget = surface * BUDGET_SHARE
-        fit = 1
-        let used = 0
-        for (let n = 1; n <= heights.length; n++) {
-          used += heights[n - 1] + (n > 1 ? GAP : 0)
-          if (used + (n < total ? GAP + foldHeight : 0) <= budget) fit = n
-        }
-        // Several notifications that would all fit shouldn't fold just because the fold row doesn't.
-        if (used <= budget && heights.length === total) fit = total
-
         const first = heights[0] ?? 0
         const limit = surface * UNPIN_SHARE
         const pinned = store.getSnapshot().pinned

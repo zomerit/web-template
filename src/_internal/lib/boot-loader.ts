@@ -14,10 +14,13 @@ const FADE_MS = 300
 let pending = 0
 let mounted = false
 let done = false
+let gone: Array<() => void> = []
 
 function hide() {
   if (done) return
   done = true
+  for (const resolve of gone) resolve()
+  gone = []
   const loader = document.getElementById(LOADER_ID)
   loader?.classList.add('hidden')
   setTimeout(() => loader?.remove(), FADE_MS)
@@ -53,8 +56,16 @@ export function bootLoaderMounted(): void {
   setTimeout(hide, HOLD_CAP_MS)
 }
 
+// Resolves once the boot loader has handed over to the app (at once when there never was one).
+// Something that should only start on a finished screen — a first-run tour (RFC 0126) — waits on it.
+export function whenBootLoaderGone(): Promise<void> {
+  if (done || typeof document === 'undefined' || !document.getElementById(LOADER_ID)) return Promise.resolve()
+  return new Promise((resolve) => gone.push(resolve))
+}
+
 // Tests only.
 export function resetBootLoader(): void {
+  gone = []
   pending = 0
   mounted = false
   done = false

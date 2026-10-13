@@ -45,6 +45,8 @@ export type PeopleTransport = {
   setExceptions(id: string, statements: EditorStatement[]): Promise<void>
   suspend(id: string): Promise<PeoplePerson>
   restore(id: string): Promise<PeoplePerson>
+  /** Removes the account, its roles and sign-in; refused while the app's own records point at it. */
+  deletePerson(id: string): Promise<void>
   invite(body: { email: string; name?: string; roleKey?: string }): Promise<PeoplePerson>
   resendInvitation(id: string): Promise<PeoplePerson>
   revokeInvitation(id: string): Promise<void>
@@ -63,6 +65,7 @@ export const accessPeopleTransport = (api: typeof accessApi = accessApi): People
   },
   suspend: (id) => api.suspendPerson(id),
   restore: (id) => api.restorePerson(id),
+  deletePerson: (id) => api.deletePerson(id),
   invite: (body) => api.invite(body),
   resendInvitation: (id) => api.resendInvitation(id),
   revokeInvitation: (id) => api.revokeInvitation(id),

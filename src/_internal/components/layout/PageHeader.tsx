@@ -12,6 +12,7 @@ import type { Breadcrumb, HeaderAction } from './types'
 import { HEADER_HAIRLINE_STYLE } from './use-header-progress'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { useSafeTopBand } from './use-safe-top-band'
+import { tourAnchor, tourNoClickIf } from '../tour/anchors'
 
 const s = {
   /**
@@ -153,6 +154,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
       // the name users are taught for it.
       aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
       className={sidebarCompact === 'screen' ? headerBackClass : cn(headerIconClass(), s.hamburger)}
+      {...tourAnchor.navDrawer}
       onClick={() => setNavDrawerOpen(true)}
     />
   )
@@ -212,6 +214,8 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
               key={action.name ?? action.label ?? i}
               type="button"
               onClick={action.handler}
+              {...tourAnchor.action('page', action.name)}
+              {...tourNoClickIf(action.modifiers?.includes('danger'))}
               className={s.bottomPrimary(!!action.modifiers?.includes('inline'))}
               startIcon={action.loading ? undefined : action.icon}
               disabled={action.loading || action.disabled}

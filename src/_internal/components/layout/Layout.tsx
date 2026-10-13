@@ -18,6 +18,7 @@ import { NavSidebar } from './NavSidebar'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
 import type { AskEntry, NavItem, NavMode, SidebarTab } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
+import { tourAnchor } from '../tour/anchors'
 
 const RIBBON_WIDTH = 16
 
@@ -268,6 +269,7 @@ function LayoutShell({
                   size="unstyled"
                   aria-label={sidebarAsScreen ? 'Show sidebar' : 'Open navigation'}
                   className={sidebarAsScreen ? s.compactBarBack : s.compactBarBtn}
+                  {...tourAnchor.navDrawer}
                   onClick={() => setNavDrawerOpen(true)}
                 >
                   <Icon icon={sidebarAsScreen ? ArrowBackIosNew : Menu} size="lg" />

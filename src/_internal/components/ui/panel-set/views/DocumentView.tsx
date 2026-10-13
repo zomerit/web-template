@@ -8,6 +8,7 @@ import { StatusGlyph } from '../StatusGlyph'
 import { useScrollSpy } from '../use-scroll-spy'
 import { headingTag, scrollBehavior } from './view-props'
 import type { BuiltInViewProps } from './view-props'
+import { tourAnchor } from '../../../tour/anchors'
 
 const s = {
   root: {
@@ -106,6 +107,7 @@ export function DocumentView({ model, compact, labels, headingLevel, idFor, opti
               <button
                 type="button"
                 className={s.toc.entry}
+                {...tourAnchor.panel(panel.id)}
                 disabled={panel.disabled}
                 aria-current={panel.id === model.active ? 'location' : undefined}
                 onClick={() => {

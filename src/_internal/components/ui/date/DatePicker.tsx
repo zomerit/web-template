@@ -53,6 +53,22 @@ function seedMonth(props: DatePickerProps): Date {
   return p.defaultValue?.from ?? p.value?.from ?? new Date()
 }
 
+/** The range after clicking `day`: a click starts a new range unless it ends the open one. */
+function nextRange(range: DateRange | null, day: Date): DateRange {
+  if (!range || range.to !== null || isBefore(day, range.from)) return { from: day, to: null }
+  return { from: range.from, to: day }
+}
+
+/** A day's place in the range — while only `from` is picked, the hovered day previews the end. */
+function rangeDayState(day: Date, range: DateRange | null, hoverDate: Date | null) {
+  if (!range) return { inRange: false, selected: false }
+  const end = range.to ?? hoverDate
+  let inRange = false
+  if (end) inRange = isBefore(end, range.from) ? isInRange(day, end, range.from) : isInRange(day, range.from, end)
+  const selected = isSameDay(day, range.from) || (!!range.to && isSameDay(day, range.to))
+  return { inRange, selected }
+}
+
 export function DatePicker(props: DatePickerProps) {
   const mode = props.mode ?? 'single'
   const weekStartsOn = props.weekStartsOn ?? defaultWeekStart()
@@ -130,14 +146,7 @@ export function DatePicker(props: DatePickerProps) {
       return
     }
     // range
-    let next: DateRange
-    if (!rangeValue || rangeValue.to !== null) {
-      next = { from: day, to: null }
-    } else if (isBefore(day, rangeValue.from)) {
-      next = { from: day, to: null }
-    } else {
-      next = { from: rangeValue.from, to: day }
-    }
+    const next = nextRange(rangeValue, day)
     if (rangeP.value === undefined) setRangeState(next)
     rangeP.onValueChange?.(next)
   }
@@ -162,17 +171,7 @@ export function DatePicker(props: DatePickerProps) {
       return { ...base, inRange: !!activeWeek && isInWeek(day, activeWeek) }
     }
     // range
-    const previewTo = rangeValue && rangeValue.to === null && hoverDate ? hoverDate : null
-    const effectiveTo = rangeValue?.to ?? previewTo
-    let inRange = false
-    if (rangeValue && effectiveTo) {
-      inRange = isBefore(effectiveTo, rangeValue.from)
-        ? isInRange(day, effectiveTo, rangeValue.from)
-        : isInRange(day, rangeValue.from, effectiveTo)
-    }
-    const selected =
-      !!rangeValue && (isSameDay(day, rangeValue.from) || (!!rangeValue.to && isSameDay(day, rangeValue.to)))
-    return { ...base, inRange, selected }
+    return { ...base, ...rangeDayState(day, rangeValue, hoverDate) }
   }
 
   return (

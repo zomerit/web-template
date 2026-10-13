@@ -9,8 +9,8 @@ export const STATUS_CHIP: Record<PersonStatus, { label: string; color: BadgeColo
   suspended: { label: 'Suspended', color: 'destructive' },
 }
 
+/** The Status filter's choices; nothing picked reads as "Any status" (its placeholder). */
 export const STATUS_FILTER = [
-  { value: '', label: 'Any status' },
   { value: 'active', label: 'Active' },
   { value: 'invited', label: 'Invited' },
   { value: 'expired', label: 'Invitation expired' },
@@ -19,3 +19,7 @@ export const STATUS_FILTER = [
 
 export const errorMessage = (error: unknown, fallback: string) =>
   error instanceof Error && error.message ? error.message : fallback
+
+/** A join (or invitation) date as a calendar date — "12 Oct 2026" — or a dash when unknown. */
+export const formatJoined = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'

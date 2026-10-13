@@ -1,3 +1,5 @@
+import { trimTrailing } from './trim-trailing'
+
 /**
  * Where this app is served from (RFC 0117). On its own address that is `/`; when a publish puts it
  * on its server's one address it is `/<name>/` — Vite's `base`, built into the app as
@@ -18,7 +20,7 @@ export function withBase(file: string): string {
 
 /** The router's basename for the base: `''` at `/`, `/studio` otherwise. */
 export function baseRouterPath(): string {
-  return BASE_URL.replace(/\/+$/, '')
+  return trimTrailing(BASE_URL, '/')
 }
 
 /**
