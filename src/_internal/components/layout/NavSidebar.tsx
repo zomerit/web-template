@@ -8,6 +8,7 @@ import { TooltipProvider } from '../ui/Tooltip'
 import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_SNAP_THRESHOLD, useLayout } from './LayoutContext'
 import { groupNavItems } from './lib'
 import type { NavItem, SidebarTab } from './types'
+import { tourAnchor } from '../tour/anchors'
 
 const s = {
   // Desktop: a sunken column beside Main, so the two read as different planes. As a phone
@@ -50,7 +51,7 @@ const s = {
 
 function NavLinkItem({ icon, label, href }: NavItem) {
   return (
-    <NavLink to={href} end className={({ isActive }) => s.nav.link(isActive)}>
+    <NavLink to={href} end {...tourAnchor.nav(href)} className={({ isActive }) => s.nav.link(isActive)}>
       {({ isActive }) => (
         <>
           <Icon icon={icon} size="md" filled={isActive} />

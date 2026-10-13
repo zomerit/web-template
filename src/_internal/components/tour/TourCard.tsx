@@ -25,6 +25,8 @@ export interface TourCardProps {
   variant: TourVariant
   /** Development builds only: the anchor a skipped step was looking for. */
   skippedAnchor?: string
+  /** The step is still moving (finding, gliding, clicking): `aria-busy` until it's done. */
+  busy?: boolean
   /** The closing card's "where to replay" line. */
   replayHint?: string
   soundMuted: boolean
@@ -75,7 +77,7 @@ function Dots({ index, count }: { index: number; count: number }) {
 }
 
 export function TourCard(props: TourCardProps) {
-  const { mode, tour, step, index, count, dock, variant, skippedAnchor, replayHint, soundMuted } = props
+  const { mode, tour, step, index, count, dock, variant, skippedAnchor, replayHint, soundMuted, busy = false } = props
   const titleId = useId()
   const bodyId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -113,6 +115,7 @@ export function TourCard(props: TourCardProps) {
       ref={rootRef}
       role="dialog"
       aria-modal="true"
+      aria-busy={busy}
       aria-labelledby={titleId}
       aria-describedby={body ? bodyId : undefined}
       data-component="TourCard"

@@ -264,3 +264,63 @@ describe('TourHost — automatic starts', () => {
     )
   }, 10_000)
 })
+
+describe('TourHost — more than one host', () => {
+  it('startTour goes to the host that has the tour; an unknown id to the first host', async () => {
+    const onUnknownTour = vi.fn()
+    const other: Tour = { ...twoSteps, id: 'other', title: 'Other tour' }
+    render(
+      <MemoryRouter>
+        <TourHost tours={[twoSteps]} progress={memoryTourProgress()} onUnknownTour={onUnknownTour} />
+        <TourHost tours={[other]} progress={memoryTourProgress()} />
+      </MemoryRouter>
+    )
+    act(() => startTour('nav-tour'))
+    expect(await card('Find your way')).toBeInTheDocument()
+    expect(onUnknownTour).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Not now' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    act(() => startTour('other'))
+    expect(await card('Other tour')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Not now' }))
+
+    act(() => startTour('nobody-has-it'))
+    expect(onUnknownTour).toHaveBeenCalledWith('nobody-has-it')
+  })
+})
+
+describe('TourHost — leaving a menu the tour opened', () => {
+  it('a step whose target is outside the open menu closes the menu first, and finds its target', async () => {
+    const menuThenOutside: Tour = {
+      id: 'menu-out',
+      title: 'Menu then out',
+      trigger: 'link',
+      desktop: [
+        { id: 'open', title: 'Open the menu', target: 'more', after: 'click' },
+        { id: 'inside', title: 'Inside the menu', target: 'export' },
+        { id: 'outside', title: 'Back on the page', target: 'elsewhere' },
+      ],
+      mobile: false,
+    }
+    render(
+      <MemoryRouter initialEntries={['/?tour=menu-out']}>
+        <DropdownMenu>
+          <DropdownMenuTrigger data-tour="more">More</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem data-tour="export">Export</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <button data-tour="elsewhere">Elsewhere</button>
+        <TourHost tours={[menuThenOutside]} progress={memoryTourProgress()} />
+      </MemoryRouter>
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Next', hidden: true }))
+    expect(await card('Inside the menu')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Next', hidden: true }))
+    expect(await card('Back on the page')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Export', hidden: true })).toBeNull())
+    expect(screen.queryByText(/Target not found/)).toBeNull()
+  })
+})

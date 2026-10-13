@@ -11,6 +11,8 @@ export type TourEnv = {
   navigate(to: TourRoute): void
   /** pathname + search, relative to the app. */
   currentRoute(): string
+  /** Before a step looks for its own target: e.g. close a menu that hides the rest of the page. */
+  prepare?(anchor: TourAnchor): void
   find(anchor: TourAnchor, opts: { timeoutMs: number; signal: AbortSignal }): Promise<Element | null>
   reveal(el: Element, signal: AbortSignal): Promise<void>
   click(el: Element): 'clicked' | 'refused'
@@ -137,12 +139,14 @@ export function createTourRunner(
     let el: Element | null = null
     if (step.target) {
       set({ phase: 'find' })
+      env.prepare?.(step.target)
       el = await env.find(step.target, { timeoutMs: FIND_TIMEOUT_MS, signal })
       if (signal.aborted) return
       if (!el && step.before) {
         // A menu that closed, or a Back from a later step: set up once more and look again.
         await runBefore(step.before, signal)
         if (signal.aborted) return
+        env.prepare?.(step.target)
         el = await env.find(step.target, { timeoutMs: FIND_TIMEOUT_MS, signal })
         if (signal.aborted) return
       }

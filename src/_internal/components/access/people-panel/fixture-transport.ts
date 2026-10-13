@@ -19,7 +19,12 @@ const person = (n: number, patch: Partial<PeoplePerson> = {}): PeoplePerson => (
 export function fixtureTransport(options: { pageSize?: number; people?: PeoplePerson[] } = {}): PeopleTransport {
   const pageSize = options.pageSize ?? 50
   let people = options.people ?? [
-    person(1, { name: 'Sam Rivera', email: 'sam@example.test', roles: ['admin'], lastSignInAt: new Date().toISOString() }),
+    person(1, {
+      name: 'Sam Rivera',
+      email: 'sam@example.test',
+      roles: ['admin'],
+      lastSignInAt: new Date().toISOString(),
+    }),
     person(2, { name: 'Alex Chen', email: 'alex@example.test', roles: ['finance'] }),
     person(3, { name: null, email: 'new@example.test', kind: 'invitation', status: 'invited', roles: ['finance'] }),
     person(4, { name: 'Robin Ito', email: 'robin@example.test', status: 'suspended' }),

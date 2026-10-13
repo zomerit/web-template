@@ -5,8 +5,10 @@ import type { TourAnchor } from './tour-types'
 // CSS), so the first *shown* one wins.
 
 const POLL_MS = 250
-const STILL_FRAMES = 2
-const REVEAL_CAP_MS = 600
+const STILL_FRAMES = 3
+/** A smooth scroll can take a frame or two to start; stillness before this is not proof it's done. */
+const REVEAL_SETTLE_MS = 150
+const REVEAL_CAP_MS = 1200
 
 type VisibilityCheck = (opts: { checkOpacity: boolean; checkVisibilityCSS: boolean }) => boolean
 
@@ -81,7 +83,7 @@ function sameRect(a: DOMRect, b: DOMRect): boolean {
   return a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height
 }
 
-/** Scroll the element into view (centre, nearest), then wait until its box is still for two frames. */
+/** Scroll the element into view (centre, nearest), then wait until its box has stopped moving. */
 export function revealElement(el: Element, opts: { instant: boolean; signal: AbortSignal }): Promise<void> {
   el.scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: opts.instant ? 'auto' : 'smooth' })
   if (opts.instant || opts.signal.aborted || typeof requestAnimationFrame !== 'function') return Promise.resolve()
@@ -90,6 +92,7 @@ export function revealElement(el: Element, opts: { instant: boolean; signal: Abo
     let last = el.getBoundingClientRect()
     let still = 0
     let frame = 0
+    const started = performance.now()
     const finish = () => {
       cancelAnimationFrame(frame)
       clearTimeout(cap)
@@ -100,7 +103,7 @@ export function revealElement(el: Element, opts: { instant: boolean; signal: Abo
       const rect = el.getBoundingClientRect()
       still = sameRect(rect, last) ? still + 1 : 0
       last = rect
-      if (still >= STILL_FRAMES) finish()
+      if (still >= STILL_FRAMES && performance.now() - started >= REVEAL_SETTLE_MS) finish()
       else frame = requestAnimationFrame(tick)
     }
     const cap = setTimeout(finish, REVEAL_CAP_MS)

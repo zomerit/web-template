@@ -1,17 +1,17 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { apiTourProgress, useLayoutClass, whenBootLoaderGone, type TourProgressStore } from '@internal/lib'
 import { useNotification } from '../layout/notifications/use-notification'
 import { chooseDock } from './dock'
-import { revealElement, waitForAnchor } from './find-anchor'
+import { queryAnchor, revealElement, waitForAnchor } from './find-anchor'
 import { createClickSound } from './click-sound'
 import { prefersReducedMotion, type Point } from './glide'
 import { pickAutomaticTour } from './pick-tour'
 import { simulateClick } from './simulate-click'
 import { TourCard, type TourCardMode } from './TourCard'
 import { TourPointer, type TourPointerHandle } from './TourPointer'
-import { publishTours, registerStarter } from './tour-registry'
+import { registerHost } from './tour-registry'
 import { createTourRunner, type TourEnv, type TourRunner, type TourRunState, type TourSpeed } from './tour-runner'
 import { TourSpotlight } from './TourSpotlight'
 import type { Tour, TourProgress, TourStatus, TourVariant } from './tour-types'
@@ -84,6 +84,28 @@ function abortableWait(ms: number, signal: AbortSignal): Promise<void> {
   })
 }
 
+/** Open menus and popovers (Radix poppers) — not the tour's own card. */
+const OPEN_LAYER = '[data-radix-popper-content-wrapper] > [data-state="open"]'
+
+/** Set while the tour closes a menu itself, so its own Escape handling lets the key through. */
+let dismissing = false
+
+/**
+ * A menu the tour opened hides the rest of the page from assistive tech (`aria-hidden`) and from
+ * the pointer, so a step whose target is outside it must close it first — as a person would.
+ */
+function dismissLayersHiding(anchor: string) {
+  if (queryAnchor(anchor)) return
+  for (const layer of Array.from(document.querySelectorAll<HTMLElement>(OPEN_LAYER))) {
+    dismissing = true
+    try {
+      layer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    } finally {
+      dismissing = false
+    }
+  }
+}
+
 type Run = {
   tour: Tour
   variant: TourVariant
@@ -107,7 +129,18 @@ function useLayer(): HTMLElement | null {
     const types = ['pointerdown', 'mousedown', 'click', 'focusin', 'touchstart'] as const
     types.forEach((type) => layer.addEventListener(type, stop))
     document.body.appendChild(layer)
+    // A modal the tour opened (the phone's menu drawer, a menu) hides every other body child from
+    // assistive tech — the tour's card included. The card is the one thing that must stay heard.
+    // The modal library marks what it hid with `data-aria-hidden`; the pointer's own `aria-hidden`
+    // (it's decoration) carries no such mark and stays.
+    const keepHeard = new MutationObserver((records) => {
+      for (const { target } of records) {
+        if (target instanceof Element && target.hasAttribute('data-aria-hidden')) target.removeAttribute('aria-hidden')
+      }
+    })
+    keepHeard.observe(layer, { attributes: true, attributeFilter: ['aria-hidden'], subtree: true })
     return () => {
+      keepHeard.disconnect()
       types.forEach((type) => layer.removeEventListener(type, stop))
       layer.remove()
     }
@@ -164,7 +197,8 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
 
   function makeEnv(tour: Tour, variant: TourVariant): TourEnv {
     const speed: TourSpeed = session(SPEED_KEY) === 'instant' ? 'instant' : 'normal'
-    const instant = speed === 'instant'
+    // A hidden tab runs no animation frames: animate only while someone can see it.
+    const still = () => speed === 'instant' || document.hidden
     return {
       speed,
       navigate(to) {
@@ -173,8 +207,9 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
         else navigate(to)
       },
       currentRoute: () => routeRef.current,
+      prepare: (anchor) => dismissLayersHiding(anchor),
       find: (anchor, opts) => waitForAnchor(anchor, opts),
-      reveal: (el, signal) => revealElement(el, { instant: instant || prefersReducedMotion(), signal }),
+      reveal: (el, signal) => revealElement(el, { instant: still() || prefersReducedMotion(), signal }),
       click(el) {
         markOwnAction()
         return simulateClick(el)
@@ -184,15 +219,18 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
         if (!handle) return
         const point = el ? centreOf(el) : cardCentre()
         handle.show()
-        if (instant) handle.placeAt(point)
-        else await handle.glideTo(point, signal)
+        if (still()) return handle.placeAt(point)
+        await handle.glideTo(point, signal)
+        // The target can still move while the pointer travels (a late scroll, a layout shift): land on it.
+        const now = el ? centreOf(el) : point
+        if (!signal.aborted && Math.hypot(now.x - point.x, now.y - point.y) > 2) handle.placeAt(now)
       },
       async press(signal) {
-        if (instant) return
+        if (still()) return
         sound.play()
         await pointerRef.current?.press(signal)
       },
-      wait: (ms, signal) => (instant ? Promise.resolve() : abortableWait(ms, signal)),
+      wait: (ms, signal) => (speed === 'instant' ? Promise.resolve() : abortableWait(ms, signal)),
       onProgress: (status, step) => save(tour, variant, status, step),
     }
   }
@@ -230,15 +268,24 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
     if (tour) begin(tour)
     else onUnknownTour?.(id)
   })
+  const startKnown = useEffectEvent((id: string) => {
+    const tour = tours.find((t) => t.id === id)
+    if (tour) begin(tour)
+  })
+  const reportUnknown = useEffectEvent((id: string) => onUnknownTour?.(id))
 
-  // Publish for `useTours()` (a Get help list) and take `startTour()` calls.
-  useEffect(() => {
-    publishTours({ tours })
-  }, [tours])
-  useEffect(() => {
-    if (records) publishTours({ progress: records })
-  }, [records])
-  useEffect(() => registerStarter((id) => startById(id)), [])
+  // Register for `useTours()` (a Get help list) and `startTour()` calls.
+  const hostKey = useId()
+  useEffect(
+    () =>
+      registerHost(hostKey, {
+        tours,
+        progress: records ?? [],
+        start: (id) => startKnown(id),
+        unknown: (id) => reportUnknown(id),
+      }),
+    [hostKey, tours, records]
+  )
 
   useEffect(() => {
     let live = true
@@ -338,6 +385,7 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
 
   // While a tour runs it owns the keyboard: taken in the capture phase, so an open menu never sees it.
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (dismissing) return
     const runner = runnerRef.current
     const current = runRef.current
     if (!current) return
@@ -383,6 +431,10 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
 
   if (!layer || !run) return null
 
+  // The skip notice is for authors and tests: development builds, or a run at test speed, so a test
+  // against a production build sees a broken step too.
+  const showSkips = !import.meta.env.PROD || session(SPEED_KEY) === 'instant'
+
   const runner = runnerRef.current
   const state = run.state
   const phase = state?.phase
@@ -411,7 +463,8 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
         count={state?.steps.length ?? 0}
         dock={dock}
         variant={run.variant}
-        skippedAnchor={!import.meta.env.PROD && state?.skipped ? step?.target : undefined}
+        skippedAnchor={showSkips && state?.skipped ? step?.target : undefined}
+        busy={mode === 'step' && phase !== 'ready'}
         replayHint={replayHint}
         soundMuted={soundMuted}
         onSound={(muted) => {

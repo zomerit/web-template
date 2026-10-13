@@ -201,11 +201,7 @@ export function PeoplePanel({
           tintWhenSelected
         />
         {!readOnly && !inviteFromOutside && (
-          <Button
-            startIcon={Add}
-            variant={inviteOnly ? 'solid' : 'outline'}
-            onClick={() => setInviting(true)}
-          >
+          <Button startIcon={Add} variant={inviteOnly ? 'solid' : 'outline'} onClick={() => setInviting(true)}>
             Invite people
           </Button>
         )}
