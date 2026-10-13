@@ -1,4 +1,4 @@
-import { devSignInEnabled, setToken } from './session-token'
+import { devSignInEnabled, setServices, setToken } from './session-token'
 import { trimTrailing } from './trim-trailing'
 
 /**
@@ -40,9 +40,10 @@ async function requestRefresh(): Promise<string | null> {
     // Raw fetch, not the generated client: this must not pass back through fetchWithApiError.
     const response = await fetch(`${apiBase}/auth/refresh`, { method: 'POST', credentials: 'same-origin' })
     if (!response.ok) return null
-    const { token } = (await response.json()) as { token?: string }
+    const { token, services } = (await response.json()) as { token?: string; services?: unknown }
     if (!token) return null
     setToken(token)
+    setServices(services)
     return token
   } catch {
     return null

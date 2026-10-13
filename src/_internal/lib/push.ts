@@ -1,5 +1,5 @@
 import { getApiBase } from './session-refresh'
-import { getToken } from './session-token'
+import { getToken, isServiceOn } from './session-token'
 
 /**
  * The browser half of the Notifications service (RFC 0107): lets this device receive what the
@@ -19,6 +19,8 @@ export type PushSupport =
   | 'needs-install'
   /** No Web Push here at all. */
   | 'unsupported'
+  /** The project has not turned the Notifications service on (RFC 0127), so there is nothing to opt in to. */
+  | 'unavailable'
 
 function isIos(): boolean {
   // iPadOS reports itself as a Mac; touch points tell it apart.
@@ -36,6 +38,7 @@ function isStandalone(): boolean {
 
 /** Whether notifications can reach this device while the app is closed or the screen is off. */
 export function pushSupport(): PushSupport {
+  if (!isServiceOn('notifications')) return 'unavailable'
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return 'unsupported'
   if ('PushManager' in window && typeof Notification !== 'undefined') return 'supported'
   return isIos() && !isStandalone() ? 'needs-install' : 'unsupported'

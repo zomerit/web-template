@@ -102,6 +102,34 @@ export function clearToken(): void {
   remove(local, STORAGE_KEY__TOKEN)
 }
 
+const SERVICES_KEY = 'services'
+
+/**
+ * The services that are on for the project (RFC 0127), as the last sign-in or refresh reported
+ * them. `undefined` when the api never said (an older api, dev sign-in) — callers then assume
+ * nothing is off.
+ */
+export function getServices(): string[] | undefined {
+  const raw = read(local, SERVICES_KEY)
+  if (!raw) return undefined
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === 'string') : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function setServices(services: unknown): void {
+  if (!Array.isArray(services)) return
+  write(local, SERVICES_KEY, JSON.stringify(services))
+}
+
+/** True unless the api reported the services and this one is not among them. */
+export function isServiceOn(key: string): boolean {
+  return getServices()?.includes(key) ?? true
+}
+
 /** The Quick help progress copies (RFC 0126, `tour-progress.ts` — not imported, to avoid a cycle). */
 function clearTourProgressCopies(): void {
   try {

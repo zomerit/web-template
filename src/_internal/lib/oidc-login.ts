@@ -3,6 +3,7 @@ import { BASE_URL } from './base-url'
 import { signInNatively } from './native-shell'
 import { trimTrailing } from './trim-trailing'
 import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
+import { setServices } from './session-token'
 
 /**
  * The browser half of sign-in (authorization code flow with PKCE, RFC 7636).
@@ -32,7 +33,7 @@ export type AuthorizeUrlResult = {
 
 export type SessionExchangeBody = { sid?: string; code?: string; codeVerifier?: string }
 
-export type SessionExchangeResult = { data?: { token?: string } | null; error?: unknown }
+export type SessionExchangeResult = { data?: { token?: string; services?: string[] } | null; error?: unknown }
 
 function base64url(bytes: Uint8Array): string {
   let binary = ''
@@ -170,7 +171,10 @@ async function redeem(
   body: SessionExchangeBody
 ): Promise<string> {
   const { data, error } = await exchange(body)
-  if (data?.token) return data.token
+  if (data?.token) {
+    setServices(data.services)
+    return data.token
+  }
   throw new Error(
     error ? `Sign-in failed — ${apiFailureDetail(error)}` : 'Sign-in failed — no token in the session response.'
   )
