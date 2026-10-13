@@ -437,7 +437,8 @@ registration. Ask permission from a user action (`Notification.requestPermission
 `enablePush()`; call it again on each start while permission is granted (it refreshes the
 device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-install'` on iPhone
 Safari outside the Home Screen app: say so instead of offering a switch that can't work.
-`public/sw.js` already shows what arrives — don't add a second push handler.
+`public/sw.js` already shows what arrives — don't add a second push handler. When the project has not
+turned the Notifications service on, `pushSupport()` answers `'unavailable'`: offer no switch.
 
 ## Quick help tours
 
