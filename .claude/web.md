@@ -439,6 +439,43 @@ device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-instal
 Safari outside the Home Screen app: say so instead of offering a switch that can't work.
 `public/sw.js` already shows what arrives — don't add a second push handler.
 
+## Quick help tours
+
+A tour shows people around the app: a card with a caption, and a large pretend pointer that glides
+to a control, "clicks" it, and goes where that control goes. `TourHost` is already mounted in
+`src/app/App.tsx` and remembers, per person and across devices, who has seen which tour.
+
+- **When:** a first-run tour for the app's main places, and a feature tour when a feature is easy
+  to miss. Don't write a tour for a page that explains itself.
+- **One tour per file:** `src/features/<feature>/<id>.tour.ts`, exporting `defineTour({...})` from
+  `@internal/components`. List it in `src/app/tours.ts` (the `TOURS` passed to `<TourHost>`). Pass
+  `userSince` to `TourHost` when the app knows when each person joined.
+- **Always write both versions.** `desktop` and `mobile` are separate step lists, because the way
+  to a place differs on a phone (the menu button first, the bottom bar). `mobile: false` only when
+  the feature isn't on a phone. Reuse the array when they really are the same.
+- **A step:** `target` is an anchor. `after: { navigate: '/tasks' }` is what a link would do (the
+  app's own navigation, never a page load). `after: 'click'` fires a real click, only for controls
+  that open something: a menu, a tab, the drawer. `before` sets up a step that starts somewhere
+  else. Leave `after` out to only point.
+- **A tour never changes data.** No step clicks save, submit, send, delete, publish or pay. The
+  engine refuses forms, submit buttons and destructive kit actions; mark anything else risky with
+  `data-tour-no-click`.
+- **Anchors:** prefer the kit's, drawn on every presentation of the control: `nav:<href>`,
+  `page-action:<name>` (also `sidebar-` / `aside-action:`), `page-actions-more` (the `⋯`),
+  `panel:<id>` (a `PanelSet` tab or section), `tree:<id>`, `nav-drawer` (the phone menu button),
+  `ask`, `user-menu`. An action needs a `name` to get one. Add your own with
+  `data-tour="kebab-name"` — never with a `:`, which is the kit's.
+- **Text:** the `title` is a few words. The `body` is a sentence or two that works without seeing
+  the pointer, naming controls by their visible label ("Open **Tasks** in the menu").
+- **Starting one:** a link with `?tour=<id>` on any route, `startTour(id)`, or the tour's
+  `trigger` — `{ firstRun: { since } }` plays once for people who joined on or after that date;
+  `{ announce: { from, until? } }` offers it in the notification area to people who were already
+  using the app; `'link'` only plays when asked. `useTours()` lists them for a help page.
+- **Tests:** `src/app/tour-anchors.test.ts` fails when an anchor a tour uses is gone. Add an e2e
+  journey, `e2e/<feature>/<id>-tour.spec.ts`, that opens `/?tour=<id>&tour-speed=instant`, presses
+  **Start** and **Next** to the end at 1280×800 and 375×812, and expects no "Step skipped" notice.
+- **`?tour=none`** turns automatic tours off in that tab, for the preview while you work.
+
 ## Audio — voice features
 
 Recording and playing speech goes through **`@internal/lib/audio`** (imported from that subpath, not
