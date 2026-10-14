@@ -41,10 +41,10 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith('/api/health')
-    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
 
     await act(() => vi.advanceTimersByTimeAsync(500))
-    expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
+    expect(screen.getByText('Reconnecting…')).toBeInTheDocument()
 
     // Second probe backs off to 2s, not another 1s.
     await vi.advanceTimersByTimeAsync(1000)
@@ -102,10 +102,10 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
 
     act(() => useConnectivityStore.getState().apiFailed(ERROR))
     await act(() => vi.advanceTimersByTimeAsync(800))
-    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
     act(() => useConnectivityStore.getState().apiRecovered())
     await act(() => vi.advanceTimersByTimeAsync(2000))
-    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
   })
 
   // An outage used to unmount the page, throwing away whatever the user had typed.
@@ -121,10 +121,10 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
 
     act(() => useConnectivityStore.getState().apiFailed(ERROR))
     await act(() => vi.advanceTimersByTimeAsync(1500))
-    expect(screen.getByText("Can't reach the server")).toBeInTheDocument()
+    expect(screen.getByText('Reconnecting…')).toBeInTheDocument()
 
     act(() => useConnectivityStore.getState().apiRecovered())
-    expect(screen.queryByText("Can't reach the server")).not.toBeInTheDocument()
+    expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
     expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('half-written')
   })
 })

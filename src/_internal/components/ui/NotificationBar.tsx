@@ -4,7 +4,7 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import type { NotificationAction, NotificationItem } from './notification-item'
 import { Spinner } from './Spinner'
-import { CheckCircleW700, Close, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
+import { CancelW700, CheckCircleW700, Close, InfoW700, WarningW700, type AppIcon } from './icons'
 
 export type NotificationBarType = NotificationItem['type']
 
@@ -40,7 +40,7 @@ const TYPES: Record<NotificationBarType, { icon: AppIcon; tone: string; glow: st
     button: '[&_button]:border-current/15 [&_button]:bg-white/35 [&_button:hover]:bg-white/55',
   },
   error: {
-    icon: ErrorW700,
+    icon: CancelW700,
     tone: 'bg-notice-error text-notice-error-foreground',
     glow: 'shadow-[0_6px_20px_-10px_var(--color-notice-error)]',
     button: ON_DARK_BUTTON,

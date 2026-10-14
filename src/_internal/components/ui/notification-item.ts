@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CheckCircleW700, ErrorW700, InfoW700, WarningW700, type AppIcon } from './icons'
+import { CancelW700, CheckCircleW700, InfoW700, WarningW700, type AppIcon } from './icons'
 
 export type NotificationType = 'info' | 'success' | 'warning' | 'error'
 
@@ -34,5 +34,5 @@ export const NOTIFICATION_GLYPH: Record<NotificationType, AppIcon> = {
   info: InfoW700,
   success: CheckCircleW700,
   warning: WarningW700,
-  error: ErrorW700,
+  error: CancelW700,
 }

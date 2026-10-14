@@ -18,6 +18,9 @@ const FLAP_WINDOW_MS = 5000
 // parallel, so one can fail while its siblings are still getting answers — and any answer clears
 // `down`. Showing the panel at once flashed it over a page that was loading fine.
 const SHOW_AFTER_MS = 1500
+// Most outages are a release restarting the server, over within a minute — and the page stays
+// mounted underneath, so nothing typed is lost. Say so, rather than blame the user's network.
+const RECONNECTING_MESSAGE = "This is usually a server restart and takes under a minute. Anything you've typed is kept."
 
 function formatRelativeSeconds(from: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
@@ -91,12 +94,8 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
         <div className={s.overlay} data-component="ConnectivityGate" data-part="overlay">
           <ErrorState
             icon={Globe2Cancel}
-            title="Can't reach the server"
-            message={
-              lastAttemptAt
-                ? `Last attempt ${formatRelativeSeconds(lastAttemptAt)}. Retrying automatically…`
-                : 'Retrying automatically…'
-            }
+            title="Reconnecting…"
+            message={`${RECONNECTING_MESSAGE}${lastAttemptAt ? ` Last attempt ${formatRelativeSeconds(lastAttemptAt)}.` : ''}`}
             size="4"
             className="h-full"
           />

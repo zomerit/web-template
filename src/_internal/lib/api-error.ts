@@ -1,6 +1,8 @@
 import { StatusCodes } from 'http-status-codes'
 import { errorMessage } from './error-message'
 
+export const UNREACHABLE_MESSAGE = "Can't reach the server. Try again in a moment."
+
 export type ApiErrorCode = 'UNAUTHORIZED' | 'NETWORK_ERROR' | 'API_ERROR'
 
 // Decides which failure layer renders the error — see RFC 0072 §4.
@@ -54,8 +56,13 @@ export function toApiError(error: unknown, response: Response | undefined, reque
         ? 'NETWORK_ERROR'
         : 'API_ERROR'
   const kind = classifyKind(status, request?.method)
-  const fallback = response ? `Request failed (${status})` : "Can't reach the server"
-  const message = errorMessage(error, fallback)
+  // No answer from the api — a thrown "Failed to fetch", or a gateway's HTML page — says nothing
+  // the user can act on, and is usually a restart (a release) that is over within a minute. A
+  // JSON `{ message }` the api itself sent (a 503 like "secrets_unavailable") is kept.
+  const environmental = kind === 'environmental'
+  const unanswered = environmental && (typeof error === 'string' || error instanceof Error)
+  const fallback = environmental ? UNREACHABLE_MESSAGE : `Request failed (${status})`
+  const message = unanswered ? UNREACHABLE_MESSAGE : errorMessage(error, fallback)
 
   return new ApiError(code, message, kind, error, status)
 }

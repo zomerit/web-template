@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, toApiError } from './api-error'
+import { ApiError, toApiError, UNREACHABLE_MESSAGE } from './api-error'
 import { errorMessage } from './error-message'
 
 function req(method: string) {
@@ -37,7 +37,18 @@ describe('toApiError classification (RFC 0072 §4)', () => {
     const err = toApiError(new TypeError('Failed to fetch'), undefined, req('GET'))
     expect(err.kind).toBe('environmental')
     expect(err.code).toBe('NETWORK_ERROR')
-    expect(err.message).toBe('Failed to fetch')
+    expect(err.message).toBe(UNREACHABLE_MESSAGE)
+  })
+
+  it("replaces a gateway's own page or an empty body with the unreachable message", () => {
+    expect(toApiError('<html>502 Bad Gateway</html>', res(502), req('POST')).message).toBe(UNREACHABLE_MESSAGE)
+    expect(toApiError(null, res(503), req('GET')).message).toBe(UNREACHABLE_MESSAGE)
+  })
+
+  it('keeps the message of a 503 the api sent itself', () => {
+    expect(toApiError({ message: 'Secrets are unavailable' }, res(503), req('GET')).message).toBe(
+      'Secrets are unavailable'
+    )
   })
 
   it('classifies a gateway 5xx (502/503/504) as environmental regardless of method', () => {
