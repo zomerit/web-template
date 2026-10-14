@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.119",
+  "released": "2026-10-14",
+  "impact": "internal",
+  "title": "Clearer Migration Guide Docs",
+  "summary": "The internal migration guide for an earlier update was rewritten to be easier to follow.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Migration guide for a previous update is now clearer and easier to use."
+    }
+  ],
+  "breaking": []
+}
