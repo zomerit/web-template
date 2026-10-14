@@ -1,5 +1,5 @@
 import { apiFailureDetail } from '@internal/lib/api-error'
-import { setDevUser, setToken } from '@internal/lib/session-token'
+import { setDevUser, setServices, setToken } from '@internal/lib/session-token'
 import type { DevAccount, DevRoleChoice, DevSignInApi, DevSignInBody } from './types'
 
 type Failure = { kind: 'failed'; unreachable: boolean; message: string }
@@ -27,9 +27,10 @@ function unreachable(error: unknown, response: Response | undefined): boolean {
 export async function requestSignIn(api: DevSignInApi, body: DevSignInBody): Promise<SignInOutcome> {
   try {
     const { data, error, response } = await api.signIn(body)
-    const token = (data as { token?: unknown } | null | undefined)?.token
+    const { token, services } = (data ?? {}) as { token?: unknown; services?: unknown }
     if (!error && typeof token === 'string' && token) {
       setToken(token)
+      setServices(services)
       setDevUser(body.email)
       return { kind: 'ok' }
     }

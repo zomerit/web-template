@@ -106,7 +106,7 @@ const SERVICES_KEY = 'services'
 
 /**
  * The services that are on for the project (RFC 0127), as the last sign-in or refresh reported
- * them. `undefined` when the api never said (an older api, dev sign-in) — callers then assume
+ * them. `undefined` when the api never said (an older api) — callers then assume
  * nothing is off.
  */
 export function getServices(): string[] | undefined {

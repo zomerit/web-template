@@ -153,7 +153,9 @@ export function UserMenu({
       <DropdownMenuTrigger
         className={inBar ? s.bar.trigger : (triggerClassName ?? s.trigger)}
         data-part={inBar ? 'bar-trigger' : undefined}
-        aria-label={inBar ? (labels.account ?? 'Account') : undefined}
+        // Named wherever the trigger shows no name of its own — otherwise its accessible name is just
+        // the initials ("AL"), which says nothing to a screen reader and nothing a journey can find.
+        aria-label={inBar || !(showName && identity.name) ? (labels.account ?? 'Account') : undefined}
         {...tourAnchor.userMenu}
       >
         <Avatar

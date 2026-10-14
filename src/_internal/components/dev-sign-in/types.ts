@@ -21,7 +21,7 @@ type ApiResult<T> = { data?: T | null; error?: unknown; response?: Response }
  */
 export type DevSignInApi = {
   listAccounts: () => Promise<ApiResult<{ accounts?: DevAccount[]; roleChoices?: DevRoleChoice[] }>>
-  signIn: (body: DevSignInBody) => Promise<ApiResult<{ token?: string } | unknown>>
+  signIn: (body: DevSignInBody) => Promise<ApiResult<{ token?: string; services?: string[] } | unknown>>
 }
 
 /** `signed-in`: boot the app. `unavailable`: no api answered — the caller decides what then. */

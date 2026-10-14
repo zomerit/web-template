@@ -49,6 +49,25 @@ describe('UserMenu restart', () => {
   })
 })
 
+describe('UserMenu trigger name', () => {
+  it('is "Account" when it shows only the avatar, not the initials', () => {
+    renderMenu()
+    expect(screen.getByRole('button', { name: 'Account' })).toBeTruthy()
+  })
+
+  it('is the visible name when it shows one', () => {
+    render(
+      <MemoryRouter>
+        <ThemeProvider>
+          <UserMenu identity={{ name: 'Ada', fallback: 'A' }} showName />
+        </ThemeProvider>
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('button', { name: /Ada/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Account' })).toBeNull()
+  })
+})
+
 describe('UserMenu — Quick help anchor (RFC 0126 §8.2)', () => {
   it('names its trigger', () => {
     const { container } = renderMenu()
