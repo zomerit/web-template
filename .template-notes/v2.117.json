@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.117",
+  "released": "2026-10-14",
+  "impact": "visible",
+  "title": "Friendlier error and connectivity messages",
+  "summary": "Error messages and the offline banner are now calmer and more informative, reassuring users that brief outages are usually server restarts and that their work is safe.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Offline banner now says 'Reconnecting…' and reassures users their typed content is kept."
+    },
+    {
+      "kind": "improvement",
+      "text": "Server error messages now explain the issue is usually brief and self-resolving."
+    },
+    {
+      "kind": "fix",
+      "text": "Error notification icon updated to a clearer cancel symbol."
+    },
+    {
+      "kind": "fix",
+      "text": "Account menu button now has a proper accessible label when showing a user's name."
+    }
+  ],
+  "breaking": []
+}
