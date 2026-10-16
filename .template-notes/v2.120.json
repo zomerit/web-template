@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.120",
+  "released": "2026-10-16",
+  "impact": "visible",
+  "title": "Boards, public pages, and live updates",
+  "summary": "This update adds drag-and-drop kanban boards, a public-facing page layout for customers, and real-time live update support, plus several smaller interface improvements.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New kanban board lets users drag, keyboard-move, or tap to reorder cards between columns"
+    },
+    {
+      "kind": "feature",
+      "text": "New public page layout for customers viewing quotes, bookings, or tickets without signing in"
+    },
+    {
+      "kind": "feature",
+      "text": "Apps can now receive live updates instantly instead of refreshing on a timer"
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation bar can now show labels for all sections, not just the active one"
+    },
+    {
+      "kind": "improvement",
+      "text": "Toggling a switch or checkbox now produces a subtle haptic tap on iOS"
+    }
+  ],
+  "breaking": []
+}
