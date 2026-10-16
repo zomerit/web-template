@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.121",
+  "released": "2026-10-16",
+  "impact": "visible",
+  "title": "Tidier Notifications and Toasts",
+  "summary": "Action buttons in notification bars now align more neatly, and toast messages on mobile no longer overlap the bottom navigation or action bar.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Notification bar action buttons now align to the right edge consistently."
+    },
+    {
+      "kind": "fix",
+      "text": "Toast pop-ups on mobile no longer cover the bottom navigation or action bar."
+    }
+  ],
+  "breaking": []
+}
