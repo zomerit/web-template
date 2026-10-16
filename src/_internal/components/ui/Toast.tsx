@@ -13,7 +13,9 @@ export function ToastViewport({ className, ...props }: ComponentPropsWithoutRef<
   return (
     <Radix.Viewport
       className={cn(
-        'group fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-95 max-w-[calc(100vw-2rem)] outline-none',
+        'group fixed right-4 z-50 flex flex-col gap-2 w-95 max-w-[calc(100vw-2rem)] outline-none',
+        // Above the phone's bottom nav, a page's action bar and the home indicator — never over them.
+        'bottom-[calc(var(--bottom-nav-height,0px)+var(--bottom-action-bar-height,0px)+1rem+env(safe-area-inset-bottom))]',
         className
       )}
       {...props}

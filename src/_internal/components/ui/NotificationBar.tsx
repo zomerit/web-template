@@ -66,9 +66,10 @@ const s = {
   body: 'flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3',
   message: 'flex min-w-0 flex-auto flex-col gap-0.5',
   title: 'font-semibold',
+  /** Pushed to the trailing edge, so once they wrap under the message they end the bar rather than float under its first word. */
   actions: (type: NotificationBarType) =>
     cn(
-      'flex flex-wrap items-center gap-2',
+      'ml-auto flex flex-wrap items-center justify-end gap-2',
       // Descendant selectors outrank the Button's own single-class variant colors, hover included.
       '[&_button]:text-inherit',
       TYPES[type].button
