@@ -98,6 +98,9 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 **Refactor trigger:** when you touch a page that hand-rolls any of these, replace it with the primitive.
 
 - **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022) · `Tree` any hierarchy (files, a schema, nested categories) — controlled, keyboard-navigable, grows into a phone list below `md`
+- **Charts:** `LineChart` / `AreaChart` / `BarChart` (`stacked`) / `DonutChart` / `Sparkline` — fed plain rows and up to six `series`; colour follows series order (never pick colours), and each ships a legend, a tooltip and a **Show as table** view. Never hand-draw an SVG chart or add a chart library
+- **Boards:** `Board` — columns of cards moved by drag, keyboard or (on a phone) a **Move to…** menu; `onMove({ itemId, toColumn, toIndex })` tells you what moved, your store persists it. Never hand-roll drag-and-drop
+- **Calendars:** `Calendar` — month / week / day / agenda in an explicit `timeZone` (the business's), DST-safe; `onEventChange` gets drags, resizes and Alt + arrow moves snapped to 15 minutes; below `md` it is the agenda. Zoned-date arithmetic is `zonedToInstant` / `zonedParts` / `addDays` from `@internal/lib` — never `Date` setters for another zone
 - **Inputs:** `Select` any dropdown, single or multi (0016) · `InputText` text field, search box, filter (0018) · `InputNumber` range/step/int/float (0019) · `InputDate` / `DatePicker` (0017)
 - **Layout & type:** `Box` / `Flex` / `Grid` / `Section` / `Container` — every stack, row, card grid, gap (0020) · `Text` / `Heading` for any text (0021)
 - **Display:** `Badge` / `Card` / `Inset` / `Progress` / `Spinner` / `Skeleton` (0022) · `RadioGroup` / `CheckboxGroup` / `SegmentedControl` for grouped controls (0022)
@@ -439,6 +442,15 @@ device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-instal
 Safari outside the Home Screen app: say so instead of offering a switch that can't work.
 `public/sw.js` already shows what arrives — don't add a second push handler. When the project has not
 turned the Notifications service on, `pushSupport()` answers `'unavailable'`: offer no switch.
+
+## Live updates
+
+The browser half of Live updates (RFC 0134) is **`useLive` / `subscribe` from `@internal/lib/live`**
+(that subpath, like audio) — never a hand-rolled WebSocket. Refetch on events and on reconnect:
+``useLive(`board/${id}`, refetch, { onReconnect: refetch })`` (`null` listens to nothing; an inline
+callback never resubscribes). `useLive('me', …)` hears the signed-in account's own channel. The hook
+returns `{ status }` (`connecting` | `live` | `offline`); a channel the person may not hear stays
+`offline`, and with the service off nothing connects. Never poll on an interval while Live updates is on.
 
 ## Quick help tours
 
