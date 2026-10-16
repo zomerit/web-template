@@ -22,6 +22,8 @@ export function createProxyConfig(apiTarget: string): Record<string, string | Pr
       // Increase proxy timeouts so Vite dev server doesn't cut the connection.
       timeout: 10 * 60_000,
       proxyTimeout: 10 * 60_000,
+      // RFC 0134 — Live updates' local socket (`/api/_live/socket`) is a WebSocket upgrade.
+      ws: true,
     },
   }
 }
