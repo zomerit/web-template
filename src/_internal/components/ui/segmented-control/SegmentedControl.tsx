@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, haptic } from '@internal/lib'
 import * as Radix from '@radix-ui/react-radio-group'
 import type { CSSProperties } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -87,7 +87,10 @@ export function SegmentedControl({
       ref={rootRef}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={onValueChange}
+      onValueChange={(next) => {
+        haptic('selection') // RFC 0135 §6.2
+        onValueChange?.(next)
+      }}
       className={cn(
         'relative inline-flex items-center gap-0.5 bg-muted p-1',
         'after:pointer-events-none after:absolute after:bottom-1 after:left-0 after:top-1',

@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { completeLogin, createPkcePair, refusalMessage, startLogin } from './oidc-login'
 
+const refresh = vi.hoisted(() => ({ answers: [] as (string | null)[], calls: 0 }))
+vi.mock('./session-refresh', () => ({
+  refreshSession: async () => {
+    refresh.calls++
+    return refresh.answers.shift() ?? null
+  },
+}))
+
 const AUTHORIZE_URL = 'https://auth.example.com/oauth2/authorize?client_id=x'
 
 async function sha256base64url(text: string): Promise<string> {
@@ -66,9 +74,52 @@ describe('oidc login', () => {
   })
 
   describe('inside the iOS shell', () => {
+    beforeEach(() => {
+      refresh.answers = []
+      refresh.calls = 0
+    })
     afterEach(() => {
       delete window.sapilonNative
       vi.unstubAllGlobals()
+    })
+
+    it('stays signed in through the refresh cookie, never asking for sign-in (RFC 0135)', async () => {
+      const call = vi.fn(async () => null)
+      window.sapilonNative = { platform: 'ios', version: '2', call }
+      const replace = stubLocation()
+      refresh.answers = ['token']
+      const getAuthorizeUrl = vi.fn()
+
+      const decision = await startLogin(getAuthorizeUrl)
+
+      expect(decision).toEqual({ kind: 'navigated' })
+      expect(replace).toHaveBeenCalledWith('/tasks')
+      expect(getAuthorizeUrl).not.toHaveBeenCalled()
+      expect(call).not.toHaveBeenCalled()
+    })
+
+    it('turns the app’s native sign-in into a session with the refresh cookie', async () => {
+      const call = vi.fn(async () => ({ session: 'cookie' }))
+      window.sapilonNative = { platform: 'ios', version: '2', call }
+      const replace = stubLocation()
+      refresh.answers = [null, 'token'] // no cookie before the form, one after it
+
+      const decision = await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
+
+      expect(call).toHaveBeenCalledWith('signIn', { authorizeUrl: AUTHORIZE_URL })
+      expect(decision).toEqual({ kind: 'navigated' })
+      expect(replace).toHaveBeenCalledWith('/tasks')
+      expect(sessionStorage.getItem('oidc-login')).toBeNull() // the unused PKCE transaction is gone
+    })
+
+    it('falls back to the browser path when the cookie does not refresh', async () => {
+      window.sapilonNative = { platform: 'ios', version: '2', call: vi.fn(async () => ({ session: 'cookie' })) }
+      const replace = stubLocation()
+
+      const decision = await startLogin(async () => ({ data: { authorizeUrl: AUTHORIZE_URL, state: 's' } }))
+
+      expect(decision).toEqual({ kind: 'redirect', authorizeUrl: AUTHORIZE_URL })
+      expect(replace).not.toHaveBeenCalled()
     })
 
     function stubLocation() {

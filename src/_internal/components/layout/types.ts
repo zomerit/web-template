@@ -73,6 +73,11 @@ export interface AskEntry {
   icon: AppIcon
   open: boolean
   onOpenChange: (open: boolean) => void
+  /**
+   * Whether the kit draws the entry (the nav item, the floating button). `false` draws only the
+   * layer, for an app that opens it from its own controls. Default `true`.
+   */
+  entry?: boolean
 }
 
 export interface NavItem {

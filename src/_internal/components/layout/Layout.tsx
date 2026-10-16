@@ -144,6 +144,8 @@ function LayoutShell({
   headerSlot,
   children,
 }: LayoutProps) {
+  // The entry the kit draws (nav item, floating button); `entry: false` keeps only the layer.
+  const askEntry = ask && ask.entry !== false ? ask : undefined
   const {
     hideSidebar: hideSidebarCtx,
     isSidebarSnapped,
@@ -202,7 +204,7 @@ function LayoutShell({
       </a>
       {headerSlot}
       <div className={s.shell} data-part="shell">
-        {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} ask={ask} askSlot={askSlot} />}
+        {isRibbon && <NavRibbon navItems={navItems} userSlot={userSlot} ask={askEntry} askSlot={askSlot} />}
 
         {isNavPanel && (
           <NavPanel
@@ -210,7 +212,7 @@ function LayoutShell({
             userSlot={panelUserSlot}
             bottomSlot={navBottomSlot}
             brandSlot={brandSlot}
-            ask={ask}
+            ask={askEntry}
           />
         )}
 
@@ -289,7 +291,7 @@ function LayoutShell({
         </div>
         <Aside />
       </div>
-      {ask && <AskFloatingButton ask={ask} />}
+      {askEntry && <AskFloatingButton ask={askEntry} />}
       {ask && <AskLayer ask={ask}>{askPanel}</AskLayer>}
     </div>
   )

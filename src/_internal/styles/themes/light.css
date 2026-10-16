@@ -113,6 +113,17 @@
      dismiss) or `screen` (takes the whole content region as a list/detail stack, Back
      returns). Not a colour: the layout reads it once as a variant. */
   --nav-sidebar-compact: drawer;
+
+  /* Chart series (RFC 0132 §7) — categorical, assigned in this order and never cycled. Validated
+     against the light surface: CVD ΔE ≥ 8 and normal-vision ΔE ≥ 15 between neighbours. Slots 3–5
+     sit under 3:1 on white, so `Chart` always carries a legend and a table view. */
+  --color-chart-1: #2a78d6;
+  --color-chart-2: #eb6834;
+  --color-chart-3: #1baf7a;
+  --color-chart-4: #eda100;
+  --color-chart-5: #e87ba4;
+  --color-chart-6: #008300;
+  --color-chart-grid: var(--color-zinc-200);
 }
 
 /* ─── High contrast (WCAG 2.x AAA, 1.4.6) ─────────────────────────────────────

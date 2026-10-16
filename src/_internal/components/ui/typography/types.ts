@@ -18,6 +18,8 @@ export type TextProps = Omit<ComponentPropsWithoutRef<'span'>, 'color'> & {
   /** Single-line ellipsis truncation. */
   truncate?: boolean
   as?: 'span' | 'p' | 'div' | 'label'
+  /** With `as="label"`: the id of the control this text names (WCAG 1.3.1). */
+  htmlFor?: string
 }
 
 export type HeadingProps = Omit<ComponentPropsWithoutRef<'h2'>, 'color'> & {

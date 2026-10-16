@@ -1,6 +1,7 @@
 import { apiFailureDetail } from './api-error'
 import { BASE_URL } from './base-url'
-import { signInNatively } from './native-shell'
+import { isNativeShell, signInNatively } from './native-shell'
+import { refreshSession } from './session-refresh'
 import { trimTrailing } from './trim-trailing'
 import { resolveLoginRedirect, type LoginRedirectDecision } from './resolve-login-redirect'
 import { setServices } from './session-token'
@@ -17,9 +18,11 @@ import { setServices } from './session-token'
  * Where PKCE can't run — no Web Crypto (an `http://` LAN address), no sessionStorage, or an api
  * that predates it — both halves fall back to the legacy `sid` exchange.
  *
- * Inside the iOS shell, `startLogin` hands the authorize URL to the system sign-in sheet instead of
- * navigating, and loads the callback URL the sheet returns into this tab — whose sessionStorage
- * still holds the verifier. The shell only ever sees the code, never a token.
+ * Inside the iOS app, `startLogin` first tries the refresh cookie (someone whose session lapsed is
+ * still signed in), then hands sign-in to the app instead of navigating (RFC 0135 §5.2). The app's
+ * own sign-in screen puts the refresh cookie in this page's cookie store, and `/auth/refresh` turns
+ * it into a session; or its system sheet returns the provider's callback for this tab to load —
+ * whose sessionStorage still holds the verifier. The app never sees a session token.
  */
 
 const LOGIN_TRANSACTION_KEY = 'oidc-login'
@@ -87,6 +90,10 @@ export type LoginStartDecision = LoginRedirectDecision | { kind: 'navigated' }
 export async function startLogin(
   getAuthorizeUrl: (query: { back: string; codeChallenge?: string }) => Promise<AuthorizeUrlResult>
 ): Promise<LoginStartDecision> {
+  const here = `${location.pathname}${location.search}${location.hash}`
+  // RFC 0135 §5.2 — in the app, a lapsed session with a good refresh cookie never sees the form.
+  if (isNativeShell() && (await refreshSession())) return replaceTo(here)
+
   const pkce = canUseSessionStorage() ? await createPkcePair() : null
   // RFC 0117 §7 — the app's own base (`https://web.x.com/studio/`), not the page it happens to be on: the
   // api returns to `<back>login-callback`, which this app's router resolves under its mount.
@@ -99,21 +106,35 @@ export async function startLogin(
     const transaction: LoginTransaction = {
       state,
       codeVerifier: pkce.verifier,
-      returnTo: `${location.pathname}${location.search}${location.hash}`,
+      returnTo: here,
     }
     sessionStorage.setItem(LOGIN_TRANSACTION_KEY, JSON.stringify(transaction))
   }
 
   if (decision.kind === 'redirect') {
     const native = await signInNatively(decision.authorizeUrl)
+    // The app's sign-in screen set the refresh cookie: the session comes from `/auth/refresh`.
+    if (native && 'session' in native) {
+      if (await refreshSession()) {
+        takeTransaction() // not redeemed: the sign-in never went through the provider's page
+        return replaceTo(here)
+      }
+      return decision
+    }
     // Same tab, because the verifier is in this sessionStorage. Same origin only — the shell must
     // not be able to send the page anywhere else.
-    if (native && sameOrigin(native.callbackUrl)) {
+    if (native && 'callbackUrl' in native && sameOrigin(native.callbackUrl)) {
       location.replace(native.callbackUrl)
       return { kind: 'navigated' }
     }
   }
   return decision
+}
+
+/** Signed in already: back to where sign-in started, on this origin only. */
+function replaceTo(path: string): LoginStartDecision {
+  location.replace(safeReturnTo(path))
+  return { kind: 'navigated' }
 }
 
 function sameOrigin(url: string): boolean {

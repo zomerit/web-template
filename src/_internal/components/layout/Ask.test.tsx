@@ -138,3 +138,30 @@ describe('Ask layer', () => {
     expect(screen.queryByRole('dialog', { name: 'Ask' })).toBeNull()
   })
 })
+
+describe('Ask entry: false', () => {
+  function LayerOnly({ open }: { open: boolean }) {
+    return (
+      <MemoryRouter>
+        <Layout
+          navItems={NAV_ITEMS}
+          ask={{ label: 'Agent', icon: Storage, open, onOpenChange: () => {}, entry: false }}
+          askPanel={<p>panel body</p>}
+        >
+          <p>page</p>
+        </Layout>
+      </MemoryRouter>
+    )
+  }
+
+  it('draws no entry, on a computer or a phone', () => {
+    const { container } = render(<LayerOnly open={false} />)
+    expect(container.querySelector('[data-component="AskButton"]')).toBeNull()
+    expect(container.querySelector('[data-part="ask"]')).toBeNull()
+  })
+
+  it('still draws the layer while open', () => {
+    render(<LayerOnly open />)
+    expect(screen.getByText('panel body')).toBeInTheDocument()
+  })
+})

@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, haptic } from '@internal/lib'
 import * as Radix from '@radix-ui/react-checkbox'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentPropsWithoutRef } from 'react'
@@ -30,13 +30,21 @@ interface CheckboxProps extends ComponentPropsWithoutRef<typeof Radix.Root>, Var
   label?: string
 }
 
-export function Checkbox({ label, size, className, id, ...props }: CheckboxProps) {
+export function Checkbox({ label, size, className, id, onCheckedChange, ...props }: CheckboxProps) {
   // Without an id the label's htmlFor dangles — the checkbox gets no accessible name.
   const autoId = useId()
   const resolvedId = id ?? autoId
   return (
     <div className="flex items-center gap-2">
-      <Radix.Root id={resolvedId} className={cn(checkboxVariants({ size }), className)} {...props}>
+      <Radix.Root
+        id={resolvedId}
+        className={cn(checkboxVariants({ size }), className)}
+        {...props}
+        onCheckedChange={(checked) => {
+          haptic('selection') // RFC 0135 §6.2 — a no-op outside the iOS app
+          onCheckedChange?.(checked)
+        }}
+      >
         <Radix.Indicator aria-hidden className="flex items-center justify-center text-primary-foreground font-bold">
           ✓
         </Radix.Indicator>

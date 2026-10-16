@@ -116,3 +116,16 @@ describe('endSession and Quick help progress (RFC 0126)', () => {
     localStorage.removeItem('tour:sound')
   })
 })
+
+describe('endSession inside the iOS app (RFC 0135 §5.4)', () => {
+  afterEach(() => {
+    delete window.sapilonNative
+  })
+
+  it('tells the app the session ended, so it shows its sign-in screen', () => {
+    const call = vi.fn(async () => null)
+    window.sapilonNative = { platform: 'ios', version: '2', call }
+    endSession()
+    expect(call).toHaveBeenCalledWith('signedOut', undefined)
+  })
+})

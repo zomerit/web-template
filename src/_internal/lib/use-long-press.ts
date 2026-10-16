@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
+import { haptic } from './native-shell'
 
 export interface LongPressOptions {
   /** How long the finger must rest before the press counts, in ms. Matches iOS/Android (~500ms). */
@@ -68,6 +69,7 @@ export function useLongPress(
         origin.current = null
         fired.current = true
         pressChange.current?.(false)
+        haptic('medium') // RFC 0135 §6.2 — the press was recognised; a no-op outside the iOS app
         callback.current()
       }, delay)
     },

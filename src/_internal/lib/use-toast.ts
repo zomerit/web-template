@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { haptic } from './native-shell'
 import type { NotificationItem, NotificationType } from '../components/ui/notification-item'
 
 /** @deprecated Use `type` (RFC 0125). `default` is `info`. */
@@ -71,7 +72,11 @@ export const useToastStore = create<ToastState>((set) => ({
 
 /** Imperative helper — call from anywhere, no hook required. Returns the toast's id. */
 export function toast(opts: ToastOptions | LegacyToast): string {
-  return useToastStore.getState().add(opts)
+  const id = useToastStore.getState().add(opts)
+  // RFC 0135 §6.2 — a success, warning or error the person caused gets its tap in the iOS app.
+  const type = 'type' in opts ? opts.type : LEGACY_TYPE[opts.variant ?? 'default']
+  if (type === 'success' || type === 'warning' || type === 'error') haptic(type)
+  return id
 }
 
 export function dismissToast(id: string) {

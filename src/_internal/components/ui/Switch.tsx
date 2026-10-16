@@ -1,13 +1,13 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { useId } from 'react'
 import * as Radix from '@radix-ui/react-switch'
-import { cn } from '@internal/lib'
+import { cn, haptic } from '@internal/lib'
 
 interface SwitchProps extends ComponentPropsWithoutRef<typeof Radix.Root> {
   label?: string
 }
 
-export function Switch({ label, className, id, ...props }: SwitchProps) {
+export function Switch({ label, className, id, onCheckedChange, ...props }: SwitchProps) {
   // Without an id the label's htmlFor dangles — the switch gets no accessible name.
   const autoId = useId()
   const resolvedId = id ?? autoId
@@ -24,6 +24,10 @@ export function Switch({ label, className, id, ...props }: SwitchProps) {
           className
         )}
         {...props}
+        onCheckedChange={(checked) => {
+          haptic('selection') // RFC 0135 §6.2 — a no-op outside the iOS app
+          onCheckedChange?.(checked)
+        }}
       >
         <Radix.Thumb className="block h-4 w-4 rounded-full bg-white data-[state=checked]:bg-primary-foreground shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
       </Radix.Root>

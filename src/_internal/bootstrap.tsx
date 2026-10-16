@@ -9,6 +9,8 @@ import {
   installPreviewBridge,
   installVersionCheck,
   lockPortrait,
+  notifyNativeBooting,
+  notifyNativeReady,
   installWarmupOnResume,
   onRenderError,
   registerSW,
@@ -45,6 +47,9 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   // First thing in the boot sequence: from here on every console call and uncaught error
   // reaches the studio's preview Console. Inert outside the preview iframe.
   installPreviewBridge()
+  // RFC 0135 §5.2 — tells the iOS app this page will report `ready` or ask for sign-in, so it keeps
+  // its launch screen up meanwhile. Inert outside the app.
+  notifyNativeBooting()
   // The deployed-app counterpart: crashes are reported to the platform's monitor as incidents.
   // Inert unless the build carries an ingest URL + key (so never in a local dev build).
   installMonitorReporter()
@@ -116,7 +121,10 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
 
   ready
     .then((result) => {
-      if (result !== false) mount()
+      if (result === false) return // on its way to sign-in
+      mount()
+      // RFC 0135 §5.2 — signed in and on screen: the iOS app reveals its web view.
+      notifyNativeReady()
     })
     .catch((err) => {
       console.error('[bootstrap]', err)

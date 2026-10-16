@@ -78,6 +78,15 @@
 
   /* Tooltip */
   --color-tooltip: var(--color-zinc-700);
+
+  /* Chart series — the same six hues, stepped for the dark surface (all ≥ 3:1 on zinc-900). */
+  --color-chart-1: #3987e5;
+  --color-chart-2: #d95926;
+  --color-chart-3: #199e70;
+  --color-chart-4: #c98500;
+  --color-chart-5: #d55181;
+  --color-chart-6: #008300;
+  --color-chart-grid: var(--color-zinc-700);
 }
 
 /* ─── High contrast (WCAG 2.x AAA, 1.4.6) — see light.css for how it switches on. ───── */

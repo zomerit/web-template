@@ -10,7 +10,8 @@ import { tourAnchor } from '../tour/anchors'
  * of a left ribbon/sidebar, so the whole content area is free.
  *
  * Each item is a compact icon button; the active item additionally shows its label
- * (icon + title), inactive items are icon-only with a tooltip. Styled for the
+ * (icon + title), inactive items are icon-only with a tooltip. With `labels="all"` every
+ * item shows its label from `md` up, and none needs a tooltip. Styled for the
  * near-black header chrome (light-on-dark in both themes), not page content — one
  * of the documented exceptions to the semantic-token rule, matching HeaderBar.
  *
@@ -36,16 +37,18 @@ const s = {
 
 interface HeaderNavProps {
   navItems: NavItem[]
+  /** Which items show their label from `md` up: only the active one (default), or all of them. */
+  labels?: 'active' | 'all'
 }
 
-export function HeaderNav({ navItems }: HeaderNavProps) {
+export function HeaderNav({ navItems, labels = 'active' }: HeaderNavProps) {
   return (
     <nav className={s.root} aria-label="Sections" data-component="HeaderNav">
       {navItems.map(({ icon, label, href }) => (
         <NavLink key={href} to={href} aria-label={label} {...tourAnchor.nav(href)}>
           {({ isActive }) =>
-            isActive ? (
-              <span className={s.link(true)}>
+            isActive || labels === 'all' ? (
+              <span className={s.link(isActive)}>
                 <Icon icon={icon} size="md" />
                 <span className={cn(s.label, 'hidden md:inline')}>{label}</span>
               </span>

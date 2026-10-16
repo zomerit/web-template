@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAppVersionStore } from '../../store/app-version'
-import { Toast, ToastTitle, ToastDescription, ToastAction, ToastClose } from './Toast'
+import { NotificationBarView } from './NotificationBar'
+import { Toast } from './Toast'
 
 /**
  * Tells the user a newer version of the app was published (see `installVersionCheck`). It never
@@ -31,14 +32,16 @@ export function UpdatePrompt() {
         if (!open) dismiss()
       }}
     >
-      <div className="flex-1">
-        <ToastTitle>New version available</ToastTitle>
-        <ToastDescription>Reload to get the latest version of this app.</ToastDescription>
-      </div>
-      <ToastAction altText="Reload to update" onClick={() => window.location.reload()}>
-        Reload
-      </ToastAction>
-      <ToastClose />
+      {/* The toast is only a frame; the bar draws the fill (RFC 0125), as in <Toaster>. */}
+      <NotificationBarView
+        item={{
+          type: 'info',
+          title: 'New version available',
+          message: 'Reload to get the latest version of this app.',
+          actions: [{ label: 'Reload', handler: () => window.location.reload() }],
+        }}
+        onClose={dismiss}
+      />
     </Toast>
   )
 }

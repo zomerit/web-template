@@ -1,4 +1,5 @@
 import { STORAGE_KEY__TOKEN } from '../constants'
+import { notifyNativeSignedOut } from './native-shell'
 
 /**
  * Where the session token lives — the one place that reads or writes it (RFC 0101 §6.2).
@@ -152,6 +153,8 @@ export function endSession(): void {
   clearTourProgressCopies()
   remove(session, frameKey(DEV_USER_KEY))
   if (devSignInEnabled()) write(session, frameKey(DEV_SIGNED_OUT_KEY), '1')
+  // RFC 0135 §5.4 — in the iOS app: clear this site's data and show the app's sign-in screen.
+  notifyNativeSignedOut()
 }
 
 /** This frame signed out and hasn't signed in since. */

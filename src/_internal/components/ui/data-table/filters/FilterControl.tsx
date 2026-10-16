@@ -59,6 +59,8 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
       <Select
         items={field.options?.map((o) => ({ value: o.value, label: o.label })) ?? []}
         placeholder={field.label}
+        // The placeholder is no name: a combobox needs one of its own (WCAG 4.1.2).
+        aria-label={field.label}
         size="sm"
         clearable
         tintWhenSelected
@@ -74,6 +76,7 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
         multiple
         items={field.options?.map((o) => ({ value: o.value, label: o.label })) ?? []}
         placeholder={field.label}
+        aria-label={field.label}
         size="sm"
         tintWhenSelected
         value={(value as string[]) ?? []}

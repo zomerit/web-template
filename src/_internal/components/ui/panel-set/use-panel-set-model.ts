@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { haptic } from '@internal/lib'
 import { reachableIds, resolveActive, stepAfter, stepBefore } from './panel-set-state'
 import type { PanelChangeVia, PanelDef, PanelSetModel, PanelViewOptions } from './types'
 
@@ -55,6 +56,8 @@ export function usePanelSetModel(args: {
   function setActive(id: string, via: PanelChangeVia = 'user') {
     if (!reachable.includes(id)) return
     if (id !== requested) {
+      // RFC 0135 §6.2 — a tap that changes the panel, never one the code makes.
+      if (via === 'user' && requested !== null) haptic('selection')
       request(id, via)
       onValueChange?.(id)
     }
