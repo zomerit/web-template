@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.124",
+  "released": "2026-10-19",
+  "impact": "visible",
+  "title": "Public pages without sign-in",
+  "summary": "The app can now serve pages to users who are not signed in, such as shared links or booking pages, without requiring a login.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Visitors can now open shared links without needing to sign in first"
+    }
+  ],
+  "breaking": []
+}
