@@ -147,7 +147,12 @@ function collectRoutes(file: string): RouteInfo[] {
 
 /** The folder names a route's path allows (web.md's table). Empty for paths that name no page. */
 function expectedNames(path: string): string[] {
-  const segs = path.replace(/\/\*$/, '').split('/').filter(Boolean)
+  // `/public/…` groups the pages shown without a session (web.md, "Public pages"): it names no page.
+  const segs = path
+    .replace(/\/\*$/, '')
+    .split('/')
+    .filter(Boolean)
+    .filter((seg, i) => !(i === 0 && seg === 'public'))
   const last = segs.at(-1)
   const prev = segs.at(-2)
   if (!last || last === '*') return []

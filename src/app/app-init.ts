@@ -2,12 +2,16 @@ import { apiGetAuthorizeUrl, apiGetVersion, apiSession, apiTest, apiTestAccounts
 import { BootErrorCode, ROUTE_GENERAL_ERROR } from '@/app/constants'
 import { isUnauthorizedError } from '@internal/lib/api-error'
 import { appPathname, BASE_URL, completeLogin, getToken, setToken, startLogin, withBase } from '@internal/lib'
+import { isPublicPath } from './public-path'
 
 function trimmedPath() {
   return appPathname().replace(/^\/|\/$/g, '')
 }
 
 export async function appInit(): Promise<boolean | void> {
+  // Public pages (`/public/*`) need no session: mount at once. A token already in the tab stays.
+  if (isPublicPath()) return
+
   // Dev sign-in (the Build Server preview and local dev): with no session, a page to pick or
   // create a test user stands in for Cognito, and `/api/auth/test` (served only when the api runs
   // with NODE_ENV=dev) mints the session. Checked *before* VITE_MOCK on purpose: both flags travel
