@@ -426,6 +426,15 @@ const s = {
 - **Trying a role on the Build Server:** the test-user page shows each user's roles and creates a new test user into a role ("New test user as Finance"); `?dev-as=<email>` signs a tab in as that user, so two roles can be compared side by side.
 - **An app with an admin area** mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail. To list, invite, suspend and give roles to the app's people too, mount `PeoplePanel` beside it with `accessPeopleTransport()`.
 
+### Public pages
+
+A page someone opens **without signing in** — a customer accepting a quote, booking a slot, checking a ticket — goes under `/public/`. `app-init.ts` boots those paths without sign-in (a session already in the tab is kept, never required), and `App.tsx` renders them in `PublicRoutes`, outside `Layout`: add the route there, never in the signed-in `<Routes>`.
+
+- **Render through `<PublicPage title brand logo error>`** from `@internal/components`: one column, the business's name and logo, no navigation, and the same `ErrorState` handling as `<Page>`.
+- **One document per link, never a list.** The link carries an unguessable share token (`/public/quotes/<token>`), and the page loads only what that token resolves to. Never put a record id in a public URL, and never show other records.
+- Page folders follow the usual rule; the `public` segment names no page (`/public/quotes/:token` → `pages/quote-detail/`).
+- **Nothing signed-in leaks in:** no `useAccess`, no account store, no tour. A public page that needs the user's own data isn't a public page.
+
 ## File uploads
 
 Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@internal/lib`** — never hand-rolled `fetch`/XHR. Pass it the app api calls wrapping the plugin's `createUpload`/`completeUpload`, plus `onProgress`, and mirror the server's `maxSizeMb`/`allowedContentTypes` for instant feedback (the server still enforces both); its JSDoc (`src/_internal/lib/upload-file.ts`) shows the full call.
