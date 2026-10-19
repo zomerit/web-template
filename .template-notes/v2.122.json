@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.122",
+  "released": "2026-10-19",
+  "impact": "internal",
+  "title": "Guidelines for public pages added",
+  "summary": "The template documentation now includes clear guidance on how to build pages that anyone can open without signing in, such as quote acceptance or booking pages.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Clearer rules for building pages accessible without signing in"
+    }
+  ],
+  "breaking": []
+}
