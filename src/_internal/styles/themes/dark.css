@@ -16,11 +16,12 @@
 
 /* prettier-ignore */
 .dark {
-  /* Surface */
-  --color-background:      var(--color-zinc-950);
-  --color-surface:         var(--color-zinc-900);
-  --color-surface-raised:  var(--color-zinc-800);
-  --color-surface-sunken:  var(--color-zinc-950);
+  /* Surface — dark grey, not black: light ink on near-black blooms and tires the eye, and
+     elevation reads as one lightness step per layer (sunken < page < surface < raised). */
+  --color-background:      color-mix(in oklch, var(--color-zinc-900) 65%, var(--color-zinc-950));
+  --color-surface:         color-mix(in oklch, var(--color-zinc-900) 85%, var(--color-zinc-800));
+  --color-surface-raised:  color-mix(in oklch, var(--color-zinc-800) 65%, var(--color-zinc-900));
+  --color-surface-sunken:  color-mix(in oklch, var(--color-zinc-950) 65%, var(--color-zinc-900));
   --color-muted:           var(--color-zinc-800);
 
   /* Text */
@@ -30,7 +31,7 @@
   --color-inverted-foreground: var(--color-zinc-900);
 
   /* Border */
-  --color-border:        var(--color-zinc-800);
+  --color-border:        color-mix(in oklch, var(--color-zinc-800) 70%, var(--color-zinc-700));
   --color-border-subtle: var(--color-zinc-800);
   --color-border-strong: var(--color-zinc-700);
 
