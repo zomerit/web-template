@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.123",
+  "released": "2026-10-19",
+  "impact": "visible",
+  "title": "Softer, easier dark mode",
+  "summary": "The dark theme background and surfaces are now slightly lighter shades, reducing eye strain and making depth levels easier to distinguish.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Dark mode backgrounds are no longer pure black, reducing eye fatigue."
+    },
+    {
+      "kind": "improvement",
+      "text": "Cards, panels, and layers now show clearer visual depth in dark mode."
+    },
+    {
+      "kind": "improvement",
+      "text": "Borders in dark mode are slightly more visible for better definition."
+    }
+  ],
+  "breaking": []
+}
