@@ -7,7 +7,7 @@ import { Icon } from '../ui/Icon'
 import { ScrollArea } from '../ui/ScrollArea'
 import { Tooltip, TooltipProvider } from '../ui/Tooltip'
 import { useLayout } from './LayoutContext'
-import { navPanelItemClass, navPanelItemLabelClass } from './nav-panel-item'
+import { navPanelItemClass, navPanelItemIconSize, navPanelItemLabelClass } from './nav-panel-item'
 import { AskPanelRow } from './Ask'
 import type { AskEntry, NavItem } from './types'
 import { tourAnchor } from '../tour/anchors'
@@ -29,7 +29,7 @@ const s = {
     root: (collapsed: boolean) => cn('flex flex-col gap-0.5 px-2 py-1', collapsed && 'items-center'),
     group: (collapsed: boolean) => cn('flex flex-col gap-0.5', collapsed && 'w-full items-center'),
     groupLabel:
-      'px-2.5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-subtle-foreground select-none truncate',
+      'px-2 pt-4 pb-1 text-xs font-semibold uppercase tracking-widest text-subtle-foreground select-none truncate',
     // Collapsed has no room for the group name, so the grouping shows as a rule instead of a
     // gap the eye has to guess at (the name survives on the group's aria-label).
     groupRule: 'w-6 my-2 border-t border-border',
@@ -55,7 +55,7 @@ function NavLinkItem({ icon, label, href, collapsed }: NavItem & { collapsed: bo
     >
       {({ isActive }) => (
         <>
-          <Icon icon={icon} size="md" filled={isActive} className="shrink-0" />
+          <Icon icon={icon} size={navPanelItemIconSize} filled={isActive} className="shrink-0" />
           {!collapsed && <span className={navPanelItemLabelClass}>{label}</span>}
         </>
       )}

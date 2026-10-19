@@ -14,12 +14,18 @@ import { cn } from '@internal/lib'
 export function navPanelItemClass(options: { active?: boolean; collapsed?: boolean } = {}): string {
   const { active = false, collapsed = false } = options
 
+  // The same row as the kit's `Tree`, so a nav panel and a tree beside it read as one list.
   return cn(
-    'relative flex items-center rounded-lg transition-colors duration-150 min-w-0 select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-    collapsed ? 'w-10 h-10 justify-center p-0 gap-0' : 'w-full justify-start gap-2.5 px-2.5 py-2',
-    active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+    'relative flex items-center rounded-md transition-colors duration-100 min-w-0 select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+    collapsed ? 'w-10 h-10 justify-center p-0 gap-0' : 'w-full justify-start gap-2 px-2 py-2',
+    active
+      ? 'bg-primary-subtle text-primary-subtle-foreground'
+      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
   )
 }
 
 /** The label beside a NavPanel row's icon — hidden by the caller while collapsed. */
-export const navPanelItemLabelClass = 'text-[13px] font-medium truncate'
+export const navPanelItemLabelClass = 'text-base font-normal text-foreground truncate'
+
+/** The icon size of a NavPanel row — for an app's own foot rows too. */
+export const navPanelItemIconSize = 'sm'

@@ -6,7 +6,7 @@ import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { headerBackClass } from './header-icon'
 import { useLayout } from './LayoutContext'
-import { navPanelItemClass, navPanelItemLabelClass } from './nav-panel-item'
+import { navPanelItemClass, navPanelItemIconSize, navPanelItemLabelClass } from './nav-panel-item'
 import type { AskEntry } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { tourAnchor } from '../tour/anchors'
@@ -75,7 +75,7 @@ export function AskPanelRow({ ask, collapsed }: { ask: AskEntry; collapsed: bool
       {...tourAnchor.ask}
       data-part="ask"
     >
-      <Icon icon={ask.icon} size="md" filled={ask.open} className="shrink-0" />
+      <Icon icon={ask.icon} size={navPanelItemIconSize} filled={ask.open} className="shrink-0" />
       {!collapsed && <span className={navPanelItemLabelClass}>{ask.label}</span>}
     </Button>
   )
