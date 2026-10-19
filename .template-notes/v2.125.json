@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.125",
+  "released": "2026-10-19",
+  "impact": "visible",
+  "title": "Refreshed navigation panel appearance",
+  "summary": "The side navigation panel has been visually updated with refined styling for active items, icons, and labels to give the app a cleaner, more consistent look.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Active navigation items now use a subtle tinted highlight instead of a grey background."
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation labels are slightly larger and use normal weight for easier reading."
+    },
+    {
+      "kind": "improvement",
+      "text": "Navigation icons and spacing are more compact and consistent throughout the panel."
+    }
+  ],
+  "breaking": []
+}
