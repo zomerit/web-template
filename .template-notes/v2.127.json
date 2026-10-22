@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.127",
+  "released": "2026-10-22",
+  "impact": "internal",
+  "title": "Routine Internal Maintenance Update",
+  "summary": "This release includes behind-the-scenes maintenance updates with no changes to app features or appearance.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Internal template components kept up to date for smoother future updates."
+    }
+  ],
+  "breaking": []
+}
