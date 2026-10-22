@@ -57,6 +57,15 @@ describe('toApiError classification (RFC 0072 §4)', () => {
     expect(toApiError({ message: 'oops' }, res(504), req('GET')).kind).toBe('environmental')
   })
 
+  it("classifies a 503 carrying the api's own code as the call failing, not the api being down", () => {
+    const answered = { code: 'aws_unavailable', message: "We couldn't check this address just now." }
+    expect(toApiError(answered, res(503), req('POST')).kind).toBe('call')
+    expect(toApiError(answered, res(503), req('GET')).kind).toBe('page')
+    expect(toApiError(answered, res(503), req('POST')).message).toBe(answered.message)
+    // A 502/504 is always the gateway's, whatever it carries.
+    expect(toApiError(answered, res(502), req('POST')).kind).toBe('environmental')
+  })
+
   it('classifies a 500 as page/call — the api answered, so it is not a connectivity failure', () => {
     expect(toApiError({ message: 'oops' }, res(500), req('GET')).kind).toBe('page')
     expect(toApiError({ message: 'oops' }, res(500), req('POST')).kind).toBe('call')

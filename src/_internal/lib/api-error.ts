@@ -37,10 +37,18 @@ export function isUnauthorizedError(response: Response | undefined): boolean {
 // clears, the page refetches, the same handler 500s again — a retry loop every second). Only a
 // missing answer or a gateway-level 502/503/504 (vite's dev proxy, ALB, CloudFront in front of a
 // dead api) means "can't reach the server".
-function classifyKind(status: number | undefined, method: string | undefined): ApiErrorKind {
-  if (status === undefined || status >= StatusCodes.BAD_GATEWAY) return 'environmental'
+// A 503 the api chose to send carries its own `{ code }` (like "secrets_unavailable" — the same
+// line `isGatewayFailure` draws): the server answered, so it is the call that failed, not the
+// connection. Taking it for an outage covered the page with "Reconnecting…" while the api was fine.
+function classifyKind(status: number | undefined, method: string | undefined, error: unknown): ApiErrorKind {
+  const answered = status === StatusCodes.SERVICE_UNAVAILABLE && hasErrorCode(error)
+  if (status === undefined || (status >= StatusCodes.BAD_GATEWAY && !answered)) return 'environmental'
   if (status === StatusCodes.UNAUTHORIZED) return 'call'
   return method && method !== 'GET' ? 'call' : 'page'
+}
+
+function hasErrorCode(error: unknown): boolean {
+  return !!error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string'
 }
 
 // Normalizes any failure the generated client can produce — a parsed JSON error body, a thrown
@@ -55,7 +63,7 @@ export function toApiError(error: unknown, response: Response | undefined, reque
       : !response || status! >= StatusCodes.BAD_GATEWAY
         ? 'NETWORK_ERROR'
         : 'API_ERROR'
-  const kind = classifyKind(status, request?.method)
+  const kind = classifyKind(status, request?.method, error)
   // No answer from the api — a thrown "Failed to fetch", or a gateway's HTML page — says nothing
   // the user can act on, and is usually a restart (a release) that is over within a minute. A
   // JSON `{ message }` the api itself sent (a 503 like "secrets_unavailable") is kept.
