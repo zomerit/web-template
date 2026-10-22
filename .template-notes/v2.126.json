@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.126",
+  "released": "2026-10-22",
+  "impact": "internal",
+  "title": "Security and tooling maintenance",
+  "summary": "This release applies routine security patches and keeps internal build tools up to date, with no changes visible to end users.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Security patches applied to keep the app protected against known vulnerabilities"
+    },
+    {
+      "kind": "improvement",
+      "text": "Internal build tools updated to their latest stable versions"
+    }
+  ],
+  "breaking": []
+}
