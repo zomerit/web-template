@@ -268,7 +268,7 @@ features/invoices/
     invoice-detail/InvoiceDetail.tsx   ← detail/edit page
   components/        ← used only inside this feature
   lib/               ← one function per kebab-case file + index.ts barrel
-  i18n/              ← en.json, fa.json
+  i18n/              ← en.json
   store.ts, types.ts, constants.ts   ← Zustand store(s); types; STATUS_STYLES, BREADCRUMBS, defaults
   index.ts           ← public API barrel
 ```
