@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.128",
+  "released": "2026-10-23",
+  "impact": "visible",
+  "title": "Wider sidebar, better labels",
+  "summary": "The app's side navigation bar is slightly wider so that longer menu labels, like 'Organizations', display correctly without being cut off.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Long sidebar menu labels no longer overflow or get cut off"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar navigation labels are now centered beneath their icons"
+    }
+  ],
+  "breaking": []
+}
