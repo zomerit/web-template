@@ -34,8 +34,9 @@ const s = {
           ? "relative text-foreground before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-r"
           : 'text-muted-foreground hover:text-foreground'
       ),
-    // 80px rail (Material's width): a 13-letter label like "Organizations" (~68px at 10px)
+    // 80px rail (Material 3's width): a 13-letter label like "Organizations" (~68px at 10px)
     // overflowed the old 72px one. Centred so a label that wraps stays under its icon.
+    // Rationale: RFC 0013 §4.1.
     label: 'text-[10px] font-medium leading-tight text-center',
     bottom: 'flex flex-col items-center gap-2 py-3 shrink-0',
   },

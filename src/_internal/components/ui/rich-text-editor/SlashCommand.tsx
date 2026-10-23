@@ -1,5 +1,6 @@
 import {
   AttachFile,
+  CheckBox,
   CodeBlocks,
   FormatAlignLeft,
   FormatH1,
@@ -11,7 +12,6 @@ import {
   Image,
   Link,
   Table,
-  TaskAlt,
 } from '@internal/ui/icons'
 import { Extension } from '@tiptap/core'
 import { ReactRenderer } from '@tiptap/react'
@@ -49,8 +49,8 @@ const UPLOAD_ITEMS: Record<SlashUploadKind, SlashItem> = {
 export function slashItems(uploads: SlashUploadKind[]): SlashItem[] {
   return [
     { title: 'Text', desc: 'Plain paragraph', icon: FormatAlignLeft, command: (c) => c.setParagraph() },
-    { title: 'Heading 1', desc: 'Large section heading', icon: FormatH1, command: (c) => c.setHeading({ level: 1 }) },
-    { title: 'Heading 2', desc: 'Medium section heading', icon: FormatH2, command: (c) => c.setHeading({ level: 2 }) },
+    { title: 'Heading', desc: 'Starts a new part', icon: FormatH1, command: (c) => c.setHeading({ level: 1 }) },
+    { title: 'Subheading', desc: 'Starts a part under a heading', icon: FormatH2, command: (c) => c.setHeading({ level: 2 }) },
     { title: 'Bullet list', desc: 'Unordered list', icon: FormatListBulleted, command: (c) => c.toggleBulletList() },
     {
       title: 'Numbered list',
@@ -58,7 +58,7 @@ export function slashItems(uploads: SlashUploadKind[]): SlashItem[] {
       icon: FormatListNumbered,
       command: (c) => c.toggleOrderedList(),
     },
-    { title: 'Check list', desc: 'Interactive checklist', icon: TaskAlt, command: (c) => c.toggleTaskList() },
+    { title: 'Check list', desc: 'Interactive checklist', icon: CheckBox, command: (c) => c.toggleTaskList() },
     {
       title: 'Table',
       desc: 'Simple data table',
