@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.131",
+  "released": "2026-10-23",
+  "impact": "visible",
+  "title": "Web app builds restored",
+  "summary": "Web apps can be built again after a compatibility issue with a recent dependency update broke the build process.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Web apps build again with the newest Radix context menu package."
+    },
+    {
+      "kind": "fix",
+      "text": "Web apps build again with the newest Radix context menu package."
+    }
+  ],
+  "breaking": []
+}
