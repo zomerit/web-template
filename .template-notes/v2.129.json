@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.129",
+  "released": "2026-10-23",
+  "impact": "visible",
+  "title": "Clearer text editor menus",
+  "summary": "The slash command menu in the rich text editor now uses clearer labels for headings, and the navigation sidebar handles longer menu labels without clipping.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Heading options in the editor menu renamed to 'Heading' and 'Subheading' for clarity"
+    },
+    {
+      "kind": "fix",
+      "text": "Long navigation labels no longer get cut off in the sidebar"
+    }
+  ],
+  "breaking": []
+}
