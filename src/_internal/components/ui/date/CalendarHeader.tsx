@@ -10,9 +10,9 @@ const s = {
   nav: 'flex items-center justify-center w-12 h-12 pointer-fine:w-9 pointer-fine:h-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-[0.96] transition-[background-color,color,transform] cursor-pointer',
   caption: 'flex items-center gap-0.5',
   today:
-    'flex items-center justify-center w-11 h-11 pointer-fine:w-7 pointer-fine:h-7 rounded-md hover:bg-muted transition-colors cursor-pointer',
+    'flex items-center justify-center w-11 h-11 pointer-fine:w-9 pointer-fine:h-9 rounded-md hover:bg-muted transition-colors cursor-pointer',
   todayDot:
-    'block w-3.5 h-3.5 pointer-fine:w-3 pointer-fine:h-3 rounded-full ring-2 ring-inset ring-orange-600 dark:ring-orange-400',
+    'block w-7 h-7 pointer-fine:w-6 pointer-fine:h-6 rounded-full ring-2 ring-inset ring-orange-600 dark:ring-orange-400',
   label:
     'text-base pointer-fine:text-sm font-semibold text-foreground hover:bg-muted rounded-md px-3 py-2 pointer-fine:px-2 pointer-fine:py-1 transition-colors cursor-pointer',
 }
