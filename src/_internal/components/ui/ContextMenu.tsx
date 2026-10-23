@@ -102,7 +102,13 @@ export function ContextMenuSubTrigger({
   )
 }
 
-export function ContextMenuSubContent({ children, className, ...props }: ContextMenuContentProps) {
+// Its own props, not ContextMenuContentProps: since react-context-menu 2.4 Content takes `align`
+// ('center' included), which a submenu refuses.
+interface ContextMenuSubContentProps extends ComponentPropsWithoutRef<typeof Radix.SubContent> {
+  children: ReactNode
+}
+
+export function ContextMenuSubContent({ children, className, ...props }: ContextMenuSubContentProps) {
   return (
     <Radix.Portal>
       <Radix.SubContent
