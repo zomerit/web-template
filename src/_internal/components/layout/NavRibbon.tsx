@@ -12,11 +12,11 @@ import { tourAnchor } from '../tour/anchors'
 const s = {
   desktop: {
     root: {
-      flat: 'hidden md:flex flex-col w-18 shrink-0 bg-muted border-r border-border dark:border-border-strong',
+      flat: 'hidden md:flex flex-col w-20 shrink-0 bg-muted border-r border-border dark:border-border-strong',
       // Liquid glass: the same translucent, blurred material and specular rim as the compact pill,
       // on the side rail. Opaque again when the user asks for less transparency.
       glass: cn(
-        'hidden md:flex flex-col w-18 shrink-0 relative',
+        'hidden md:flex flex-col w-20 shrink-0 relative',
         'bg-white/20 dark:bg-white/[0.06] backdrop-blur-xl backdrop-saturate-[1.8]',
         'border-r border-black/[0.06] dark:border-white/[0.06]',
         "before:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-px before:pointer-events-none",
@@ -34,7 +34,9 @@ const s = {
           ? "relative text-foreground before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-r"
           : 'text-muted-foreground hover:text-foreground'
       ),
-    label: 'text-[10px] font-medium leading-none',
+    // 80px rail (Material's width): a 13-letter label like "Organizations" (~68px at 10px)
+    // overflowed the old 72px one. Centred so a label that wraps stays under its icon.
+    label: 'text-[10px] font-medium leading-tight text-center',
     bottom: 'flex flex-col items-center gap-2 py-3 shrink-0',
   },
 
