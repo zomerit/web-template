@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.130",
+  "released": "2026-10-23",
+  "impact": "visible",
+  "title": "Calendar Today Button Enlarged",
+  "summary": "The 'today' button indicator on date pickers is now larger and easier to tap or click.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "The today indicator on calendars is now larger and easier to interact with."
+    }
+  ],
+  "breaking": []
+}
