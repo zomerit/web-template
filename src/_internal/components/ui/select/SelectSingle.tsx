@@ -4,7 +4,7 @@ import * as Radix from '@radix-ui/react-select'
 import { Fragment, useRef, useState, type MouseEvent } from 'react'
 import { Icon } from '../Icon'
 import { SelectSearch } from './SelectSearch'
-import { RADIUS, SIZE } from './style'
+import { RADIUS, SIZE, TRIGGER_STATE } from './style'
 import { isSelectOption, type SelectItem, type SelectOption, type SingleSelectProps } from './types'
 import { useSelectSearch } from './use-select-search'
 
@@ -44,13 +44,15 @@ function groupItems(items: SelectItem[]): ItemChunk[] {
 }
 
 const s = {
-  trigger: (tinted: boolean) =>
+  trigger: (tinted: boolean, readOnly: boolean) =>
     cn(
       'inline-flex items-center justify-between gap-2 w-full border outline-none transition-colors duration-150 cursor-pointer',
       tinted
         ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
         : 'bg-surface border-input hover:border-border-strong',
-      'focus:border-primary data-[placeholder]:text-subtle-foreground'
+      'focus:border-primary data-[placeholder]:text-subtle-foreground',
+      TRIGGER_STATE.disabled,
+      readOnly && TRIGGER_STATE.readOnly
     ),
   caret: (tinted: boolean) => cn('shrink-0', tinted ? 'text-primary-foreground' : 'text-primary'),
   clear: (tinted: boolean) =>
@@ -82,6 +84,7 @@ export function SelectSingle(props: SingleSelectProps) {
     'aria-describedby': ariaDescribedBy,
     clearable = false,
     disabled,
+    readOnly = false,
     loading,
     className,
     container,
@@ -103,6 +106,7 @@ export function SelectSingle(props: SingleSelectProps) {
   const [open, setOpen] = useState(false)
   const tapClosedAt = useRef(0)
   function handleOpenChange(next: boolean) {
+    if (next && readOnly) return
     if (next && Date.now() - tapClosedAt.current < 500) return
     setOpen(next)
   }
@@ -111,6 +115,8 @@ export function SelectSingle(props: SingleSelectProps) {
   const showSearch = search === true || (search === 'auto' && optionCount > searchThreshold)
 
   function handleChange(next: string) {
+    // Radix picks by typeahead on a closed, focused trigger — the list never opening isn't enough.
+    if (readOnly) return
     if (!controlled) setInternalValue(next)
     onValueChange?.(next)
   }
@@ -122,7 +128,8 @@ export function SelectSingle(props: SingleSelectProps) {
     onValueChange?.(undefined)
   }
 
-  const showClear = clearable && !!current
+  const locked = readOnly || disabled || loading
+  const showClear = clearable && !!current && !locked
   const tinted = tintWhenSelected && !!current
 
   return (
@@ -138,10 +145,11 @@ export function SelectSingle(props: SingleSelectProps) {
           aria-label={ariaLabel}
           id={id}
           aria-describedby={ariaDescribedBy}
-          className={cn(s.trigger(tinted), SIZE[size].trigger, RADIUS[radius], className, showClear && 'pr-8')}
+          aria-readonly={readOnly || undefined}
+          className={cn(s.trigger(tinted, readOnly), SIZE[size].trigger, RADIUS[radius], className, showClear && 'pr-8')}
         >
           <Radix.Value placeholder={placeholder} />
-          {!showClear && (
+          {!showClear && !readOnly && (
             <Radix.Icon className={s.caret(tinted)}>
               <Icon icon={ArrowDropDown} size={SIZE[size].caret} className="pointer-coarse:size-7" />
             </Radix.Icon>

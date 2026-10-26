@@ -29,6 +29,14 @@ export const SIZE: Record<
   },
 }
 
+/** The trigger's look when it can't be changed — shared by the single and multi selects. */
+export const TRIGGER_STATE = {
+  // As InputText: dimmed and taking no pointer, so it neither hovers nor shows a hand cursor.
+  disabled: 'disabled:opacity-50 disabled:pointer-events-none',
+  // Full contrast and still focusable (the value is read, not greyed out), but nothing invites a click.
+  readOnly: 'cursor-default bg-surface-sunken hover:border-input',
+}
+
 export const RADIUS: Record<SelectRadius, string> = {
   none: 'rounded-none',
   small: 'rounded',

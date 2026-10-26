@@ -68,3 +68,37 @@ describe('Select — multi-select (RFC 0069 §5.3)', () => {
     expect(onValueChange).toHaveBeenLastCalledWith([])
   })
 })
+
+describe('Select — read-only and disabled', () => {
+  it('shows a read-only value without opening, picking or clearing', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<Select items={ITEMS} value="a" clearable readOnly onValueChange={onValueChange} />)
+
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAttribute('aria-readonly', 'true')
+    expect(trigger).toHaveTextContent('Alpha')
+    expect(screen.queryByRole('button', { name: /clear/i })).not.toBeInTheDocument()
+
+    await user.click(trigger)
+    trigger.focus()
+    await user.keyboard('{ArrowDown}{Enter}b')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps a read-only multi-select closed', async () => {
+    const user = userEvent.setup()
+    render(<Select items={ITEMS} multiple value={['a']} readOnly onValueChange={vi.fn()} />)
+
+    await user.click(screen.getByRole('button'))
+    expect(screen.queryByText('Bravo')).not.toBeInTheDocument()
+  })
+
+  it('hides the clear button of a disabled select', () => {
+    render(<Select items={ITEMS} value="a" clearable disabled onValueChange={vi.fn()} />)
+
+    expect(screen.getByRole('combobox')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /clear/i })).not.toBeInTheDocument()
+  })
+})

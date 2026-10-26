@@ -53,6 +53,8 @@ type SelectBaseProps = {
   'aria-describedby'?: string
 
   disabled?: boolean
+  /** Show the value without letting it change: no list opens, no caret or clear button, still focusable. */
+  readOnly?: boolean
   loading?: boolean
   className?: string
   /** Render the listbox into this container instead of a portal. */

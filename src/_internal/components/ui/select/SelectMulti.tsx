@@ -4,20 +4,22 @@ import { Checkbox } from '../Checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover'
 import { SelectSearch } from './SelectSearch'
 import { useSelectSearch } from './use-select-search'
-import { SIZE, RADIUS } from './style'
+import { SIZE, RADIUS, TRIGGER_STATE } from './style'
 import { isSelectOption, type MultiSelectProps, type SelectOption } from './types'
 import { Button } from '../Button'
 import { useState } from 'react'
 import { ArrowDropDown } from '@internal/ui/icons'
 
 const s = {
-  trigger: (tinted: boolean) =>
+  trigger: (tinted: boolean, readOnly: boolean) =>
     cn(
       'inline-flex items-center justify-between gap-2 w-full border outline-none transition-colors duration-150 cursor-pointer',
       tinted
         ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
         : 'bg-surface border-input hover:border-border-strong',
-      'focus:border-primary'
+      'focus:border-primary',
+      TRIGGER_STATE.disabled,
+      readOnly && TRIGGER_STATE.readOnly
     ),
   label: (empty: boolean) => cn('truncate', empty && 'text-subtle-foreground'),
   caret: (tinted: boolean) => cn('shrink-0', tinted ? 'text-primary-foreground' : 'text-primary'),
@@ -49,6 +51,7 @@ export function SelectMulti(props: MultiSelectProps) {
     id,
     'aria-describedby': ariaDescribedBy,
     disabled,
+    readOnly = false,
     loading,
     className,
     value,
@@ -78,7 +81,7 @@ export function SelectMulti(props: MultiSelectProps) {
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(next) => setOpen(next && !readOnly)}>
       <PopoverTrigger asChild>
         <Button
           unstyled
@@ -87,8 +90,9 @@ export function SelectMulti(props: MultiSelectProps) {
           id={id}
           aria-describedby={ariaDescribedBy}
           disabled={disabled || loading}
+          aria-readonly={readOnly || undefined}
           className={cn(
-            s.trigger(tintWhenSelected && current.length > 0),
+            s.trigger(tintWhenSelected && current.length > 0, readOnly),
             SIZE[size].trigger,
             RADIUS[radius],
             className
@@ -97,11 +101,13 @@ export function SelectMulti(props: MultiSelectProps) {
           <span className={s.label(selectedOptions.length === 0)}>
             {selectedOptions.length === 0 ? placeholder : summary(selectedOptions)}
           </span>
-          <Icon
-            icon={ArrowDropDown}
-            size={SIZE[size].caret}
-            className={s.caret(tintWhenSelected && current.length > 0)}
-          />
+          {!readOnly && (
+            <Icon
+              icon={ArrowDropDown}
+              size={SIZE[size].caret}
+              className={s.caret(tintWhenSelected && current.length > 0)}
+            />
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent className={s.content}>
