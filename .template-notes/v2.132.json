@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.132",
+  "released": "2026-10-26",
+  "impact": "visible",
+  "title": "Read-only dropdown selector support",
+  "summary": "Dropdown selectors can now be set to read-only, displaying the current value without allowing changes.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Dropdowns can now be marked read-only to show a value without allowing changes"
+    },
+    {
+      "kind": "improvement",
+      "text": "Read-only dropdowns hide the caret and clear button to avoid misleading users"
+    },
+    {
+      "kind": "improvement",
+      "text": "Disabled dropdowns no longer show a clear button"
+    }
+  ],
+  "breaking": []
+}
