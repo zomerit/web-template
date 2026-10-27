@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.133",
+  "released": "2026-10-27",
+  "impact": "visible",
+  "title": "Larger sidebar navigation icons",
+  "summary": "Icons in the sidebar navigation are now displayed at a larger size, making them easier to see and click.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Sidebar navigation icons are now larger and easier to see."
+    }
+  ],
+  "breaking": []
+}
