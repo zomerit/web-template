@@ -28,4 +28,4 @@ export function navPanelItemClass(options: { active?: boolean; collapsed?: boole
 export const navPanelItemLabelClass = 'text-base font-normal text-foreground truncate'
 
 /** The icon size of a NavPanel row — for an app's own foot rows too. */
-export const navPanelItemIconSize = 'sm'
+export const navPanelItemIconSize = 'md'
