@@ -478,7 +478,9 @@ to a control, "clicks" it, and goes where that control goes. `TourHost` is alrea
 - **A step:** `target` is an anchor. `after: { navigate: '/tasks' }` is what a link would do (the
   app's own navigation, never a page load). `after: 'click'` fires a real click, only for controls
   that open something: a menu, a tab, the drawer. `before` sets up a step that starts somewhere
-  else. Leave `after` out to only point.
+  else. Leave `after` out to only point. `optional: true` when the target can legitimately be
+  missing (a role hides it, nothing is there yet): the card then shows its text without a pointer
+  or the development "Step skipped" notice.
 - **A tour never changes data.** No step clicks save, submit, send, delete, publish or pay. The
   engine refuses forms, submit buttons and destructive kit actions; mark anything else risky with
   `data-tour-no-click`.
@@ -493,6 +495,10 @@ to a control, "clicks" it, and goes where that control goes. `TourHost` is alrea
   `trigger` — `{ firstRun: { since } }` plays once for people who joined on or after that date;
   `{ announce: { from, until? } }` offers it in the notification area to people who were already
   using the app; `'link'` only plays when asked. `useTours()` lists them for a help page.
+- **After a feature's first use:** a `'link'` tour the feature offers itself with
+  `startTour(id, { once: true })` — it plays only if this person has never seen it (finished,
+  skipped or declined) and not under `?tour=none`. Call it once the thing the tour points at is on
+  screen and the person is idle (a request finished, nothing typed), not mid-task.
 - **Tests:** `src/app/tour-anchors.test.ts` fails when an anchor a tour uses is gone. Add an e2e
   journey, `e2e/<feature>/<id>-tour.spec.ts`, that opens `/?tour=<id>&tour-speed=instant`, presses
   **Start** and **Next** to the end at 1280×800 and 375×812, and expects no "Step skipped" notice.
