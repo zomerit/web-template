@@ -7,11 +7,11 @@ import { chooseDock } from './dock'
 import { queryAnchor, revealElement, waitForAnchor } from './find-anchor'
 import { createClickSound } from './click-sound'
 import { prefersReducedMotion, type Point } from './glide'
-import { pickAutomaticTour } from './pick-tour'
+import { hasVersionFor, pickAutomaticTour } from './pick-tour'
 import { simulateClick } from './simulate-click'
 import { TourCard, type TourCardMode } from './TourCard'
 import { TourPointer, type TourPointerHandle } from './TourPointer'
-import { registerHost } from './tour-registry'
+import { registerHost, type StartTourOptions } from './tour-registry'
 import { createTourRunner, type TourEnv, type TourRunner, type TourRunState, type TourSpeed } from './tour-runner'
 import { TourSpotlight } from './TourSpotlight'
 import type { Tour, TourProgress, TourStatus, TourVariant } from './tour-types'
@@ -169,6 +169,8 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
   const lastTourAction = useRef(0)
   const lastRouteChange = useRef(0)
   const focusBefore = useRef<Element | null>(null)
+  /** A `once` start asked for before progress loaded. */
+  const onceWaiting = useRef<string | null>(null)
 
   const route = location.pathname + location.search
 
@@ -268,9 +270,20 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
     if (tour) begin(tour)
     else onUnknownTour?.(id)
   })
-  const startKnown = useEffectEvent((id: string) => {
+  const startKnown = useEffectEvent((id: string, opts?: StartTourOptions) => {
     const tour = tours.find((t) => t.id === id)
-    if (tour) begin(tour)
+    if (!tour) return
+    if (!opts?.once) return begin(tour)
+    if (!records) {
+      onceWaiting.current = id
+      return
+    }
+    // Not recorded when refused here: the feature asks again the next time it is used.
+    if (session(AUTO_KEY) === 'off' || runRef.current || document.querySelector(OPEN_DIALOG)) return
+    if (!hasVersionFor(tour, variantNow)) return
+    const seen = records.find((r) => r.tourId === tour.id)
+    if (seen && seen.version >= (tour.version ?? 1)) return
+    begin(tour)
   })
   const reportUnknown = useEffectEvent((id: string) => onUnknownTour?.(id))
 
@@ -281,7 +294,7 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
       registerHost(hostKey, {
         tours,
         progress: records ?? [],
-        start: (id) => startKnown(id),
+        start: (id, opts) => startKnown(id, opts),
         unknown: (id) => reportUnknown(id),
       }),
     [hostKey, tours, records]
@@ -297,6 +310,13 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
       live = false
     }
   }, [store])
+
+  useEffect(() => {
+    const id = onceWaiting.current
+    if (!records || !id) return
+    onceWaiting.current = null
+    startKnown(id, { once: true })
+  }, [records])
 
   // A route change the tour didn't make ends it (browser Back, a link in a toast).
   const onRoute = useEffectEvent((next: string) => {
@@ -463,7 +483,7 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
         count={state?.steps.length ?? 0}
         dock={dock}
         variant={run.variant}
-        skippedAnchor={showSkips && state?.skipped ? step?.target : undefined}
+        skippedAnchor={showSkips && state?.skipped && !step?.optional ? step?.target : undefined}
         busy={mode === 'step' && phase !== 'ready'}
         replayHint={replayHint}
         soundMuted={soundMuted}

@@ -8,10 +8,19 @@ import type { Tour, TourProgress } from './tour-types'
 
 type Snapshot = { tours: Tour[]; progress: TourProgress[] }
 
+export type StartTourOptions = {
+  /**
+   * Play it only if this person has never seen this version of it (started, finished, skipped or
+   * declined), and not while automatic tours are off (`?tour=none`). For a feature tour started by
+   * the feature itself — after its first use, say — rather than by a person asking for it.
+   */
+  once?: boolean
+}
+
 export type TourHostEntry = {
   tours: Tour[]
   progress: TourProgress[]
-  start(id: string): void
+  start(id: string, opts?: StartTourOptions): void
   unknown(id: string): void
 }
 
@@ -19,7 +28,7 @@ const hosts = new Map<string, TourHostEntry>()
 let snapshot: Snapshot = { tours: [], progress: [] }
 const listeners = new Set<() => void>()
 /** A start asked for before any host mounted (a button on the first screen) waits here. */
-let queued: string | null = null
+let queued: { id: string; opts?: StartTourOptions } | null = null
 
 function rebuild() {
   const entries = [...hosts.values()]
@@ -31,10 +40,10 @@ function rebuild() {
 export function registerHost(key: string, entry: TourHostEntry): () => void {
   hosts.set(key, entry)
   rebuild()
-  if (queued && entry.tours.some((t) => t.id === queued)) {
-    const id = queued
+  if (queued && entry.tours.some((t) => t.id === queued?.id)) {
+    const { id, opts } = queued
     queued = null
-    entry.start(id)
+    entry.start(id, opts)
   }
   return () => {
     if (hosts.get(key) === entry) hosts.delete(key)
@@ -42,13 +51,17 @@ export function registerHost(key: string, entry: TourHostEntry): () => void {
   }
 }
 
-/** Play a tour now, whatever its trigger and whatever the person did with it before (RFC 0126 §10.2). */
-export function startTour(id: string): void {
+/**
+ * Play a tour now, whatever its trigger and whatever the person did with it before (RFC 0126 §10.2)
+ * — or, with `once`, only if they haven't seen it yet.
+ */
+export function startTour(id: string, opts?: StartTourOptions): void {
   const entries = [...hosts.values()]
   const owner = entries.find((h) => h.tours.some((t) => t.id === id))
-  if (owner) owner.start(id)
-  else if (entries.length > 0) entries[0].unknown(id)
-  else queued = id
+  if (owner) owner.start(id, opts)
+  else if (entries.length > 0) {
+    if (!opts?.once) entries[0].unknown(id)
+  } else queued = { id, opts }
 }
 
 function subscribe(listener: () => void) {

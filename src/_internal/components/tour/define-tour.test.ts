@@ -86,6 +86,12 @@ describe('validateTour', () => {
     )
   })
 
+  it('needs a target for optional', () => {
+    expect(problemsOf(tour({ desktop: [{ id: 's', title: 'x', optional: true }] }))).toMatch(
+      /step "s": optional needs a target/
+    )
+  })
+
   it('needs a title on the tour and each step', () => {
     expect(problemsOf(tour({ title: '' }))).toMatch(/the tour needs a title/)
     expect(problemsOf(tour({ desktop: [{ id: 's', title: '' }] }))).toMatch(/step "s": needs a title/)

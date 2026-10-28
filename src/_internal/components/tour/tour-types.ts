@@ -22,6 +22,11 @@ export type TourStep = {
   before?: { navigate: TourRoute } | { click: TourAnchor }
   /** What the pointer goes to. Leave it out for a card-only step. */
   target?: TourAnchor
+  /**
+   * The target may legitimately be missing (a role hides it, the person has nothing there yet). If
+   * so, the card shows its text without a pointer and without the development "Step skipped" notice.
+   */
+  optional?: boolean
   /** What the pretend click does: go to a route, or fire a real click on the target. Leave it out to only point. */
   after?: { navigate: TourRoute } | 'click'
 }

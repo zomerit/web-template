@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -137,6 +137,20 @@ describe('TourHost — a run', () => {
     expect(await screen.findByText(/Target not found: nowhere/, {}, { timeout: 6000 })).toBeInTheDocument()
   }, 10_000)
 
+  it('an optional step whose target is missing shows its text with no notice', async () => {
+    const tour: Tour = {
+      ...twoSteps,
+      id: 'maybe',
+      desktop: [{ id: 'gone', title: 'Maybe here', body: 'It appears later.', target: 'nowhere', optional: true }],
+    }
+    render(<App initial="/?tour=maybe" tours={[tour]} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    const step = await card('Maybe here')
+    await waitFor(() => expect(step).toHaveAttribute('aria-busy', 'false'), { timeout: 6000 })
+    expect(within(step).getByText('It appears later.')).toBeInTheDocument()
+    expect(screen.queryByText(/Step skipped|Target not found/)).toBeNull()
+  }, 10_000)
+
   it('keys: Escape on the intro declines, ArrowRight and ArrowLeft move', async () => {
     const progress = memoryTourProgress()
     const { unmount } = render(<App initial="/?tour=nav-tour" progress={progress} />)
@@ -263,6 +277,48 @@ describe('TourHost — automatic starts', () => {
       expect(progress.entries()).toContainEqual(expect.objectContaining({ tourId: 'new-thing', status: 'declined' }))
     )
   }, 10_000)
+})
+
+describe('TourHost — startTour(id, { once: true })', () => {
+  it('plays an unseen tour; once declined, it never plays again that way, but a plain start still does', async () => {
+    const progress = memoryTourProgress()
+    render(<App progress={progress} />)
+    act(() => startTour('nav-tour', { once: true }))
+    await userEvent.click(within(await card('Find your way')).getByRole('button', { name: 'Not now' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(progress.entries()).toContainEqual(expect.objectContaining({ tourId: 'nav-tour', status: 'declined' }))
+
+    act(() => startTour('nav-tour', { once: true }))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    act(() => startTour('nav-tour'))
+    expect(await card('Find your way')).toBeInTheDocument()
+  })
+
+  it('waits for progress to load before deciding', async () => {
+    const saved = memoryTourProgress([
+      { tourId: 'nav-tour', version: 1, status: 'completed', step: null, variant: 'desktop', updatedAt: '2026-01-02' },
+    ])
+    let release = () => {}
+    const slow = {
+      ...saved,
+      load: () => new Promise<TourProgress[]>((r) => (release = () => void saved.load().then(r))),
+    }
+    render(<App progress={slow} />)
+    act(() => startTour('nav-tour', { once: true }))
+    await act(async () => release())
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('holds under ?tour=none', async () => {
+    render(<App initial="/?tour=none" />)
+    await waitFor(() => expect(seen.path).toBe('/'))
+    act(() => startTour('nav-tour', { once: true }))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
 })
 
 describe('TourHost — more than one host', () => {

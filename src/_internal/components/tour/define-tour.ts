@@ -30,6 +30,7 @@ function stepProblems(step: TourStep, where: string): string[] {
   const at = `${where}, step "${step.id}"`
   if (typeof step.title !== 'string' || !step.title.trim()) problems.push(`${at}: needs a title`)
   if (step.target !== undefined && !isAnchor(step.target)) problems.push(`${at}: target must be a non-empty anchor`)
+  if (step.optional && step.target === undefined) problems.push(`${at}: optional needs a target that may be missing`)
 
   if (step.before) {
     if ('navigate' in step.before) {
