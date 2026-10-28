@@ -97,7 +97,7 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
       <div style="text-align:center;font-family:system-ui,sans-serif;max-width:360px;padding:24px">
         <div style="font-size:15px;font-weight:600;margin-bottom:8px;color:#ef4444">Failed to load</div>
         <div data-part="message" style="font-size:13px;color:#888;margin-bottom:20px"></div>
-        <button type="button" data-part="retry" style="font-family:inherit;font-size:13px;font-weight:500;padding:8px 20px;border-radius:8px;background:#3b82f6;color:#fff;border:none;cursor:pointer">
+        <button type="button" data-part="retry" style="font-family:inherit;font-size:13px;font-weight:500;padding:8px 20px;border-radius:8px;background:var(--color-primary,#2563eb);color:var(--color-primary-foreground,#fff);border:none;cursor:pointer">
           Try again
         </button>
       </div>
