@@ -515,6 +515,7 @@ Every api failure is normalized once (RFC 0072), in `src/app/http.ts`, into `Api
 
 - **Stores:** `error: string | null`, set from `errorMessage(err, fallback)` / `apiError.message` — never `String(err)`. **Never render a raw `error` object** in JSX.
 - **Page-scoped failures** (failed initial load, 404/403): `<Page title="..." error={error} onRetry={init}>` renders the shared `ErrorState` **instead of** children — no hand-rolled error ternaries. A later failure on a loaded page is call-scoped: a pinned notification or a `Callout`, by where it sits ([Messages](#messages--pick-by-where-it-sits)).
+- **An address no route matches** renders `<NotFoundPage>` from `@internal/components`: every `<Routes>` inside the shell ends with `<Route path="*" element={<NotFoundPage />} />` (one nested in a page too), so an unknown address never shows an empty page. Keep it last when adding routes; pass `homeTo` / `homeLabel` when the app's first page isn't `/`.
 - Environmental failures (api unreachable, 502/503/504) and render crashes need no per-page wiring: `<ConnectivityGate>` and `<RouteErrorBoundary>` are mounted once in the shared layout.
 
 ## Regular expressions on user input
