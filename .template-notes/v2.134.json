@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.134",
+  "released": "2026-10-28",
+  "impact": "visible",
+  "title": "Page Not Found Screen Added",
+  "summary": "Users who visit an unknown or mistyped address now see a clear 'Page not found' message instead of a blank screen.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Unknown addresses now show a friendly 'Page not found' screen with a link home."
+    },
+    {
+      "kind": "improvement",
+      "text": "Error screen buttons now match your app's brand color instead of a fixed blue."
+    },
+    {
+      "kind": "improvement",
+      "text": "Links and checkboxes in text editors and markdown now follow your app's brand color."
+    }
+  ],
+  "breaking": []
+}
