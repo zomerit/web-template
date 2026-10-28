@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.135",
+  "released": "2026-10-28",
+  "impact": "visible",
+  "title": "Smarter, more flexible guided tours",
+  "summary": "Guided tours now handle missing UI elements gracefully and can automatically offer themselves to users after a feature's first use.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Tour steps can now mark a target as optional so missing elements are handled silently"
+    },
+    {
+      "kind": "feature",
+      "text": "Features can now offer their own tour once, only to users who haven't seen it yet"
+    },
+    {
+      "kind": "improvement",
+      "text": "Tours triggered before the app fully loads now wait and start correctly"
+    }
+  ],
+  "breaking": []
+}
