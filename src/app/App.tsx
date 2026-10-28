@@ -1,7 +1,7 @@
 import { Layout } from '@/components'
 import { HomePage } from '@/features/home'
 import { useOnline } from '@/lib'
-import { PublicPage, TourHost } from '@internal/components'
+import { NotFoundPage, PublicPage, TourHost } from '@internal/components'
 import { OfflineBanner, ToastProvider, ToastViewport, UpdatePrompt } from '@internal/ui'
 import { Route, Routes } from 'react-router-dom'
 import { TOURS } from './tours'
@@ -29,6 +29,7 @@ function SignedInApp() {
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
       <TourHost tours={TOURS} />
