@@ -3,8 +3,13 @@
   "version": "v2.136",
   "released": "2026-10-29",
   "impact": "visible",
-  "title": "v2.136",
-  "summary": "",
-  "highlights": [],
+  "title": "Toast Notifications Now Display",
+  "summary": "Pop-up toast notification messages will now correctly appear in the app when triggered.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Toast notification messages now appear correctly instead of being silently ignored."
+    }
+  ],
   "breaking": []
 }
