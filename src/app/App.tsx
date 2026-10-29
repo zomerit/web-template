@@ -2,7 +2,7 @@ import { Layout } from '@/components'
 import { HomePage } from '@/features/home'
 import { useOnline } from '@/lib'
 import { NotFoundPage, PublicPage, TourHost } from '@internal/components'
-import { OfflineBanner, ToastProvider, ToastViewport, UpdatePrompt } from '@internal/ui'
+import { OfflineBanner, Toaster, ToastProvider, ToastViewport, UpdatePrompt } from '@internal/ui'
 import { Route, Routes } from 'react-router-dom'
 import { TOURS } from './tours'
 import { useAppInit } from './use-app-init'
@@ -17,6 +17,7 @@ export function App() {
         <Route path="*" element={<SignedInApp />} />
       </Routes>
       <UpdatePrompt />
+      <Toaster />
       <ToastViewport />
     </ToastProvider>
   )
