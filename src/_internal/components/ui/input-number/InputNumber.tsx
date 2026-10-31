@@ -19,6 +19,7 @@ const STEPPER_HEIGHT: Record<NonNullable<InputNumberProps['size']>, string> = {
 
 const s = {
   root: 'inline-flex items-center gap-1.5',
+  field: 'min-w-0 flex-1',
   steppers: (size: NonNullable<InputNumberProps['size']>) =>
     cn('flex items-center border border-input rounded-lg overflow-hidden', STEPPER_HEIGHT[size]),
   stepperButton:
@@ -47,6 +48,7 @@ export function InputNumber({
   name,
   id,
   'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
   className,
 }: InputNumberProps) {
   const resolvedStep = step ?? (float ? 10 ** -precision : 1)
@@ -100,8 +102,11 @@ export function InputNumber({
   return (
     <div className={cn(s.root, className)}>
       <InputText
+        // Fills the root and shrinks with it: a width given to InputNumber (`w-24`) is the field's.
+        className={s.field}
         id={id}
         aria-describedby={ariaDescribedBy}
+        aria-label={ariaLabel}
         name={name}
         icon={icon}
         size={size}

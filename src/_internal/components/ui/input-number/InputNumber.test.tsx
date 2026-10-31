@@ -72,4 +72,9 @@ describe('InputNumber — step/clamp/parse (RFC 0069 §5.3)', () => {
     await user.click(screen.getByRole('button', { name: /clear/i }))
     expect(onValueChange).toHaveBeenLastCalledWith(null)
   })
+
+  it('names the field for a screen reader when no label does', () => {
+    render(<InputNumber aria-label="Qty" defaultValue={1} />)
+    expect(screen.getByRole('spinbutton', { name: 'Qty' })).toBeInTheDocument()
+  })
 })

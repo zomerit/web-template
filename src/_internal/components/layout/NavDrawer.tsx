@@ -17,6 +17,13 @@ const s = {
       active ? 'bg-muted text-foreground' : 'text-foreground hover:bg-muted'
     ),
   groupLabel: 'px-4 pt-4 pb-1 uppercase tracking-widest text-muted-foreground select-none',
+  // A long nav list runs past a phone screen, so it scrolls on its own. Beside contextual
+  // sidebar content it takes at most half the drawer, as NavSidebar's nav does.
+  nav: (withSidebar: boolean) =>
+    cn(
+      'flex flex-col gap-0.5 p-2 min-h-0 overflow-y-auto overscroll-contain',
+      withSidebar ? 'shrink-0 max-h-[50%]' : 'flex-1'
+    ),
 }
 
 export function NavDrawer({
@@ -44,7 +51,7 @@ export function NavDrawer({
         >
           {/* Nav list: only for sidebar-mode apps where the bottom bar is absent */}
           {items.length > 0 && (
-            <nav className="flex flex-col gap-0.5 p-2 shrink-0" aria-label="Navigation">
+            <nav className={s.nav(!!sidebarContent)} aria-label="Navigation">
               {groupNavItems(items).map((group) => (
                 <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
                   {group.label && (

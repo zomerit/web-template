@@ -21,7 +21,8 @@ export interface PublicPageProps {
 }
 
 const s = {
-  root: 'min-h-dvh bg-surface-sunken',
+  // Its own scroll area: the app pins `body` (base.css), so a page taller than the window scrolls here.
+  root: 'h-full w-full overflow-y-auto overscroll-contain bg-surface-sunken',
   column: 'mx-auto w-full max-w-2xl px-4 py-8 md:py-14',
   card: 'rounded-2xl border border-border bg-surface p-5 shadow-sm md:p-8',
 }

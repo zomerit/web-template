@@ -38,5 +38,7 @@ export type InputNumberProps = {
   /** Wire a `<label htmlFor>` and a hint/error to the field (Form does both — WCAG 1.3.1, 3.3.1). */
   id?: string
   'aria-describedby'?: string
+  /** The field's name for a screen reader when no `<label>` names it (a table cell, a toolbar). */
+  'aria-label'?: string
   className?: string
 }
