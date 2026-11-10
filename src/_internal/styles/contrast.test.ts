@@ -58,8 +58,9 @@ function parse(value: string, vars: Vars): Oklch {
     const [a, b, p] = [parse(mix[1], vars), parse(mix[3], vars), Number(mix[2]) / 100]
     return [a[0] * p + b[0] * (1 - p), a[1] * p + b[1] * (1 - p), a[2] * p + b[2] * (1 - p)]
   }
-  const ok = v.match(/^oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)$/)
-  if (ok) return [Number(ok[1]) / 100, Number(ok[2]), Number(ok[3])]
+  // A `none` hue (Tailwind ≥ 4.3.5 writes its greys that way) is a missing component: read it as 0.
+  const ok = v.match(/^oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+|none)\)$/)
+  if (ok) return [Number(ok[1]) / 100, Number(ok[2]), ok[3] === 'none' ? 0 : Number(ok[3])]
   if (v === '#fff') return [1, 0, 0]
   if (v === '#000') return [0, 0, 0]
   throw new Error(`unsupported colour ${v}`)
