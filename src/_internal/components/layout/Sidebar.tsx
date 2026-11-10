@@ -208,7 +208,12 @@ export function Sidebar({
               being the first thing in the list, sits right under the bar at rest. */}
           <div
             style={{ paddingTop: headerHeight }}
-            className={cn(asScreen && 'pb-[calc(var(--content-bottom-inset)+1rem)]')}
+            // In the column, under a finger, the round Hide button floats over the bottom right
+            // corner: the same clearance keeps the last row out from under it.
+            className={cn(
+              asScreen && 'pb-[calc(var(--content-bottom-inset)+1rem)]',
+              !navLeadingDrawer && 'any-pointer-coarse:pb-16'
+            )}
           >
             {largeTitle && (
               // aria-hidden: the same name is already on the header's own title, which stays in

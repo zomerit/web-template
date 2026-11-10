@@ -433,7 +433,7 @@ describe('PageHeader compact action bar', () => {
   })
 })
 
-describe('PageHeader sidebar button at regular width', () => {
+describe('Sidebar toggle at regular width', () => {
   // A tablet: wide enough for the Sidebar column, but driven by a finger that can't drag its edge.
   const realMatchMedia = window.matchMedia
   function setRegularWidth() {
@@ -457,6 +457,8 @@ describe('PageHeader sidebar button at regular width', () => {
 
     fireEvent.click(hide)
     expect(column()?.style.width).toBe('16px')
+    // Slid out of sight, so its own button goes with it: one toggle at a time.
+    expect(screen.queryByRole('button', { name: 'Hide sidebar' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Show sidebar' }))
     expect(column()?.style.width).toBe('300px')

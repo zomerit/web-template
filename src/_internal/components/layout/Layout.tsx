@@ -16,6 +16,7 @@ import { NavPanel } from './NavPanel'
 import { NavRibbon } from './NavRibbon'
 import { NavSidebar } from './NavSidebar'
 import { RouteErrorBoundary } from './RouteErrorBoundary'
+import { SidebarToggle } from './SidebarToggle'
 import type { AskEntry, NavItem, NavMode, SidebarTab } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import { tourAnchor } from '../tour/anchors'
@@ -149,6 +150,7 @@ function LayoutShell({
   const {
     hideSidebar: hideSidebarCtx,
     isSidebarSnapped,
+    snapSidebar,
     expandSidebar,
     sidebarWidth,
     sidebarContainerRef,
@@ -237,14 +239,19 @@ function LayoutShell({
               transition: 'width 250ms cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           >
+            {/* `inert` as well as aria-hidden while it is away: the column is slid out of sight, not
+                unmounted (the list keeps its scroll position), so it must leave the tab order too. */}
             <div
-              className="h-full"
+              className="relative h-full"
+              inert={isSidebarSnapped || undefined}
+              aria-hidden={isSidebarSnapped || undefined}
               style={{
                 transform: isSidebarSnapped ? `translateX(${RIBBON_WIDTH - sidebarWidth}px)` : 'translateX(0)',
                 transition: 'transform 250ms cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
               <NavSidebar tabs={sidebarTabs} />
+              <SidebarToggle side="hide" onClick={snapSidebar} />
             </div>
 
             <SidebarRibbon visible={isSidebarSnapped} onExpand={expandSidebar} />
@@ -282,6 +289,8 @@ function LayoutShell({
               <ConnectivityGate>{children}</ConnectivityGate>
             </RouteErrorBoundary>
           </div>
+
+          {sidebarInColumn && isSidebarSnapped && <SidebarToggle side="show" onClick={expandSidebar} />}
 
           {sidebarAsScreen && (
             <div className={s.screen} hidden={!isNavDrawerOpen} data-component="NavSidebar" data-part="screen">
