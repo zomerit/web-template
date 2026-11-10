@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.138",
+  "released": "2026-11-10",
+  "impact": "visible",
+  "title": "Improved Sidebar Toggle on Tablets",
+  "summary": "On touch-screen devices like tablets, the sidebar now has dedicated round arrow buttons to hide and show it, replacing the previous header button.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Tablet users get dedicated hide/show sidebar buttons in the bottom corners"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar scrolls correctly when the new toggle button is visible on touch screens"
+    },
+    {
+      "kind": "fix",
+      "text": "Hidden sidebar is fully removed from keyboard navigation when out of view"
+    }
+  ],
+  "breaking": []
+}
