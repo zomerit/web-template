@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "v2.137",
+  "released": "2026-11-10",
+  "impact": "visible",
+  "title": "Sidebar and touch improvements",
+  "summary": "Tablet and touch-screen users can now show or hide the sidebar with a button, drag the sidebar edge with a finger, and scroll long filter bars horizontally on phones.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "Tablet users get a button to hide or show the sidebar panel"
+    },
+    {
+      "kind": "improvement",
+      "text": "Sidebar edge can now be dragged with a finger or stylus on touch devices"
+    },
+    {
+      "kind": "improvement",
+      "text": "Filter bars scroll horizontally on phones instead of wrapping awkwardly"
+    },
+    {
+      "kind": "fix",
+      "text": "Long navigation lists in the drawer now scroll correctly on small screens"
+    },
+    {
+      "kind": "fix",
+      "text": "Public pages such as login now scroll properly when content is tall"
+    }
+  ],
+  "breaking": []
+}
