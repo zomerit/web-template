@@ -16,7 +16,8 @@ const s = {
   // plain surface. A grey plate filling a phone screen just reads as the app failing to paint.
   root: (fluid: boolean) =>
     cn('relative flex flex-col h-full overflow-hidden', fluid ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'),
-  handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group',
+  // `touch-none`: a finger or a pen drags the edge too, instead of the browser taking the touch as a scroll.
+  handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group touch-none',
   handleLine:
     'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
 
@@ -112,8 +113,11 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
 
   const asideRef = useRef<HTMLElement>(null)
 
-  const onHandleMouseDown = (e: React.MouseEvent) => {
+  // Pointer events, not mouse events: on a tablet the edge is dragged with a finger or a pen.
+  const onHandlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     e.preventDefault()
+    const pointerId = e.pointerId
 
     const aside = asideRef.current
     const container = sidebarContainerRef.current
@@ -127,7 +131,8 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
     document.body.style.userSelect = 'none'
     document.body.style.cursor = 'col-resize'
 
-    const onMove = (ev: MouseEvent) => {
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return
       const next = startWidth + (ev.clientX - startX)
 
       if (next < SIDEBAR_SNAP_THRESHOLD) {
@@ -147,21 +152,24 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
     }
 
     const cleanup = () => {
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseup', onUp)
+      document.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerup', onUp)
+      document.removeEventListener('pointercancel', onUp)
       document.body.style.userSelect = ''
       document.body.style.cursor = ''
       // Restore the animated transition now that the drag is done
       if (container) container.style.transition = ''
     }
 
-    const onUp = () => {
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return
       cleanup()
       setSidebarWidth(lastWidth)
     }
 
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
+    document.addEventListener('pointermove', onMove)
+    document.addEventListener('pointerup', onUp)
+    document.addEventListener('pointercancel', onUp)
   }
 
   return (
@@ -173,7 +181,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
         data-component="NavSidebar"
       >
         {!fluid && (
-          <div className={s.handle} onMouseDown={onHandleMouseDown} aria-hidden data-part="resize-handle">
+          <div className={s.handle} onPointerDown={onHandlePointerDown} aria-hidden data-part="resize-handle">
             <div className={s.handleLine} />
           </div>
         )}

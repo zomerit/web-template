@@ -1,5 +1,5 @@
 import { cn } from '@internal/lib'
-import { ArrowBackIosNew, Menu } from '@internal/ui/icons'
+import { ArrowBackIosNew, LeftPanelClose, LeftPanelOpen, Menu } from '@internal/ui/icons'
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
@@ -69,6 +69,9 @@ const s = {
   // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
   primarySpinner: 'border-t-current border-r-current',
   hamburger: '-ml-1',
+  // Only where there is a touch screen: a mouse already has the column's edge to drag, and the
+  // ribbon it leaves behind to click.
+  sidebarToggle: '-ml-1 hidden any-pointer-coarse:flex',
 }
 
 interface PageHeaderProps {
@@ -89,6 +92,11 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
     isSidebarScreenOpen,
     navBarStyle,
     hasHeaderSlot,
+    hideSidebar,
+    sidebarCanUseDrawer,
+    isSidebarSnapped,
+    snapSidebar,
+    expandSidebar,
   } = useLayout()
   const compact = headerActionMode === 'bottom-bar'
 
@@ -142,7 +150,22 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
   }, [hasBottomBar, navBarStyle])
 
   const iconSize = useHeaderIconSize()
-  const leading = navLeadingDrawer && hasNavDrawer && (
+  // At regular width the Sidebar is a column beside Main, put away by dragging its edge to the
+  // left — a mouse gesture a finger on a tablet can't make. So under a finger the title row
+  // starts with the sidebar button iPad apps carry: it hides the column, and brings it back.
+  // `sidebarCanUseDrawer` is false in a NavPanel shell, which renders no Sidebar column at all.
+  const sidebarInColumn = !navLeadingDrawer && sidebarCanUseDrawer && !hideSidebar
+  const sidebarToggle = sidebarInColumn && (
+    <IconButton
+      type="button"
+      icon={isSidebarSnapped ? LeftPanelOpen : LeftPanelClose}
+      iconSize={iconSize}
+      aria-label={isSidebarSnapped ? 'Show sidebar' : 'Hide sidebar'}
+      className={cn(headerIconClass(), s.sidebarToggle)}
+      onClick={isSidebarSnapped ? expandSidebar : snapSidebar}
+    />
+  )
+  const hamburger = navLeadingDrawer && hasNavDrawer && (
     <IconButton
       type="button"
       // A screen is a list/detail stack: the list is *behind* this page, so the control that goes
@@ -158,6 +181,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
       onClick={() => setNavDrawerOpen(true)}
     />
   )
+  const leading = hamburger || sidebarToggle
 
   return (
     <div

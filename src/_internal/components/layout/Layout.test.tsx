@@ -432,3 +432,46 @@ describe('PageHeader compact action bar', () => {
     expect(read()).toBe('')
   })
 })
+
+describe('PageHeader sidebar button at regular width', () => {
+  // A tablet: wide enough for the Sidebar column, but driven by a finger that can't drag its edge.
+  const realMatchMedia = window.matchMedia
+  function setRegularWidth() {
+    window.matchMedia = ((query: string) => ({
+      ...realMatchMedia(query),
+      matches: query.includes('min-width: 768px'),
+      media: query,
+    })) as typeof window.matchMedia
+  }
+  afterEach(() => {
+    window.matchMedia = realMatchMedia
+  })
+
+  const column = () => document.querySelector<HTMLElement>('[data-part="sidebar-column"]')
+
+  it('hides the Sidebar column and brings it back', async () => {
+    setRegularWidth()
+    renderArrival('/list')
+    const hide = await screen.findByRole('button', { name: 'Hide sidebar' })
+    expect(column()?.style.width).toBe('300px')
+
+    fireEvent.click(hide)
+    expect(column()?.style.width).toBe('16px')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show sidebar' }))
+    expect(column()?.style.width).toBe('300px')
+    expect(screen.getByRole('button', { name: 'Hide sidebar' })).toBeInTheDocument()
+  })
+
+  it('stays out of a page with no Sidebar', () => {
+    setRegularWidth()
+    renderArrival('/plain')
+    expect(screen.queryByRole('button', { name: 'Hide sidebar' })).not.toBeInTheDocument()
+  })
+
+  it('leaves the phone to its menu button', async () => {
+    renderArrival('/list', <ListPage openOnCompact={false} />)
+    expect(await screen.findByRole('button', { name: 'Open navigation' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hide sidebar' })).not.toBeInTheDocument()
+  })
+})
