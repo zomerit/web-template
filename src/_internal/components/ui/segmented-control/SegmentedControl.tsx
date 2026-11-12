@@ -120,6 +120,7 @@ export function SegmentedControl({
         >
           {item.icon && <Icon icon={item.icon} size="sm" />}
           {item.label}
+          {item.trailing}
         </Radix.Item>
       ))}
     </Radix.Root>

@@ -436,6 +436,21 @@
   }
 }
 
+/* The gap cursor: the place between two blocks the caret can't otherwise reach (two tables, two
+   quotes, an image and a table). tiptap draws it as a short black line, which is lost on a dark
+   surface, so it is redrawn here as a full-width line in the accent colour. Outside the layer
+   above on purpose: tiptap's own rule is unlayered, and a layered one would lose to it. */
+.rich-editor__content .ProseMirror-gapcursor {
+  left: 0;
+  right: 0;
+}
+.rich-editor__content .ProseMirror-gapcursor::after {
+  top: 3px;
+  width: 100%;
+  border-top: 2px solid var(--color-primary);
+  border-radius: 1px;
+}
+
 /* Graceful step-card entrance: fade + gentle unblur and rise, once per mount.
    Reduced-motion disables it (see the guarded rule above). */
 /* Registered so StepCard's scroll-clip mask height can transition — an

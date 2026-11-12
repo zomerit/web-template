@@ -12,6 +12,7 @@ import { FileInput, Text } from '../index'
 import { SlashCommand, type SlashUploadKind } from './SlashCommand'
 import { TableMenu } from './TableMenu'
 import { ResolvingImage } from './resolving-image'
+import { BlockGap } from './block-gap'
 
 // Tables are inserted without a header row, but markdown has no headerless table: tiptap writes
 // one as an empty `|   |   |` header line. Read a header row whose cells are all blank back as
@@ -166,6 +167,7 @@ export function RichTextEditor({
       TableCell,
       Markdown,
       ListIndentLimit,
+      BlockGap,
       // Same as above — `onUpload` here is only invoked from a real slash-menu selection,
       // never during render.
       // eslint-disable-next-line react-hooks/refs
