@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.139",
+  "released": "2026-11-12",
+  "impact": "visible",
+  "title": "Richer text editing experience",
+  "summary": "The rich text editor now lets you place your cursor between quotes and code blocks, and tab controls can display a small status indicator next to their labels.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "You can now click or arrow-key into the gap between two quote blocks or code blocks to type there"
+    },
+    {
+      "kind": "improvement",
+      "text": "The cursor line between blocks is now clearly visible in both light and dark themes"
+    },
+    {
+      "kind": "feature",
+      "text": "Tab controls can now show a small status indicator, such as a spinner, beside each tab label"
+    }
+  ],
+  "breaking": []
+}
