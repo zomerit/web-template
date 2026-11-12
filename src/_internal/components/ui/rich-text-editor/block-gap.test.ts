@@ -1,8 +1,12 @@
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { GapCursor } from '@tiptap/pm/gapcursor'
+import type { ResolvedPos } from '@tiptap/pm/model'
 import { describe, expect, it } from 'vitest'
 import { BlockGap } from './block-gap'
+
+// `valid` is the check the gap cursor plugin itself runs; its typings leave it out as internal.
+const gapAllowedAt = (pos: ResolvedPos) => (GapCursor as unknown as { valid(pos: ResolvedPos): boolean }).valid(pos)
 
 const TWO_QUOTES = '<blockquote><p>one</p></blockquote><blockquote><p>two</p></blockquote>'
 
@@ -10,7 +14,7 @@ const TWO_QUOTES = '<blockquote><p>one</p></blockquote><blockquote><p>two</p></b
 function gapAfterFirstBlock(content: string, extensions = [StarterKit, BlockGap]) {
   const editor = new Editor({ extensions, content })
   const { doc } = editor.state
-  const valid = GapCursor.valid(doc.resolve(doc.firstChild!.nodeSize))
+  const valid = gapAllowedAt(doc.resolve(doc.firstChild!.nodeSize))
   editor.destroy()
   return valid
 }
@@ -22,7 +26,7 @@ describe('BlockGap', () => {
 
   it('offers a place above a quote that opens the document', () => {
     const editor = new Editor({ extensions: [StarterKit, BlockGap], content: TWO_QUOTES })
-    expect(GapCursor.valid(editor.state.doc.resolve(0))).toBe(true)
+    expect(gapAllowedAt(editor.state.doc.resolve(0))).toBe(true)
     editor.destroy()
   })
 
