@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.140",
+  "released": "2026-11-12",
+  "impact": "internal",
+  "title": "Routine Internal Maintenance Update",
+  "summary": "This update includes behind-the-scenes maintenance to keep the template in sync with the latest internal tooling, with no changes visible to end users.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Internal template components kept up to date with latest standards."
+    }
+  ],
+  "breaking": []
+}
