@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.141",
+  "released": "2026-11-13",
+  "impact": "internal",
+  "title": "Clearer Placeholder Data Conventions",
+  "summary": "This update establishes clearer guidelines for how sample data is handled before a real backend is connected, making it easier to track which screens are still using placeholder content.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Teams can now easily tell which screens still use placeholder data versus real data."
+    }
+  ],
+  "breaking": []
+}
