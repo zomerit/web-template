@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.143",
+  "released": "2026-11-13",
+  "impact": "internal",
+  "title": "Routine Internal Maintenance Update",
+  "summary": "This release contains behind-the-scenes maintenance updates with no changes to features or functionality visible to app users.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Internal icons and shared components kept up to date automatically."
+    }
+  ],
+  "breaking": []
+}
