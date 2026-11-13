@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.142",
+  "released": "2026-11-13",
+  "impact": "internal",
+  "title": "Behind the Scenes Maintenance",
+  "summary": "This update includes routine internal maintenance with no changes visible to end users or product owners.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "Internal icons and shared components kept up to date automatically."
+    }
+  ],
+  "breaking": []
+}
