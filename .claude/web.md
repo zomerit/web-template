@@ -270,12 +270,26 @@ features/invoices/
   lib/               ← one function per kebab-case file + index.ts barrel
   i18n/              ← en.json
   store.ts, types.ts, constants.ts   ← Zustand store(s); types; STATUS_STYLES, BREADCRUMBS, defaults
+  sample-data.ts     ← Design stage only: the feature's sample records (see "Sample data in Design")
   index.ts           ← public API barrel
 ```
 
 Pages always live at `pages/<page-name>/<PageName>.tsx`, never directly under `pages/`. Add folders by need — no empty placeholders.
 
 - **lib:** one function per kebab-case file, re-exported from `lib/index.ts`; import from `./lib`, never individual files. No flat `actions.ts`. The barrel is the feature's list of helpers — read it before writing a new one, and add the export line in the same change as the file. A `lib/index.ts` that _defines_ functions instead of re-exporting them is a defect: split it into one file per function and leave the barrel holding only `export` lines.
+
+### Sample data in Design
+
+Before the project has a backend (the Design stage), a feature's records are sample data:
+
+- They live in `features/<name>/sample-data.ts`, typed with the feature's own `types.ts`.
+- Only the feature's `store.ts` imports that file. Pages and components read the store.
+- The store's actions keep the names and signatures they will have with a real api (`init`,
+  `create`, `update`, `remove`), returning promises, so no page changes when the data becomes real.
+
+When the feature gets its backend, the store calls the generated client instead and
+`sample-data.ts` is deleted. A `sample-data.ts` that still exists means that screen is not on
+real data yet.
 
 ### Every route has its own page folder, named after its path
 
