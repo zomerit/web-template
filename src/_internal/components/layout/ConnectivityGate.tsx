@@ -37,8 +37,10 @@ function formatRelativeSeconds(from: number): string {
 // unmounted: unmounting threw away unsaved input whenever any call — a background poll — failed.
 // On recovery a `<Page error>` retries its load by itself (see `useReconnect`). Mounted once in the
 // shared Layout content area; Sidebar/AppBar (rendered by the caller) stay interactive.
-// An upgrade notice changes the panel's words and nothing else: the panel shows and clears on the
-// api's own answers alone, so a notice that is wrong or left behind can never keep anyone out.
+// An upgrade notice changes the panel's title and message and nothing else. When the panel shows and
+// when it clears is decided by the api's answers alone, so a notice that is wrong or left behind
+// cannot hold the panel over an app whose api is answering. The page underneath is treated the same
+// with or without a notice: it stays mounted, and a call sent during the gap still fails.
 export function ConnectivityGate({ children }: { children: ReactNode }) {
   const down = useConnectivityStore((s) => s.down)
   const lastAttemptAt = useConnectivityStore((s) => s.lastAttemptAt)
