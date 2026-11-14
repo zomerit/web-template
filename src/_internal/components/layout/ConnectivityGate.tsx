@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { readUpgradeNotice } from '../../lib/upgrade-notice'
 import { useConnectivityStore } from '../../store/connectivity'
 import { ErrorState } from '../ui/ErrorState'
 import { Globe2Cancel } from '@internal/ui/icons'
@@ -21,6 +22,8 @@ const SHOW_AFTER_MS = 1500
 // Most outages are a release restarting the server, over within a minute — and the page stays
 // mounted underneath, so nothing typed is lost. Say so, rather than blame the user's network.
 const RECONNECTING_MESSAGE = "This is usually a server restart and takes under a minute. Anything you've typed is kept."
+// When a publish has said it is the one restarting the server (`readUpgradeNotice`), there is nothing to guess.
+const UPDATING_MESSAGE = "A new version is being installed. This takes about a minute. Anything you've typed is kept."
 
 function formatRelativeSeconds(from: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
@@ -34,6 +37,8 @@ function formatRelativeSeconds(from: number): string {
 // unmounted: unmounting threw away unsaved input whenever any call — a background poll — failed.
 // On recovery a `<Page error>` retries its load by itself (see `useReconnect`). Mounted once in the
 // shared Layout content area; Sidebar/AppBar (rendered by the caller) stay interactive.
+// An upgrade notice changes the panel's words and nothing else: the panel shows and clears on the
+// api's own answers alone, so a notice that is wrong or left behind can never keep anyone out.
 export function ConnectivityGate({ children }: { children: ReactNode }) {
   const down = useConnectivityStore((s) => s.down)
   const lastAttemptAt = useConnectivityStore((s) => s.lastAttemptAt)
@@ -45,6 +50,9 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
   const retryNonce = useConnectivityStore((s) => s.retryNonce)
   const [shownFor, setShownFor] = useState<number | null>(null)
   const shown = down && shownFor === retryNonce
+  // The outage a publish has claimed as its own, named the same way.
+  const [updatingFor, setUpdatingFor] = useState<number | null>(null)
+  const updating = updatingFor === retryNonce
 
   useEffect(() => {
     if (!down) return
@@ -64,6 +72,14 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
     let cancelled = false
     let timeoutId: ReturnType<typeof setTimeout>
 
+    // Asked at once, so the answer is in before the panel shows, and again with every failed probe:
+    // an outage can start before the publish that explains it, and outlast it.
+    function askWhy() {
+      void readUpgradeNotice().then((upgrading) => {
+        if (!cancelled) setUpdatingFor(upgrading ? retryNonce : null)
+      })
+    }
+
     async function probe() {
       try {
         const response = await fetch('/api/health')
@@ -75,17 +91,19 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
         // still down — fall through to reschedule
       }
       if (cancelled) return
+      askWhy()
       delayRef.current = Math.min(delayRef.current * 2, BACKOFF_MAX_MS)
       timeoutId = setTimeout(probe, delayRef.current)
     }
 
+    askWhy()
     timeoutId = setTimeout(probe, delayRef.current)
 
     return () => {
       cancelled = true
       clearTimeout(timeoutId)
     }
-  }, [down, apiRecovered])
+  }, [down, apiRecovered, retryNonce])
 
   return (
     <>
@@ -94,8 +112,8 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
         <div className={s.overlay} data-component="ConnectivityGate" data-part="overlay">
           <ErrorState
             icon={Globe2Cancel}
-            title="Reconnecting…"
-            message={`${RECONNECTING_MESSAGE}${lastAttemptAt ? ` Last attempt ${formatRelativeSeconds(lastAttemptAt)}.` : ''}`}
+            title={updating ? 'Updating…' : 'Reconnecting…'}
+            message={`${updating ? UPDATING_MESSAGE : RECONNECTING_MESSAGE}${lastAttemptAt ? ` Last attempt ${formatRelativeSeconds(lastAttemptAt)}.` : ''}`}
             size="4"
             className="h-full"
           />

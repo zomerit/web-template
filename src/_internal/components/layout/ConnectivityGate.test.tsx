@@ -1,14 +1,19 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../lib/api-error'
+import { readUpgradeNotice } from '../../lib/upgrade-notice'
 import { useConnectivityStore } from '../../store/connectivity'
 import { ConnectivityGate } from './ConnectivityGate'
+
+// Its own request, kept out of the `fetch` stubs below so they count health probes only.
+vi.mock('../../lib/upgrade-notice', () => ({ readUpgradeNotice: vi.fn() }))
 
 const ERROR = new ApiError('NETWORK_ERROR', "Can't reach the server", 'environmental')
 
 describe('ConnectivityGate (RFC 0072 §5.2)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.mocked(readUpgradeNotice).mockReset().mockResolvedValue(false)
     useConnectivityStore.setState({ down: false, lastError: null, lastAttemptAt: null, retryNonce: 0 })
   })
 
@@ -126,5 +131,82 @@ describe('ConnectivityGate (RFC 0072 §5.2)', () => {
     act(() => useConnectivityStore.getState().apiRecovered())
     expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
     expect((screen.getByRole('textbox', { name: 'Title' }) as HTMLInputElement).value).toBe('half-written')
+  })
+
+  describe('while a publish says it is replacing the server', () => {
+    it('says the app is updating instead of guessing', async () => {
+      vi.mocked(readUpgradeNotice).mockResolvedValue(true)
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
+      render(
+        <ConnectivityGate>
+          <div>page content</div>
+        </ConnectivityGate>
+      )
+
+      act(() => useConnectivityStore.getState().apiFailed(ERROR))
+      await act(() => vi.advanceTimersByTimeAsync(1500))
+      expect(screen.getByText('Updating…')).toBeInTheDocument()
+      expect(screen.getByText(/A new version is being installed/)).toBeInTheDocument()
+      expect(screen.queryByText('Reconnecting…')).not.toBeInTheDocument()
+    })
+
+    it('never shows over an api that answers', async () => {
+      vi.mocked(readUpgradeNotice).mockResolvedValue(true)
+      render(
+        <ConnectivityGate>
+          <div>page content</div>
+        </ConnectivityGate>
+      )
+
+      await act(() => vi.advanceTimersByTimeAsync(5000))
+      expect(readUpgradeNotice).not.toHaveBeenCalled()
+      expect(screen.queryByText('Updating…')).not.toBeInTheDocument()
+    })
+
+    // The stuck case: the notice was never removed, but the server is back.
+    it('clears the moment the api answers, though the notice is still there', async () => {
+      vi.mocked(readUpgradeNotice).mockResolvedValue(true)
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 503 }))
+      vi.stubGlobal('fetch', fetchMock)
+      render(
+        <ConnectivityGate>
+          <div>page content</div>
+        </ConnectivityGate>
+      )
+
+      act(() => useConnectivityStore.getState().apiFailed(ERROR))
+      await act(() => vi.advanceTimersByTimeAsync(1500))
+      expect(screen.getByText('Updating…')).toBeInTheDocument()
+
+      fetchMock.mockResolvedValue(new Response(null, { status: 200 }))
+      await act(() => vi.advanceTimersByTimeAsync(2000))
+      expect(useConnectivityStore.getState().down).toBe(false)
+      expect(screen.queryByText('Updating…')).not.toBeInTheDocument()
+
+      // A later outage with no notice is an outage again, not an update.
+      vi.mocked(readUpgradeNotice).mockResolvedValue(false)
+      fetchMock.mockResolvedValue(new Response(null, { status: 503 }))
+      act(() => useConnectivityStore.getState().apiFailed(ERROR))
+      await act(() => vi.advanceTimersByTimeAsync(1500))
+      expect(screen.getByText('Reconnecting…')).toBeInTheDocument()
+    })
+
+    it('goes back to "Reconnecting…" when the notice is withdrawn before the api is back', async () => {
+      vi.mocked(readUpgradeNotice).mockResolvedValue(true)
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })))
+      render(
+        <ConnectivityGate>
+          <div>page content</div>
+        </ConnectivityGate>
+      )
+
+      act(() => useConnectivityStore.getState().apiFailed(ERROR))
+      await act(() => vi.advanceTimersByTimeAsync(1500))
+      expect(screen.getByText('Updating…')).toBeInTheDocument()
+
+      vi.mocked(readUpgradeNotice).mockResolvedValue(false)
+      await act(() => vi.advanceTimersByTimeAsync(2000))
+      expect(screen.getByText('Reconnecting…')).toBeInTheDocument()
+    })
   })
 })
