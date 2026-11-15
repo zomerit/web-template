@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.145",
+  "released": "2026-11-15",
+  "impact": "internal",
+  "title": "Stronger code quality guardrails",
+  "summary": "This update adds automated checks that catch common coding mistakes early, helping keep the app more secure and accessible without any action needed from the team.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "New check prevents controls from being hidden in ways that break touch screens"
+    },
+    {
+      "kind": "improvement",
+      "text": "New check ensures interactive elements always have a visible keyboard focus style"
+    },
+    {
+      "kind": "improvement",
+      "text": "New check blocks unsafe HTML rendering to protect against security vulnerabilities"
+    },
+    {
+      "kind": "improvement",
+      "text": "New check enforces cleaner code boundaries between app sections"
+    }
+  ],
+  "breaking": []
+}
