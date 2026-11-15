@@ -2,4 +2,5 @@
 // production bundles never carry it:
 //   const { devSignIn } = await import('@internal/components/dev-sign-in')
 export { devSignIn } from './dev-sign-in'
+export { devSignInUnreachableMessage } from './until-api-answers'
 export type { DevAccount, DevSignInApi, DevSignInBody, DevSignInResult } from './types'

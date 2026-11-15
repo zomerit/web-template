@@ -8,6 +8,7 @@ import { DevSignInPage } from './DevSignInPage'
 import { requestAccounts, requestSignIn } from './request-sign-in'
 import { resolveDevSignIn, usableDefaultEmail, withoutDevParams } from './resolve-dev-sign-in'
 import type { DevAccount, DevRoleChoice, DevSignInApi, DevSignInResult } from './types'
+import { untilApiAnswers } from './until-api-answers'
 
 const LOADER_ID = 'app-loader'
 
@@ -74,8 +75,9 @@ function showPage(props: PageProps): Promise<void> {
  * Dev sign-in (RFC 0101): the Build Server's and local dev's stand-in for the identity provider.
  * Called by the app's `appInit` when `VITE_DEV_BYPASS_AUTH=true`. Resolves a session for this tab
  * or frame through `/auth/test` — from `?dev-as`, the remembered test user, a test driver, or the
- * page — and stores it with the token helpers. `unavailable` means no api answered at all; the
- * caller falls back to mock mode or reports it.
+ * page — and stores it with the token helpers. An api that isn't answering yet (starting, or
+ * restarting after a change) is waited for; `unavailable` means none answered even then, and the
+ * caller falls back to mock mode or reports it with `devSignInUnreachableMessage()`.
  */
 export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string } = {}): Promise<DevSignInResult> {
   const defaultEmail = usableDefaultEmail(opts.defaultEmail)
@@ -94,7 +96,7 @@ export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string
 
   let initialError: string | undefined
   if (step.kind === 'sign-in') {
-    const outcome = await requestSignIn(api, { email: step.email })
+    const outcome = await untilApiAnswers(() => requestSignIn(api, { email: step.email }))
     if (outcome.kind === 'ok') {
       return signedIn()
     }
@@ -102,7 +104,7 @@ export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string
     initialError = `Couldn't sign in as ${step.email} — ${outcome.message}`
   }
 
-  const listed = await requestAccounts(api)
+  const listed = await untilApiAnswers(() => requestAccounts(api))
   if (listed.kind === 'failed' && listed.unreachable) return 'unavailable'
 
   await showPage({
