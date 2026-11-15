@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "v2.144",
+  "released": "2026-11-15",
+  "impact": "visible",
+  "title": "Smarter handling of server restarts",
+  "summary": "The app now waits patiently for the server when it is starting up or restarting, and shows clearer messages explaining what is happening instead of showing a generic error.",
+  "highlights": [
+    {
+      "kind": "improvement",
+      "text": "App waits up to 30 seconds for the server to finish starting before giving up"
+    },
+    {
+      "kind": "improvement",
+      "text": "During a publish, the outage screen says 'Updating…' instead of 'Reconnecting…'"
+    },
+    {
+      "kind": "improvement",
+      "text": "Error messages are tailored to where you are — preview or local development"
+    }
+  ],
+  "breaking": []
+}
