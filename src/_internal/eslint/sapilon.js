@@ -70,7 +70,38 @@ const noRootRelativeStaticUrl = {
   },
 }
 
+// A feature's barrel (`features/<name>/index.ts`) is its public API. Reaching past it couples two
+// features through files either may move, and hides what one really needs from the other.
+const FEATURE_INTERNALS = /^@\/features\/([^/]+)\/.+/
+
+const noFeatureInternals = {
+  meta: {
+    type: 'problem',
+    docs: { description: "Disallow importing another feature's internals; import from its barrel." },
+    schema: [],
+    messages: {
+      internals:
+        "'{{source}}' reaches into the `{{feature}}` feature. Import from '@/features/{{feature}}' and export what you need from its index.ts; share across features through src/components/ or src/types/.",
+    },
+  },
+  create(context) {
+    const filename = (context.filename ?? '').split('\\').join('/')
+    if (/\.test\.[jt]sx?$/.test(filename)) return {}
+    const own = /\/src\/features\/([^/]+)\//.exec(filename)?.[1]
+    function check(node) {
+      const source = node.source?.value
+      const match = typeof source === 'string' ? FEATURE_INTERNALS.exec(source) : null
+      if (!match || match[1] === own) return
+      context.report({ node: node.source, messageId: 'internals', data: { source, feature: match[1] } })
+    }
+    return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check, ImportExpression: check }
+  },
+}
+
 export default {
   meta: { name: 'sapilon' },
-  rules: { 'no-root-relative-static-url': noRootRelativeStaticUrl },
+  rules: {
+    'no-root-relative-static-url': noRootRelativeStaticUrl,
+    'no-feature-internals': noFeatureInternals,
+  },
 }

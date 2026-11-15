@@ -43,3 +43,33 @@ new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } })
     ],
   }
 )
+
+new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } }).run(
+  'sapilon/no-feature-internals',
+  sapilon.rules['no-feature-internals'],
+  {
+    valid: [
+      { code: "import { useInvoicesStore } from '@/features/invoices'", filename: '/app/src/app/App.tsx' },
+      { code: "import { x } from '@/features/invoices/store'", filename: '/app/src/features/invoices/pages/a/A.tsx' },
+      { code: "import { x } from '@/features/invoices/store'", filename: '/app/src/features/tasks/lib/x.test.ts' },
+      { code: "import { Card } from '@internal/ui'", filename: '/app/src/features/tasks/pages/a/A.tsx' },
+    ],
+    invalid: [
+      {
+        code: "import { x } from '@/features/invoices/store'",
+        filename: '/app/src/features/tasks/pages/a/A.tsx',
+        errors: [{ messageId: 'internals' }],
+      },
+      {
+        code: "export { x } from '@/features/invoices/lib'",
+        filename: '/app/src/app/App.tsx',
+        errors: [{ messageId: 'internals' }],
+      },
+      {
+        code: "const page = import('@/features/invoices/pages/invoices/Invoices')",
+        filename: '/app/src/app/App.tsx',
+        errors: [{ messageId: 'internals' }],
+      },
+    ],
+  }
+)

@@ -166,7 +166,94 @@ const noFilledInkOverride = {
   },
 }
 
+/** The class lists in one string or template literal, each as its own array (a template's quasis are one list). */
+function classLists(node) {
+  if (node.type === 'Literal') return typeof node.value === 'string' ? [node.value.split(/\s+/).filter(Boolean)] : []
+  return [node.quasis.flatMap((quasi) => quasi.value.cooked.split(/\s+/).filter(Boolean))]
+}
+
+/** Run `check(classes, node)` on every string in the file — class strings live in `const s`, far from the JSX. */
+function onClassStrings(check) {
+  return {
+    Literal: (node) => classLists(node).forEach((classes) => check(classes, node)),
+    TemplateLiteral: (node) => classLists(node).forEach((classes) => check(classes, node)),
+  }
+}
+
+// A finger has no hover: `opacity-0 group-hover:opacity-100` leaves an invisible control that still
+// takes taps on a touch screen. `hover-reveal` hides only where hovering is possible.
+const noHoverOnlyReveal = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Disallow hiding a control behind hover alone; use the hover-reveal utility.' },
+    schema: [],
+    messages: {
+      hoverOnly:
+        '`opacity-0` with `{{reveal}}` is invisible on a touch screen and still takes taps. Use the `hover-reveal` utility (with `group` on the row), or `ItemActions` for a row\'s actions.',
+    },
+  },
+  create(context) {
+    return onClassStrings((classes, node) => {
+      if (!classes.includes('opacity-0')) return
+      const reveal = classes.find((cls) => /^(?:group-hover|hover)(?:\/[\w-]+)?:opacity-/.test(cls))
+      if (!reveal) return
+      // Revealed for a keyboard and a finger too — a deliberate, complete reveal.
+      if (classes.some((cls) => /^(?:pointer-coarse|max-md|focus-visible|group-focus-within):opacity-/.test(cls))) return
+      context.report({ node, messageId: 'hoverOnly', data: { reveal } })
+    })
+  },
+}
+
+// WCAG 2.4.7 — removing the outline without a replacement leaves a keyboard user with no focus at all.
+const FOCUS_REPLACEMENT =
+  /^(?:(?:group-|peer-)?focus(?:-visible|-within)?(?:\/[\w-]+)?:|has-\[[^\]]*focus[^\]]*\]:)(?:ring|outline|border|bg|shadow)/
+
+const noBareOutlineNone = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Disallow outline-none without a visible focus style in the same class list.' },
+    schema: [],
+    messages: {
+      bare: '`outline-none` removes the focus ring and nothing here replaces it. Add `focus-visible:ring-2 focus-visible:ring-ring` (`ring-inset` inside a menu or list), or drop `outline-none`.',
+    },
+  },
+  create(context) {
+    return onClassStrings((classes, node) => {
+      if (!classes.some((cls) => cls === 'outline-none' || cls === 'outline-hidden' || cls === 'focus:outline-none')) return
+      if (classes.some((cls) => FOCUS_REPLACEMENT.test(cls) && !/outline-(?:none|hidden)$/.test(cls))) return
+      context.report({ node, messageId: 'bare' })
+    })
+  },
+}
+
+// Raw HTML is the one way user- or model-written text becomes script. `Markdown` sanitizes what it renders.
+const noRawHtml = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Disallow dangerouslySetInnerHTML; render text through the kit Markdown component.' },
+    schema: [],
+    messages: {
+      rawHtml:
+        '`dangerouslySetInnerHTML` injects unsanitized HTML. Render markdown or rich text with `<Markdown content={…} />` from `@internal/ui`, which sanitizes it; sanitize anything else with DOMPurify first and say so in a disable comment.',
+    },
+  },
+  create(context) {
+    return {
+      JSXAttribute(node) {
+        if (node.name.type === 'JSXIdentifier' && node.name.name === 'dangerouslySetInnerHTML') {
+          context.report({ node, messageId: 'rawHtml' })
+        }
+      },
+    }
+  },
+}
+
 export default {
   meta: { name: 'kit' },
-  rules: { 'no-filled-ink-override': noFilledInkOverride },
+  rules: {
+    'no-filled-ink-override': noFilledInkOverride,
+    'no-hover-only-reveal': noHoverOnlyReveal,
+    'no-bare-outline-none': noBareOutlineNone,
+    'no-raw-html': noRawHtml,
+  },
 }
