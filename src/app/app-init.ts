@@ -19,17 +19,17 @@ export async function appInit(): Promise<boolean | void> {
   // answer, a live JWT is the right answer. The import is dynamic so production bundles never
   // carry the page.
   if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
-    const { devSignIn } = await import('@internal/components/dev-sign-in')
+    const { devSignIn, devSignInUnreachableMessage } = await import('@internal/components/dev-sign-in')
     const result = await devSignIn(
       { listAccounts: () => apiTestAccounts(), signIn: (body) => apiTest({ body }) },
       { defaultEmail: import.meta.env.VITE_DEV_EMAIL }
     )
     // Not a bare return: connectToApi loads the initial data (account, topics, contacts) before the UI shows.
     if (result === 'signed-in') return connectToApi()
-    // No api answered. With mock mode also on that's expected — fall through to it.
-    if (import.meta.env.VITE_MOCK !== 'true') {
-      throw new Error("Dev sign-in couldn't reach the api. Start it with `npm -w api run dev`, then try again.")
-    }
+    // No api answered, even after waiting for one that was starting. With mock mode also on that's
+    // expected — fall through to it. The message differs inside the studio's preview, where nobody
+    // can run a command.
+    if (import.meta.env.VITE_MOCK !== 'true') throw new Error(devSignInUnreachableMessage())
   }
 
   // Preview mode (VITE_MOCK=true) — the Sapilon platform builds with this flag so
