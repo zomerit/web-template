@@ -13,7 +13,7 @@ const cardVariants = cva('', {
     variant: {
       surface: 'bg-surface border border-border',
       ghost: 'bg-transparent',
-      classic: 'bg-surface-raised border border-border shadow-sm',
+      classic: 'bg-surface-raised border border-border shadow-raised',
     },
     interactive: {
       true: 'hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer',
@@ -34,5 +34,7 @@ interface CardProps extends ComponentPropsWithoutRef<'div'>, VariantProps<typeof
 
 export function Card({ size, variant, interactive, asChild = false, className, ...props }: CardProps) {
   const Comp = asChild ? Slot : 'div'
-  return <Comp className={cn(cardVariants({ size, variant, interactive }), className)} {...props} />
+  return (
+    <Comp data-component="Card" className={cn(cardVariants({ size, variant, interactive }), className)} {...props} />
+  )
 }

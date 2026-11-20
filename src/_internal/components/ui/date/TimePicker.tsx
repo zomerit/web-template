@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import type { KeyboardEvent } from 'react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '../Button'
@@ -13,7 +13,7 @@ const s = {
   grid: 'relative grid grid-cols-[1fr_auto_1fr] items-stretch gap-1',
   separator: 'flex h-36 items-center justify-center px-0.5 text-lg font-semibold text-muted-foreground',
   wheelWrap:
-    'relative h-36 overflow-hidden rounded-md bg-muted/30 [perspective:220px] focus-within:ring-2 focus-within:ring-ring before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-10 before:bg-gradient-to-b before:from-surface before:to-transparent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:h-10 after:bg-gradient-to-t after:from-surface after:to-transparent',
+    'relative h-36 overflow-hidden rounded-md bg-muted/30 [perspective:220px] focus-within:ring-2 focus-within:ring-ring before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-raised before:h-10 before:bg-gradient-to-b before:from-surface before:to-transparent after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-raised after:h-10 after:bg-gradient-to-t after:from-surface after:to-transparent',
   // py-14 = (h-36 − h-8) / 2, so the first and last options can reach the centre band.
   // overflow-x-hidden + touch-pan-y: the scaled selected option is wider than the column, and
   // overflow-y-auto alone makes x `auto` too, so a finger drag could pan it sideways.
@@ -23,7 +23,7 @@ const s = {
     'pointer-events-none absolute inset-x-1 top-1/2 h-8 -translate-y-1/2 rounded-md border border-border bg-surface/80',
   option: (selected: boolean) =>
     cn(
-      'relative z-20 flex h-8 w-full cursor-pointer snap-center items-center justify-center rounded-md font-medium tabular-nums transition-[color,opacity,transform,font-size,font-weight] duration-150 [transform-style:preserve-3d]',
+      'relative z-float flex h-8 w-full cursor-pointer snap-center items-center justify-center rounded-md font-medium tabular-nums transition-[color,opacity,transform,font-size,font-weight] duration-fast [transform-style:preserve-3d]',
       selected ? 'text-xl font-semibold text-primary' : 'text-base text-muted-foreground hover:text-foreground'
     ),
 }
@@ -227,10 +227,16 @@ function TimePanel({
         />
       </div>
       <Button type="button" size="sm" disabled={disabled} onClick={confirm}>
-        OK
+        {kitMessages().common.ok}
       </Button>
     </div>
   )
+}
+
+function startOfWorkday(): Date {
+  const date = new Date()
+  date.setHours(9, 0, 0, 0)
+  return date
 }
 
 export function TimePicker({
@@ -240,9 +246,11 @@ export function TimePicker({
   onMinuteSelect,
   disabled,
   inline = false,
+  placeholder,
   className,
 }: {
-  value: Date
+  /** `null` shows `placeholder` until a time is chosen; the panel then starts at 09:00. */
+  value: Date | null
   /** Fires once, with the confirmed time, when the user presses OK — never while scrolling. */
   onChange: (date: Date) => void
   /** Called after `onChange` on OK — lets an enclosing popover (e.g. InputDate) close. */
@@ -251,10 +259,13 @@ export function TimePicker({
   onMinuteSelect?: () => void
   disabled?: boolean
   inline?: boolean
+  /** What the trigger says while `value` is null. */
+  placeholder?: string
   className?: string
 }) {
   const [open, setOpen] = useState(false)
-  const label = `${pad(value.getHours())}:${pad(value.getMinutes())}`
+  const label = value ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : (placeholder ?? '--:--')
+  const shown = value ?? startOfWorkday()
 
   function confirm(date: Date) {
     onChange(date)
@@ -265,7 +276,7 @@ export function TimePicker({
   if (inline) {
     return (
       <div className={cn(s.inline, className)}>
-        <TimePanel value={value} onConfirm={confirm} disabled={disabled} />
+        <TimePanel value={shown} onConfirm={confirm} disabled={disabled} />
       </div>
     )
   }
@@ -278,14 +289,14 @@ export function TimePicker({
           variant="unstyled"
           size="unstyled"
           disabled={disabled}
-          aria-label="Select time"
+          aria-label={kitMessages().date.selectTime}
           className={cn(s.trigger, className)}
         >
           {label}
         </Button>
       </PopoverTrigger>
       <PopoverContent className={s.panel} align="end">
-        <TimePanel value={value} onConfirm={confirm} disabled={disabled} />
+        <TimePanel value={shown} onConfirm={confirm} disabled={disabled} />
       </PopoverContent>
     </Popover>
   )

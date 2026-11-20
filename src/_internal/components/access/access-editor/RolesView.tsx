@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Badge, Button, Card, Flex, Heading, IconButton, InputText, Select, Text, type SelectItem } from '@internal/ui'
 import { Add, Delete } from '@internal/ui/icons'
 import { roleKey, presetStatements, type Preset } from '@internal/lib/access/editor-model'
@@ -6,11 +7,12 @@ import { useState } from 'react'
 import { LockBadge } from './LockBadge'
 import { isLocked, type ViewProps } from './types'
 
-const PRESETS: SelectItem[] = [
-  { value: 'viewer', label: 'Viewer — can view everything' },
-  { value: 'editor', label: 'Editor — can edit everything' },
-  { value: 'admin', label: 'Admin — can do everything' },
-  { value: 'blank', label: 'Blank — starts with nothing' },
+/** Read at render, so the words follow `setKitMessages`. */
+const presets = (): SelectItem[] => [
+  { value: 'viewer', label: kitMessages().access.presetViewer },
+  { value: 'editor', label: kitMessages().access.presetEditor },
+  { value: 'admin', label: kitMessages().access.presetAdmin },
+  { value: 'blank', label: kitMessages().access.presetBlank },
 ]
 
 type Props = ViewProps & {
@@ -59,12 +61,14 @@ export function RolesView({ roles, mode, disabled, updateRole, addRole, removeRo
                     {role.name}
                   </Heading>
                   <LockBadge role={role} mode={mode} />
-                  {role.memberCount !== undefined && <Badge>{role.memberCount} people</Badge>}
+                  {role.memberCount !== undefined && (
+                    <Badge>{kitMessages().access.peopleCount(role.memberCount)}</Badge>
+                  )}
                 </Flex>
                 {!locked && !['admin', 'user'].includes(role.key) && (
                   <IconButton
                     icon={Delete}
-                    aria-label={`Delete ${role.name}`}
+                    aria-label={kitMessages().access.deleteRole(role.name)}
                     disabled={disabled}
                     onClick={() => removeRole(role.key)}
                   />
@@ -72,7 +76,7 @@ export function RolesView({ roles, mode, disabled, updateRole, addRole, removeRo
               </Flex>
               {!locked && (
                 <InputText
-                  aria-label={`${role.name} name`}
+                  aria-label={kitMessages().access.roleNameOf(role.name)}
                   value={role.name}
                   disabled={disabled}
                   onValueChange={(next) => updateRole(role.key, { name: next })}
@@ -81,12 +85,12 @@ export function RolesView({ roles, mode, disabled, updateRole, addRole, removeRo
               {role.key !== 'admin' && (
                 <Flex direction="column" gap="1">
                   <Text role="caption" color="muted">
-                    Includes
+                    {kitMessages().access.includes}
                   </Text>
                   <Select
                     multiple
-                    aria-label={`${role.name} includes`}
-                    placeholder="Nothing else"
+                    aria-label={kitMessages().access.roleIncludes(role.name)}
+                    placeholder={kitMessages().access.nothingElse}
                     items={includable}
                     value={role.includes}
                     disabled={disabled || locked}
@@ -102,25 +106,25 @@ export function RolesView({ roles, mode, disabled, updateRole, addRole, removeRo
       <Card size="2" variant="ghost" className="border border-dashed border-border">
         <Flex direction="column" gap="2">
           <Heading as="h3" role="subheading">
-            Add a role
+            {kitMessages().access.addARole}
           </Heading>
           <InputText
-            aria-label="New role name"
-            placeholder="Name, e.g. Finance"
+            aria-label={kitMessages().access.newRoleName}
+            placeholder={kitMessages().access.newRolePlaceholder}
             value={name}
             onValueChange={setName}
             disabled={disabled}
           />
           <Select
-            aria-label="Start from"
-            items={PRESETS}
+            aria-label={kitMessages().access.startFrom}
+            items={presets()}
             value={preset}
             onValueChange={(value) => value && setPreset(value as Preset)}
             disabled={disabled}
           />
           <Flex>
             <Button startIcon={Add} onClick={add} disabled={disabled || !name.trim()}>
-              Add role
+              {kitMessages().access.addRole}
             </Button>
           </Flex>
         </Flex>

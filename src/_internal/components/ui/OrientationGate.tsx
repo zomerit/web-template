@@ -5,12 +5,13 @@ import { Icon } from './Icon'
 import { Flex } from './layout/Flex'
 import { Heading } from './typography/Heading'
 import { Text } from './typography/Text'
+import { kitMessages } from '@internal/lib'
 
 const s = {
-  // Above every other layer the kit can raise (dialogs at z-50, WarmupIndicator at z-[60]): a
+  // Above every other layer the kit can raise (dialogs at z-modal, WarmupIndicator at z-blocking): a
   // phone on its side has nothing worth showing, including an open sheet. `fixed` to the viewport
   // rather than absolute, so it covers whatever the app renders — shell or pre-auth page alike.
-  overlay: 'fixed inset-0 z-[70] flex items-center justify-center bg-surface px-8 text-center',
+  overlay: 'fixed inset-0 z-marker flex items-center justify-center bg-surface px-8 text-center',
   // The glyph is a phone mid-turn; rotating it upright is the instruction itself.
   icon: 'text-subtle-foreground motion-safe:animate-[portrait-nudge_2.4s_ease-in-out_infinite]',
 }
@@ -40,9 +41,9 @@ export function OrientationGate() {
     <div className={s.overlay} data-component="OrientationGate" data-part="overlay" role="alert">
       <Flex direction="column" align="center" gap="3">
         <Icon icon={ScreenRotationAlt} size="xl" className={s.icon} aria-hidden />
-        <Heading role="heading">Turn your phone upright</Heading>
+        <Heading role="heading">{kitMessages().feedback.portraitTitle}</Heading>
         <Text role="body" color="muted" className="max-w-xs">
-          This app is built for portrait. Rotate your phone to carry on — nothing is lost.
+          {kitMessages().feedback.portraitMessage}
         </Text>
       </Flex>
     </div>

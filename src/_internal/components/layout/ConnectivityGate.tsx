@@ -3,11 +3,12 @@ import { readUpgradeNotice } from '../../lib/upgrade-notice'
 import { useConnectivityStore } from '../../store/connectivity'
 import { ErrorState } from '../ui/ErrorState'
 import { Globe2Cancel } from '@internal/ui/icons'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   // Covers the content column (Layout's `content` part is `relative`) — the page stays mounted
   // underneath, so a form keeps what the user typed through an outage.
-  overlay: 'absolute inset-0 z-30 flex flex-col bg-surface',
+  overlay: 'absolute inset-0 z-sticky flex flex-col bg-surface',
 }
 
 const BACKOFF_START_MS = 1000
@@ -20,10 +21,9 @@ const FLAP_WINDOW_MS = 5000
 // `down`. Showing the panel at once flashed it over a page that was loading fine.
 const SHOW_AFTER_MS = 1500
 // Most outages are a release restarting the server, over within a minute — and the page stays
-// mounted underneath, so nothing typed is lost. Say so, rather than blame the user's network.
-const RECONNECTING_MESSAGE = "This is usually a server restart and takes under a minute. Anything you've typed is kept."
-// When a publish has said it is the one restarting the server (`readUpgradeNotice`), there is nothing to guess.
-const UPDATING_MESSAGE = "A new version is being installed. This takes about a minute. Anything you've typed is kept."
+// mounted underneath, so nothing typed is lost: `layout.reconnectingMessage` says so, rather than
+// blame the user's network. When a publish has said it is the one restarting the server
+// (`readUpgradeNotice`), there is nothing to guess: `layout.updatingMessage`.
 
 function formatRelativeSeconds(from: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - from) / 1000))
@@ -114,8 +114,8 @@ export function ConnectivityGate({ children }: { children: ReactNode }) {
         <div className={s.overlay} data-component="ConnectivityGate" data-part="overlay">
           <ErrorState
             icon={Globe2Cancel}
-            title={updating ? 'Updating…' : 'Reconnecting…'}
-            message={`${updating ? UPDATING_MESSAGE : RECONNECTING_MESSAGE}${lastAttemptAt ? ` Last attempt ${formatRelativeSeconds(lastAttemptAt)}.` : ''}`}
+            title={updating ? kitMessages().layout.updatingTitle : kitMessages().layout.reconnectingTitle}
+            message={`${updating ? kitMessages().layout.updatingMessage : kitMessages().layout.reconnectingMessage}${lastAttemptAt ? ` ${kitMessages().layout.lastAttempt(formatRelativeSeconds(lastAttemptAt))}` : ''}`}
             size="4"
             className="h-full"
           />

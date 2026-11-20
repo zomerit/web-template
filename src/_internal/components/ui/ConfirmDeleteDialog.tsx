@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './AlertDialog'
+import { kitMessages } from '@internal/lib'
 
 type Props = {
   open: boolean
@@ -40,7 +41,7 @@ const s = {
         ? 'border-destructive focus:ring-2 focus:ring-destructive'
         : 'border-input focus:ring-2 focus:ring-ring focus:border-ring'
     ),
-  action: (enabled: boolean) => cn('transition-opacity duration-150', !enabled && 'opacity-40'),
+  action: (enabled: boolean) => cn('transition-opacity duration-fast', !enabled && 'opacity-40'),
 }
 
 export function ConfirmDeleteDialog({
@@ -71,7 +72,8 @@ export function ConfirmDeleteDialog({
 
         <div className={s.field}>
           <label className={s.label}>
-            Type <span className={s.name}>{confirmName}</span> to confirm
+            {kitMessages().dialog.typeToConfirmBefore} <span className={s.name}>{confirmName}</span>{' '}
+            {kitMessages().dialog.typeToConfirmAfter}
           </label>
           <input
             className={s.input(matches)}
@@ -87,9 +89,9 @@ export function ConfirmDeleteDialog({
         </div>
 
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{kitMessages().common.cancel}</AlertDialogCancel>
           <AlertDialogAction className={s.action(matches)} onClick={onConfirm} disabled={!matches || loading}>
-            {loading ? 'Deleting…' : confirmLabel}
+            {loading ? kitMessages().dialog.deleting : (confirmLabel ?? kitMessages().dialog.delete)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

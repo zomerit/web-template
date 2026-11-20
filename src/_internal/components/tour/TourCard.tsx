@@ -1,5 +1,6 @@
+/* eslint-disable kit/no-physical-side -- physical on purpose: the card docks by viewport corners measured in dock.ts (RFC 0151 §4.1) */
 import { useEffect, useId, useRef } from 'react'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Button } from '../ui/Button'
 import { Callout } from '../ui/Callout'
 import { IconButton } from '../ui/IconButton'
@@ -42,11 +43,11 @@ export interface TourCardProps {
 
 const s = {
   card: {
-    base: 'pointer-events-auto fixed z-[67] flex flex-col gap-3 border border-border bg-surface p-5 text-foreground shadow-xl outline-none',
+    base: 'pointer-events-auto fixed z-tour-card flex flex-col gap-3 border border-border bg-surface p-5 text-foreground shadow-modal outline-none',
     desktop:
-      'w-[min(380px,calc(100vw-32px))] rounded-xl motion-safe:transition-[top,left,right,bottom,transform] motion-safe:duration-300',
+      'w-[min(380px,calc(100vw-32px))] rounded-xl motion-safe:transition-[top,left,right,bottom,transform] motion-safe:duration-slow',
     mobile:
-      'inset-x-2 rounded-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] motion-safe:transition-[top,bottom] motion-safe:duration-300',
+      'inset-x-2 rounded-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] motion-safe:transition-[top,bottom] motion-safe:duration-slow',
   },
   dock: {
     center: 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
@@ -128,7 +129,7 @@ export function TourCard(props: TourCardProps) {
           {mode === 'step' && (
             <Flex align="center" gap="2">
               <Text role="caption" color="muted" className={s.count}>
-                {index + 1} of {count}
+                {kitMessages().tour.stepCount(index + 1, count)}
               </Text>
               <Dots index={index} count={count} />
             </Flex>
@@ -139,7 +140,7 @@ export function TourCard(props: TourCardProps) {
         </Flex>
         <IconButton
           icon={soundMuted ? VolumeOff : VolumeUp}
-          aria-label="Sound"
+          aria-label={kitMessages().tour.sound}
           aria-pressed={!soundMuted}
           size="sm"
           variant="ghost"
@@ -154,55 +155,57 @@ export function TourCard(props: TourCardProps) {
       )}
 
       {mode === 'step' && skippedAnchor && (
-        <Callout type="warning" title="Step skipped" size="1">
-          Target not found: {skippedAnchor}
+        <Callout type="warning" title={kitMessages().tour.stepSkipped} size="1">
+          {kitMessages().tour.targetNotFound(skippedAnchor)}
         </Callout>
       )}
 
       {/* Announces each step: the dialog itself only names itself once. */}
       <span aria-live="polite" className={s.srOnly}>
-        {mode === 'step' && step ? `Step ${index + 1} of ${count}. ${step.title}. ${step.body ?? ''}` : ''}
+        {mode === 'step' && step
+          ? kitMessages().tour.stepAnnouncement(index + 1, count, step.title, step.body ?? '')
+          : ''}
       </span>
 
       <Flex data-part="actions" className={s.actions}>
         {mode === 'intro' && (
           <>
             <Button variant="ghost" size="md" onClick={props.onDecline}>
-              Not now
+              {kitMessages().tour.notNow}
             </Button>
             <Button data-tour-primary="" size="md" onClick={props.onStart}>
-              Start
+              {kitMessages().tour.start}
             </Button>
           </>
         )}
         {mode === 'step' && (
           <>
             <Button variant="ghost" size="md" onClick={props.onSkip}>
-              Skip tour
+              {kitMessages().tour.skipTour}
             </Button>
             {index > 0 && (
               <Button variant="outline" size="md" onClick={props.onBack}>
-                Back
+                {kitMessages().common.back}
               </Button>
             )}
             <Button data-tour-primary="" size="md" onClick={props.onNext}>
-              {isLast ? 'Done' : 'Next'}
+              {isLast ? kitMessages().common.done : kitMessages().common.next}
             </Button>
           </>
         )}
         {mode === 'other-version' && (
           <>
             <Button variant="ghost" size="md" onClick={props.onClose}>
-              Close
+              {kitMessages().common.close}
             </Button>
             <Button data-tour-primary="" size="md" onClick={props.onOtherVersion}>
-              Start again
+              {kitMessages().tour.startAgain}
             </Button>
           </>
         )}
         {(mode === 'outro' || mode === 'desktop-only') && (
           <Button data-tour-primary="" size="md" onClick={props.onClose}>
-            Close
+            {kitMessages().common.close}
           </Button>
         )}
       </Flex>

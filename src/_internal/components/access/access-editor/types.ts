@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import type { AccessCatalog, AccessExplanation, EditorAccountStatements, EditorRole } from '@internal/lib/access/types'
 
 export type AccessEditorChange = { roles: EditorRole[]; people?: EditorAccountStatements[] }
@@ -32,7 +33,7 @@ export const isLocked = (role: EditorRole, mode: AccessEditorProps['mode']) =>
 
 export const lockReason = (role: EditorRole, mode: AccessEditorProps['mode']) =>
   role.key === 'admin'
-    ? 'Admin can do everything'
+    ? kitMessages().access.lockAdmin
     : mode === 'app' && role.source === 'declared'
-      ? "Set by the app's builder"
+      ? kitMessages().access.lockDeclared
       : null

@@ -9,7 +9,7 @@ import { tourNoClickIf } from '../tour/anchors'
 // target size — keyed to the pointer, not the width, so a tablet gets it too). Keyboard focus is
 // an inset ring: the highlight fill alone is ~1.1:1 against the menu (WCAG 2.4.13).
 const ITEM =
-  'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm rounded-md cursor-pointer select-none outline-none transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[disabled]:opacity-50 data-[disabled]:pointer-events-none'
+  'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm rounded-md cursor-pointer select-none outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[disabled]:opacity-50 data-[disabled]:pointer-events-none'
 
 export function DropdownMenu(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
@@ -30,7 +30,7 @@ export function DropdownMenuContent({ children, className, collisionPadding = 8,
         collisionPadding={collisionPadding}
         className={cn(
           // Never wider or taller than the screen leaves room for: a long menu scrolls.
-          'z-50 min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          'z-popover min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none',
           className
         )}
         {...props}
@@ -146,7 +146,7 @@ export function DropdownMenuSubContent({
       <Radix.SubContent
         collisionPadding={collisionPadding}
         className={cn(
-          'z-50 min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none',
+          'z-popover min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none',
           className
         )}
         {...props}

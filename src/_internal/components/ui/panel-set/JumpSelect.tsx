@@ -4,7 +4,7 @@ import { useBackdropColor } from './use-backdrop-color'
 import type { PanelSetLabels, PanelSetModel } from './types'
 
 const s = {
-  bar: 'sticky top-0 z-10 py-2',
+  bar: 'sticky top-0 z-raised py-2',
 }
 
 /** The compact "Jump to" picker for views that show every panel at once (`document`, `columns`). */

@@ -7,7 +7,7 @@ import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import { Extension, type MarkdownToken } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
-import { cn, useFileInput, type FileUrlResolver } from '@internal/lib'
+import { cn, useFileInput, type FileUrlResolver, kitMessages } from '@internal/lib'
 import { FileInput, Text } from '../index'
 import { SlashCommand, type SlashUploadKind } from './SlashCommand'
 import { TableMenu } from './TableMenu'
@@ -266,7 +266,7 @@ export function RichTextEditor({
       {acceptsFiles && <FileInput ref={anyFile.ref} onFiles={handlePicked} />}
       {uploadStatuses.map((status) => (
         <Text key={status.id} as="p" role="caption" className={status.error ? 'text-destructive' : undefined}>
-          {status.error ? status.error : `Uploading ${status.filename}…`}
+          {status.error ? status.error : kitMessages().richText.uploading(status.filename)}
         </Text>
       ))}
     </div>

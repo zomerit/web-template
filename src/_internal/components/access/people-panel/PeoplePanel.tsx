@@ -1,12 +1,12 @@
 import { Badge, Button, Callout, Flex, InputText, Select, Spinner, Table, Text } from '@internal/ui'
 import { Add } from '@internal/ui/icons'
-import { cn, formatRelativeTime } from '@internal/lib'
+import { cn, formatRelativeTime, kitMessages } from '@internal/lib'
 import type { AccessCatalog, EditorRole } from '@internal/lib/access/types'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useAsideContent, useAsideDefaultSize } from '../../layout/LayoutContext'
 import { InviteDialog } from './InviteDialog'
 import { PersonAside } from './PersonAside'
-import { STATUS_CHIP, STATUS_FILTER, errorMessage, formatJoined } from './status'
+import { errorMessage, formatJoined, statusChip, statusFilter } from './status'
 import type { PeopleCounts, PeoplePerson, PeopleTransport, PersonStatus } from './people-transport'
 
 export type PeoplePanelProps = {
@@ -29,9 +29,9 @@ const SEARCH_DEBOUNCE_MS = 300
 
 const summary = (counts: PeopleCounts) =>
   [
-    `${counts.total} ${counts.total === 1 ? 'person' : 'people'}`,
-    counts.invited + counts.expired > 0 ? `${counts.invited + counts.expired} invited` : null,
-    counts.suspended > 0 ? `${counts.suspended} suspended` : null,
+    kitMessages().people.countPeople(counts.total),
+    counts.invited + counts.expired > 0 ? kitMessages().people.countInvited(counts.invited + counts.expired) : null,
+    counts.suspended > 0 ? kitMessages().people.countSuspended(counts.suspended) : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -93,7 +93,7 @@ export function PeoplePanel({
         setRoles(r)
         setCatalog(c)
       },
-      (e) => live && setError(errorMessage(e, 'Could not load the roles.'))
+      (e) => live && setError(errorMessage(e, kitMessages().people.loadRolesFailed))
     )
     return () => {
       live = false
@@ -115,7 +115,7 @@ export function PeoplePanel({
         (e) => {
           if (ticket !== latest.current) return
           setPeople((current) => current ?? [])
-          setError(errorMessage(e, 'Could not load the people.'))
+          setError(errorMessage(e, kitMessages().people.loadPeopleFailed))
         }
       )
   }, [transport, q, role, status, reload])
@@ -134,7 +134,7 @@ export function PeoplePanel({
       setCounts(page.counts)
       setNextCursor(page.nextCursor)
     } catch (e) {
-      setError(errorMessage(e, 'Could not load more people.'))
+      setError(errorMessage(e, kitMessages().people.loadMoreFailed))
     } finally {
       setLoadingMore(false)
     }
@@ -176,15 +176,15 @@ export function PeoplePanel({
       <Flex align="center" gap="2" wrap="wrap">
         {toolbarStart}
         <InputText
-          aria-label="Search people"
-          placeholder="Search name or email"
+          aria-label={kitMessages().people.searchPeople}
+          placeholder={kitMessages().people.searchPlaceholder}
           clearable
           value={search}
           onValueChange={setSearch}
         />
         <Select
-          aria-label="Role"
-          placeholder="Any role"
+          aria-label={kitMessages().people.role}
+          placeholder={kitMessages().people.anyRole}
           items={roleItems}
           value={role || undefined}
           onValueChange={(v) => setRole(v ?? '')}
@@ -192,9 +192,9 @@ export function PeoplePanel({
           tintWhenSelected
         />
         <Select
-          aria-label="Status"
-          placeholder="Any status"
-          items={STATUS_FILTER}
+          aria-label={kitMessages().people.status}
+          placeholder={kitMessages().people.anyStatus}
+          items={statusFilter()}
           value={status || undefined}
           onValueChange={(v) => setStatus(v ?? '')}
           clearable
@@ -202,7 +202,7 @@ export function PeoplePanel({
         />
         {!readOnly && !inviteFromOutside && (
           <Button startIcon={Add} variant={inviteOnly ? 'solid' : 'outline'} onClick={() => setInviting(true)}>
-            Invite people
+            {kitMessages().people.invitePeople}
           </Button>
         )}
       </Flex>
@@ -217,25 +217,25 @@ export function PeoplePanel({
       {people && people.length === 0 && !error ? (
         <Text color="muted">
           {filtered
-            ? 'No one matches.'
+            ? kitMessages().people.noMatch
             : inviteOnly
-              ? 'No one is in the app yet. Invite the first person.'
-              : 'No one has signed up yet.'}
+              ? kitMessages().people.noOneInviteOnly
+              : kitMessages().people.noOneYet}
         </Text>
       ) : (
         <Table.Root>
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Roles</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Last signed in</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Joined</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>{kitMessages().people.name}</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>{kitMessages().people.roles}</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>{kitMessages().people.status}</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>{kitMessages().people.lastSignedIn}</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>{kitMessages().people.joined}</Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>
           <Table.Body>
             {(people ?? []).map((p) => {
-              const chip = STATUS_CHIP[p.status]
+              const chip = statusChip(p.status)
               return (
                 <Table.Row
                   key={p.id}
@@ -271,7 +271,7 @@ export function PeoplePanel({
       {nextCursor && !loadingMore && (
         <Flex>
           <Button variant="outline" onClick={loadMore}>
-            Load more
+            {kitMessages().people.loadMore}
           </Button>
         </Flex>
       )}

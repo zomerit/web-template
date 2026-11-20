@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Button, Callout, Flex, Heading, InputText, Select, Text, type SelectItem } from '@internal/ui'
 import type { AccessCatalog, AccessExplanation, EditorAccountStatements } from '@internal/lib/access/types'
 import { useState } from 'react'
@@ -11,9 +12,9 @@ type Props = {
 
 const describe = (result: AccessExplanation) => {
   const by = result.by
-  if (!by) return result.decision ? 'Allowed.' : 'Not allowed — nothing allows it.'
-  const rule = `${by.effect === 'deny' ? 'Deny' : 'Allow'} ${by.action} on ${by.resource}${by.via ? ` (from "${by.via}")` : ''}`
-  return result.decision ? `Allowed by: ${rule}.` : `Not allowed — denied by: ${rule}.`
+  if (!by) return result.decision ? kitMessages().access.allowed : kitMessages().access.notAllowed
+  const rule = kitMessages().access.rule(by.effect === 'deny' ? 'deny' : 'allow', by.action, by.resource, by.via)
+  return result.decision ? kitMessages().access.allowedBy(rule) : kitMessages().access.deniedBy(rule)
 }
 
 /** Check access (level 5): "Can Sam approve invoice 42?" — and which statement decided it. */
@@ -30,7 +31,7 @@ export function CheckAccessPanel({ catalog, people, check }: Props) {
     try {
       setResult(await check({ accountId, action, resource: resource.trim() }))
     } catch (error) {
-      setResult({ error: error instanceof Error ? error.message : 'Could not check.' })
+      setResult({ error: error instanceof Error ? error.message : kitMessages().access.checkFailed })
     } finally {
       setBusy(false)
     }
@@ -39,32 +40,32 @@ export function CheckAccessPanel({ catalog, people, check }: Props) {
   return (
     <Flex direction="column" gap="2">
       <Heading as="h3" role="subheading">
-        Check access
+        {kitMessages().access.checkAccess}
       </Heading>
       <Flex align="center" gap="2" wrap="wrap">
         <Select
-          aria-label="Person"
+          aria-label={kitMessages().access.person}
           size="sm"
           items={accounts}
           value={accountId}
           onValueChange={(v) => v && setAccountId(v)}
         />
         <Select
-          aria-label="Action"
+          aria-label={kitMessages().access.action}
           size="sm"
           items={catalog.actions.map((a) => ({ value: a.key, label: a.label }))}
           value={action}
           onValueChange={(v) => v && setAction(v)}
         />
         <InputText
-          aria-label="Resource"
+          aria-label={kitMessages().access.resource}
           size="sm"
-          placeholder="e.g. invoice/42"
+          placeholder={kitMessages().access.resourceExample}
           value={resource}
           onValueChange={setResource}
         />
         <Button size="sm" onClick={run} disabled={busy || !accountId || !action || !resource.trim()}>
-          Check
+          {kitMessages().access.check}
         </Button>
       </Flex>
       {result && 'error' in result && <Text color="destructive">{result.error}</Text>}

@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { ArrowBackIosNew, Menu } from '@internal/ui/icons'
 import { type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -26,7 +26,7 @@ const RIBBON_WIDTH = 16
 const s = {
   // WCAG 2.4.1 (Bypass Blocks): the first Tab stop jumps past the nav to the page. Hidden until focused.
   skipLink:
-    'sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-[calc(0.5rem+var(--safe-top))] focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring',
+    'sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-[calc(0.5rem+var(--safe-top))] focus:z-skip-link focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-overlay focus:outline-none focus:ring-2 focus:ring-ring',
   // viewport-fit=cover lets an installed (Home Screen) app draw under the status bar /
   // notch; reserve that inset once here so the HeaderBar/PageHeader start below it.
   //
@@ -58,23 +58,23 @@ const s = {
   body: 'relative flex flex-1 min-w-0 overflow-hidden',
   content: 'relative flex flex-col flex-1 min-w-0 overflow-hidden bg-background',
   ribbon:
-    'absolute inset-0 flex items-center justify-center rounded-none bg-muted border-border-strong cursor-pointer hover:bg-border transition-colors duration-150',
+    'absolute inset-0 flex items-center justify-center rounded-none bg-muted border-border-strong cursor-pointer hover:bg-border transition-colors duration-fast',
   // Fallback compact hamburger bar — shown when no PageHeader is on the current page. It can be
   // exposed at the very top edge while some *other* layer (a closed sidebar screen) still holds
   // the band claim, so it takes the inset itself in that case rather than sitting under the clock.
   compactBar: (safeTopOwned: boolean) =>
     cn(
-      'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-10',
+      'flex md:hidden items-center h-12 px-2 border-b border-border bg-surface shrink-0 sticky top-0 z-raised',
       safeTopOwned && 'h-[calc(3rem+var(--safe-top))] pt-[var(--safe-top)]'
     ),
   compactBarBtn:
-    'hit-area flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer',
+    'hit-area flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-fast cursor-pointer',
   // Screen-mode back — same big round button as PageHeader's, flush with the bar's px-2 edge.
   compactBarBack:
-    'hit-area flex items-center justify-center w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer',
+    'hit-area flex items-center justify-center w-11 h-11 rounded-full bg-muted text-foreground hover:bg-border active:scale-[0.96] transition-[background-color,transform] duration-fast cursor-pointer',
   // Screen-mode Sidebar: the content region *is* the list until the user picks or goes back.
-  // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-30),
-  // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-40),
+  // Deliberately between the two fixed compact bars — over PageHeader's action bar (z-sticky),
+  // whose actions belong to a page that can't be seen, and under the NavRibbon bar (z-drawer),
   // which stays put the way a tab bar does. The layer runs to the bottom edge rather than
   // stopping above the bar: the glass pill floats clear of the edge and barely tints what is
   // behind it, so a layer that stopped short left the page showing around and through it.
@@ -83,7 +83,7 @@ const s = {
   // the bar leaves a dead strip, and a dead strip behind glass is just an opaque bar. No
   // transition: a screen swaps, it doesn't slide — a slide would read as a drawer that failed
   // to stop. The fill matches NavSidebar's own.
-  screen: 'absolute inset-0 z-[35] bg-surface',
+  screen: 'absolute inset-0 z-screen bg-surface',
 }
 
 function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () => void }) {
@@ -91,7 +91,7 @@ function SidebarRibbon({ visible, onExpand }: { visible: boolean; onExpand: () =
     <Button
       unstyled
       onClick={onExpand}
-      aria-label="Expand sidebar"
+      aria-label={kitMessages().layout.expandSidebar}
       className={s.ribbon}
       style={{
         opacity: visible ? 1 : 0,
@@ -202,7 +202,7 @@ function LayoutShell({
           document.getElementById(MAIN_ID)?.focus()
         }}
       >
-        Skip to main content
+        {kitMessages().layout.skipToContent}
       </a>
       {headerSlot}
       <div className={s.shell} data-part="shell">
@@ -276,7 +276,7 @@ function LayoutShell({
                   type="button"
                   variant="unstyled"
                   size="unstyled"
-                  aria-label={sidebarAsScreen ? 'Show sidebar' : 'Open navigation'}
+                  aria-label={sidebarAsScreen ? kitMessages().layout.showSidebar : kitMessages().layout.openNavigation}
                   className={sidebarAsScreen ? s.compactBarBack : s.compactBarBtn}
                   {...tourAnchor.navDrawer}
                   onClick={() => setNavDrawerOpen(true)}

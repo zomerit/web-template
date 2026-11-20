@@ -79,6 +79,7 @@
 
   /* Tooltip */
   --color-tooltip: var(--color-zinc-700);
+  --color-today-ring: var(--color-orange-400);
 
   /* Chart series — the same six hues, stepped for the dark surface (all ≥ 3:1 on zinc-900). */
   --color-chart-1: #3987e5;
@@ -88,6 +89,11 @@
   --color-chart-5: #d55181;
   --color-chart-6: #008300;
   --color-chart-grid: var(--color-zinc-700);
+
+  /* Elevation: on a dark surface a shadow needs more weight to read at all. */
+  --shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --shadow-modal: 0 25px 50px -12px rgb(0 0 0 / 0.6);
 }
 
 /* ─── High contrast (WCAG 2.x AAA, 1.4.6) — see light.css for how it switches on. ───── */
@@ -127,4 +133,8 @@
 
   --color-input: var(--color-zinc-400);
   --color-ring:  var(--color-brand-300);
+
+  --color-surface-inverted-foreground:       var(--color-white);
+  --color-surface-inverted-muted-foreground: var(--color-zinc-300);
+  --color-today-ring:                        var(--color-orange-300);
 }

@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { DockToRight } from '@internal/ui/icons'
 import { type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
@@ -16,15 +16,15 @@ const EXPANDED_WIDTH = 220
 const COLLAPSED_WIDTH = 56
 
 const s = {
-  root: cn('hidden md:flex flex-col shrink-0 h-full overflow-hidden', 'bg-surface border-r border-border'),
+  root: cn('hidden md:flex flex-col shrink-0 h-full overflow-hidden', 'bg-surface border-e border-border'),
   header: (collapsed: boolean) =>
     cn(
       'flex items-center shrink-0 gap-1 min-h-14 py-2',
-      collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2'
+      collapsed ? 'justify-center px-2' : 'justify-between ps-4 pe-2'
     ),
   brand: 'flex-1 min-w-0 overflow-hidden',
   toggle:
-    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-subtle-foreground hover:bg-muted hover:text-foreground transition-colors duration-150',
+    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer text-subtle-foreground hover:bg-muted hover:text-foreground transition-colors duration-fast',
   nav: {
     root: (collapsed: boolean) => cn('flex flex-col gap-0.5 px-2 py-1', collapsed && 'items-center'),
     group: (collapsed: boolean) => cn('flex flex-col gap-0.5', collapsed && 'w-full items-center'),
@@ -123,7 +123,7 @@ export function NavPanel({ navItems, userSlot, bottomSlot, brandSlot, ask }: Nav
     <Button
       unstyled
       onClick={toggleNavPanel}
-      aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+      aria-label={collapsed ? kitMessages().layout.expandNavigation : kitMessages().layout.collapseNavigation}
       className={s.toggle}
     >
       <Icon icon={DockToRight} size="md" />
@@ -158,7 +158,7 @@ export function NavPanel({ navItems, userSlot, bottomSlot, brandSlot, ask }: Nav
 
         {sections.length > 0 && (
           <ScrollArea className="flex-1 overflow-hidden">
-            <nav className={s.nav.root(collapsed)} aria-label="Primary">
+            <nav className={s.nav.root(collapsed)} aria-label={kitMessages().layout.primaryNavigation}>
               {sections.map((section, index) => (
                 <div
                   key={section.label ?? '__top__'}

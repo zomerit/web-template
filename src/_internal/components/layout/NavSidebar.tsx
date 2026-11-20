@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '../ui/Button'
@@ -17,16 +17,16 @@ const s = {
   root: (fluid: boolean) =>
     cn('relative flex flex-col h-full overflow-hidden', fluid ? 'bg-surface' : 'bg-surface-sunken dark:bg-surface'),
   // `touch-none`: a finger or a pen drags the edge too, instead of the browser taking the touch as a scroll.
-  handle: 'absolute right-0 top-0 bottom-0 w-3 -mr-1.5 cursor-col-resize z-10 flex items-stretch group touch-none',
+  handle: 'absolute end-0 top-0 bottom-0 w-3 -me-1.5 cursor-col-resize z-raised flex items-stretch group touch-none',
   handleLine:
-    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
+    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-fast',
 
   nav: {
     root: 'flex flex-col gap-0.5 p-2',
     link: (active: boolean) =>
       cn(
         'flex items-center gap-2.5 px-3 py-2.5 md:py-2 rounded-lg tap-target',
-        'transition-[background-color,color,transform] duration-150 active:scale-[0.97] active:bg-muted',
+        'transition-[background-color,color,transform] duration-fast active:scale-[0.97] active:bg-muted',
         active ? 'text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       ),
     label: 'text-[0.9375rem] md:text-[13px] font-medium truncate',
@@ -37,7 +37,7 @@ const s = {
     strip: 'flex items-center gap-0.5 border-b border-border px-2 pt-2 shrink-0',
     tab: (active: boolean) =>
       cn(
-        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[12px] font-medium transition-colors duration-150 cursor-pointer select-none',
+        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[12px] font-medium transition-colors duration-fast cursor-pointer select-none',
         active
           ? 'text-foreground border-b-2 border-foreground -mb-px pb-1.25'
           : 'text-muted-foreground hover:text-foreground'
@@ -176,7 +176,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
     <TooltipProvider delayDuration={200}>
       <aside
         ref={fluid ? undefined : asideRef}
-        className={cn(s.root(fluid), fluid && 'w-full border-r-0')}
+        className={cn(s.root(fluid), fluid && 'w-full border-e-0')}
         style={fluid ? undefined : { width: sidebarWidth }}
         data-component="NavSidebar"
       >
@@ -190,7 +190,7 @@ export function NavSidebar({ navItems, tabs, userSlot, brandSlot, fluid = false 
 
         {navItems && navItems.length > 0 && (
           <ScrollArea className="shrink-0 max-h-[50%]">
-            <nav className={s.nav.root} aria-label="Section">
+            <nav className={s.nav.root} aria-label={kitMessages().layout.sectionNavigation}>
               {groupNavItems(navItems).map((group) => (
                 <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
                   {group.label && <div className={s.nav.groupLabel}>{group.label}</div>}

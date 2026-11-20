@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAppVersionStore } from '../../store/app-version'
@@ -36,9 +37,9 @@ export function UpdatePrompt() {
       <NotificationBarView
         item={{
           type: 'info',
-          title: 'New version available',
-          message: 'Reload to get the latest version of this app.',
-          actions: [{ label: 'Reload', handler: () => window.location.reload() }],
+          title: kitMessages().feedback.newVersionTitle,
+          message: kitMessages().feedback.newVersionMessage,
+          actions: [{ label: kitMessages().feedback.reload, handler: () => window.location.reload() }],
         }}
         onClose={dismiss}
       />

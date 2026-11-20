@@ -57,7 +57,7 @@ export function ColumnHeaderCell({ className, ...props }: ComponentPropsWithoutR
     <th
       scope="col"
       className={cn(
-        'text-left font-semibold text-foreground select-none whitespace-nowrap',
+        'text-start font-semibold text-foreground select-none whitespace-nowrap',
         HEADER_PADDING[size],
         className
       )}
@@ -69,7 +69,11 @@ export function ColumnHeaderCell({ className, ...props }: ComponentPropsWithoutR
 export function RowHeaderCell({ className, ...props }: ComponentPropsWithoutRef<'th'>) {
   const size = useContext(SizeContext)
   return (
-    <th scope="row" className={cn('text-left font-medium text-foreground', CELL_PADDING[size], className)} {...props} />
+    <th
+      scope="row"
+      className={cn('text-start font-medium text-foreground', CELL_PADDING[size], className)}
+      {...props}
+    />
   )
 }
 

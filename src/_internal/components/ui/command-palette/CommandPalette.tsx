@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Search } from '@internal/ui/icons'
 import { useState, type KeyboardEvent } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '../Dialog'
@@ -99,7 +99,7 @@ export function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} mobileDetent="content">
       <DialogContent className={s.content}>
-        <DialogTitle className="sr-only">Command palette</DialogTitle>
+        <DialogTitle className="sr-only">{kitMessages().commandPalette.title}</DialogTitle>
         {/* The sheet's body wrapper is a plain block, so the list's flex-1 had nothing to fill and
             vaul read every touch-move as a sheet drag. Bound the column and opt it out of dragging
             (the grab handle above still closes the sheet). */}
@@ -113,7 +113,7 @@ export function CommandPalette({
             }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            aria-label={placeholder ?? 'Search commands'}
+            aria-label={placeholder ?? kitMessages().commandPalette.search}
             className={s.search}
             autoFocus
             role="combobox"

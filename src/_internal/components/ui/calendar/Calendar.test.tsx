@@ -43,7 +43,7 @@ describe('Calendar', () => {
     const standup = screen.getByRole('button', { name: /^Standup, Wednesday 9:00/ })
     const review = screen.getByRole('button', { name: /^Review, Wednesday 9:15/ })
     expect(standup.style.width).toBe('calc(50% - 4px)')
-    expect(review.style.left).toBe('calc(50% + 2px)')
+    expect(review.style.insetInlineStart).toBe('calc(50% + 2px)')
     expect(screen.getByRole('button', { name: /^Lunch/ }).style.width).toBe('calc(100% - 4px)')
     expect(screen.getByRole('button', { name: 'Offsite' })).toBeTruthy()
   })

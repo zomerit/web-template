@@ -25,7 +25,7 @@ const s = {
   grid: 'grid grid-cols-7 gap-y-0.5 justify-items-center',
   cell: (size: DatePickerSize, state: DayState, extra?: string) =>
     cn(
-      'flex items-center justify-center rounded-md transition-[background-color,color,box-shadow,font-size,font-weight] duration-150',
+      'flex items-center justify-center rounded-md transition-[background-color,color,box-shadow,font-size,font-weight] duration-fast',
       SIZE[size],
       state.disabled ? 'text-subtle-foreground opacity-50 cursor-not-allowed' : 'cursor-pointer',
       !state.disabled && 'pointer-fine:hover:text-lg hover:font-semibold',
@@ -33,7 +33,7 @@ const s = {
       state.outsideMonth && !state.selected && 'text-subtle-foreground',
       state.inRange && !state.selected && 'bg-primary-subtle text-primary-subtle-foreground rounded-none',
       state.selected && 'bg-primary text-primary-foreground shadow-none',
-      state.today && 'rounded-full ring-2 ring-inset ring-orange-600 dark:ring-orange-400',
+      state.today && 'rounded-full ring-2 ring-inset ring-today-ring',
       extra
     ),
 }

@@ -1,21 +1,26 @@
+import { kitMessages } from '@internal/lib'
 import type { BadgeColor } from '../../ui/Badge'
 import type { PersonStatus } from './people-transport'
 
-/** The chip for a status; Active has none (RFC 0124 §5). */
-export const STATUS_CHIP: Record<PersonStatus, { label: string; color: BadgeColor } | null> = {
-  active: null,
-  invited: { label: 'Invited', color: 'default' },
-  expired: { label: 'Invitation expired', color: 'warning' },
-  suspended: { label: 'Suspended', color: 'destructive' },
+/** The chip for a status; Active has none (RFC 0124 §5). Read at render, so the words follow `setKitMessages`. */
+export function statusChip(status: PersonStatus): { label: string; color: BadgeColor } | null {
+  const m = kitMessages().people
+  if (status === 'invited') return { label: m.invited, color: 'default' }
+  if (status === 'expired') return { label: m.expired, color: 'warning' }
+  if (status === 'suspended') return { label: m.suspended, color: 'destructive' }
+  return null
 }
 
 /** The Status filter's choices; nothing picked reads as "Any status" (its placeholder). */
-export const STATUS_FILTER = [
-  { value: 'active', label: 'Active' },
-  { value: 'invited', label: 'Invited' },
-  { value: 'expired', label: 'Invitation expired' },
-  { value: 'suspended', label: 'Suspended' },
-]
+export function statusFilter() {
+  const m = kitMessages().people
+  return [
+    { value: 'active', label: m.active },
+    { value: 'invited', label: m.invited },
+    { value: 'expired', label: m.expired },
+    { value: 'suspended', label: m.suspended },
+  ]
+}
 
 export const errorMessage = (error: unknown, fallback: string) =>
   error instanceof Error && error.message ? error.message : fallback

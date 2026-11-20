@@ -5,12 +5,13 @@ import { Icon } from './Icon'
 import type { NotificationAction, NotificationItem } from './notification-item'
 import { Spinner } from './Spinner'
 import { CancelW700, CheckCircleW700, Close, InfoW700, WarningW700, type AppIcon } from './icons'
+import { kitMessages } from '@internal/lib'
 
 export type NotificationBarType = NotificationItem['type']
 
 /**
  * Solid fills (the `notice-*` tokens), so the bar outranks everything around it — the soft tint
- * belongs to the inline `Callout`. `glow` is a soft shadow in the bar's own color that lifts it off
+ * belongs to the inline `Callout`. `glow` is a soft shadow-raised in the bar's own color that lifts it off
  * the page. `info` is inverse-neutral rather than `primary`: a green brand would read as success.
  */
 /**
@@ -69,14 +70,14 @@ const s = {
   /** Pushed to the trailing edge, so once they wrap under the message they end the bar rather than float under its first word. */
   actions: (type: NotificationBarType) =>
     cn(
-      'ml-auto flex flex-wrap items-center justify-end gap-2',
+      'ms-auto flex flex-wrap items-center justify-end gap-2',
       // Descendant selectors outrank the Button's own single-class variant colors, hover included.
       '[&_button]:text-inherit',
       TYPES[type].button
     ),
   /** Sits in the bar's own chrome, past the body's padding, so it never crowds the message. */
   close:
-    'hit-area mr-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
+    'hit-area me-2 my-2 grid size-8 shrink-0 self-start place-items-center rounded-md text-inherit opacity-70 transition-colors outline-none hover:bg-current/15 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current',
 }
 
 export interface NotificationBarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
@@ -133,7 +134,13 @@ export function NotificationBarView({ item, onClose }: { item: NotificationItem;
         )}
       </div>
       {onClose && (
-        <button type="button" aria-label="Dismiss" className={s.close} data-part="close" onClick={onClose}>
+        <button
+          type="button"
+          aria-label={kitMessages().common.dismiss}
+          className={s.close}
+          data-part="close"
+          onClick={onClose}
+        >
           <Icon icon={Close} size="sm" />
         </button>
       )}
@@ -186,7 +193,13 @@ export function NotificationBar({
         )}
       </div>
       {onClose && (
-        <button type="button" aria-label="Dismiss" className={s.close} data-part="close" onClick={onClose}>
+        <button
+          type="button"
+          aria-label={kitMessages().common.dismiss}
+          className={s.close}
+          data-part="close"
+          onClick={onClose}
+        >
           <Icon icon={Close} size="sm" />
         </button>
       )}

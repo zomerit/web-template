@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme, type ThemePreference } from '@internal/contexts/ThemeContext'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { AccountCircle, Contrast, DarkMode, DesktopWindows, LightMode, RestartAlt } from '@internal/ui/icons'
 import {
   Avatar,
@@ -34,7 +34,7 @@ const s = {
   // (32 + 4 + 10 = 46px), so it fills the cell and sits level with its neighbours.
   bar: {
     trigger:
-      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-foreground transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'flex flex-col items-center justify-center gap-1 flex-1 h-full rounded-lg text-subtle-foreground hover:text-foreground data-[state=open]:text-foreground transition-colors duration-fast focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     avatar: 'size-[46px] shrink-0',
   },
 }
@@ -155,7 +155,9 @@ export function UserMenu({
         data-part={inBar ? 'bar-trigger' : undefined}
         // Named wherever the trigger shows no name of its own — otherwise its accessible name is just
         // the initials ("AL"), which says nothing to a screen reader and nothing a journey can find.
-        aria-label={inBar || !(showName && identity.name) ? (labels.account ?? 'Account') : undefined}
+        aria-label={
+          inBar || !(showName && identity.name) ? (labels.account ?? kitMessages().layout.account) : undefined
+        }
         {...tourAnchor.userMenu}
       >
         <Avatar
@@ -193,7 +195,7 @@ export function UserMenu({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <Icon icon={theme === 'dark' ? DarkMode : LightMode} size="sm" />
-            {labels.theme ?? 'Theme'}
+            {labels.theme ?? kitMessages().layout.theme}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup value={preference} onValueChange={(v) => setPreference(v as ThemePreference)}>
@@ -207,7 +209,7 @@ export function UserMenu({
             <DropdownMenuSeparator />
             <DropdownMenuCheckboxItem checked={contrast === 'more'} onSelect={toggleContrast}>
               <Icon icon={Contrast} size="sm" />
-              {labels.highContrast ?? 'High contrast'}
+              {labels.highContrast ?? kitMessages().layout.highContrast}
             </DropdownMenuCheckboxItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -218,7 +220,7 @@ export function UserMenu({
             Preferences (theme, layout) and the sign-in live in storage, so they survive it. */}
         <DropdownMenuItem onSelect={() => window.location.reload()}>
           <Icon icon={RestartAlt} size="sm" />
-          {labels.restart ?? 'Restart'}
+          {labels.restart ?? kitMessages().layout.restart}
         </DropdownMenuItem>
 
         {/* Destructive items (Log off) pinned to the bottom. */}

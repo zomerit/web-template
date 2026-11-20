@@ -2,7 +2,7 @@ import { IconButton } from '../IconButton'
 import { InputText } from '../input-text/InputText'
 import { type InputNumberProps } from './types'
 import { useNumberField } from './use-number-field'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import type { KeyboardEvent } from 'react'
 import { Add, Remove } from '@internal/ui/icons'
 const ICON_SIZE: Record<NonNullable<InputNumberProps['size']>, 'xs' | 'sm' | 'md'> = {
@@ -133,7 +133,7 @@ export function InputNumber({
         <div className={s.steppers(size)}>
           <IconButton
             type="button"
-            aria-label="Decrement"
+            aria-label={kitMessages().input.decrement}
             aria-hidden="true"
             disabled={disabled || readOnly || atMin}
             onClick={() => stepBy(-resolvedStep)}
@@ -143,7 +143,7 @@ export function InputNumber({
           />
           <IconButton
             type="button"
-            aria-label="Increment"
+            aria-label={kitMessages().input.increment}
             aria-hidden="true"
             disabled={disabled || readOnly || atMax}
             onClick={() => stepBy(resolvedStep)}

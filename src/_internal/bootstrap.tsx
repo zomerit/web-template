@@ -1,5 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import { DirectionProvider } from '@radix-ui/react-direction'
+import { applyDocumentLocale, directionOf, locale } from './lib/locale'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from '@internal/contexts/ThemeContext.tsx'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
@@ -68,24 +70,28 @@ export function bootstrap({ App, appInit, getBasename }: BootstrapOptions): void
   const loader = document.getElementById('app-loader')
 
   function mount() {
+    applyDocumentLocale()
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
-        <ThemeProvider>
-          <TextScaleProvider>
-            <BrowserRouter basename={`${baseRouterPath()}${getBasename?.() ?? ''}` || undefined}>
-              <App />
-            </BrowserRouter>
-            <WarmupIndicator />
-            <RehearsalMarker />
-            {DevUserBadge && (
-              <Suspense fallback={null}>
-                <DevUserBadge />
-              </Suspense>
-            )}
-            <OrientationGate />
-            <BootLoaderGate />
-          </TextScaleProvider>
-        </ThemeProvider>
+        {/* RFC 0151 §4.1 — Radix menus, selects and sliders follow the language's direction. */}
+        <DirectionProvider dir={directionOf(locale)}>
+          <ThemeProvider>
+            <TextScaleProvider>
+              <BrowserRouter basename={`${baseRouterPath()}${getBasename?.() ?? ''}` || undefined}>
+                <App />
+              </BrowserRouter>
+              <WarmupIndicator />
+              <RehearsalMarker />
+              {DevUserBadge && (
+                <Suspense fallback={null}>
+                  <DevUserBadge />
+                </Suspense>
+              )}
+              <OrientationGate />
+              <BootLoaderGate />
+            </TextScaleProvider>
+          </ThemeProvider>
+        </DirectionProvider>
       </StrictMode>
     )
   }

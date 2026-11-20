@@ -25,7 +25,7 @@ const s = {
       compact: 'flex min-w-0 flex-col gap-1 rounded-md border border-border p-1',
     },
     button:
-      'flex w-full min-w-0 items-start gap-3 rounded-md px-2 py-2 text-start cursor-pointer outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=step]:bg-muted disabled:cursor-default disabled:hover:bg-transparent',
+      'flex w-full min-w-0 items-start gap-3 rounded-md px-2 py-2 text-start cursor-pointer outline-none transition-colors duration-fast hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=step]:bg-muted disabled:cursor-default disabled:hover:bg-transparent',
     bubble: (current: boolean) =>
       cn(
         'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums',
@@ -40,11 +40,11 @@ const s = {
   compactHead: 'flex flex-col gap-2',
   toggle:
     'flex w-fit items-center gap-1 rounded-sm cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
-  chevron: (open: boolean) => cn('text-muted-foreground transition-transform duration-150', open && 'rotate-90'),
+  chevron: (open: boolean) => cn('text-muted-foreground transition-transform duration-fast', open && 'rotate-90'),
   footer: {
     regular: 'flex items-center justify-between gap-3 pt-2',
     compact:
-      'sticky z-10 flex items-center justify-between gap-3 border-t border-border py-3 [bottom:calc(var(--content-bottom-inset,0px)+var(--bottom-action-bar-height,0px))]',
+      'sticky z-raised flex items-center justify-between gap-3 border-t border-border py-3 [bottom:calc(var(--content-bottom-inset,0px)+var(--bottom-action-bar-height,0px))]',
   },
   back: (hidden: boolean) => (hidden ? 'invisible' : undefined),
 }

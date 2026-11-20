@@ -1,7 +1,7 @@
 import { Drawer } from 'vaul'
 import { NavLink } from 'react-router-dom'
 import { Icon, Text } from '../ui'
-import { cn } from '@internal/lib'
+import { cn, kitMessages, useDirection } from '@internal/lib'
 import { groupNavItems } from './lib'
 import type { NavItem } from './types'
 import type { ReactNode } from 'react'
@@ -9,11 +9,11 @@ import { tourAnchor } from '../tour/anchors'
 
 const s = {
   content:
-    'fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col bg-surface border-r border-border outline-none pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
+    'fixed inset-y-0 start-0 z-modal flex w-80 max-w-[85vw] flex-col bg-surface border-e border-border outline-none pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
   link: (active: boolean) =>
     cn(
       'flex items-center gap-3 px-4 py-3 rounded-lg tap-target',
-      'transition-[background-color,transform] duration-150 active:scale-[0.97] active:bg-border',
+      'transition-[background-color,transform] duration-fast active:scale-[0.97] active:bg-border',
       active ? 'bg-muted text-foreground' : 'text-foreground hover:bg-muted'
     ),
   groupLabel: 'px-4 pt-4 pb-1 uppercase tracking-widest text-muted-foreground select-none',
@@ -37,13 +37,15 @@ export function NavDrawer({
   open: boolean
   onOpenChange: (o: boolean) => void
 }) {
+  // The drawer comes in from the start side: the right in a right-to-left language.
+  const rtl = useDirection() === 'rtl'
   return (
-    <Drawer.Root direction="left" open={open} onOpenChange={onOpenChange}>
+    <Drawer.Root direction={rtl ? 'right' : 'left'} open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-overlay" />
+        <Drawer.Overlay className="fixed inset-0 z-drawer bg-overlay" />
         <Drawer.Content
           className={s.content}
-          aria-label="Navigation"
+          aria-label={kitMessages().layout.navigation}
           data-component="NavDrawer"
           // vaul keeps focus on the opener by default, which then sits inside the aria-hidden app
           // root. Focus the sheet itself (not its first control, which would pop the keyboard).
@@ -51,7 +53,7 @@ export function NavDrawer({
         >
           {/* Nav list: only for sidebar-mode apps where the bottom bar is absent */}
           {items.length > 0 && (
-            <nav className={s.nav(!!sidebarContent)} aria-label="Navigation">
+            <nav className={s.nav(!!sidebarContent)} aria-label={kitMessages().layout.navigation}>
               {groupNavItems(items).map((group) => (
                 <div key={group.label ?? 'main'} className="flex flex-col gap-0.5">
                   {group.label && (

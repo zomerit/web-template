@@ -12,6 +12,8 @@ type BoxOnlyProps = Pick<
   | 'pr'
   | 'pb'
   | 'pl'
+  | 'ps'
+  | 'pe'
   | 'm'
   | 'mx'
   | 'my'
@@ -19,6 +21,8 @@ type BoxOnlyProps = Pick<
   | 'mr'
   | 'mb'
   | 'ml'
+  | 'ms'
+  | 'me'
   | 'display'
   | 'width'
   | 'height'
@@ -37,6 +41,8 @@ export function boxClasses(props: BoxOnlyProps): string {
     resolveResponsive(props.pr, MAPS.PR),
     resolveResponsive(props.pb, MAPS.PB),
     resolveResponsive(props.pl, MAPS.PL),
+    resolveResponsive(props.ps, MAPS.PS),
+    resolveResponsive(props.pe, MAPS.PE),
     resolveResponsive(props.m, MAPS.M),
     resolveResponsive(props.mx, MAPS.MX),
     resolveResponsive(props.my, MAPS.MY),
@@ -44,6 +50,8 @@ export function boxClasses(props: BoxOnlyProps): string {
     resolveResponsive(props.mr, MAPS.MR),
     resolveResponsive(props.mb, MAPS.MB),
     resolveResponsive(props.ml, MAPS.ML),
+    resolveResponsive(props.ms, MAPS.MS),
+    resolveResponsive(props.me, MAPS.ME),
     resolveResponsive(props.display, MAPS.DISPLAY),
     resolveResponsive(props.width, MAPS.WIDTH),
     resolveResponsive(props.height, MAPS.HEIGHT),

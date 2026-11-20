@@ -1,4 +1,4 @@
-import { cn, useLayoutClass } from '@internal/lib'
+import { cn, useLayoutClass, kitMessages } from '@internal/lib'
 import { ArrowBackIosNew } from '@internal/ui/icons'
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Button } from '../ui/Button'
@@ -20,26 +20,26 @@ const s = {
   // Same cell as a NavRibbon link, so Ask reads as the first nav item rather than a toolbar button.
   ribbon: (open: boolean) =>
     cn(
-      'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150 tap-target cursor-pointer',
+      'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-fast tap-target cursor-pointer',
       open ? 'text-foreground bg-border/60' : 'text-muted-foreground hover:text-foreground'
     ),
   ribbonLabel: 'text-[10px] font-medium leading-none',
   // Clears the bottom nav bar and a page's bottom action bar, whichever are showing.
   floating: cn(
-    'md:hidden fixed z-40 size-14 shadow-lg',
-    'right-[max(16px,env(safe-area-inset-right))]',
+    'md:hidden fixed z-drawer size-14 shadow-overlay',
+    'end-[max(16px,env(safe-area-inset-right))]',
     'bottom-[calc(var(--bottom-nav-height,0px)+var(--bottom-action-bar-height,0px)+16px+env(safe-area-inset-bottom))]'
   ),
-  // Above the Aside (z-40) so it can sit over an open detail panel; below dialogs and toasts (z-50).
+  // Above the Aside (z-drawer) so it can sit over an open detail panel; below dialogs and toasts (z-modal, z-toast).
   desktop: cn(
-    'fixed right-0 bottom-0 top-[var(--safe-top)] z-[45] w-[420px] max-w-[90vw]',
-    'flex flex-col bg-surface border-l border-border shadow-2xl outline-none'
+    'fixed end-0 bottom-0 top-[var(--safe-top)] z-ask w-[420px] max-w-[90vw]',
+    'flex flex-col bg-surface border-s border-border shadow-modal outline-none'
   ),
   // A page of its own over the nav bar, like the Aside's compact presentation.
   sheet: cn(
-    'fixed inset-0 z-50 flex flex-col bg-surface outline-none',
+    'fixed inset-0 z-modal flex flex-col bg-surface outline-none',
     'pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
-    'motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-200'
+    'motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-base'
   ),
   sheetHeader: 'flex items-center gap-2 h-12 px-2 shrink-0 border-b border-border',
   sheetTitle: 'text-[15px] font-semibold truncate',
@@ -189,7 +189,7 @@ export function AskLayer({ ask, children }: { ask: AskEntry; children: ReactNode
             icon={ArrowBackIosNew}
             iconSize="md"
             className={headerBackClass}
-            aria-label="Back"
+            aria-label={kitMessages().common.back}
             onClick={() => onOpenChange(false)}
           />
           <span className={s.sheetTitle}>{ask.label}</span>

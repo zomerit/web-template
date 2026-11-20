@@ -18,9 +18,9 @@ export const colorClass: Record<TextColor, string> = {
 }
 
 export const alignClass: Record<TextAlign, string> = {
-  left: 'text-left',
+  left: 'text-start',
   center: 'text-center',
-  right: 'text-right',
+  right: 'text-end',
 }
 
 /**

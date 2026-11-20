@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { useState, type FormEvent } from 'react'
 import { Badge } from '@internal/ui/Badge'
 import { Button } from '@internal/ui/Button'
@@ -37,7 +38,7 @@ type Props = {
 const s = {
   page: 'min-h-full w-full bg-background text-foreground flex justify-center px-4 py-10',
   column: 'w-full max-w-md',
-  row: 'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11',
+  row: 'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11',
   rowText: 'min-w-0 flex-1 flex flex-col',
   avatar: 'text-muted-foreground shrink-0',
   list: 'flex flex-col -mx-3',
@@ -108,10 +109,10 @@ export function DevSignInPage({
       <Flex direction="column" gap="5" className={s.column}>
         <Flex direction="column" gap="1">
           <Heading as="h1" role="title">
-            Sign in to the Build Server preview
+            {kitMessages().devSignIn.title}
           </Heading>
           <Text as="p" color="muted">
-            Choose a test user. This screen replaces the real sign-in until the app is published.
+            {kitMessages().devSignIn.intro}
           </Text>
         </Flex>
 
@@ -126,14 +127,16 @@ export function DevSignInPage({
           <Card>
             <Flex direction="column" gap="3">
               <Flex align="center" gap="2">
-                <Text weight="semibold">You</Text>
-                {lastUsed?.toLowerCase() === defaultEmail.toLowerCase() && <Badge>Last used</Badge>}
+                <Text weight="semibold">{kitMessages().devSignIn.you}</Text>
+                {lastUsed?.toLowerCase() === defaultEmail.toLowerCase() && (
+                  <Badge>{kitMessages().devSignIn.lastUsed}</Badge>
+                )}
               </Flex>
               <Text color="muted" truncate>
                 {defaultEmail}
               </Text>
               <Button disabled={busy !== null} onClick={() => void signIn(defaultEmail)}>
-                {busy === defaultEmail ? 'Signing in…' : 'Continue as you'}
+                {busy === defaultEmail ? kitMessages().devSignIn.signingIn : kitMessages().devSignIn.continueAsYou}
               </Button>
             </Flex>
           </Card>
@@ -141,23 +144,23 @@ export function DevSignInPage({
 
         <Card>
           <Flex direction="column" gap="3">
-            <Text weight="semibold">Test users</Text>
+            <Text weight="semibold">{kitMessages().devSignIn.testUsers}</Text>
             {others.length > FILTER_FROM && (
               <InputText
                 icon={Search}
-                placeholder="Filter test users"
-                aria-label="Filter test users"
+                placeholder={kitMessages().devSignIn.filterTestUsers}
+                aria-label={kitMessages().devSignIn.filterTestUsers}
                 value={filter}
                 onValueChange={setFilter}
                 clearable
               />
             )}
             {accountsError ? (
-              <Text color="muted">Couldn't load test users ({accountsError}). You can still add one below.</Text>
+              <Text color="muted">{kitMessages().devSignIn.loadFailed(accountsError)}</Text>
             ) : others.length === 0 ? (
-              <Text color="muted">No test users yet. Add one below.</Text>
+              <Text color="muted">{kitMessages().devSignIn.noTestUsers}</Text>
             ) : shown.length === 0 ? (
-              <Text color="muted">No test user matches “{filter.trim()}”.</Text>
+              <Text color="muted">{kitMessages().devSignIn.noMatch(filter.trim())}</Text>
             ) : (
               <div className={s.list}>
                 {shown.map((account) => (
@@ -186,10 +189,12 @@ export function DevSignInPage({
                     </span>
                     {busy === account.email ? (
                       <Text role="caption" color="muted">
-                        Signing in…
+                        {kitMessages().devSignIn.signingIn}
                       </Text>
                     ) : (
-                      lastUsed?.toLowerCase() === account.email.toLowerCase() && <Badge>Last used</Badge>
+                      lastUsed?.toLowerCase() === account.email.toLowerCase() && (
+                        <Badge>{kitMessages().devSignIn.lastUsed}</Badge>
+                      )
                     )}
                   </button>
                 ))}
@@ -201,27 +206,27 @@ export function DevSignInPage({
         <Card>
           <form onSubmit={submitNew} noValidate>
             <Flex direction="column" gap="3">
-              <Text weight="semibold">New test user</Text>
+              <Text weight="semibold">{kitMessages().devSignIn.newTestUser}</Text>
               <label className={s.field}>
-                <Text role="label">Email</Text>
+                <Text role="label">{kitMessages().devSignIn.email}</Text>
                 <InputText type="email" autoComplete="off" value={email} onValueChange={setEmail} />
               </label>
               <Flex gap="3">
                 <label className={s.field}>
-                  <Text role="label">First name</Text>
+                  <Text role="label">{kitMessages().devSignIn.firstName}</Text>
                   <InputText autoComplete="off" value={firstName} onValueChange={setFirstName} />
                 </label>
                 <label className={s.field}>
-                  <Text role="label">Last name</Text>
+                  <Text role="label">{kitMessages().devSignIn.lastName}</Text>
                   <InputText autoComplete="off" value={lastName} onValueChange={setLastName} />
                 </label>
               </Flex>
               {roleChoices.length > 0 && (
                 <label className={s.field}>
-                  <Text role="label">Role</Text>
+                  <Text role="label">{kitMessages().devSignIn.role}</Text>
                   <Select
-                    aria-label="Role"
-                    placeholder="Default role"
+                    aria-label={kitMessages().devSignIn.role}
+                    placeholder={kitMessages().devSignIn.defaultRole}
                     items={roleChoices.map((choice) => ({ value: choice.key, label: choice.name }))}
                     value={roleKey}
                     clearable
@@ -230,7 +235,7 @@ export function DevSignInPage({
                 </label>
               )}
               <Button type="submit" variant="outline" disabled={busy !== null}>
-                {busy === email.trim() ? 'Signing in…' : 'Create and sign in'}
+                {busy === email.trim() ? kitMessages().devSignIn.signingIn : kitMessages().devSignIn.createAndSignIn}
               </Button>
             </Flex>
           </form>

@@ -9,13 +9,13 @@ import { tourAnchor } from '../../../tour/anchors'
 const s = {
   root: 'flex min-h-64 min-w-0 items-stretch gap-2',
   item: (open: boolean) =>
-    cn('flex min-w-0 motion-safe:transition-[flex-grow] motion-safe:duration-200', open ? 'flex-1' : 'shrink-0'),
+    cn('flex min-w-0 motion-safe:transition-[flex-grow] motion-safe:duration-base', open ? 'flex-1' : 'shrink-0'),
   strip: {
     sm: 'w-11',
     md: 'w-14',
   },
   trigger:
-    'flex h-full flex-col items-center gap-3 rounded-lg border border-border bg-surface py-3 text-sm font-medium text-foreground cursor-pointer outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50',
+    'flex h-full flex-col items-center gap-3 rounded-lg border border-border bg-surface py-3 text-sm font-medium text-foreground cursor-pointer outline-none transition-colors duration-fast hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50',
   stripLabel: 'min-h-0 truncate rotate-180 [writing-mode:vertical-rl]',
   open: 'flex min-w-0 flex-1 flex-col gap-3 rounded-lg border border-border bg-surface p-4',
   header: 'text-base font-medium text-foreground',

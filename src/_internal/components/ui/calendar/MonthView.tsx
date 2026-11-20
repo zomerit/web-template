@@ -1,4 +1,4 @@
-import { cn, sameZonedDate, startOfZonedDay, addDays, zonedDateKey, type ZonedDate } from '@internal/lib'
+import { cn, sameZonedDate, startOfZonedDay, addDays, zonedDateKey, type ZonedDate, kitMessages } from '@internal/lib'
 import { Text } from '../typography/Text'
 import { eventsIn } from './calendar-model'
 import { eventStyle, formatDay, timeOf } from './format'
@@ -9,14 +9,14 @@ const MAX_PER_DAY = 3
 const s = {
   grid: 'grid grid-cols-7 overflow-hidden rounded-lg border border-border',
   weekday: 'border-b border-border bg-surface-sunken px-2 py-1 text-xs text-muted-foreground',
-  cell: (outside: boolean) => cn('min-h-24 border-b border-r border-border p-1', outside && 'bg-surface-sunken'),
+  cell: (outside: boolean) => cn('min-h-24 border-b border-e border-border p-1', outside && 'bg-surface-sunken'),
   dayNumber: (today: boolean) =>
     cn(
       'mb-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs',
       today && 'bg-primary text-primary-foreground'
     ),
   event:
-    'block w-full truncate rounded px-1.5 py-0.5 text-left text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'block w-full truncate rounded px-1.5 py-0.5 text-start text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
   more: 'px-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 }
 
@@ -76,7 +76,7 @@ export function MonthView({
             ))}
             {hidden > 0 && (
               <button type="button" className={s.more} onClick={() => onShowDay?.(day)}>
-                +{hidden} more
+                {kitMessages().calendar.more(hidden)}
               </button>
             )}
           </div>

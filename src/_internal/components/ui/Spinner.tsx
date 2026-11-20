@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
@@ -7,7 +7,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 // mounts, shows the app's icon instead — `styles/loader.css`.)
 const spinnerVariants = cva(
   [
-    'relative inline-block rounded-full border-transparent border-t-primary border-r-primary shrink-0',
+    'relative inline-block rounded-full border-transparent border-t-primary border-e-primary shrink-0',
     'motion-safe:animate-[loader-spin_0.7s_linear_infinite] motion-reduce:opacity-60',
   ],
   {
@@ -46,7 +46,12 @@ interface SpinnerProps
 
 export function Spinner({ size, loading = true, className, children, ...props }: SpinnerProps) {
   const dot = (
-    <span role="status" aria-label="Loading" className={cn(spinnerVariants({ size }), className)} {...props} />
+    <span
+      role="status"
+      aria-label={kitMessages().common.loading.replace(/…$/, '')}
+      className={cn(spinnerVariants({ size }), className)}
+      {...props}
+    />
   )
 
   if (!children) return loading ? dot : null

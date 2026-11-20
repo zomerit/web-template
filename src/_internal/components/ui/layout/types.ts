@@ -17,6 +17,10 @@ type SpaceProps = {
   pr?: Responsive<Space>
   pb?: Responsive<Space>
   pl?: Responsive<Space>
+  /** Padding at the start side: the left in a left-to-right language, the right in Arabic or Hebrew. */
+  ps?: Responsive<Space>
+  /** Padding at the end side. */
+  pe?: Responsive<Space>
   m?: Responsive<Space>
   mx?: Responsive<Space>
   my?: Responsive<Space>
@@ -24,6 +28,10 @@ type SpaceProps = {
   mr?: Responsive<Space>
   mb?: Responsive<Space>
   ml?: Responsive<Space>
+  /** Margin at the start side. */
+  ms?: Responsive<Space>
+  /** Margin at the end side. */
+  me?: Responsive<Space>
 }
 
 export type BoxProps = Omit<ComponentPropsWithoutRef<'div'>, 'className'> &

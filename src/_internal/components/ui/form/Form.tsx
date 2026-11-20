@@ -1,24 +1,14 @@
-import { useId, useState } from 'react'
-import { haptic } from '@internal/lib'
+import { useEffect, useId, useRef, useState } from 'react'
+import { haptic, kitMessages } from '@internal/lib'
 import { Button } from '../Button'
 import { FormField } from './FormField'
-import { isEmpty, isHexColor } from './format-value'
+import { validateField } from './validate-field'
 import { groupFields } from './group-fields'
 import type { Field, FormProps } from './types'
 import { s } from './form-styles'
 
 function isHidden<T>(field: Field<T>, draft: T): boolean {
   return typeof field.hidden === 'function' ? field.hidden(draft) : Boolean(field.hidden)
-}
-
-/** Run required + per-field validation for one field. Returns an error or ''. */
-function validateField<T>(field: Field<T>, draft: T): string {
-  const value = draft[field.key]
-  if (field.required && isEmpty(value)) return `${field.label} is required`
-  if (field.type === 'color' && !isEmpty(value) && !isHexColor(value)) {
-    return 'Use a 6-digit hex color, e.g. #3b82f6'
-  }
-  return field.validate?.(value, draft) ?? ''
 }
 
 /**
@@ -38,7 +28,7 @@ export function Form<T extends Record<string, unknown>>({
   columns = 1,
   size = 'md',
   sectionVariant = 'divided',
-  submitLabel = 'Save changes',
+  submitLabel,
   submitting = false,
   error,
   savedMessage,
@@ -54,12 +44,53 @@ export function Form<T extends Record<string, unknown>>({
   const [draft, setDraft] = useState(value)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
+  // Fields with an upload in flight: the form can't be submitted until they finish.
+  const [busyFields, setBusyFields] = useState<string[]>([])
+  const uploading = busyFields.length > 0
+  // `validateAsync` (RFC 0151 §4.4): the fields being checked, the check in flight per field, and
+  // the last answer per field with the value it was for, so submit doesn't ask again.
+  const [checking, setChecking] = useState<string[]>([])
+  const inflight = useRef(new Map<string, AbortController>())
+  const answered = useRef(new Map<string, { value: unknown; error: string }>())
+  const latest = useRef(draft)
+  useEffect(() => {
+    latest.current = draft
+  })
+  useEffect(() => {
+    const running = inflight.current
+    return () => running.forEach((controller) => controller.abort())
+  }, [])
 
   if (seed !== value) {
     setSeed(value)
     setDraft(value)
     setErrors({})
     setFormError('')
+  }
+
+  /** The server's answer for a field's value: '' when fine, `null` when a newer value replaced it. */
+  const checkAsync = async (field: Field<T>, current: T): Promise<string | null> => {
+    const fieldValue = current[field.key]
+    const known = answered.current.get(field.key)
+    if (known && Object.is(known.value, fieldValue)) return known.error
+    inflight.current.get(field.key)?.abort()
+    const controller = new AbortController()
+    inflight.current.set(field.key, controller)
+    setChecking((keys) => (keys.includes(field.key) ? keys : [...keys, field.key]))
+    try {
+      const result = (await field.validateAsync!(fieldValue, current, controller.signal)) ?? ''
+      if (controller.signal.aborted || !Object.is(latest.current[field.key], fieldValue)) return null
+      answered.current.set(field.key, { value: fieldValue, error: result })
+      return result
+    } catch {
+      // A check that could not run (offline, a 500) never blocks the form: the api decides on save.
+      return controller.signal.aborted ? null : ''
+    } finally {
+      if (inflight.current.get(field.key) === controller) {
+        inflight.current.delete(field.key)
+        setChecking((keys) => keys.filter((key) => key !== field.key))
+      }
+    }
   }
 
   const visible = fields.filter((f) => !isHidden(f, draft))
@@ -74,6 +105,11 @@ export function Form<T extends Record<string, unknown>>({
   const blurField = (field: Field<T>) => {
     const msg = validateField(field, draft)
     setErrors((prev) => ({ ...prev, [field.key]: msg }))
+    if (msg || !field.validateAsync) return
+    void checkAsync(field, draft).then((result) => {
+      // A late answer for a value the field no longer holds is dropped.
+      if (result !== null) setErrors((prev) => ({ ...prev, [field.key]: result }))
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -83,10 +119,20 @@ export function Form<T extends Record<string, unknown>>({
       const msg = validateField(field, draft)
       if (msg) next[field.key] = msg
     }
+    // The server checks run after the synchronous ones pass, all at once.
+    const pending = visible.filter((field) => field.validateAsync && !next[field.key])
+    const answers = await Promise.all(pending.map((field) => checkAsync(field, draft)))
+    pending.forEach((field, i) => {
+      const answer = answers[i]
+      // `null`: the value changed while it was checked — the newer check decides, so wait for it.
+      if (answer === null) next[field.key] = next[field.key] ?? ''
+      else if (answer) next[field.key] = answer
+    })
+    const stale = answers.some((answer) => answer === null)
     setErrors(next)
     const cross = validate?.(draft) ?? ''
     setFormError(cross)
-    if (Object.keys(next).length > 0 || cross) {
+    if (Object.keys(next).some((key) => next[key]) || cross || stale) {
       // A no-op outside the iOS app. Only the refusal buzzes: `onSubmit` has no failure signal, so
       // a success haptic would fire on a save that failed.
       haptic('error')
@@ -106,6 +152,10 @@ export function Form<T extends Record<string, unknown>>({
         size={size}
         onChange={(v) => setFieldValue(field, v)}
         onBlur={() => blurField(field)}
+        checking={checking.includes(field.key)}
+        onBusyChange={(busy) =>
+          setBusyFields((keys) => (busy ? [...keys, field.key] : keys.filter((key) => key !== field.key)))
+        }
       />
     </div>
   )
@@ -147,8 +197,8 @@ export function Form<T extends Record<string, unknown>>({
       {!hideFooter && (
         <div className={s.footer.wrap}>
           {footer}
-          <Button type="submit" disabled={submitting}>
-            {submitting ? 'Saving…' : submitLabel}
+          <Button type="submit" disabled={submitting || uploading}>
+            {submitting ? kitMessages().form.saving : (submitLabel ?? kitMessages().form.submit)}
           </Button>
           {(error || formError) && <span className={s.footer.error}>{error || formError}</span>}
           {savedMessage && <span className={s.footer.saved}>{savedMessage}</span>}

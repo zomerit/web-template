@@ -3,6 +3,7 @@ import { Button } from '../ui/Button'
 import { ErrorState } from '../ui/ErrorState'
 import { SearchOff } from '@internal/ui/icons'
 import { Page } from './Page'
+import { kitMessages } from '@internal/lib'
 
 export interface NotFoundPageProps {
   /** Where the way back leads — the app's first page. Defaults to `/`. */
@@ -19,11 +20,11 @@ export interface NotFoundPageProps {
 export function NotFoundPage({ homeTo = '/', homeLabel = 'Go to the home page' }: NotFoundPageProps) {
   const navigate = useNavigate()
   return (
-    <Page title="Page not found">
+    <Page title={kitMessages().layout.notFoundTitle}>
       <ErrorState
         icon={SearchOff}
-        title="This page doesn't exist"
-        message="The address may be mistyped, or the page has moved."
+        title={kitMessages().layout.notFoundHeading}
+        message={kitMessages().layout.notFoundMessage}
         size="4"
         action={
           <Button variant="outline" onClick={() => navigate(homeTo)}>

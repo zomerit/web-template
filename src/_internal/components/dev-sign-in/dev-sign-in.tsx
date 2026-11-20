@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { TextScaleProvider } from '@internal/contexts/TextScaleContext.tsx'
@@ -101,7 +102,7 @@ export async function devSignIn(api: DevSignInApi, opts: { defaultEmail?: string
       return signedIn()
     }
     if (outcome.unreachable) return 'unavailable'
-    initialError = `Couldn't sign in as ${step.email} — ${outcome.message}`
+    initialError = kitMessages().devSignIn.signInFailed(step.email, outcome.message)
   }
 
   const listed = await untilApiAnswers(() => requestAccounts(api))

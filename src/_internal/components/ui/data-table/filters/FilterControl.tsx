@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { CalendarToday, Close, Search } from '@internal/ui/icons'
 import { useState } from 'react'
 import { Button } from '../../Button'
@@ -14,7 +14,7 @@ import { WeekField } from './WeekField'
 const s = {
   numberWrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2 rounded-lg border text-xs transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring',
+      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2 rounded-lg border text-xs transition-colors duration-fast focus-within:ring-2 focus-within:ring-ring',
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input'
     ),
   numberInput: 'w-16 bg-transparent outline-none placeholder:text-subtle-foreground',
@@ -22,7 +22,7 @@ const s = {
   timeField: 'flex items-center gap-1',
   rangeWrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring',
+      'inline-flex items-center gap-1 h-8 pointer-coarse:min-h-11 px-2.5 rounded-lg border text-xs transition-colors duration-fast focus-within:ring-2 focus-within:ring-ring',
       tinted
         ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border'
         : 'bg-surface border-input hover:border-border-strong'
@@ -109,7 +109,7 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
       <div className={s.numberWrap(filled)}>
         <input
           type="number"
-          placeholder="Min"
+          placeholder={kitMessages().dataTable.min}
           className={s.numberInput}
           value={range.min ?? ''}
           onChange={(e) => setRange({ ...range, min: e.target.value === '' ? undefined : Number(e.target.value) })}
@@ -117,7 +117,7 @@ export function FilterControl({ field, value, onChange }: FilterControlProps) {
         <span>–</span>
         <input
           type="number"
-          placeholder="Max"
+          placeholder={kitMessages().dataTable.max}
           className={s.numberInput}
           value={range.max ?? ''}
           onChange={(e) => setRange({ ...range, max: e.target.value === '' ? undefined : Number(e.target.value) })}
@@ -221,7 +221,7 @@ function DateRangeFilterControl({
           {range && !field.required && (
             <IconButton
               type="button"
-              aria-label={`Clear ${field.label}`}
+              aria-label={kitMessages().dataTable.clearFilter(field.label)}
               onClick={() => onChange(undefined)}
               className={s.clear}
               icon={Close}
@@ -257,12 +257,12 @@ function DateRangeFilterControl({
         {withTime && range && (
           <div className={s.timeRow}>
             <span className={s.timeField}>
-              From
+              {kitMessages().dataTable.from}
               <TimePicker value={range.from} onChange={(d) => onChange({ from: d.getTime(), to: value?.to })} />
             </span>
             {range.to && (
               <span className={s.timeField}>
-                To
+                {kitMessages().dataTable.to}
                 <TimePicker value={range.to} onChange={(d) => onChange({ from: value?.from, to: d.getTime() })} />
               </span>
             )}

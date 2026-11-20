@@ -1,0 +1,143 @@
+/*
+ * RFC 0151 §4.3 — what the browser prints. Imported by the style entry after `utilities.css`.
+ *
+ * On screen the body is pinned and each region scrolls inside itself; on paper the page must flow,
+ * so the frame lets go of every height and overflow. What is not the page's content is hidden by
+ * region — the navigation, the Aside, the Ask layer, toasts and tours, a header's actions, a
+ * table's control bar — never by a list of components. This is the one place the kit's
+ * `data-component` / `data-part` tags are CSS selectors (web.md forbids it for app code).
+ *
+ * Utilities: `print-only` shows something only on paper (a letterhead, "Page printed on …");
+ * `no-print` keeps something off it. A PDF made on the server (an invoice attached to an email)
+ * stays the api's job (`saveFile`); this is the browser's print.
+ */
+
+@layer utilities {
+  .print-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  /* White paper, dark ink: the semantic tokens take their print values, so borders stay. */
+  :root,
+  .dark {
+    color-scheme: light;
+    --color-background: #fff;
+    --color-surface: #fff;
+    --color-surface-raised: #fff;
+    --color-surface-sunken: #fff;
+    --color-muted: #fff;
+    --color-foreground: #000;
+    --color-muted-foreground: #333;
+    --color-subtle-foreground: #555;
+    --color-border: #bbb;
+    --color-border-strong: #888;
+  }
+
+  html,
+  body {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* The frame lets go: every region the shell pins or scrolls flows as one document. */
+  #root,
+  [data-component='Layout'],
+  [data-component='Layout'] [data-part='shell'],
+  [data-component='Layout'] [data-part='body'],
+  [data-component='Layout'] [data-part='content'],
+  [data-component='Page'],
+  [data-component='Page'] > [data-part='body'],
+  [data-component='Main'],
+  [data-component='PublicPage'],
+  [data-radix-scroll-area-viewport],
+  [data-radix-scroll-area-viewport] > div {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  [data-component='Main'] {
+    padding: 0 !important;
+  }
+
+  [data-component='PageHeader'] {
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Not the page's content. */
+  .no-print,
+  [data-component='NavRibbon'],
+  [data-component='NavPanel'],
+  [data-component='NavSidebar'],
+  [data-component='NavDrawer'],
+  [data-component='Sidebar'],
+  [data-component='SidebarToggle'],
+  [data-component='Aside'],
+  [data-component='HeaderBar'],
+  [data-component='AskLayer'],
+  [data-component='AskButton'],
+  [data-component='ToastViewport'],
+  [data-component='TourHost'],
+  [data-component='TourCard'],
+  [data-component='TourPointer'],
+  [data-component='TourSpotlight'],
+  [data-component='RehearsalMarker'],
+  [data-component='WarmupIndicator'],
+  [data-component='OrientationGate'],
+  [data-component='DevUserBadge'],
+  [data-component='Layout'] [data-part='compact-bar'],
+  [data-component='PageHeader'] [data-part='actions'],
+  [data-component='PageHeader'] [data-part='bottom-bar'],
+  [data-component='DataTable'] [data-part='control-bar'],
+  [data-component='Chart'] [data-part='toggle'] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: revert !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /* Paper breaks between rows and cards, never through them; a table's header repeats per page. */
+  tr,
+  li,
+  [data-component='Card'] {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}

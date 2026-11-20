@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { type RefObject, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon } from '../../ui/Icon'
 import { KeyboardArrowDown } from '../../ui/icons'
@@ -19,7 +19,7 @@ const s = {
   root: 'relative flex flex-col gap-2',
   list: 'flex flex-col gap-2',
   measure: 'pointer-events-none invisible absolute inset-x-0 top-0 flex flex-col gap-2',
-  fold: 'flex w-full items-center gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1.5 text-left text-sm text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+  fold: 'flex w-full items-center gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1.5 text-start text-sm text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
   live: 'sr-only',
 }
 
@@ -180,7 +180,7 @@ export function NotificationArea({
           className={s.fold}
           onClick={() => store.setExpanded(false)}
         >
-          <span className="flex-1">Show less</span>
+          <span className="flex-1">{kitMessages().layout.showLess}</span>
           <Icon icon={KeyboardArrowDown} size="sm" className="rotate-180" />
         </button>
       )}
@@ -189,11 +189,11 @@ export function NotificationArea({
           type="button"
           data-part="fold"
           aria-expanded={false}
-          aria-label={`Show ${hidden.length} more notification${hidden.length === 1 ? '' : 's'}`}
+          aria-label={kitMessages().layout.showMoreNotifications(hidden.length)}
           className={s.fold}
           onClick={() => store.setExpanded(true)}
         >
-          <span className="flex-1">{hidden.length} more</span>
+          <span className="flex-1">{kitMessages().layout.moreNotifications(hidden.length)}</span>
           {hidden.map((e) => (
             <Icon key={e.item.id ?? e.key} icon={NOTIFICATION_GLYPH[e.item.type]} size="sm" />
           ))}
@@ -215,7 +215,7 @@ export function NotificationArea({
         inert
         className={cn(s.fold, 'pointer-events-none invisible absolute inset-x-0 top-0')}
       >
-        <span className="flex-1">0 more</span>
+        <span className="flex-1">{kitMessages().layout.moreNotifications(0)}</span>
         <Icon icon={KeyboardArrowDown} size="sm" />
       </div>
       <div className={s.live} data-part="live">

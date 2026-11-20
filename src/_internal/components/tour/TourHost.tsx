@@ -46,7 +46,7 @@ const CARD_SIZE = { width: 380, height: 220 }
 const OPEN_DIALOG = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
 
 const s = {
-  layer: 'fixed inset-0 z-[65]',
+  layer: 'fixed inset-0 z-tour',
 }
 
 function session(key: string): string | null {

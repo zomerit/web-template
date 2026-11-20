@@ -43,3 +43,52 @@ new RuleTester({ languageOptions: jsx }).run('kit/no-raw-html', kit.rules['no-ra
   valid: ['<Markdown content={text} />', '<div title="dangerouslySetInnerHTML" />'],
   invalid: [{ code: '<div dangerouslySetInnerHTML={{ __html: html }} />', errors: [{ messageId: 'rawHtml' }] }],
 })
+
+new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } }).run(
+  'kit/no-raw-layer',
+  kit.rules['no-raw-layer'],
+  {
+    valid: [
+      "const s = { panel: 'fixed inset-0 z-modal bg-surface' }",
+      "const s = 'relative z-raised'",
+      "const s = 'focus:z-skip-link'",
+      "const n = 'size-50 gap-50'",
+      'const s = `z-popover ${x}`',
+    ],
+    invalid: [
+      { code: "const s = { panel: 'fixed inset-0 z-50 bg-surface' }", errors: [{ messageId: 'raw' }] },
+      { code: "const s = 'absolute z-[70]'", errors: [{ messageId: 'raw' }] },
+      { code: "const s = 'md:z-10'", errors: [{ messageId: 'raw' }] },
+      { code: 'const s = `fixed ${x} z-40`', errors: [{ messageId: 'raw' }] },
+    ],
+  }
+)
+
+new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } }).run(
+  'kit/no-physical-side',
+  kit.rules['no-physical-side'],
+  {
+    valid: [
+      "const s = 'ms-2 pe-4 start-0 end-3 border-s text-start rounded-s-lg'",
+      "const s = 'fixed left-1/2 -translate-x-1/2'",
+      "const s = 'rounded-lg text-lg border-ring pre-wrap pt-2 pb-4'",
+      "const s = 'md:ps-4 hover:border-e'",
+      "const label = 'Turn left at the corner'",
+      "const hint = 'Then right-click the file'",
+      "const reason = 'left-behind'",
+    ],
+    invalid: [
+      { code: "const s = 'ml-2'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'md:pr-4'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'absolute right-0'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'border-l border-border'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'text-right'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'rounded-tl-md'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = '-ml-1.5'", errors: [{ messageId: 'physical' }] },
+      { code: 'const s = `${x} left-4`', errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'right-px left-full'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = '-right-0.5'", errors: [{ messageId: 'physical' }] },
+      { code: "const s = 'left-[3px]'", errors: [{ messageId: 'physical' }] },
+    ],
+  }
+)

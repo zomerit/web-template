@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { useState, type ReactNode } from 'react'
 import { Button } from '../Button'
 import { Flex } from '../layout/Flex'
@@ -58,7 +58,7 @@ export function ChartFrame({
   return (
     <Flex direction="column" gap="2" className={className} data-component="Chart">
       {series.length > 1 && !empty && (
-        <Flex gap="1" wrap="wrap" data-part="legend" role="group" aria-label={`${title} — series`}>
+        <Flex gap="1" wrap="wrap" data-part="legend" role="group" aria-label={kitMessages().chart.series(title)}>
           {series.map((sr, i) => (
             <button
               key={sr.key}
@@ -77,7 +77,7 @@ export function ChartFrame({
       {empty ? (
         <Flex align="center" justify="center" className="min-h-24 rounded-lg bg-surface-sunken" data-part="empty">
           <Text role="caption" className="text-muted-foreground">
-            {emptyText ?? 'No data yet.'}
+            {emptyText ?? kitMessages().chart.noData}
           </Text>
         </Flex>
       ) : asTable ? (
@@ -87,7 +87,7 @@ export function ChartFrame({
             <Table.Row>
               <Table.ColumnHeaderCell>{x}</Table.ColumnHeaderCell>
               {series.map((sr) => (
-                <Table.ColumnHeaderCell key={sr.key} className="text-right">
+                <Table.ColumnHeaderCell key={sr.key} className="text-end">
                   {sr.label}
                 </Table.ColumnHeaderCell>
               ))}
@@ -100,7 +100,7 @@ export function ChartFrame({
                 {series.map((sr) => {
                   const v = numeric(row[sr.key])
                   return (
-                    <Table.Cell key={sr.key} className="text-right tabular-nums">
+                    <Table.Cell key={sr.key} className="text-end tabular-nums">
                       {v === null ? '—' : format(v)}
                     </Table.Cell>
                   )
@@ -110,13 +110,15 @@ export function ChartFrame({
           </Table.Body>
         </Table.Root>
       ) : (
-        <div data-part="plot">{children(visible, chartSummary(title, data.length, visible))}</div>
+        <div data-part="plot" dir="ltr">
+          {children(visible, chartSummary(title, data.length, visible))}
+        </div>
       )}
 
       {!empty && (
-        <Flex justify="end">
+        <Flex justify="end" data-part="toggle">
           <Button variant="ghost" size="sm" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>
-            {asTable ? 'Show as chart' : 'Show as table'}
+            {asTable ? kitMessages().chart.showAsChart : kitMessages().chart.showAsTable}
           </Button>
         </Flex>
       )}

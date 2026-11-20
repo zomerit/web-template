@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Button, Flex, IconButton, InputText, Select, Text, type SelectItem } from '@internal/ui'
 import { Add, Remove } from '@internal/ui/icons'
 import { recordId, recordStatements } from '@internal/lib/access/editor-model'
@@ -31,17 +32,23 @@ export function RecordRows({ resource, statements, onChange, allowDeny, disabled
     <Flex direction="column" gap="2">
       {rows.length === 0 && (
         <Text role="caption" color="muted">
-          No specific {resource.label.toLowerCase()} yet.
+          {kitMessages().access.noSpecific(resource.label)}
         </Text>
       )}
       {rows.map((row) => (
         <Flex key={`${row.effect}-${row.action}-${row.resource}`} align="center" gap="2">
           <Text role="body">
-            {row.effect === 'deny' ? 'Deny' : 'Allow'} {row.action} on {resource.key} {recordId(row)}
+            {kitMessages().access.rule(
+              row.effect === 'deny' ? 'deny' : 'allow',
+              String(row.action),
+              `${resource.key} ${recordId(row)}`
+            )}
           </Text>
           <IconButton
             icon={Remove}
-            aria-label={`Remove ${row.action} on ${resource.key} ${recordId(row)}`}
+            aria-label={kitMessages().access.removeRule(
+              kitMessages().access.onResource(String(row.action), `${resource.key} ${recordId(row)}`)
+            )}
             disabled={disabled}
             onClick={() => onChange(statements.filter((s) => s !== row))}
           />
@@ -50,11 +57,11 @@ export function RecordRows({ resource, statements, onChange, allowDeny, disabled
       <Flex align="center" gap="2" wrap="wrap">
         {allowDeny && (
           <Select
-            aria-label="Allow or deny"
+            aria-label={kitMessages().access.allowOrDeny}
             size="sm"
             items={[
-              { value: 'allow', label: 'Allow' },
-              { value: 'deny', label: 'Deny' },
+              { value: 'allow', label: kitMessages().access.allow },
+              { value: 'deny', label: kitMessages().access.deny },
             ]}
             value={effect}
             onValueChange={(v) => v && setEffect(v as 'allow' | 'deny')}
@@ -62,7 +69,7 @@ export function RecordRows({ resource, statements, onChange, allowDeny, disabled
           />
         )}
         <Select
-          aria-label="Action"
+          aria-label={kitMessages().access.action}
           size="sm"
           items={actionItems}
           value={action}
@@ -70,15 +77,15 @@ export function RecordRows({ resource, statements, onChange, allowDeny, disabled
           disabled={disabled}
         />
         <InputText
-          aria-label={`${resource.label} id`}
+          aria-label={kitMessages().access.recordIdOf(resource.label)}
           size="sm"
-          placeholder="Record id"
+          placeholder={kitMessages().access.recordId}
           value={id}
           onValueChange={setId}
           disabled={disabled}
         />
         <Button size="sm" variant="outline" startIcon={Add} onClick={add} disabled={disabled || !id.trim()}>
-          Add
+          {kitMessages().access.add}
         </Button>
       </Flex>
     </Flex>

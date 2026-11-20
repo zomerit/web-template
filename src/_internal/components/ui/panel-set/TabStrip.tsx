@@ -63,8 +63,8 @@ export function TabsList({ className, style, ...props }: ComponentPropsWithoutRe
       className={cn(
         // Scrolls sideways instead of pushing the page wider on a narrow screen (WCAG 1.4.10).
         'relative inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-5 border-b border-border bg-transparent',
-        "after:absolute after:bottom-[-1px] after:h-1 after:rounded-full after:bg-primary after:transition-all after:duration-200 after:ease-out after:content-['']",
-        'after:left-[var(--tabs-indicator-left)] after:w-[var(--tabs-indicator-width)]',
+        "after:absolute after:bottom-[-1px] after:h-1 after:rounded-full after:bg-primary after:transition-all after:duration-base after:ease-out after:content-['']",
+        'after:start-[var(--tabs-indicator-left)] after:w-[var(--tabs-indicator-width)]',
         indicator.visible ? 'after:opacity-100' : 'after:opacity-0',
         className
       )}
@@ -84,7 +84,7 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<ty
   return (
     <Radix.Trigger
       className={cn(
-        'inline-flex shrink-0 items-center justify-center px-1 pb-2 pt-1 pointer-coarse:min-h-11 text-base font-medium transition-colors duration-150 outline-none cursor-pointer select-none',
+        'inline-flex shrink-0 items-center justify-center px-1 pb-2 pt-1 pointer-coarse:min-h-11 text-base font-medium transition-colors duration-fast outline-none cursor-pointer select-none',
         'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring rounded-sm',
         'text-muted-foreground hover:text-primary',
         'data-[state=active]:text-primary',

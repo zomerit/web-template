@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Button, Card, Flex, Heading, IconButton, InputText, Select, Text, type SelectItem } from '@internal/ui'
 import { Add, Remove } from '@internal/ui/icons'
 import type { AccessCatalog, EditorAccountStatements, EditorStatement } from '@internal/lib/access/types'
@@ -10,9 +11,10 @@ type Props = {
   disabled?: boolean
 }
 
-const EFFECTS: SelectItem[] = [
-  { value: 'allow', label: 'Allow' },
-  { value: 'deny', label: 'Deny' },
+/** Read at render, so the words follow `setKitMessages`. */
+const effects = (): SelectItem[] => [
+  { value: 'allow', label: kitMessages().access.allow },
+  { value: 'deny', label: kitMessages().access.deny },
 ]
 
 /** Level 5's People tab — exceptions on a single account: "Sam: deny delete on invoice". */
@@ -24,9 +26,7 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
   ]
 
   if (people.length === 0) {
-    return (
-      <Text color="muted">No people to show. Exceptions for one person appear here once the app lists its people.</Text>
-    )
+    return <Text color="muted">{kitMessages().access.noPeople}</Text>
   }
 
   const update = (accountId: string, statements: EditorStatement[]) =>
@@ -46,7 +46,7 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
               </Heading>
               {person.statements.length === 0 && (
                 <Text role="caption" color="muted">
-                  No exceptions — their roles decide.
+                  {kitMessages().access.noExceptions}
                 </Text>
               )}
               {person.statements.map((statement) => (
@@ -56,12 +56,13 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
                   gap="2"
                 >
                   <Text>
-                    {statement.effect === 'deny' ? 'Deny' : 'Allow'}{' '}
-                    {statement.permission ?? `${statement.action} on ${statement.resource}`}
+                    {statement.effect === 'deny' ? kitMessages().access.deny : kitMessages().access.allow}{' '}
+                    {statement.permission ??
+                      kitMessages().access.onResource(String(statement.action), String(statement.resource))}
                   </Text>
                   <IconButton
                     icon={Remove}
-                    aria-label={`Remove exception for ${person.label}`}
+                    aria-label={kitMessages().access.removeException(person.label)}
                     disabled={disabled}
                     onClick={() =>
                       update(
@@ -74,15 +75,15 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
               ))}
               <Flex align="center" gap="2" wrap="wrap">
                 <Select
-                  aria-label={`Allow or deny for ${person.label}`}
+                  aria-label={kitMessages().access.allowOrDenyFor(person.label)}
                   size="sm"
-                  items={EFFECTS}
+                  items={effects()}
                   value={next.effect}
                   onValueChange={(v) => v && setNext({ effect: v as 'allow' | 'deny' })}
                   disabled={disabled}
                 />
                 <Select
-                  aria-label={`Action for ${person.label}`}
+                  aria-label={kitMessages().access.actionFor(person.label)}
                   size="sm"
                   items={actionItems}
                   value={next.action}
@@ -90,9 +91,9 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
                   disabled={disabled}
                 />
                 <InputText
-                  aria-label={`Resource for ${person.label}`}
+                  aria-label={kitMessages().access.resourceFor(person.label)}
                   size="sm"
-                  placeholder="Resource, e.g. invoice or invoice/42"
+                  placeholder={kitMessages().access.resourcePlaceholder}
                   value={next.resource ?? ''}
                   onValueChange={(v) => setNext({ resource: v })}
                   disabled={disabled}
@@ -113,7 +114,7 @@ export function PeopleView({ catalog, people, onChange, disabled }: Props) {
                     }))
                   }}
                 >
-                  Add exception
+                  {kitMessages().access.addException}
                 </Button>
               </Flex>
             </Flex>

@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { IconButton } from '../IconButton'
 import { Button } from '../Button'
 import { ChevronLeft, ChevronRight } from '@internal/ui/icons'
@@ -35,11 +35,11 @@ export type DataTablePaginationProps = {
 
 export function DataTablePagination({ page, totalPages, onPageChange }: DataTablePaginationProps) {
   return (
-    <nav aria-label="Pagination" className={s.root}>
+    <nav aria-label={kitMessages().dataTable.pagination} className={s.root}>
       <IconButton
         icon={ChevronLeft}
         size="sm"
-        aria-label="Previous page"
+        aria-label={kitMessages().dataTable.previousPage}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       />
@@ -53,7 +53,7 @@ export function DataTablePagination({ page, totalPages, onPageChange }: DataTabl
             unstyled
             key={p}
             type="button"
-            aria-label={`Page ${p}`}
+            aria-label={kitMessages().dataTable.page(p)}
             aria-current={p === page ? 'page' : undefined}
             className={s.page(p === page)}
             onClick={() => onPageChange(p)}
@@ -65,7 +65,7 @@ export function DataTablePagination({ page, totalPages, onPageChange }: DataTabl
       <IconButton
         icon={ChevronRight}
         size="sm"
-        aria-label="Next page"
+        aria-label={kitMessages().dataTable.nextPage}
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       />

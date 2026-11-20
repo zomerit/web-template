@@ -1,5 +1,5 @@
 import { cn } from '../../lib'
-import type { AppIcon } from './icons'
+import { ArrowBackIosNew, ArrowForwardIos, ChevronLeft, ChevronRight, type AppIcon } from './icons'
 
 export interface IconProps {
   icon: AppIcon
@@ -10,9 +10,17 @@ export interface IconProps {
    * Falls back to the outline for glyphs with no filled variant in the registry.
    */
   filled?: boolean
+  /**
+   * Flip the glyph in a right-to-left language (RFC 0151 §4.1) — for an arrow that means back,
+   * forward, previous or next. The kit's own chevrons and back/forward arrows flip by themselves.
+   */
+  mirror?: boolean
   'aria-label'?: string
   'aria-hidden'?: boolean | 'true' | 'false'
 }
+
+/** Glyphs that point the reading direction: in Arabic or Hebrew "next" points left. */
+const DIRECTIONAL = new Set<AppIcon>([ArrowBackIosNew, ArrowForwardIos, ChevronLeft, ChevronRight])
 
 const NAMED_SIZE: Record<string, number> = {
   xs: 12,
@@ -27,6 +35,7 @@ export function Icon({
   size = 'md',
   className,
   filled = false,
+  mirror,
   'aria-label': ariaLabel,
   'aria-hidden': ariaHidden,
 }: IconProps) {
@@ -39,7 +48,7 @@ export function Icon({
       viewBox="0 -960 960 960"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('shrink-0', className)}
+      className={cn('shrink-0', (mirror ?? DIRECTIONAL.has(icon)) && 'rtl:-scale-x-100', className)}
       aria-label={ariaLabel}
       aria-hidden={ariaHidden ?? (ariaLabel ? undefined : true)}
     >

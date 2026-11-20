@@ -124,6 +124,12 @@ describe('timeline', () => {
     expect(screen.getByText('2026-01-01').tagName).toBe('TIME')
     expect(screen.getByText('Needs attention')).toBeInTheDocument()
   })
+
+  it('names its list with the set’s aria-label', () => {
+    setViewport(1280)
+    render(<Four view="timeline" aria-label="Phases" />)
+    expect(within(screen.getByRole('list', { name: 'Phases' })).getAllByRole('listitem')).toHaveLength(4)
+  })
 })
 
 describe('columns', () => {

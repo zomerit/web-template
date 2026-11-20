@@ -6,6 +6,14 @@ export type UseDataTableArgs<Row> = {
   data: Row[]
   rowKey: (row: Row) => string
   defaultSort?: SortState
+  sort?: SortState | null
+  onSortChange?: (sort: SortState | null) => void
+  /** Server mode when set: `data` is the page on screen, taken as given. */
+  total?: number
+  /** 0-based, controlled when set. */
+  page?: number
+  onPageChange?: (page: number) => void
+  onPageSizeChange?: (pageSize: number) => void
   pageSize?: number
   pageSizeOptions?: number[]
   paginate?: boolean
@@ -79,6 +87,12 @@ export function useDataTable<Row>({
   data,
   rowKey,
   defaultSort,
+  sort: sortProp,
+  onSortChange,
+  total,
+  page: pageProp,
+  onPageChange,
+  onPageSizeChange,
   pageSize: pageSizeProp = 50,
   pageSizeOptions = [25, 50, 100],
   paginate = true,
@@ -91,9 +105,18 @@ export function useDataTable<Row>({
   // Read once on mount — it seeds state below, and parsing storage on every render is wasted work.
   const [persisted] = useState(() => loadSettings(settingsKey))
 
-  const [sort, setSort] = useState<SortState | undefined>(defaultSort)
-  const [page, setPage] = useState(1)
+  const server = total !== undefined
+  const [internalSort, setInternalSort] = useState<SortState | undefined>(defaultSort)
+  const sort = sortProp !== undefined ? (sortProp ?? undefined) : internalSort
+  // Internally 1-based; the `page` prop and `onPageChange` are 0-based, as the list contract is.
+  const [internalPage, setInternalPage] = useState(1)
+  const page = pageProp !== undefined ? pageProp + 1 : internalPage
   const [pageSize, setPageSizeState] = useState(pageSizeProp)
+
+  function setPage(next: number) {
+    if (pageProp === undefined) setInternalPage(next)
+    if (next !== page) onPageChange?.(next - 1)
+  }
 
   const [columnOrder, setColumnOrderState] = useState<string[]>(
     persisted?.order ? mergeOrder(persisted.order, columns) : columns.map((c) => c.key)
@@ -135,11 +158,11 @@ export function useDataTable<Row>({
   }
 
   function toggleSort(key: string) {
-    setSort((current) => {
-      if (!current || current.key !== key) return { key, dir: 'asc' }
-      if (current.dir === 'asc') return { key, dir: 'desc' }
-      return undefined
-    })
+    let next: SortState | undefined
+    if (!sort || sort.key !== key) next = { key, dir: 'asc' }
+    else if (sort.dir === 'asc') next = { key, dir: 'desc' }
+    if (sortProp === undefined) setInternalSort(next)
+    onSortChange?.(next ?? null)
     setPage(1)
   }
 
@@ -151,18 +174,21 @@ export function useDataTable<Row>({
     .map((key) => columnByKey.get(key))
     .filter((c): c is Column<Row> => !!c && visibility[c.key] !== false)
 
-  const sorted = sort
-    ? [...data].sort((a, b) => {
-        const column = columnByKey.get(sort.key)
-        if (!column) return 0
-        const cmp = compareValues(cellSortValue(a, column), cellSortValue(b, column))
-        return sort.dir === 'asc' ? cmp : -cmp
-      })
-    : data
+  // Server mode never guesses: the server sorted, filtered and paged `data` already.
+  const sorted =
+    !server && sort
+      ? [...data].sort((a, b) => {
+          const column = columnByKey.get(sort.key)
+          if (!column) return 0
+          const cmp = compareValues(cellSortValue(a, column), cellSortValue(b, column))
+          return sort.dir === 'asc' ? cmp : -cmp
+        })
+      : data
 
-  const totalPages = paginate ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1
+  const rowCount = total ?? sorted.length
+  const totalPages = paginate ? Math.max(1, Math.ceil(rowCount / pageSize)) : 1
   const currentPage = Math.min(page, totalPages)
-  const pageRows = paginate ? sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize) : sorted
+  const pageRows = paginate && !server ? sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize) : sorted
 
   function emitSelection(next: string[]) {
     if (selectedKeys === undefined) setInternalSelected(next)
@@ -193,6 +219,12 @@ export function useDataTable<Row>({
     setPage(Math.min(Math.max(1, next), totalPages))
   }
 
+  function setPageSize(size: number) {
+    setPageSizeState(size)
+    onPageSizeChange?.(size)
+    setPage(1)
+  }
+
   return {
     visibleColumns,
     pageRows,
@@ -202,10 +234,9 @@ export function useDataTable<Row>({
     totalPages,
     setPage: setPageClamped,
     pageSize,
-    setPageSize: (size: number) => {
-      setPageSizeState(size)
-      setPage(1)
-    },
+    setPageSize,
+    server,
+    rowCount,
     pageSizeOptions,
     selected,
     toggleRow,

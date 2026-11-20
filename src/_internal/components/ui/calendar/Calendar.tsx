@@ -1,5 +1,5 @@
 import { useCompact } from '../panel-set/use-compact'
-import { zonedDate, zonedToInstant, type ZonedDate } from '@internal/lib'
+import { zonedDate, zonedToInstant, type ZonedDate, kitMessages } from '@internal/lib'
 import { useEffect, useRef } from 'react'
 import { Button } from '../Button'
 import { IconButton } from '../IconButton'
@@ -111,15 +111,15 @@ export function Calendar({
                 <>
                   <IconButton
                     icon={ChevronLeft}
-                    aria-label="Previous"
+                    aria-label={kitMessages().calendar.previous}
                     onClick={() => onDateChange(stepAnchor(view, date, timeZone, -1))}
                   />
                   <Button variant="outline" size="sm" onClick={() => onDateChange(new Date())}>
-                    Today
+                    {kitMessages().common.today}
                   </Button>
                   <IconButton
                     icon={ChevronRight}
-                    aria-label="Next"
+                    aria-label={kitMessages().calendar.next}
                     onClick={() => onDateChange(stepAnchor(view, date, timeZone, 1))}
                   />
                 </>

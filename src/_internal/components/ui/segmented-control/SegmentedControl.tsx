@@ -1,3 +1,4 @@
+/* eslint-disable kit/no-physical-side -- physical on purpose: the thumb follows each segment's measured offsetLeft (RFC 0151 §4.1) */
 import { cn, haptic } from '@internal/lib'
 import * as Radix from '@radix-ui/react-radio-group'
 import type { CSSProperties } from 'react'
@@ -94,7 +95,7 @@ export function SegmentedControl({
       className={cn(
         'relative inline-flex items-center gap-0.5 bg-muted p-1',
         'after:pointer-events-none after:absolute after:bottom-1 after:left-0 after:top-1',
-        "after:w-(--segmented-thumb-width) after:translate-x-(--segmented-thumb-left) after:rounded-[inherit] after:bg-surface after:shadow-sm after:transition-all after:duration-200 after:ease-out after:content-['']",
+        "after:w-(--segmented-thumb-width) after:translate-x-(--segmented-thumb-left) after:rounded-[inherit] after:bg-surface after:shadow-raised after:transition-all after:duration-base after:ease-out after:content-['']",
         thumb.visible ? 'after:opacity-100' : 'after:opacity-0',
         RADIUS[radius],
         className
@@ -111,7 +112,7 @@ export function SegmentedControl({
           key={item.value}
           value={item.value}
           className={cn(
-            'relative z-10 inline-flex items-center justify-center gap-1.5 font-medium outline-none transition-colors duration-150 cursor-pointer',
+            'relative z-raised inline-flex items-center justify-center gap-1.5 font-medium outline-none transition-colors duration-fast cursor-pointer',
             'text-muted-foreground data-[state=checked]:text-foreground',
             'focus-visible:ring-2 focus-visible:ring-ring',
             SIZE[size],

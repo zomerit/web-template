@@ -14,13 +14,14 @@ const RUBBER_BAND = 0.2
 type Gesture = { x0: number; y0: number; base: number; axis: 'x' | 'y' | null }
 
 /**
- * Swipe-left-to-reveal for one row, as on iOS: `offset` is how far the row has slid left (always
- * `<= 0`). Touch and pen only — a mouse drag is a text selection. A right swipe on a closed row is
+ * Swipe-to-reveal for one row, as on iOS: `offset` is how far the row has slid toward its start
+ * (always `<= 0`) — left in a left-to-right app, right in a right-to-left one (RFC 0151 §4.1),
+ * where the actions sit at the other end. Touch and pen only — a mouse drag is a text selection. A right swipe on a closed row is
  * left to the browser (the back gesture, a carousel). The row snaps open at half the actions'
  * width and never runs an action on its own: the user taps a revealed button. A tap on the row, a
  * touch anywhere else, or a scroll closes it.
  */
-export function useSwipe(rootRef: RefObject<HTMLElement | null>, width: number) {
+export function useSwipe(rootRef: RefObject<HTMLElement | null>, width: number, direction: 'ltr' | 'rtl' = 'ltr') {
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
   const gesture = useRef<Gesture | null>(null)
@@ -67,7 +68,8 @@ export function useSwipe(rootRef: RefObject<HTMLElement | null>, width: number) 
     onPointerMove: (e: PointerEvent) => {
       const g = gesture.current
       if (!g) return
-      const dx = e.clientX - g.x0
+      // Measured toward the row's start: a right-to-left row reveals on a swipe to the right.
+      const dx = (e.clientX - g.x0) * (direction === 'rtl' ? -1 : 1)
       const dy = e.clientY - g.y0
       if (!g.axis) {
         if (Math.hypot(dx, dy) < AXIS_SLOP) return

@@ -5,7 +5,7 @@ import type { Column, FilterField, FilterValue, FilterValues } from './types'
 
 const s = {
   root: 'flex flex-col gap-3 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between',
-  right: 'flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end',
+  right: 'flex w-full items-center justify-between gap-2 sm:ms-auto sm:w-auto sm:justify-end',
 }
 
 export type DataTableControlBarProps<Row> = {
@@ -51,7 +51,7 @@ export function DataTableControlBar<Row>({
   onOverflowChange,
 }: DataTableControlBarProps<Row>) {
   return (
-    <div className={s.root}>
+    <div className={s.root} data-part="control-bar">
       {filters && filters.length > 0 ? (
         <FilterBar fields={filters} values={filterValues} onChange={onFilterChange} />
       ) : (

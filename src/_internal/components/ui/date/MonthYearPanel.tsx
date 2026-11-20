@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Button } from '../Button'
 import { IconButton } from '../IconButton'
 import { ChevronLeft, ChevronRight } from '@internal/ui/icons'
@@ -39,7 +39,7 @@ export function MonthYearPanel({
       <div className={s.yearRow}>
         <IconButton
           type="button"
-          aria-label="Previous year"
+          aria-label={kitMessages().date.previousYear}
           disabled={year <= fromYear}
           onClick={() => onYearChange(year - 1)}
           className={s.yearNav}
@@ -49,7 +49,7 @@ export function MonthYearPanel({
         <span className={s.year}>{year}</span>
         <IconButton
           type="button"
-          aria-label="Next year"
+          aria-label={kitMessages().date.nextYear}
           disabled={year >= toYear}
           onClick={() => onYearChange(year + 1)}
           className={s.yearNav}

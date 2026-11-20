@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { MoreHoriz } from '@internal/ui/icons'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -41,15 +41,15 @@ const s = {
     ),
   actions: 'flex items-center gap-1 shrink-0',
   labelled:
-    'h-10 md:h-8 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 shrink-0 cursor-pointer tap-target',
+    'h-10 md:h-8 px-3.5 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-base shrink-0 cursor-pointer tap-target',
   // A text-only action in a column's header: a glyph-sized ghost, not a filled button the width
   // of the column.
-  text: 'h-10 md:h-8 px-2.5 rounded-md text-[13px] md:text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer tap-target',
+  text: 'h-10 md:h-8 px-2.5 rounded-md text-[13px] md:text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-fast shrink-0 cursor-pointer tap-target',
   // A text-only action beside the title: an outlined chip, quieter than the filled button.
   adjacentLabel:
-    'h-8 md:h-7 px-2.5 rounded-md text-xs font-medium border border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 shrink-0 cursor-pointer tap-target',
+    'h-8 md:h-7 px-2.5 rounded-md text-xs font-medium border border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-fast shrink-0 cursor-pointer tap-target',
   // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
-  spinner: 'border-t-current border-r-current',
+  spinner: 'border-t-current border-e-current',
   moreItem: 'gap-2',
 }
 
@@ -154,7 +154,7 @@ export function HeaderOverflowMenu({ actions, region = 'page' }: { actions: Head
       <DropdownMenuTrigger asChild>
         <IconButton
           type="button"
-          aria-label="More actions"
+          aria-label={kitMessages().layout.moreActions}
           {...tourAnchor.actionsMore(region)}
           className={headerIconClass()}
           icon={MoreHoriz}

@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { Checkbox } from '../Checkbox'
@@ -98,7 +98,7 @@ function ColumnDragHandle({
       className={s.dragHandle}
       {...listeners}
       {...attributes}
-      aria-label="Drag to reorder column"
+      aria-label={kitMessages().dataTable.dragColumn}
     >
       <Icon icon={DragIndicator} size="md" />
     </Button>
@@ -123,7 +123,7 @@ function SortableColumnRow<Row>({ column, visible, onVisibleChange }: SortableCo
 
 function ColumnRowPreview<Row>({ column }: { column: Column<Row> }) {
   return (
-    <div className={cn(s.row(false), 'shadow-lg cursor-grabbing')}>
+    <div className={cn(s.row(false), 'shadow-overlay cursor-grabbing')}>
       <div className={s.dragHandle}>
         <Icon icon={DragIndicator} size="md" />
       </div>
@@ -176,19 +176,19 @@ export function ColumnSettingsPopover<Row>({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <IconButton icon={Settings} size="sm" aria-label="Table configuration" />
+        <IconButton icon={Settings} size="sm" aria-label={kitMessages().dataTable.tableSettings} />
       </DialogTrigger>
       <DialogContent className={s.content}>
         <DialogHeader>
-          <DialogTitle>Table configuration</DialogTitle>
-          <DialogDescription>Choose visible columns, column order, and pagination density.</DialogDescription>
+          <DialogTitle>{kitMessages().dataTable.tableSettings}</DialogTitle>
+          <DialogDescription>{kitMessages().dataTable.tableSettingsHint}</DialogDescription>
         </DialogHeader>
 
         <div className={s.body}>
           {paginate && (
             <div className={s.section}>
               <div className={s.sectionHeader}>
-                <span className={s.sectionTitle}>Rows per page</span>
+                <span className={s.sectionTitle}>{kitMessages().dataTable.rowsPerPage}</span>
                 <Select
                   className={s.pageSize}
                   size="sm"
@@ -203,8 +203,8 @@ export function ColumnSettingsPopover<Row>({
 
           <div className={s.section}>
             <div>
-              <div className={s.sectionTitle}>Columns</div>
-              <div className={s.sectionHint}>Drag to reorder columns.</div>
+              <div className={s.sectionTitle}>{kitMessages().dataTable.columns}</div>
+              <div className={s.sectionHint}>{kitMessages().dataTable.columnsHint}</div>
             </div>
             <DndContext
               sensors={sensors}
@@ -233,7 +233,7 @@ export function ColumnSettingsPopover<Row>({
           </div>
 
           <div className={s.overflow}>
-            <span className={s.footerLabel}>Overflow</span>
+            <span className={s.footerLabel}>{kitMessages().dataTable.overflow}</span>
             <div className={s.segmented}>
               <Button
                 unstyled
@@ -241,7 +241,7 @@ export function ColumnSettingsPopover<Row>({
                 className={s.segment(overflow === 'wrap')}
                 onClick={() => onOverflowChange('wrap')}
               >
-                Wrap
+                {kitMessages().dataTable.wrap}
               </Button>
               <Button
                 unstyled
@@ -249,7 +249,7 @@ export function ColumnSettingsPopover<Row>({
                 className={s.segment(overflow === 'ellipsis')}
                 onClick={() => onOverflowChange('ellipsis')}
               >
-                Ellipsis
+                {kitMessages().dataTable.ellipsis}
               </Button>
             </div>
           </div>
@@ -258,7 +258,7 @@ export function ColumnSettingsPopover<Row>({
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="outline">
-              Done
+              {kitMessages().common.done}
             </Button>
           </DialogClose>
         </DialogFooter>

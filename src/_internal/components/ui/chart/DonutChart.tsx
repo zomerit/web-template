@@ -4,6 +4,7 @@ import { Text } from '../typography/Text'
 import { foldSlices, formatCompact, seriesColor } from './chart-math'
 import { ChartFrame } from './ChartFrame'
 import type { ChartRow } from './types'
+import { kitMessages } from '@internal/lib'
 
 export interface DonutChartProps {
   /** One row per slice: its label under `x`, its value under `value`. */
@@ -84,7 +85,7 @@ export function DonutChart({
               {active === null ? format(total) : format(slices[active].value)}
             </text>
           </svg>
-          <Flex direction="column" gap="1" role="list" aria-label={`${title} — slices`}>
+          <Flex direction="column" gap="1" role="list" aria-label={kitMessages().chart.slices(title)}>
             {slices.map((sl, i) => (
               <Flex key={sl.label} align="center" gap="2" role="listitem">
                 <span

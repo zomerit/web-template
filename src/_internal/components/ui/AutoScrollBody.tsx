@@ -4,12 +4,12 @@ import { cn } from '@internal/lib'
 const s = {
   wrap: 'relative',
   // The mask fades the clipped first line into transparency instead of
-  // hard-cutting it (an overlay shadow can't hide the text underneath).
+  // hard-cutting it (an overlay shadow-raised can't hide the text underneath).
   // The mask is animated via --scroll-fade so toggling it doesn't pop.
   scroller: (scrolled: boolean) =>
     cn(
       'overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-      'transition-[--scroll-fade] duration-300 [mask-image:linear-gradient(to_bottom,transparent_0,black_var(--scroll-fade))]',
+      'transition-[--scroll-fade] duration-slow [mask-image:linear-gradient(to_bottom,transparent_0,black_var(--scroll-fade))]',
       scrolled ? '[--scroll-fade:1.75rem]' : '[--scroll-fade:0rem]'
     ),
 }

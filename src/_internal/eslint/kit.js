@@ -189,7 +189,7 @@ const noHoverOnlyReveal = {
     schema: [],
     messages: {
       hoverOnly:
-        '`opacity-0` with `{{reveal}}` is invisible on a touch screen and still takes taps. Use the `hover-reveal` utility (with `group` on the row), or `ItemActions` for a row\'s actions.',
+        "`opacity-0` with `{{reveal}}` is invisible on a touch screen and still takes taps. Use the `hover-reveal` utility (with `group` on the row), or `ItemActions` for a row's actions.",
     },
   },
   create(context) {
@@ -198,7 +198,8 @@ const noHoverOnlyReveal = {
       const reveal = classes.find((cls) => /^(?:group-hover|hover)(?:\/[\w-]+)?:opacity-/.test(cls))
       if (!reveal) return
       // Revealed for a keyboard and a finger too — a deliberate, complete reveal.
-      if (classes.some((cls) => /^(?:pointer-coarse|max-md|focus-visible|group-focus-within):opacity-/.test(cls))) return
+      if (classes.some((cls) => /^(?:pointer-coarse|max-md|focus-visible|group-focus-within):opacity-/.test(cls)))
+        return
       context.report({ node, messageId: 'hoverOnly', data: { reveal } })
     })
   },
@@ -219,7 +220,8 @@ const noBareOutlineNone = {
   },
   create(context) {
     return onClassStrings((classes, node) => {
-      if (!classes.some((cls) => cls === 'outline-none' || cls === 'outline-hidden' || cls === 'focus:outline-none')) return
+      if (!classes.some((cls) => cls === 'outline-none' || cls === 'outline-hidden' || cls === 'focus:outline-none'))
+        return
       if (classes.some((cls) => FOCUS_REPLACEMENT.test(cls) && !/outline-(?:none|hidden)$/.test(cls))) return
       context.report({ node, messageId: 'bare' })
     })
@@ -248,6 +250,156 @@ const noRawHtml = {
   },
 }
 
+// RFC 0151 §4.1 — every string the kit draws comes from the catalog (`kitMessages()` in
+// `lib/kit-messages.ts`), so an app sets its language once with `setKitMessages`. A literal in JSX
+// text or in an attribute a person reads (`aria-label`, `placeholder`, `title`) stays English
+// whatever the app does.
+const READ_ATTRIBUTES = new Set(['aria-label', 'placeholder', 'title'])
+const WORDS = /[A-Za-z]{2,}/
+/** Not words: a colour (`#ffffff`). */
+const NOT_WORDS = /^\s*#[0-9a-f]{3,8}\s*$/i
+
+/** The string literals an expression can evaluate to: `'x'`, `` `x ${y}` ``, `a ? 'x' : 'y'`, `a ?? 'x'`. */
+function literalTexts(node) {
+  if (!node) return []
+  switch (node.type) {
+    case 'Literal':
+      return typeof node.value === 'string' ? [{ node, text: node.value }] : []
+    case 'TemplateLiteral':
+      return [{ node, text: node.quasis.map((q) => q.value.cooked ?? '').join(' ') }]
+    case 'ConditionalExpression':
+      return [...literalTexts(node.consequent), ...literalTexts(node.alternate)]
+    case 'LogicalExpression':
+      return [...literalTexts(node.left), ...literalTexts(node.right)]
+    case 'JSXExpressionContainer':
+      return literalTexts(node.expression)
+    default:
+      return []
+  }
+}
+
+const noLiteralText = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Kit components draw their words from the kitMessages() catalog, never from literals.' },
+    schema: [],
+    messages: {
+      literal:
+        "'{{text}}' is English the app cannot translate. Put it in the kit catalog (lib/kit-messages.ts) and read it with kitMessages() at render.",
+    },
+  },
+  create(context) {
+    if (/\.test\.[jt]sx?$/.test(context.filename ?? '')) return {}
+    const report = (node, text) =>
+      context.report({ node, messageId: 'literal', data: { text: text.trim().replace(/\s+/g, ' ').slice(0, 40) } })
+    const check = (expression) => {
+      for (const { node, text } of literalTexts(expression))
+        if (WORDS.test(text) && !NOT_WORDS.test(text)) report(node, text)
+    }
+    return {
+      JSXText(node) {
+        if (WORDS.test(node.value)) report(node, node.value)
+      },
+      JSXExpressionContainer(node) {
+        // `{'Loading…'}` as a child; attributes are checked below.
+        if (node.parent?.type === 'JSXElement' || node.parent?.type === 'JSXFragment') check(node.expression)
+      },
+      JSXAttribute(node) {
+        const name = node.name.type === 'JSXIdentifier' ? node.name.name : ''
+        if (READ_ATTRIBUTES.has(name)) check(node.value)
+      },
+    }
+  },
+}
+
+// RFC 0151 §4.5 — layers are named, so which surface wins has one rule: `z-drawer`, `z-modal`,
+// `z-popover`, `z-toast`… A raw `z-50` beside them is a guess that breaks the next time a layer moves.
+const RAW_LAYER = /(?:^|[\s:'"`])(z-(?:\d+|\[\d+\]))(?=[\s'"`]|$)/
+
+const noRawLayer = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Stack with the kit layer utilities (z-drawer, z-modal, z-popover…), not z-<number>.' },
+    schema: [],
+    messages: {
+      raw: "'{{cls}}' is a raw layer. Use the kit's named layers: z-raised, z-float, z-sticky, z-drawer, z-overlay, z-modal, z-popover, z-toast.",
+    },
+  },
+  create(context) {
+    if (/\.test\.[jt]sx?$/.test(context.filename ?? '')) return {}
+    const check = (node, text) => {
+      const match = RAW_LAYER.exec(text)
+      if (match) context.report({ node, messageId: 'raw', data: { cls: match[1] } })
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value)
+      },
+      TemplateElement(node) {
+        check(node, node.value.cooked ?? '')
+      },
+    }
+  },
+}
+
+// RFC 0151 §4.1 — the kit mirrors for right-to-left languages, so a side is a logical one: `ms-`/`me-`,
+// `ps-`/`pe-`, `start-`/`end-`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `text-start`/`text-end`.
+// `left-1/2` (centring) is direction-neutral, and `left-`/`right-` only count with an inset value
+// after them (`right-2`, `left-[3px]`), so prose and ids (`right-click`, `left-behind`) pass. Code that positions from measured pixels keeps the
+// physical side and says so with a disable comment.
+const PHYSICAL_SIDE =
+  /(?:^|[\s'"`])(?:[\w\-[\]&>*=.()@/#%,]+:)*(-?(?:m[lr]|p[lr]|scroll-[mp][lr])-[^\s'"`]+|-?(?:left|right)-(?!1\/2(?=[\s'"`]|$))(?:\d|px\b|full\b|auto\b|[[(])[^\s'"`]*|border-[lr](?:-[^\s'"`]+)?|rounded-(?:[lr]|[tb][lr])(?:-[^\s'"`]+)?|text-(?:left|right)|float-(?:left|right))(?=[\s'"`]|$)/
+const LOGICAL = {
+  ml: 'ms',
+  mr: 'me',
+  pl: 'ps',
+  pr: 'pe',
+  left: 'start',
+  right: 'end',
+  'border-l': 'border-s',
+  'border-r': 'border-e',
+  'text-left': 'text-start',
+  'text-right': 'text-end',
+  'float-left': 'float-start',
+  'float-right': 'float-end',
+}
+
+const noPhysicalSide = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Use logical sides (ms/me, ps/pe, start/end, border-s/e, text-start/end) so the layout mirrors.',
+    },
+    schema: [],
+    messages: {
+      physical:
+        "'{{cls}}' names a physical side, so it does not mirror in Arabic or Hebrew. Use the logical one ({{hint}}).",
+    },
+  },
+  create(context) {
+    if (/\.test\.[jt]sx?$|[/\\]layout[/\\]maps\.ts$/.test(context.filename ?? '')) return {}
+    const check = (node, text) => {
+      const match = PHYSICAL_SIDE.exec(text)
+      if (!match) return
+      const cls = match[1]
+      const base = Object.keys(LOGICAL).find((key) => cls.replace(/^-/, '').startsWith(key))
+      context.report({
+        node,
+        messageId: 'physical',
+        data: { cls, hint: base ? `${base} → ${LOGICAL[base]}` : 'start / end' },
+      })
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value)
+      },
+      TemplateElement(node) {
+        check(node, node.value.cooked ?? '')
+      },
+    }
+  },
+}
+
 export default {
   meta: { name: 'kit' },
   rules: {
@@ -255,5 +407,8 @@ export default {
     'no-hover-only-reveal': noHoverOnlyReveal,
     'no-bare-outline-none': noBareOutlineNone,
     'no-raw-html': noRawHtml,
+    'no-literal-text': noLiteralText,
+    'no-raw-layer': noRawLayer,
+    'no-physical-side': noPhysicalSide,
   },
 }

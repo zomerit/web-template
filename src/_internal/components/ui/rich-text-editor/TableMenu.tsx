@@ -3,6 +3,7 @@ import type { ChainedCommands, Editor } from '@tiptap/core'
 import { BubbleMenu } from '@tiptap/react/menus'
 import type { MouseEvent } from 'react'
 import { Button, IconButton, Tooltip, TooltipProvider } from '..'
+import { kitMessages } from '@internal/lib'
 
 type TableAction = { label: string; run: (chain: ChainedCommands) => ChainedCommands }
 type IconAction = TableAction & { icon: AppIcon }
@@ -23,7 +24,7 @@ const DELETE_ACTIONS: TableAction[] = [
 const DELETE_TABLE: IconAction = { label: 'Delete table', icon: Delete, run: (c) => c.deleteTable() }
 
 const s = {
-  root: 'z-50 flex flex-wrap items-center gap-0.5 rounded-lg p-0.5 bg-surface border border-border dark:border-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.14)]',
+  root: 'z-popover flex flex-wrap items-center gap-0.5 rounded-lg p-0.5 bg-surface border border-border dark:border-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.14)]',
   divider: 'mx-0.5 h-5 w-px bg-border',
   textButton: 'h-7 pointer-coarse:min-h-11 px-2 text-subtle-foreground hover:text-foreground',
   destructive: 'hover:text-destructive',
@@ -73,7 +74,7 @@ export function TableMenu({ editor }: { editor: Editor }) {
       }}
     >
       <TooltipProvider>
-        <div role="toolbar" aria-label="Table" data-component="TableMenu" className={s.root}>
+        <div role="toolbar" aria-label={kitMessages().richText.table} data-component="TableMenu" className={s.root}>
           {ADD_ACTIONS.map((action) => (
             <Tooltip key={action.label} content={action.label} side="top">
               <IconButton

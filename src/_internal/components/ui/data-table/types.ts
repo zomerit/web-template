@@ -89,6 +89,21 @@ export type DataTableProps<Row> = {
 
   // ── sorting (uncontrolled by default) ──
   defaultSort?: SortState
+  /** Controlled sort; `null` is unsorted. Pair with `onSortChange`. */
+  sort?: SortState | null
+  onSortChange?: (sort: SortState | null) => void
+
+  // ── server mode (RFC 0151 §4.2) ──
+  /**
+   * Rows matching on the server. Set → server mode: `data` is the current page as given, and the
+   * table sorts, filters and slices nothing — it asks through `onSortChange`, `onFiltersChange`,
+   * `onPageChange` and `onPageSizeChange`. `useServerTable` holds that state for you.
+   */
+  total?: number
+  /** The page on screen, 0-based. Controlled when set. */
+  page?: number
+  onPageChange?: (page: number) => void
+  onPageSizeChange?: (pageSize: number) => void
 
   // ── pagination ──
   pageSize?: number

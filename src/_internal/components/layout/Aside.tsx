@@ -1,4 +1,4 @@
-import { cn, useLayoutClass } from '@internal/lib'
+import { cn, directionOf, kitMessages, locale, useLayoutClass } from '@internal/lib'
 import { ArrowBackIosNew, Close, Keep } from '@internal/ui/icons'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { HeaderAction } from './types'
@@ -19,29 +19,29 @@ const s = {
     cn(
       'flex flex-col overflow-hidden shrink-0',
       'bg-surface',
-      'border-l border-border',
-      // Below the z-50 overlay tier so Dialogs/Selects opened from inside the aside portal above it.
-      pinned ? 'relative' : 'absolute right-0 top-0 bottom-0 z-40 shadow-2xl',
-      open ? 'transition-[width] duration-300 ease-in-out' : 'w-0 border-l-0'
+      'border-s border-border',
+      // Below the overlay band (z-overlay / z-modal / z-popover) so Dialogs/Selects opened from inside the aside portal above it.
+      pinned ? 'relative' : 'absolute end-0 top-0 bottom-0 z-drawer shadow-modal',
+      open ? 'transition-[width] duration-slow ease-in-out' : 'w-0 border-s-0'
     ),
-  handle: 'absolute left-0 top-0 bottom-0 w-3 -ml-1.5 cursor-col-resize z-10 flex items-stretch group',
+  handle: 'absolute start-0 top-0 bottom-0 w-3 -ms-1.5 cursor-col-resize z-raised flex items-stretch group',
   handleLine:
-    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-150',
+    'w-px my-0 mx-auto bg-transparent group-hover:bg-primary/40 group-active:bg-primary/60 transition-colors duration-fast',
   // The shared header row, with the hairline every region header draws once content scrolls
   // under it (the aside writes `--header-progress` from its own scroller).
   header: 'border-b shrink-0',
   content: 'flex-1 overflow-hidden',
-  backdrop: 'absolute inset-0 z-30',
+  backdrop: 'absolute inset-0 z-sticky',
   // Compact width: the aside is a page of its own. Fixed over the whole viewport at the overlay
-  // tier, so it covers the app header and the bottom nav bar (z-40) — a pushed page hides the tab
+  // tier, so it covers the app header and the bottom nav bar (z-drawer) — a pushed page hides the tab
   // bar, as on iOS. Dialogs/Selects opened from inside portal to the end of <body>, after it, and
   // still stack above. It paints the safe-area bands itself since it runs to both screen edges.
   notifications: 'shrink-0 px-4 pt-3 empty:hidden',
   page: {
     root: cn(
-      'fixed inset-0 z-50 flex flex-col bg-surface outline-none',
+      'fixed inset-0 z-modal flex flex-col bg-surface outline-none',
       'pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
-      'motion-safe:animate-in motion-safe:slide-in-from-right motion-safe:duration-200'
+      'motion-safe:animate-in motion-safe:slide-in-from-right rtl:motion-safe:slide-in-from-left motion-safe:duration-base'
     ),
     scroll: 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
   },
@@ -83,7 +83,7 @@ function AsideHeader({
             <IconButton
               onClick={closeAside}
               className={headerBackClass}
-              aria-label="Back"
+              aria-label={kitMessages().common.back}
               icon={ArrowBackIosNew}
               iconSize="md"
             />
@@ -96,7 +96,7 @@ function AsideHeader({
                 <IconButton
                   onClick={toggleAsidePinned}
                   className={headerIconClass({ active: asidePinned })}
-                  aria-label={asidePinned ? 'Unpin panel' : 'Pin panel'}
+                  aria-label={asidePinned ? kitMessages().layout.unpinPanel : kitMessages().layout.pinPanel}
                   icon={Keep}
                   iconSize={iconSize}
                 />
@@ -107,7 +107,7 @@ function AsideHeader({
                 <IconButton
                   onClick={closeAside}
                   className={headerIconClass()}
-                  aria-label="Close panel"
+                  aria-label={kitMessages().layout.closePanel}
                   icon={Close}
                   iconSize={iconSize}
                 />
@@ -199,7 +199,7 @@ function AsidePage({
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label={asideTitle ?? 'Detail panel'}
+      aria-label={asideTitle ?? kitMessages().layout.detailPanel}
       className={s.page.root}
       data-component="Aside"
       data-part="page"
@@ -269,6 +269,7 @@ export function Aside() {
     )
   }
 
+  const rtl = directionOf(locale) === 'rtl'
   const onHandleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault()
 
@@ -284,7 +285,8 @@ export function Aside() {
 
     const onMove = (ev: MouseEvent) => {
       // Dragging left → aside grows; dragging right → shrinks
-      const delta = startX - ev.clientX
+      // The panel sits at the end side: dragging toward the start widens it, in either direction.
+      const delta = (startX - ev.clientX) * (rtl ? -1 : 1)
       lastWidth = Math.max(ASIDE_MIN_WIDTH, Math.min(getAsideMaxWidth(), startWidth + delta))
       // Direct DOM write — no React re-render per pixel
       if (el) el.style.width = `${lastWidth}px`
@@ -317,7 +319,7 @@ export function Aside() {
         ref={asideRef}
         className={s.root(isAsideOpen, asidePinned)}
         style={isAsideOpen ? { width: asideWidth, maxWidth: '90vw' } : undefined}
-        aria-label="Detail panel"
+        aria-label={kitMessages().layout.detailPanel}
         aria-hidden={!isAsideOpen}
         data-component="Aside"
       >

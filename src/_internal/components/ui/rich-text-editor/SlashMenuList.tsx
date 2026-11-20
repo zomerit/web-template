@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon } from '..'
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { AppIcon } from '@internal/ui/icons'
@@ -29,7 +29,7 @@ const s = {
   header: 'px-2.5 pb-1.5 pt-1 text-[11px] font-medium tracking-widest uppercase text-subtle-foreground select-none',
   item: (active: boolean) =>
     cn(
-      'flex items-center gap-2.5 px-2 py-1.5 pointer-coarse:min-h-11 rounded-lg cursor-pointer transition-colors duration-100 select-none',
+      'flex items-center gap-2.5 px-2 py-1.5 pointer-coarse:min-h-11 rounded-lg cursor-pointer transition-colors duration-fast select-none',
       // The highlighted row is where the arrow keys are, so it wears the focus ring.
       active ? 'bg-muted ring-2 ring-inset ring-ring' : ''
     ),
@@ -79,14 +79,14 @@ export const SlashMenuList = forwardRef<SlashMenuListRef, { items: SlashItem[]; 
     if (!items.length)
       return (
         <div className={s.root}>
-          <p className={s.empty}>No results</p>
+          <p className={s.empty}>{kitMessages().common.noResults}</p>
         </div>
       )
 
     return (
-      <div className={s.root} ref={scrollRef} role="listbox" aria-label="Turn into">
+      <div className={s.root} ref={scrollRef} role="listbox" aria-label={kitMessages().richText.turnInto}>
         <p className={s.header} aria-hidden>
-          Turn into
+          {kitMessages().richText.turnInto}
         </p>
         {items.map((item, i) => (
           <div

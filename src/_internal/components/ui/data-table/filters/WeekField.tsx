@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon } from '../../Icon'
 import { Popover, PopoverContent, PopoverTrigger } from '../../Popover'
 import { DatePicker } from '../../date/DatePicker'
@@ -12,7 +12,7 @@ import { CalendarToday, ChevronLeft, ChevronRight, Close } from '@internal/ui/ic
 const s = {
   wrap: (tinted: boolean) =>
     cn(
-      'inline-flex items-center gap-1 h-8 px-1 pointer-coarse:px-0 rounded-lg border text-xs transition-colors duration-150',
+      'inline-flex items-center gap-1 h-8 px-1 pointer-coarse:px-0 rounded-lg border text-xs transition-colors duration-fast',
       tinted ? 'bg-primary-subtle text-primary-subtle-foreground border-primary-border' : 'bg-surface border-input'
     ),
   step: 'shrink-0 flex items-center justify-center w-6 h-6 pointer-coarse:size-11 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors',
@@ -43,7 +43,7 @@ export function WeekField({ value, placeholder, weekStartsOn = 1, onValueChange 
     <div className={s.wrap(!!week)}>
       <IconButton
         type="button"
-        aria-label="Previous week"
+        aria-label={kitMessages().dataTable.previousWeek}
         className={s.step}
         onClick={() => step(-7)}
         icon={ChevronLeft}
@@ -69,7 +69,7 @@ export function WeekField({ value, placeholder, weekStartsOn = 1, onValueChange 
       </Popover>
       <IconButton
         type="button"
-        aria-label="Next week"
+        aria-label={kitMessages().dataTable.nextWeek}
         className={s.step}
         onClick={() => step(7)}
         icon={ChevronRight}
@@ -78,7 +78,7 @@ export function WeekField({ value, placeholder, weekStartsOn = 1, onValueChange 
       {week && (
         <IconButton
           type="button"
-          aria-label="Clear"
+          aria-label={kitMessages().common.clear}
           className={s.trigger}
           onClick={() => onValueChange(undefined)}
           icon={Close}

@@ -52,9 +52,23 @@ type SelectBaseProps = {
   id?: string
   'aria-describedby'?: string
 
+  // ── remote search (RFC 0151 §4.2) ──
+  /**
+   * Set → the kit stops filtering `items`; the app answers each search (debounced, 250 ms) by
+   * passing new ones, and sets `loading` while it asks. The search row always shows.
+   */
+  onSearch?: (text: string) => void
+  /** Called when the list is scrolled to its end: append the next page to `items`. */
+  onLoadMore?: () => void
+  /** The chosen option, so its label still shows when `items` no longer holds it. */
+  selectedOption?: SelectOption | null
+  /** The chosen options (multiple), for the same reason. */
+  selectedOptions?: SelectOption[]
+
   disabled?: boolean
   /** Show the value without letting it change: no list opens, no caret or clear button, still focusable. */
   readOnly?: boolean
+  /** Without `onSearch`, a loading select is locked. With it, the list says it is searching. */
   loading?: boolean
   className?: string
   /** Render the listbox into this container instead of a portal. */

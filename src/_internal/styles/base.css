@@ -80,3 +80,73 @@
     }
   }
 }
+
+/*
+ * RFC 0151 §4.3 — Windows High Contrast (forced colours). The OS replaces every colour the kit
+ * chose with a few system ones, so a state the kit shows with a background (a selected segment, a
+ * checked box, a switch that is on, the current nav item) would vanish, and the focus ring (a
+ * box-shadow) is dropped. Each state gets a system colour or an outline instead, keyed off the
+ * same ARIA / Radix state attributes the components already set, so no component lists its own.
+ * Icons already use currentColor. Outside any layer, so it wins over the kit's utilities.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Selected, current, pressed, checked, highlighted: Highlight, and an outline that survives even
+     where the OS keeps the author's background (a segment on a muted track). */
+  [aria-selected='true'],
+  [aria-current='page'],
+  [aria-current='true'],
+  [aria-current='date'],
+  [aria-pressed='true'],
+  [role='tab'][data-state='active'],
+  [role='radio'][data-state='checked'],
+  [role='checkbox'][data-state='checked'],
+  [role='checkbox'][data-state='indeterminate'],
+  [role='switch'][data-state='checked'],
+  [role='menuitem'][data-highlighted],
+  [role='menuitemcheckbox'][data-highlighted],
+  [role='option'][data-highlighted],
+  [data-state='on'] {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* A switch's thumb is a filled circle: draw it in the text colour so its side reads. */
+  [role='switch'] > span {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
+  [role='switch'][data-state='checked'] > span {
+    background-color: HighlightText !important;
+  }
+  [role='switch'] {
+    border: 1px solid CanvasText !important;
+  }
+
+  /* Disabled reads as GrayText, never as a faded colour the OS has already replaced. */
+  :disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    color: GrayText !important;
+    border-color: GrayText !important;
+    opacity: 1 !important;
+  }
+
+  /* Surfaces that float on a shadow alone get a boundary. */
+  [role='dialog'],
+  [role='alertdialog'],
+  [role='menu'],
+  [role='listbox'],
+  [role='tooltip'],
+  [data-radix-popper-content-wrapper] > * {
+    outline: 1px solid CanvasText;
+  }
+}

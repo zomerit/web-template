@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Card, Flex, Heading, Text } from '@internal/ui'
 import { LockBadge } from './LockBadge'
 import { PermissionsChecklist } from './PermissionsChecklist'
@@ -18,7 +19,7 @@ export function LevelOneView({ catalog, roles, mode, disabled, updateRole }: Vie
             <LockBadge role={admin} mode={mode} />
           </Flex>
           <Text role="caption" color="muted">
-            Can do everything.
+            {kitMessages().access.canDoEverything}
           </Text>
         </Card>
       )}
@@ -32,7 +33,7 @@ export function LevelOneView({ catalog, roles, mode, disabled, updateRole }: Vie
               <LockBadge role={user} mode={mode} />
             </Flex>
             <Text role="caption" color="muted">
-              Everyone who signs in. What can they do?
+              {kitMessages().access.everyoneWhoSignsIn}
             </Text>
             <PermissionsChecklist
               catalog={catalog}

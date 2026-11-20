@@ -24,11 +24,11 @@ import { Icon, IconButton } from '../ui'
  */
 
 const s = {
-  root: 'flex items-center gap-3 h-12 shrink-0 px-3 text-zinc-100',
-  chrome: 'bg-zinc-950 border-b border-zinc-800',
-  icon: 'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100',
+  root: 'flex items-center gap-3 h-12 shrink-0 px-3 text-surface-inverted-foreground',
+  chrome: 'bg-surface-inverted border-b border-surface-inverted-border',
+  icon: 'shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-surface-inverted-foreground',
   iconButton:
-    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer',
+    'hit-area shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-surface-inverted-foreground hover:bg-surface-inverted-hover transition-colors cursor-pointer',
   body: 'flex items-center gap-3 flex-1 min-w-0',
 }
 
@@ -40,7 +40,7 @@ interface HeaderBarProps {
   iconLabel?: string
   /**
    * Custom chrome classes (background, and border if wanted). When set, the
-   * default `bg-zinc-950 border-b border-zinc-800` chrome is dropped entirely
+   * default `bg-surface-inverted border-b border-surface-inverted-border` chrome is dropped entirely
    * and these classes own the bar's look. Must stay a dark, light-on-dark tone.
    */
   className?: string

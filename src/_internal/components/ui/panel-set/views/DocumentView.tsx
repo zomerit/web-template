@@ -28,7 +28,7 @@ const s = {
     /** A zero-height bold copy of the title, so the current entry's weight doesn't resize the list. */
     sizer: 'invisible h-0 overflow-hidden font-medium',
     entry:
-      '-ms-px flex w-full items-center gap-2 border-s-2 border-transparent px-3 py-1.5 text-start text-sm text-muted-foreground cursor-pointer outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=location]:border-primary aria-[current=location]:text-primary aria-[current=location]:font-medium disabled:cursor-default disabled:opacity-50',
+      '-ms-px flex w-full items-center gap-2 border-s-2 border-transparent px-3 py-1.5 text-start text-sm text-muted-foreground cursor-pointer outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 aria-[current=location]:border-primary aria-[current=location]:text-primary aria-[current=location]:font-medium disabled:cursor-default disabled:opacity-50',
   },
 }
 

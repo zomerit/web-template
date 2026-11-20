@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { MouseEvent, PointerEvent, ReactNode } from 'react'
-import { cn } from '@internal/lib'
+import { cn, useDirection } from '@internal/lib'
 import type { LongPressHandlers } from '@internal/lib'
 import { Icon } from '../Icon'
 import type { ItemAction } from './ItemActions'
@@ -9,13 +9,13 @@ import { SWIPE_BUTTON_WIDTH, SWIPE_GAP, useSwipe } from './use-swipe'
 const s = {
   // `pan-y`: the browser keeps vertical scrolling and leaves horizontal movement to the swipe.
   root: 'relative overflow-hidden [touch-action:pan-y]',
-  track: (dragging: boolean) => cn('relative', !dragging && 'transition-transform duration-200 ease-out'),
+  track: (dragging: boolean) => cn('relative', !dragging && 'transition-transform duration-base ease-out'),
   // The buttons stand apart from the row and each other, as iOS's Notification Center does it:
   // separate bordered boxes with a gap, stretching as the row slides.
   panel: (dragging: boolean) =>
     cn(
-      'absolute inset-y-0 right-0 flex gap-2 overflow-hidden pl-2',
-      !dragging && 'transition-[width,opacity] duration-200 ease-out'
+      'absolute inset-y-0 end-0 flex gap-2 overflow-hidden ps-2',
+      !dragging && 'transition-[width,opacity] duration-base ease-out'
     ),
   button: cn(
     'tap-target flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium outline-none',
@@ -35,11 +35,12 @@ interface SwipeRowProps {
   children: ReactNode
 }
 
-/** `ItemActions` on a touch screen when some actions take `swipe`: the row slides left over them. */
+/** `ItemActions` on a touch screen when some actions take `swipe`: the row slides toward its start over them. */
 export function SwipeRow({ actions, longPress, held, className, children }: SwipeRowProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const width = actions.length * (SWIPE_BUTTON_WIDTH + SWIPE_GAP)
-  const { offset, dragging, close, handlers } = useSwipe(rootRef, width)
+  const direction = useDirection()
+  const { offset, dragging, close, handlers } = useSwipe(rootRef, width, direction)
   const revealed = -offset
 
   return (
@@ -95,7 +96,11 @@ export function SwipeRow({ actions, longPress, held, className, children }: Swip
           </button>
         ))}
       </div>
-      <div data-part="track" className={s.track(dragging)} style={{ transform: `translateX(${offset}px)` }}>
+      <div
+        data-part="track"
+        className={s.track(dragging)}
+        style={{ transform: `translateX(${direction === 'rtl' ? -offset : offset}px)` }}
+      >
         {children}
       </div>
     </div>

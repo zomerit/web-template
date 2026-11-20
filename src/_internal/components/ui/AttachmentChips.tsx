@@ -2,12 +2,13 @@ import { cn, isImageFileName } from '../../lib'
 import { Icon } from './Icon'
 import { Spinner } from './Spinner'
 import { AttachFile, Close } from '@internal/ui/icons'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   row: 'flex flex-wrap items-center gap-1.5',
   chip: (failed: boolean) =>
     cn(
-      'inline-flex items-center gap-1.5 max-w-[220px] pl-2 pr-1 py-1 rounded-lg border text-xs',
+      'inline-flex items-center gap-1.5 max-w-[220px] ps-2 pe-1 py-1 rounded-lg border text-xs',
       failed ? 'border-destructive/40 bg-destructive/10 text-destructive' : 'border-border bg-muted text-foreground'
     ),
   name: 'truncate',
@@ -20,7 +21,7 @@ const s = {
       cn('size-full object-cover transition-opacity', uploading ? 'opacity-40' : 'opacity-100'),
     spinner: 'absolute inset-0 flex items-center justify-center text-foreground',
     remove:
-      'absolute top-0.5 right-0.5 rounded-full bg-black/55 p-0.5 text-white hover:bg-black/75 transition-colors cursor-pointer',
+      'absolute top-0.5 end-0.5 rounded-full bg-black/55 p-0.5 text-white hover:bg-black/75 transition-colors cursor-pointer',
   },
 }
 
@@ -77,7 +78,7 @@ export function AttachmentChips({
                 <button
                   type="button"
                   className={s.thumb.remove}
-                  aria-label={`Remove ${a.name}`}
+                  aria-label={kitMessages().common.remove(a.name)}
                   onClick={() => onRemove(a.key)}
                 >
                   <Icon icon={Close} size="xs" />
@@ -95,12 +96,12 @@ export function AttachmentChips({
               <Icon icon={AttachFile} size="xs" className={s.lead} />
             )}
             <span className={s.name}>{a.name}</span>
-            <span className={s.meta}>{failed ? (a.error ?? 'Failed') : formatSize(a.size)}</span>
+            <span className={s.meta}>{failed ? (a.error ?? kitMessages().common.failed) : formatSize(a.size)}</span>
             {onRemove && (
               <button
                 type="button"
                 className={s.remove}
-                aria-label={`Remove ${a.name}`}
+                aria-label={kitMessages().common.remove(a.name)}
                 onClick={() => onRemove(a.key)}
               >
                 <Icon icon={Close} size="xs" />

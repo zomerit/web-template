@@ -102,11 +102,11 @@ export function DialogContent({
   if (isMobile) {
     return (
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-overlay" />
+        <Drawer.Overlay className="fixed inset-0 z-overlay bg-overlay" />
         <Drawer.Content
           ref={contentRef}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-50 mt-24 flex flex-col outline-none',
+            'fixed inset-x-0 bottom-0 z-modal mt-24 flex flex-col outline-none',
             detentHeight[detent],
             'bg-surface border-t border-border rounded-t-xl px-6 pb-[calc(1.5rem+var(--safe-bottom,0px))] pt-3',
             className
@@ -127,13 +127,13 @@ export function DialogContent({
 
   return (
     <Radix.Portal>
-      <Radix.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <Radix.Overlay className="fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <Radix.Content
         ref={contentRef}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
+          'fixed left-1/2 top-1/2 z-modal -translate-x-1/2 -translate-y-1/2',
           // A short window (or zoomed text) scrolls the dialog rather than cutting it off.
-          'w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-surface border border-border rounded-xl shadow-xl p-0 outline-none',
+          'w-[calc(100vw-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-surface border border-border rounded-xl shadow-modal p-0 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}

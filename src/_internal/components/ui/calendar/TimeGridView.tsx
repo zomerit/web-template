@@ -17,6 +17,7 @@ import {
   zonedDate,
   zonedDateKey,
   type ZonedDate,
+  kitMessages,
 } from '@internal/lib'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { Text } from '../typography/Text'
@@ -29,22 +30,22 @@ const DAY_PX = HOUR_PX * 24
 
 const s = {
   scroller: 'max-h-[40rem] overflow-y-auto rounded-lg border border-border',
-  sticky: 'sticky top-0 z-20 bg-surface',
+  sticky: 'sticky top-0 z-float bg-surface',
   header: 'grid border-b border-border',
   dayHead: (today: boolean) =>
     cn('px-2 py-1.5 text-center text-xs', today ? 'font-semibold text-primary' : 'text-muted-foreground'),
   allDay: 'grid border-b border-border',
   body: 'relative grid',
-  gutter: 'relative border-r border-border text-[11px] text-muted-foreground',
-  column: 'relative border-r border-border',
+  gutter: 'relative border-e border-border text-[11px] text-muted-foreground',
+  column: 'relative border-e border-border',
   hourLine: 'pointer-events-none absolute inset-x-0 border-t border-border-subtle',
   offHours: 'pointer-events-none absolute inset-x-0 bg-surface-sunken',
-  now: 'pointer-events-none absolute inset-x-0 z-10 border-t-2 border-destructive',
+  now: 'pointer-events-none absolute inset-x-0 z-raised border-t-2 border-destructive',
   event:
-    'absolute z-10 overflow-hidden rounded-md px-1.5 py-1 text-left text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'absolute z-raised overflow-hidden rounded-md px-1.5 py-1 text-start text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
   resize: 'absolute inset-x-0 bottom-0 h-2 cursor-ns-resize touch-none',
   allDayEvent:
-    'm-0.5 block truncate rounded px-1.5 py-0.5 text-left text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'm-0.5 block truncate rounded px-1.5 py-0.5 text-start text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 }
 
 function TimedEvent({
@@ -85,16 +86,17 @@ function TimedEvent({
     <button
       ref={setNodeRef}
       type="button"
-      className={cn(s.event, editable && 'cursor-grab touch-none', isDragging && 'opacity-70 shadow-lg')}
+      className={cn(s.event, editable && 'cursor-grab touch-none', isDragging && 'opacity-70 shadow-overlay')}
       style={{
         ...eventStyle(event.color),
         top,
         height: Math.max(height + resizeDelta, HOUR_PX / 4),
-        left,
+        // The lane mirrors with the language (RFC 0151 §4.1); the drag delta below is the pointer's own.
+        insetInlineStart: left,
         width,
         transform: t ? `translate(${t.x}px, ${t.y}px)` : undefined,
       }}
-      aria-label={`${event.title}, ${formatInZone(event.start, timeZone, { weekday: 'long' })} ${timeOf(event.start, timeZone)} to ${timeOf(event.end, timeZone)}${editable ? '. Alt and the arrow keys move it; Alt, Shift and up or down change its length.' : ''}`}
+      aria-label={`${kitMessages().calendar.eventLabel(event.title, `${formatInZone(event.start, timeZone, { weekday: 'long' })} ${timeOf(event.start, timeZone)}`, timeOf(event.end, timeZone))}${editable ? `. ${kitMessages().calendar.eventKeys}` : ''}`}
       onClick={onClick}
       onKeyDown={onKeyDown}
       {...listeners}
@@ -309,7 +311,7 @@ export function TimeGridView({
           {allDay.some((list) => list.length > 0) && (
             <div className={s.allDay} style={{ gridTemplateColumns: columns }}>
               <Text role="caption" className="px-1 py-1 text-muted-foreground">
-                All day
+                {kitMessages().calendar.allDay}
               </Text>
               {allDay.map((list, i) => (
                 <div key={i}>
@@ -332,7 +334,7 @@ export function TimeGridView({
         <div className={s.body} style={{ gridTemplateColumns: columns }}>
           <div className={s.gutter} style={{ height: DAY_PX }} aria-hidden>
             {Array.from({ length: 23 }, (_, h) => (
-              <span key={h} className="absolute right-1 -translate-y-1/2" style={{ top: (h + 1) * HOUR_PX }}>
+              <span key={h} className="absolute end-1 -translate-y-1/2" style={{ top: (h + 1) * HOUR_PX }}>
                 {new Intl.DateTimeFormat(undefined, { hour: 'numeric', timeZone: 'UTC' }).format(
                   new Date(Date.UTC(2000, 0, 1, h + 1))
                 )}

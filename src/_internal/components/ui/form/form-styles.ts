@@ -3,6 +3,9 @@ import type { SectionVariant } from './types'
 
 export const s = {
   root: 'flex flex-col gap-6',
+  // TimePicker's own trigger sits inside InputDate; as a field of its own it takes an input's shape.
+  timeTrigger:
+    'flex w-full items-center justify-start h-9 pointer-coarse:min-h-11 px-3 text-sm rounded-lg border border-input bg-surface hover:bg-surface hover:border-border-strong',
   grid: (cols: 1 | 2) => cn('grid gap-x-4 gap-y-5', cols === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'),
   cell: (span: 1 | 2, cols: 1 | 2) => cn('min-w-0', span === 2 && cols === 2 && 'md:col-span-2'),
 

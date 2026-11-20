@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Icon } from './Icon'
@@ -46,16 +46,16 @@ const s = {
   // overflow-hidden clips the first column's left border (offset into the grid's -ml-5 gutter)
   // and the last row's padding (pulled under the edge by -mb-5)
   root: '@container overflow-hidden',
-  grid: (columns: 2 | 3 | 4) => cn('-ml-5 -mb-5', COLS[columns]),
+  grid: (columns: 2 | 3 | 4) => cn('-ms-5 -mb-5', COLS[columns]),
   // pb on every cell keeps the left borders touching, so the separators read as one continuous
   // line; which cells end up on the last row depends on the width, so the grid clips it instead
-  cell: 'min-w-0 border-l border-border pl-5 pr-5 pb-5',
+  cell: 'min-w-0 border-s border-border ps-5 pe-5 pb-5',
   // text-sm so a Link value (which inherits font-size) matches the label-role value Text
   valueRow: 'min-w-0 text-sm',
   // wrap and break long values/URLs instead of truncating
   text: 'min-w-0 break-words',
   link: 'break-words',
-  extIcon: 'shrink-0 inline ml-1',
+  extIcon: 'shrink-0 inline ms-1',
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -65,7 +65,7 @@ function CopyButton({ value }: { value: string }) {
       icon={done ? Check : ContentCopy}
       iconSize="md"
       size="sm"
-      title="Copy to clipboard"
+      title={kitMessages().common.copyToClipboard}
       onClick={() => {
         navigator.clipboard.writeText(value)
         setDone(true)

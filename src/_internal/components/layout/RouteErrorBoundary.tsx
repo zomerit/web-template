@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { notifyRenderCrash, notifyRenderRecovered } from '../../lib'
 import { ErrorState } from '../ui/ErrorState'
+import { kitMessages } from '@internal/lib'
 
 interface RouteErrorBoundaryProps {
   children: ReactNode
@@ -38,8 +39,8 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
     if (this.state.error) {
       return (
         <ErrorState
-          title="Something went wrong"
-          message={this.state.error.message || 'This page hit an unexpected error.'}
+          title={kitMessages().layout.somethingWentWrong}
+          message={this.state.error.message || kitMessages().layout.unexpectedError}
           onRetry={() => window.location.reload()}
           retryLabel="Reload page"
           size="4"

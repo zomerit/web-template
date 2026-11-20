@@ -7,7 +7,7 @@ const PAD = 6
 
 const s = {
   // The scrim is the box-shadow of the cut-out, so the cut-out moves and the dimming follows it.
-  hole: 'pointer-events-none fixed rounded-lg ring-2 ring-primary shadow-[0_0_0_200vmax_color-mix(in_srgb,var(--color-overlay)_60%,transparent)] motion-safe:transition-[top,left,width,height] motion-safe:duration-300',
+  hole: 'pointer-events-none fixed rounded-lg ring-2 ring-primary shadow-[0_0_0_200vmax_color-mix(in_srgb,var(--color-overlay)_60%,transparent)] motion-safe:transition-[top,left,width,height] motion-safe:duration-slow',
   full: 'pointer-events-none fixed inset-0 bg-[color-mix(in_srgb,var(--color-overlay)_60%,transparent)]',
   catcher: 'fixed inset-0',
 }

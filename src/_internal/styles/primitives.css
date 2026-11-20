@@ -36,14 +36,6 @@
   --color-brand-900: var(--color-blue-900);
   --color-brand-950: var(--color-blue-950);
 
-  /* Topic status colors */
-  --color-topic-overdue:   #ff6f58;
-  --color-topic-planned:   #22c55e;
-  --color-topic-done:      #6b7280;
-  --color-topic-canceled:  #6b7280;
-  --color-topic-started:   #f59e0b;
-  --color-topic-unplanned: #4aabff;
-
   /* Radius scale — override Tailwind defaults to match the design language */
   --radius-xs:   2px;
   --radius-sm:   6px;

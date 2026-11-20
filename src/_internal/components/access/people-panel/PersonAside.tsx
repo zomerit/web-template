@@ -18,12 +18,12 @@ import {
   Text,
 } from '@internal/ui'
 import type { AccessCatalog, EditorRole } from '@internal/lib/access/types'
-import { formatRelativeTime, toast } from '@internal/lib'
+import { formatRelativeTime, toast, kitMessages } from '@internal/lib'
 import { useEffect, useState } from 'react'
 import { useLayout } from '../../layout/LayoutContext'
 import { CheckAccessPanel } from '../access-editor/CheckAccessPanel'
 import { PeopleView } from '../access-editor/PeopleView'
-import { STATUS_CHIP, errorMessage, formatJoined } from './status'
+import { errorMessage, formatJoined, statusChip } from './status'
 import type { PeoplePerson, PeopleTransport, PersonDetail } from './people-transport'
 
 type Props = {
@@ -65,7 +65,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
         setDetail(next)
         setError(null)
       },
-      (e) => live && setError(errorMessage(e, 'Could not load this person.'))
+      (e) => live && setError(errorMessage(e, kitMessages().people.loadPersonFailed))
     )
     return () => {
       live = false
@@ -77,7 +77,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
   const person = shown?.person
   const disabled = readOnly || busy || !person
 
-  const title = person ? nameOf(person) : 'Person'
+  const title = person ? nameOf(person) : kitMessages().people.person
   useEffect(() => {
     setAsideTitle(title)
   }, [title, setAsideTitle])
@@ -92,7 +92,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
       onChanged()
       return true
     } catch (e) {
-      setError(errorMessage(e, 'That did not work.'))
+      setError(errorMessage(e, kitMessages().people.writeFailed))
       return false
     } finally {
       setBusy(false)
@@ -108,8 +108,8 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
     if (ok) {
       toast({
         type: 'info',
-        title: 'Roles updated',
-        message: `${nameOf(person)} now has ${next.length ? next.map(roleName).join(', ') : 'no extra roles'}.`,
+        title: kitMessages().people.rolesUpdated,
+        message: kitMessages().people.nowHasRoles(nameOf(person), next.map(roleName)),
       })
       setUndoRoles({ id: person.id, roles: before })
     }
@@ -120,7 +120,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
     void changeRoles(on ? [...new Set([...person.roles, key])] : person.roles.filter((r) => r !== key))
   }
 
-  const chip = person ? STATUS_CHIP[person.status] : null
+  const chip = person ? statusChip(person.status) : null
   const invited = person?.kind === 'invitation'
   const grantable = roles.filter((r) => r.key !== 'user')
 
@@ -137,14 +137,17 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
           <DescriptionList
             columns={2}
             items={[
-              { label: 'Email', value: person.email, canCopy: true },
+              { label: kitMessages().people.email, value: person.email, canCopy: true },
               {
-                label: 'Status',
-                value: chip ? <Badge color={chip.color}>{chip.label}</Badge> : 'Active',
+                label: kitMessages().people.status,
+                value: chip ? <Badge color={chip.color}>{chip.label}</Badge> : kitMessages().people.active,
               },
-              { label: invited ? 'Invited' : 'Joined', value: formatJoined(person.joinedAt) },
               {
-                label: 'Last signed in',
+                label: invited ? kitMessages().people.invited : kitMessages().people.joined,
+                value: formatJoined(person.joinedAt),
+              },
+              {
+                label: kitMessages().people.lastSignedIn,
                 value: person.lastSignInAt ? formatRelativeTime(new Date(person.lastSignInAt).getTime()) : '—',
               },
             ]}
@@ -152,19 +155,19 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
 
           <Flex direction="column" gap="2">
             <Heading as="h3" role="subheading">
-              Roles
+              {kitMessages().people.roles}
             </Heading>
             {grantable.map((r) => (
               <Checkbox
                 key={r.key}
-                label={r.source === 'app' ? `${r.name} — made in the app` : r.name}
+                label={r.source === 'app' ? kitMessages().people.madeInApp(r.name) : r.name}
                 checked={person.roles.includes(r.key)}
                 disabled={disabled}
                 onCheckedChange={(on) => toggle(r.key, on === true)}
               />
             ))}
             <Text role="caption" color="muted">
-              Everyone is also a User.
+              {kitMessages().people.everyoneIsUser}
             </Text>
             {undoRoles?.id === person.id && !readOnly && (
               <Flex>
@@ -177,7 +180,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                     void write(() => transport.setRoles(person.id, previous))
                   }}
                 >
-                  Undo
+                  {kitMessages().people.undo}
                 </Button>
               </Flex>
             )}
@@ -202,18 +205,18 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
 
           <Flex direction="column" gap="2">
             <Heading as="h3" role="subheading">
-              History
+              {kitMessages().people.history}
             </Heading>
             {shown.history.length === 0 && (
               <Text role="caption" color="muted">
-                Nothing yet.
+                {kitMessages().people.nothingYet}
               </Text>
             )}
             {shown.history.map((h) => (
               <Text key={h.id} role="caption">
                 {h.actor}
-                {h.actorType === 'studio' && !/in Sapilon/.test(h.actor) ? ' (in Sapilon)' : ''} · {h.action} ·{' '}
-                {formatRelativeTime(new Date(h.at).getTime())}
+                {h.actorType === 'studio' && !/in Sapilon/.test(h.actor) ? kitMessages().people.inSapilon : ''} ·{' '}
+                {h.action} · {formatRelativeTime(new Date(h.at).getTime())}
               </Text>
             ))}
           </Flex>
@@ -221,7 +224,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
           {!readOnly && (
             <Flex direction="column" gap="2">
               <Heading as="h3" role="subheading">
-                {invited ? 'Invitation' : 'Account'}
+                {invited ? kitMessages().people.invitation : kitMessages().people.account}
               </Heading>
               <Flex gap="2" wrap="wrap">
                 {invited && (
@@ -231,23 +234,23 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                       disabled={busy}
                       onClick={() =>
                         setConfirm({
-                          title: 'Send invitation again?',
-                          body: `${person.email} gets the email again, and their seven days start over.`,
-                          label: 'Send again',
+                          title: kitMessages().people.resendTitle,
+                          body: kitMessages().people.resendBody(person.email),
+                          label: kitMessages().people.resendLabel,
                           run: () => transport.resendInvitation(person.id),
                         })
                       }
                     >
-                      Send invitation again
+                      {kitMessages().people.resendButton}
                     </Button>
                     <Button
                       variant="destructive"
                       disabled={busy}
                       onClick={() =>
                         setConfirm({
-                          title: 'Revoke invitation?',
-                          body: `${person.email} won’t be able to join with it. You can invite them again later.`,
-                          label: 'Revoke',
+                          title: kitMessages().people.revokeTitle,
+                          body: kitMessages().people.revokeBody(person.email),
+                          label: kitMessages().people.revokeLabel,
                           run: async () => {
                             await transport.revokeInvitation(person.id)
                             onClose()
@@ -255,7 +258,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                         })
                       }
                     >
-                      Revoke invitation
+                      {kitMessages().people.revokeButton}
                     </Button>
                   </>
                 )}
@@ -265,14 +268,14 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                     disabled={busy}
                     onClick={() =>
                       setConfirm({
-                        title: `Suspend ${nameOf(person)}?`,
-                        body: 'They can’t sign in any more and lose access within 30 seconds. Their roles and everything they did are kept, and you can restore them later.',
-                        label: 'Suspend',
+                        title: kitMessages().people.suspendTitle(nameOf(person)),
+                        body: kitMessages().people.suspendBody,
+                        label: kitMessages().people.suspend,
                         run: () => transport.suspend(person.id),
                       })
                     }
                   >
-                    Suspend
+                    {kitMessages().people.suspend}
                   </Button>
                 )}
                 {!invited && person.status === 'suspended' && (
@@ -281,14 +284,14 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                     disabled={busy}
                     onClick={() =>
                       setConfirm({
-                        title: `Restore ${nameOf(person)}?`,
-                        body: 'They can sign in again with the roles they had.',
-                        label: 'Restore',
+                        title: kitMessages().people.restoreTitle(nameOf(person)),
+                        body: kitMessages().people.restoreBody,
+                        label: kitMessages().people.restore,
                         run: () => transport.restore(person.id),
                       })
                     }
                   >
-                    Restore
+                    {kitMessages().people.restore}
                   </Button>
                 )}
                 {!invited && (
@@ -297,22 +300,22 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
                     disabled={busy}
                     onClick={() =>
                       setConfirm({
-                        title: `Delete ${nameOf(person)}?`,
-                        body: `Their account, roles and sign-in are removed, and ${person.email} can’t sign in again unless invited. This can’t be undone — suspend instead to keep everything.`,
-                        label: 'Delete',
+                        title: kitMessages().people.deleteTitle(nameOf(person)),
+                        body: kitMessages().people.deleteBody(person.email),
+                        label: kitMessages().people.delete,
                         run: async () => {
                           await transport.deletePerson(person.id)
                           toast({
                             type: 'info',
-                            title: 'Deleted',
-                            message: `${nameOf(person)} is no longer in the app.`,
+                            title: kitMessages().people.deleted,
+                            message: kitMessages().people.deletedMessage(nameOf(person)),
                           })
                           onClose()
                         },
                       })
                     }
                   >
-                    Delete
+                    {kitMessages().people.delete}
                   </Button>
                 )}
               </Flex>
@@ -328,7 +331,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
             <AlertDialogDescription>{confirm?.body}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{kitMessages().common.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 const action = confirm

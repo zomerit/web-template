@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { useState } from 'react'
 import { devSignOut, getDevUser, getFrameToken } from '@internal/lib/session-token'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@internal/ui/DropdownMenu'
@@ -8,7 +9,7 @@ import { PARAM_DEV_SIGN_IN } from './resolve-dev-sign-in'
 // Bottom-right, above the compact nav and action bars (the NavRibbon's user menu sits bottom-left).
 const s = {
   trigger:
-    'fixed right-3 bottom-[calc(0.75rem+var(--bottom-nav-height,0px)+var(--bottom-action-bar-height,0px))] z-40 flex max-w-[min(18rem,calc(100vw-24px))] items-center gap-1.5 rounded-full border border-border bg-surface-raised/95 px-2.5 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+    'fixed end-3 bottom-[calc(0.75rem+var(--bottom-nav-height,0px)+var(--bottom-action-bar-height,0px))] z-drawer flex max-w-[min(18rem,calc(100vw-24px))] items-center gap-1.5 rounded-full border border-border bg-surface-raised/95 px-2.5 py-1 text-xs text-muted-foreground shadow-raised backdrop-blur hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
   email: 'truncate',
 }
 
@@ -44,7 +45,7 @@ export function DevUserBadge() {
         <button
           type="button"
           className={s.trigger}
-          aria-label={`Signed in as ${user} (test user)`}
+          aria-label={kitMessages().devSignIn.signedInAs(user)}
           data-component="DevUserBadge"
         >
           <Icon icon={AccountCircle} size="sm" />
@@ -53,8 +54,8 @@ export function DevUserBadge() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end">
-        <DropdownMenuItem onSelect={switchUser}>Switch user</DropdownMenuItem>
-        <DropdownMenuItem onSelect={signOut}>Sign out</DropdownMenuItem>
+        <DropdownMenuItem onSelect={switchUser}>{kitMessages().devSignIn.switchUser}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={signOut}>{kitMessages().devSignIn.signOut}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

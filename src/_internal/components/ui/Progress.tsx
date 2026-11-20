@@ -26,7 +26,7 @@ const indicatorVariants = cva('h-full rounded-full', {
     },
     indeterminate: {
       true: 'w-full motion-safe:animate-pulse motion-reduce:opacity-60',
-      false: 'transition-transform duration-300',
+      false: 'transition-transform duration-slow',
     },
   },
   defaultVariants: {

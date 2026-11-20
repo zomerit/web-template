@@ -91,4 +91,87 @@
   /* Tooltip */
   --color-tooltip:            var(--color-tooltip);
   --color-tooltip-foreground: var(--color-tooltip-foreground);
+
+  /* Inverted surface (HeaderBar, HeaderNav) and the date grid's today ring */
+  --color-surface-inverted:                  var(--color-surface-inverted);
+  --color-surface-inverted-hover:            var(--color-surface-inverted-hover);
+  --color-surface-inverted-active:           var(--color-surface-inverted-active);
+  --color-surface-inverted-foreground:       var(--color-surface-inverted-foreground);
+  --color-surface-inverted-muted-foreground: var(--color-surface-inverted-muted-foreground);
+  --color-surface-inverted-border:           var(--color-surface-inverted-border);
+  --color-today-ring:                        var(--color-today-ring);
+
+  /* Elevation (RFC 0151 §4.5) — shadow-raised, shadow-overlay, shadow-modal */
+  --shadow-raised:  var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-modal:   var(--shadow-modal);
+
+  /* Easing — ease-standard, ease-emphasized */
+  --ease-standard:   var(--ease-standard);
+  --ease-emphasized: var(--ease-emphasized);
+}
+
+/* Layers and durations have no Tailwind theme namespace: one utility each (RFC 0151 §4.5). */
+@utility z-base {
+  z-index: var(--z-base);
+}
+@utility z-raised {
+  z-index: var(--z-raised);
+}
+@utility z-float {
+  z-index: var(--z-float);
+}
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+@utility z-screen {
+  z-index: var(--z-screen);
+}
+@utility z-drawer {
+  z-index: var(--z-drawer);
+}
+@utility z-ask {
+  z-index: var(--z-ask);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+@utility z-modal {
+  z-index: var(--z-modal);
+}
+@utility z-popover {
+  z-index: var(--z-popover);
+}
+@utility z-toast {
+  z-index: var(--z-toast);
+}
+@utility z-blocking {
+  z-index: var(--z-blocking);
+}
+@utility z-tour {
+  z-index: var(--z-tour);
+}
+@utility z-tour-pointer {
+  z-index: var(--z-tour-pointer);
+}
+@utility z-tour-card {
+  z-index: var(--z-tour-card);
+}
+@utility z-marker {
+  z-index: var(--z-marker);
+}
+@utility z-skip-link {
+  z-index: var(--z-skip-link);
+}
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+  animation-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+  animation-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+  animation-duration: var(--duration-slow);
 }

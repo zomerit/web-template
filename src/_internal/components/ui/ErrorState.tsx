@@ -6,6 +6,7 @@ import { Icon, type IconProps } from './Icon'
 import { Flex } from './layout/Flex'
 import { Heading } from './typography/Heading'
 import { Text } from './typography/Text'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   root: {
@@ -18,7 +19,7 @@ const s = {
   },
   details: {
     toggle: 'text-subtle-foreground hover:text-muted-foreground underline underline-offset-2 cursor-pointer',
-    body: 'max-w-md whitespace-pre-wrap text-left font-mono text-xs text-muted-foreground bg-muted rounded-md px-3 py-2',
+    body: 'max-w-md whitespace-pre-wrap text-start font-mono text-xs text-muted-foreground bg-muted rounded-md px-3 py-2',
   },
 }
 
@@ -69,9 +70,13 @@ export function ErrorState({
       {details && (
         <Flex direction="column" align="center" gap="2">
           <button type="button" className={s.details.toggle} onClick={() => setDetailsOpen((v) => !v)}>
-            {detailsOpen ? 'Hide details' : 'Show details'}
+            {detailsOpen ? kitMessages().feedback.hideDetails : kitMessages().feedback.showDetails}
           </button>
-          {detailsOpen && <pre className={s.details.body}>{details}</pre>}
+          {detailsOpen && (
+            <pre className={s.details.body} dir="ltr">
+              {details}
+            </pre>
+          )}
         </Flex>
       )}
     </Flex>

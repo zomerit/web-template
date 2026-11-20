@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { ArrowBackIosNew, Menu } from '@internal/ui/icons'
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../ui/Button'
@@ -38,7 +38,7 @@ const s = {
       'flex flex-col md:border-b md:bg-gradient-to-b md:from-background md:to-background/70',
       floating &&
         cn(
-          'absolute inset-x-0 top-0 z-10',
+          'absolute inset-x-0 top-0 z-raised',
           // Solid through the status-bar band (or, under an app HeaderBar where that is 0, the
           // top half of the row) and fading to nothing at the bottom edge.
           'bg-[linear-gradient(to_bottom,var(--color-background)_max(var(--safe-top,0px),50%),transparent)]',
@@ -50,7 +50,7 @@ const s = {
     root: 'flex items-center flex-wrap gap-1 px-4 md:px-6 pb-2 -mt-1.5',
     item: 'flex items-center gap-1',
     separator: 'text-subtle-foreground text-xs',
-    link: 'text-xs text-subtle-foreground hover:text-primary transition-colors duration-200',
+    link: 'text-xs text-subtle-foreground hover:text-primary transition-colors duration-base',
     current: 'text-xs text-subtle-foreground',
   },
   // The page's primary actions at compact width. `flat` sits on the bottom edge under the nav
@@ -58,17 +58,18 @@ const s = {
   // it — an edge-to-edge plate behind a translucent bar is a plate you can see, and it turns the
   // glass back into paint.
   bottomBar: {
-    flat: 'fixed inset-x-0 bottom-0 z-30 flex md:hidden justify-end gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
-    glass: 'fixed inset-x-3 z-30 flex md:hidden justify-end gap-2 [bottom:calc(var(--content-bottom-inset)+0.5rem)]',
+    flat: 'fixed inset-x-0 bottom-0 z-sticky flex md:hidden justify-end gap-2 px-4 pt-3 bg-surface border-t border-border [padding-bottom:calc(0.75rem+var(--content-bottom-inset))]',
+    glass:
+      'fixed inset-x-3 z-sticky flex md:hidden justify-end gap-2 [bottom:calc(var(--content-bottom-inset)+0.5rem)]',
   },
   bottomPrimary: (inline: boolean) =>
     cn(
-      'h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-200 cursor-pointer',
+      'h-11 px-4 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors duration-base cursor-pointer',
       !inline && 'flex-1'
     ),
   // Spinner's arcs default to the primary, which vanishes on a solid `bg-primary` button — match the button's own ink instead.
-  primarySpinner: 'border-t-current border-r-current',
-  hamburger: '-ml-1',
+  primarySpinner: 'border-t-current border-e-current',
+  hamburger: '-ms-1',
 }
 
 interface PageHeaderProps {
@@ -152,7 +153,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
       iconSize={iconSize}
       // In screen mode the button reveals the section's list, not the app nav — and "Sidebar" is
       // the name users are taught for it.
-      aria-label={sidebarCompact === 'screen' ? 'Show sidebar' : 'Open navigation'}
+      aria-label={sidebarCompact === 'screen' ? kitMessages().layout.showSidebar : kitMessages().layout.openNavigation}
       className={sidebarCompact === 'screen' ? headerBackClass : cn(headerIconClass(), s.hamburger)}
       {...tourAnchor.navDrawer}
       onClick={() => setNavDrawerOpen(true)}
@@ -179,7 +180,7 @@ export function PageHeader({ title, breadcrumbs = [], actions = [], below }: Pag
         foldIntoOverflow={compact}
       />
       {breadcrumbs.length > 0 && (
-        <nav className={s.breadcrumb.root} aria-label="Breadcrumb" data-part="breadcrumbs">
+        <nav className={s.breadcrumb.root} aria-label={kitMessages().layout.breadcrumb} data-part="breadcrumbs">
           {breadcrumbs.map((crumb, i) => (
             <span key={i} className={s.breadcrumb.item}>
               {i > 0 && (

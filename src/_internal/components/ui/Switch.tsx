@@ -16,7 +16,7 @@ export function Switch({ label, className, id, onCheckedChange, ...props }: Swit
       <Radix.Root
         id={resolvedId}
         className={cn(
-          'hit-area relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none transition-colors duration-200',
+          'hit-area relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent outline-none transition-colors duration-base',
           // The off track is all that shows where the switch is, so it takes the 3:1 input
           // colour (WCAG 1.4.11); the thumb takes the ink that reads on each track.
           'bg-input data-[state=checked]:bg-primary',
@@ -29,7 +29,7 @@ export function Switch({ label, className, id, onCheckedChange, ...props }: Swit
           onCheckedChange?.(checked)
         }}
       >
-        <Radix.Thumb className="block h-4 w-4 rounded-full bg-white data-[state=checked]:bg-primary-foreground shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0" />
+        <Radix.Thumb className="block h-4 w-4 rounded-full bg-white data-[state=checked]:bg-primary-foreground shadow-raised transition-transform duration-base data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-4 data-[state=unchecked]:translate-x-0" />
       </Radix.Root>
       {label && (
         <label htmlFor={resolvedId} className="text-sm text-foreground cursor-pointer select-none">

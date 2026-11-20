@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { type InputTextProps, type InputTextSize, type InputTextRadius } from './types'
@@ -29,7 +29,7 @@ const s = {
     multiline: boolean
   ) =>
     cn(
-      'flex gap-1.5 border transition-colors duration-150',
+      'flex gap-1.5 border transition-colors duration-fast',
       SIZE[size].text,
       multiline ? 'items-start py-2' : cn('items-center', SIZE[size].field),
       RADIUS[radius],
@@ -45,8 +45,8 @@ const s = {
   textarea:
     'flex-1 min-w-0 bg-transparent outline-none text-foreground placeholder:text-subtle-foreground resize-y leading-relaxed',
   clear: 'shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors',
-  paddingLeft: (hasIcon: boolean) => (hasIcon ? 'pl-2.5' : 'pl-3'),
-  paddingRight: (hasClear: boolean) => (hasClear ? 'pr-2' : 'pr-3'),
+  paddingLeft: (hasIcon: boolean) => (hasIcon ? 'ps-2.5' : 'ps-3'),
+  paddingRight: (hasClear: boolean) => (hasClear ? 'pe-2' : 'pe-3'),
 }
 
 export function InputText({
@@ -126,7 +126,7 @@ export function InputText({
       {showReveal && (
         <IconButton
           type="button"
-          aria-label={revealed ? 'Hide value' : 'Show value'}
+          aria-label={revealed ? kitMessages().input.hideValue : kitMessages().input.showValue}
           onClick={() => setRevealed((prev) => !prev)}
           className={s.clear}
           icon={revealed ? VisibilityOff : Visibility}
@@ -136,7 +136,7 @@ export function InputText({
       {showClear && (
         <IconButton
           type="button"
-          aria-label="Clear"
+          aria-label={kitMessages().common.clear}
           onClick={handleClear}
           className={s.clear}
           icon={Close}

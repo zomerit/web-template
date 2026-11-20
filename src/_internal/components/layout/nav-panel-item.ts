@@ -16,7 +16,7 @@ export function navPanelItemClass(options: { active?: boolean; collapsed?: boole
 
   // The same row as the kit's `Tree`, so a nav panel and a tree beside it read as one list.
   return cn(
-    'relative flex items-center rounded-md transition-colors duration-100 min-w-0 select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+    'relative flex items-center rounded-md transition-colors duration-fast min-w-0 select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
     collapsed ? 'w-10 h-10 justify-center p-0 gap-0' : 'w-full justify-start gap-2 px-2 py-2',
     active
       ? 'bg-primary-subtle text-primary-subtle-foreground'

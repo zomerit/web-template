@@ -1,5 +1,5 @@
 import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon } from '../ui'
 import type { AskEntry, NavItem } from './types'
 import { AskRibbonButton } from './Ask'
@@ -12,14 +12,14 @@ import { tourAnchor } from '../tour/anchors'
 const s = {
   desktop: {
     root: {
-      flat: 'hidden md:flex flex-col w-20 shrink-0 bg-muted border-r border-border dark:border-border-strong',
+      flat: 'hidden md:flex flex-col w-20 shrink-0 bg-muted border-e border-border dark:border-border-strong',
       // Liquid glass: the same translucent, blurred material and specular rim as the compact pill,
       // on the side rail. Opaque again when the user asks for less transparency.
       glass: cn(
         'hidden md:flex flex-col w-20 shrink-0 relative',
         'bg-white/20 dark:bg-white/[0.06] backdrop-blur-xl backdrop-saturate-[1.8]',
-        'border-r border-black/[0.06] dark:border-white/[0.06]',
-        "before:content-[''] before:absolute before:inset-y-0 before:right-0 before:w-px before:pointer-events-none",
+        'border-e border-black/[0.06] dark:border-white/[0.06]',
+        "before:content-[''] before:absolute before:inset-y-0 before:end-0 before:w-px before:pointer-events-none",
         'before:bg-[linear-gradient(180deg,rgb(255_255_255/0.9),rgb(255_255_255/0.2)_40%,rgb(255_255_255/0.5))]',
         'dark:before:bg-[linear-gradient(180deg,rgb(255_255_255/0.4),rgb(255_255_255/0.05)_40%,rgb(255_255_255/0.25))]',
         '[@media(prefers-reduced-transparency:reduce)]:bg-muted [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none'
@@ -28,10 +28,10 @@ const s = {
     nav: 'flex flex-col items-center gap-0.5 flex-1 pt-3 px-1',
     link: (active: boolean) =>
       cn(
-        'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-150',
+        'flex flex-col items-center gap-1.5 w-full py-3 rounded-lg transition-colors duration-fast',
         'tap-target',
         active
-          ? "relative text-foreground before:content-[''] before:absolute before:-left-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-r"
+          ? "relative text-foreground before:content-[''] before:absolute before:-start-1 before:top-0 before:bottom-0 before:w-0.5 before:bg-foreground before:rounded-e"
           : 'text-muted-foreground hover:text-foreground'
       ),
     // 80px rail (Material 3's width): a 13-letter label like "Organizations" (~68px at 10px)
@@ -43,14 +43,14 @@ const s = {
 
   mobile: {
     root: {
-      flat: 'flex md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-border',
+      flat: 'flex md:hidden fixed bottom-0 inset-x-0 z-drawer bg-surface border-t border-border',
       // Liquid glass: a floating, mostly clear pill over the content — the page scrolls
       // underneath and shows through the blur. It sits low, in the home-indicator band, the way
       // iOS floats its tab bar. The offset is `GLASS_BAR_OFFSET` (lib/read-bar-style.ts), written
       // out here because Tailwind only sees a literal class — keep the two in step. Opaque again
       // when the user asks for less transparency.
       //
-      // Flat, no drop shadow or inner glow: the edge is iOS 26's specular rim — a 1px gradient
+      // Flat, no drop shadow-raised or inner glow: the edge is iOS 26's specular rim — a 1px gradient
       // stroke (::before, masked to its padding ring) that catches light at the top-left and
       // bottom-right and fades along the sides — over a hairline ring that keeps the pill's
       // outline on a white page, where a white rim alone disappears.
@@ -62,7 +62,7 @@ const s = {
       // as one filter because Tailwind's backdrop utilities always run brightness before contrast
       // (via a variable so the -webkit- copy older iOS Safari needs stays in step).
       glass: cn(
-        'flex md:hidden fixed inset-x-3 bottom-[max(1rem,calc(var(--safe-bottom)-0.5rem))] z-40 rounded-full',
+        'flex md:hidden fixed inset-x-3 bottom-[max(1rem,calc(var(--safe-bottom)-0.5rem))] z-drawer rounded-full',
         'bg-white/25 dark:bg-black/20',
         '[--glass-filter:blur(12px)_contrast(0.5)_brightness(1.3)_saturate(1.8)]',
         'dark:[--glass-filter:blur(12px)_contrast(0.5)_brightness(0.6)_saturate(1.8)]',
@@ -91,7 +91,7 @@ const s = {
     // darkening works on both, the way iOS tints its own selected tab plate.
     indicator: (visible: boolean, animate: boolean) =>
       cn(
-        'absolute left-0 top-1 h-14 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
+        'absolute start-0 top-1 h-14 rounded-full pointer-events-none bg-black/[0.09] dark:bg-white/15',
         animate &&
           'transition-[transform,width,opacity] duration-[400ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none',
         visible ? 'opacity-100' : 'opacity-0'
@@ -101,7 +101,7 @@ const s = {
     link: (active: boolean, glass: boolean) =>
       cn(
         'flex flex-col items-center justify-center flex-1 h-full rounded-lg',
-        'tap-target transition-[color,transform] duration-150 active:scale-[0.92]',
+        'tap-target transition-[color,transform] duration-fast active:scale-[0.92]',
         // Glass: the lens behind the active item is the whole selection signal, so every item
         // takes the same ink — dimming the rest would read as two competing highlights.
         glass
@@ -225,7 +225,7 @@ export function NavRibbon({ navItems, userSlot, ask, askSlot }: NavRibbonProps) 
     <>
       {/* Desktop: vertical left strip */}
       <aside className={s.desktop.root[barStyle]} data-component="NavRibbon">
-        <nav className={s.desktop.nav} aria-label="Primary">
+        <nav className={s.desktop.nav} aria-label={kitMessages().layout.primaryNavigation}>
           {ask && <AskRibbonButton ask={ask} />}
           {navItems.map(({ icon, label, href }) => (
             <NavLink
@@ -254,7 +254,7 @@ export function NavRibbon({ navItems, userSlot, ask, askSlot }: NavRibbonProps) 
       {/* Mobile: fixed bottom bar (primary items + trailing account/overflow menu) */}
       <nav
         className={s.mobile.root[barStyle]}
-        aria-label="Primary (compact)"
+        aria-label={kitMessages().layout.primaryNavigationCompact}
         data-component="NavRibbon"
         data-part="bottom-bar"
         data-variant={barStyle}

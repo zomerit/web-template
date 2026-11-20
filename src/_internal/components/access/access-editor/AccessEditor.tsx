@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import { Button, Callout, Flex, Panel, PanelSet, Text, Tooltip } from '@internal/ui'
 import { LEVEL_LABELS, levelReason, type EditorLevel } from '@internal/lib/access/editor-model'
 import type { EditorRole } from '@internal/lib/access/types'
@@ -46,14 +47,14 @@ export function AccessEditor({ catalog, roles, people, mode, onChange, check, di
                 disabled={level === needed.level}
                 onClick={() => setChosen((level - 1) as EditorLevel)}
               >
-                Fewer options
+                {kitMessages().access.fewerOptions}
               </Button>
             </span>
           </Tooltip>
         )}
         {level < 5 && (
           <Button size="sm" variant="ghost" onClick={() => setChosen((level + 1) as EditorLevel)}>
-            More options
+            {kitMessages().access.moreOptions}
           </Button>
         )}
       </Flex>
@@ -67,7 +68,7 @@ export function AccessEditor({ catalog, roles, people, mode, onChange, check, di
       {steps}
       {level > 1 && level === needed.level && needed.reason && (
         <Text role="caption" color="muted">
-          Stays at this level: {needed.reason}.
+          {kitMessages().access.staysAtLevel(needed.reason)}
         </Text>
       )}
       {level === 1 && <LevelOneView {...view} />}
@@ -87,11 +88,15 @@ export function AccessEditor({ catalog, roles, people, mode, onChange, check, di
       {level === 3 && <PermissionsView {...view} />}
       {level === 4 && grid}
       {level === 5 && (
-        <PanelSet view="tabs" aria-label="Access">
-          <Panel id="roles" title="Roles">
+        <PanelSet view="tabs" aria-label={kitMessages().access.tabs}>
+          <Panel id="roles" title={kitMessages().access.roles}>
             {grid}
           </Panel>
-          <Panel id="people" title="People" badge={people?.filter((p) => p.statements.length > 0).length || undefined}>
+          <Panel
+            id="people"
+            title={kitMessages().access.people}
+            badge={people?.filter((p) => p.statements.length > 0).length || undefined}
+          >
             <PeopleView
               catalog={catalog}
               people={people ?? []}
@@ -104,7 +109,7 @@ export function AccessEditor({ catalog, roles, people, mode, onChange, check, di
       {level === 5 && check && <CheckAccessPanel catalog={catalog} people={people ?? []} check={check} />}
       {level >= 4 && catalog.resources.length === 0 && (
         <Callout.Root color="default" size="1" role="status">
-          <Callout.Text>Your app hasn&apos;t declared any areas yet — ask the agent.</Callout.Text>
+          <Callout.Text>{kitMessages().access.noAreas}</Callout.Text>
         </Callout.Root>
       )}
     </Flex>

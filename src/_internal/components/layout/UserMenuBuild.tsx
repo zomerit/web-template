@@ -1,4 +1,4 @@
-import { currentAppVersion } from '@internal/lib'
+import { currentAppVersion, kitMessages } from '@internal/lib'
 import { Check, ContentCopy } from '@internal/ui/icons'
 import { useState } from 'react'
 import { Icon } from '../ui'
@@ -69,7 +69,9 @@ export function UserMenuBuild({ details = {}, labels = {} }: UserMenuBuildProps)
       }}
     >
       <span className={s.label}>
-        {copied ? (labels.copied ?? 'Copied') : `${labels.build ?? 'Version:'} ${displayBuild(build)}`}
+        {copied
+          ? (labels.copied ?? kitMessages().common.copied)
+          : `${labels.build ?? kitMessages().layout.version} ${displayBuild(build)}`}
       </span>
       <Icon icon={copied ? Check : ContentCopy} size="xs" className={s.icon} />
     </DropdownMenuItem>

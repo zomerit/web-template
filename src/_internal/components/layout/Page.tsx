@@ -3,6 +3,7 @@ import type { ApiError } from '../../lib/api-error'
 import { useDocumentTitle } from '../../lib/use-document-title'
 import { useReconnect } from '../../lib/use-reconnect'
 import { ErrorState } from '../ui/ErrorState'
+import { Print } from '@internal/ui/icons'
 import { Aside } from './Aside'
 import { Main } from './Main'
 import { createNotificationStore } from './notifications/notification-store'
@@ -15,6 +16,7 @@ import type { Breadcrumb, HeaderAction } from './types'
 import { useHeaderProgress } from './use-header-progress'
 import { useLayoutCapabilities } from './use-layout-capabilities'
 import type { MaybeNotification } from '../ui/notification-item'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   // `relative`: at compact width the PageHeader can float over the body (see its `root`).
@@ -50,10 +52,25 @@ interface PageProps {
    */
   notifications?: MaybeNotification[]
   onRetry?: () => void
+  /**
+   * The page is worth printing (a quote, an invoice, a report): adds **Print** to the header's
+   * actions. The print stylesheet already leaves out the navigation and the other chrome.
+   */
+  printable?: boolean
   children: ReactNode
 }
 
 const LAYOUT_SLOTS = [Aside, Sidebar]
+
+function printAction(): HeaderAction {
+  return {
+    name: 'print',
+    label: kitMessages().layout.print,
+    icon: Print,
+    placement: 'secondary',
+    handler: () => window.print(),
+  }
+}
 
 export function Page({
   title,
@@ -64,6 +81,7 @@ export function Page({
   error,
   notifications,
   onRetry,
+  printable = false,
   children,
 }: PageProps) {
   const childArray = Children.toArray(children)
@@ -98,7 +116,7 @@ export function Page({
           <PageHeader
             title={title}
             breadcrumbs={breadcrumbs}
-            actions={actions}
+            actions={printable ? [...(actions ?? []), printAction()] : actions}
             below={pinned && navLeadingDrawer ? <div className="px-4 pb-2 empty:hidden">{area}</div> : undefined}
           />
         </div>
@@ -111,7 +129,12 @@ export function Page({
           <Main flush={flush} fill={fill} viewportRef={setViewport}>
             {!pinned && area}
             {errorMessage ? (
-              <ErrorState title="Couldn't load this page" message={errorMessage} onRetry={onRetry} size="4" />
+              <ErrorState
+                title={kitMessages().layout.pageLoadFailed}
+                message={errorMessage}
+                onRetry={onRetry}
+                size="4"
+              />
             ) : (
               mainContent
             )}

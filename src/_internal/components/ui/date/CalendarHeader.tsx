@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { IconButton } from '../IconButton'
 import { Button } from '../Button'
 import { ArrowBackIosNew, ArrowForwardIos } from '@internal/ui/icons'
@@ -37,7 +37,7 @@ export function CalendarHeader({
     <div className={cn(s.root, className)}>
       <IconButton
         type="button"
-        aria-label="Previous month"
+        aria-label={kitMessages().date.previousMonth}
         onClick={onPrev}
         className={s.nav}
         icon={ArrowBackIosNew}
@@ -45,17 +45,30 @@ export function CalendarHeader({
       />
       <div className={s.caption}>
         {onToday && (
-          <Button unstyled type="button" aria-label="Go to today" title="Today" onClick={onToday} className={s.today}>
+          <Button
+            unstyled
+            type="button"
+            aria-label={kitMessages().date.goToToday}
+            title={kitMessages().common.today}
+            onClick={onToday}
+            className={s.today}
+          >
             <span className={s.todayDot} />
           </Button>
         )}
-        <Button unstyled type="button" aria-label="Choose month and year" onClick={onLabelClick} className={s.label}>
+        <Button
+          unstyled
+          type="button"
+          aria-label={kitMessages().date.chooseMonthAndYear}
+          onClick={onLabelClick}
+          className={s.label}
+        >
           {format(month, 'MMM yyyy')}
         </Button>
       </div>
       <IconButton
         type="button"
-        aria-label="Next month"
+        aria-label={kitMessages().date.nextMonth}
         onClick={onNext}
         className={s.nav}
         icon={ArrowForwardIos}

@@ -104,6 +104,14 @@ function pairs(): Array<[string, string, 'text' | 'ui']> {
   out.push(['primary-foreground', 'primary-hover', 'text'], ['destructive-foreground', 'destructive-hover', 'text'])
   for (const n of ['info', 'success', 'warning', 'error']) out.push([`notice-${n}-foreground`, `notice-${n}`, 'text'])
   out.push(['tooltip-foreground', 'tooltip', 'text'], ['input', 'input-bg', 'ui'])
+  // RFC 0151 §4.5 — the app chrome's inverted surface, and the date grid's today ring.
+  out.push(
+    ['surface-inverted-foreground', 'surface-inverted', 'text'],
+    ['surface-inverted-muted-foreground', 'surface-inverted', 'text'],
+    ['surface-inverted-foreground', 'surface-inverted-active', 'text'],
+    ['surface-inverted-foreground', 'surface-inverted-hover', 'text']
+  )
+  for (const bg of ['background', 'surface', 'surface-raised']) out.push(['today-ring', bg, 'ui'])
   return out
 }
 

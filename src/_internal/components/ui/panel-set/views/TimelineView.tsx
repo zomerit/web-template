@@ -48,7 +48,7 @@ function DateText({ date }: { date: PanelDef['date'] }) {
 }
 
 /** `timeline` — entries on a vertical line with markers and dates; the date moves above the title when narrow. */
-export function TimelineView({ model, compact, labels, headingLevel, idFor, options }: BuiltInViewProps) {
+export function TimelineView({ model, compact, labels, headingLevel, idFor, options, ariaLabel }: BuiltInViewProps) {
   const jumping = useRef(false)
   const firstScroll = useRef(true)
   const kind = options.timeline?.marker ?? 'dot'
@@ -65,7 +65,7 @@ export function TimelineView({ model, compact, labels, headingLevel, idFor, opti
   }, [model.active, model.explicit])
 
   return (
-    <ol className={s.list}>
+    <ol className={s.list} aria-label={ariaLabel}>
       {model.panels.map((panel) => {
         const active = panel.id === model.active
         return (

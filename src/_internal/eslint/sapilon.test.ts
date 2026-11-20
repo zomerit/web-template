@@ -73,3 +73,32 @@ new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } })
     ],
   }
 )
+
+new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } }).run(
+  'sapilon/lazy-routes',
+  sapilon.rules['lazy-routes'],
+  {
+    valid: [
+      { code: "import { HomePage } from '@/features/home'", filename: '/app/src/app/App.tsx' },
+      {
+        code: "import { HomePage, useHomeStore } from '@/features/home'\nconst InvoicesPage = lazyPage(() => import('@/features/invoices'), 'InvoicesPage')",
+        filename: '/app/src/app/App.tsx',
+      },
+      {
+        code: "import { HomePage } from '@/features/home'\nimport { InvoicesPage } from '@/features/invoices'",
+        filename: '/app/src/features/shell/Shell.tsx',
+      },
+      {
+        code: "import { Layout } from '@/components/layout'\nimport { NotFoundPage } from '@internal/components'",
+        filename: '/app/src/app/App.tsx',
+      },
+    ],
+    invalid: [
+      {
+        code: "import { HomePage } from '@/features/home'\nimport { InvoicesPage, TasksPage } from '@/features/invoices'",
+        filename: '/app/src/app/App.tsx',
+        errors: [{ messageId: 'staticPage' }, { messageId: 'staticPage' }],
+      },
+    ],
+  }
+)

@@ -15,8 +15,8 @@ const SIDE: Record<InsetSide, string> = {
   y: '-my-4',
   top: '-mt-4',
   bottom: '-mb-4',
-  left: '-ml-4',
-  right: '-mr-4',
+  left: '-ms-4',
+  right: '-me-4',
 }
 
 export function Inset({ side = 'all', clip = 'border-box', className, ...props }: InsetProps) {

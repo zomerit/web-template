@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { isRehearsalBuild, rehearsalTitle } from '../../lib/rehearsal-build'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   // The frame's top edge, above everything and never in the way of a click.
-  edge: 'pointer-events-none fixed inset-x-0 top-0 z-[70] h-[calc(var(--safe-top,0px)+3px)] bg-warning',
+  edge: 'pointer-events-none fixed inset-x-0 top-0 z-marker h-[calc(var(--safe-top,0px)+3px)] bg-warning',
   // A small tab hanging from the edge, centred, so it rarely covers a header's own controls.
-  tab: 'pointer-events-none fixed left-1/2 top-[calc(var(--safe-top,0px)+3px)] z-[70] -translate-x-1/2 rounded-b-md bg-warning px-3 pb-0.5 text-sm font-semibold text-warning-foreground shadow-sm',
+  tab: 'pointer-events-none fixed left-1/2 top-[calc(var(--safe-top,0px)+3px)] z-marker -translate-x-1/2 rounded-b-md bg-warning px-3 pb-0.5 text-sm font-semibold text-warning-foreground shadow-raised',
 }
 
 /**
@@ -37,7 +38,7 @@ export function RehearsalMarker() {
     <>
       <div className={s.edge} data-component="RehearsalMarker" data-part="edge" aria-hidden />
       <div className={s.tab} data-component="RehearsalMarker" data-part="tab">
-        Rehearsal
+        {kitMessages().feedback.rehearsal}
       </div>
     </>
   )

@@ -1,3 +1,4 @@
+/* eslint-disable kit/no-physical-side -- physical on purpose: the pointer is placed at viewport coordinates measured from the target (RFC 0151 §4.1) */
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import {
   canAnimate,
@@ -31,11 +32,11 @@ export interface TourPointerProps {
 const EASE = 'cubic-bezier(.45,0,.2,1)'
 
 const s = {
-  root: 'pointer-events-none fixed left-0 top-0 z-[66] opacity-0 will-change-transform data-[visible=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-200',
+  root: 'pointer-events-none fixed left-0 top-0 z-tour-pointer opacity-0 will-change-transform data-[visible=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-base',
   glyph: {
     cursor: 'block h-9 w-9 origin-top-left drop-shadow-md',
     finger:
-      'block h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground/80 bg-foreground/20 shadow-md',
+      'block h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground/80 bg-foreground/20 shadow-overlay',
   },
   ripple: {
     cursor: 'absolute -left-4 -top-4 h-8 w-8 rounded-full border-2 border-primary opacity-0',

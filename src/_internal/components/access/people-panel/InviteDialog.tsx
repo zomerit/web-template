@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import {
   Button,
   Callout,
@@ -26,7 +27,7 @@ type Props = {
   onInvited(): void
 }
 
-const message = (error: unknown) => (error instanceof Error ? error.message : 'Could not send the invitation.')
+const message = (error: unknown) => (error instanceof Error ? error.message : kitMessages().people.inviteFailed)
 
 /** RFC 0124 §5.4 — name, email and role; a refusal (already in, already invited) is shown inline. */
 export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole, inviteOnly, onInvited }: Props) {
@@ -62,29 +63,32 @@ export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole
           </Callout.Root>
         )}
         <DialogHeader>
-          <DialogTitle>Invite people</DialogTitle>
+          <DialogTitle>{kitMessages().people.inviteTitle}</DialogTitle>
           <DialogDescription>
-            {inviteOnly
-              ? 'This app is invite-only, so an invitation is the only way in.'
-              : 'They join in the role you choose, which signing up on their own can’t do.'}
+            {inviteOnly ? kitMessages().people.inviteOnlyHint : kitMessages().people.inviteHint}
           </DialogDescription>
         </DialogHeader>
         <Flex direction="column" gap="3">
-          <InputText aria-label="Name" placeholder="Name (optional)" value={name} onValueChange={setName} />
           <InputText
-            aria-label="Email"
+            aria-label={kitMessages().people.name}
+            placeholder={kitMessages().people.nameOptional}
+            value={name}
+            onValueChange={setName}
+          />
+          <InputText
+            aria-label={kitMessages().people.email}
             type="email"
-            placeholder="Email"
+            placeholder={kitMessages().people.email}
             value={email}
             onValueChange={setEmail}
             disabled={busy}
           />
           <Flex direction="column" gap="1">
             <Text role="caption" color="muted">
-              Role
+              {kitMessages().people.role}
             </Text>
             <Select
-              aria-label="Role"
+              aria-label={kitMessages().people.role}
               items={roles.map((r) => ({ value: r.key, label: r.name }))}
               value={roleKey}
               onValueChange={(v) => v && setRoleKey(v)}
@@ -93,10 +97,10 @@ export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole
         </Flex>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {kitMessages().common.cancel}
           </Button>
           <Button onClick={submit} disabled={busy || !email.trim()}>
-            Send invitation
+            {kitMessages().people.sendInvitation}
           </Button>
         </DialogFooter>
       </DialogContent>

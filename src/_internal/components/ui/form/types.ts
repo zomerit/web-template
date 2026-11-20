@@ -10,7 +10,53 @@ import type { ReactNode } from 'react'
  * wizard's `WizardField`) the multi-step `Wizard`.
  */
 export type FieldType =
-  'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'color' | 'select' | 'multi-select' | 'custom'
+  | 'text'
+  | 'textarea'
+  | 'number'
+  | 'date'
+  | 'datetime'
+  | 'color'
+  | 'select'
+  | 'multi-select'
+  | 'custom'
+  // RFC 0151 §4.4 — each maps to a primitive the kit has.
+  /** `Switch`; the value is a boolean. */
+  | 'boolean'
+  /** `RadioGroup` over `options`; the value is the chosen option's value. */
+  | 'radio'
+  /** `TimePicker`; the value is `'HH:mm'`. */
+  | 'time'
+  /** `InputText` with the right keyboard and autofill, and a built-in format check. */
+  | 'email'
+  | 'tel'
+  | 'url'
+  | 'password'
+  /** Upload through `uploadFile` with `upload`; the value is a `FileFieldValue` (or an array with `upload.multiple`). */
+  | 'file'
+  /** `RichTextEditor` with uploads off; the value is Markdown. */
+  | 'rich-text'
+  /** `InputNumber` in `currency` (ISO 4217), shown and formatted by `Intl`. */
+  | 'currency'
+  /** A repeating group of `fields` (invoice lines, phone numbers): rows from `md`, cards below. The value is an array. */
+  | 'list'
+
+/** What a `file` field holds once its upload finished. */
+export type FileFieldValue = { id: string; name: string; size: number; contentType: string }
+
+/** For a `file` field: the app's upload endpoints and limits, as `uploadFile` takes them. */
+export type FieldUpload = {
+  createUpload: (args: {
+    filename: string
+    contentType: string
+    sizeBytes: number
+  }) => Promise<{ fileId: string; uploadUrl: string; headers?: Record<string, string> }>
+  completeUpload: (fileId: string) => Promise<unknown>
+  maxSizeMb?: number
+  /** Comma-separated matcher, as the File service takes it: `image/*,application/pdf`. */
+  allowedContentTypes?: string
+  /** Several files; the value is then `FileFieldValue[]`. */
+  multiple?: boolean
+}
 
 export type FieldOption = {
   label: string
@@ -67,8 +113,22 @@ export type Field<T> = {
   /** Mark required — adds the asterisk and a built-in empty check. */
   required?: boolean
 
-  /** Options for 'select' / 'multi-select'. */
+  /** Options for 'select' / 'multi-select' / 'radio'. */
   options?: FieldOption[]
+
+  /** ISO 4217 code for `currency`, e.g. 'EUR'. Default 'EUR'. */
+  currency?: string
+  /** For `file`: the upload calls and limits `uploadFile` takes. */
+  upload?: FieldUpload
+
+  // ── list (type: 'list') ──
+  /** The fields of one row. Each is validated per row; a nested `list` is not supported. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a row's own type is the feature's
+  fields?: Field<any>[]
+  /** The add button's label. Default "Add". */
+  addLabel?: string
+  /** A new row's values. Default: each row field empty. */
+  newRow?: () => Record<string, unknown>
 
   /** Initial visible rows for 'textarea'. Default 4. */
   rows?: number
@@ -83,7 +143,7 @@ export type Field<T> = {
   /** Grid columns the field spans. Default 1. */
   span?: 1 | 2
 
-  // ── number (type: 'number') ──
+  // ── number (type: 'number' / 'currency'); for 'list', the fewest and most rows ──
   min?: number
   max?: number
   step?: number
@@ -96,6 +156,13 @@ export type Field<T> = {
    * empty check runs first and short-circuits this.
    */
   validate?: (value: T[keyof T], draft: T) => string | null | undefined
+
+  /**
+   * A check that asks the server ("is this number already used?"). Runs after the synchronous
+   * checks pass, on blur and on submit; the field shows it is checking meanwhile. A result for a
+   * value the field no longer holds is dropped, and `signal` aborts when a newer check starts.
+   */
+  validateAsync?: (value: T[keyof T], draft: T, signal: AbortSignal) => Promise<string | null | undefined>
 
   /**
    * Display formatter for read-only render (ObjectViewer + Form readOnly).

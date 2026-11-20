@@ -1,7 +1,7 @@
 import { Icon } from '@internal/ui'
 import { Check, Close } from '@internal/ui/icons'
 import type { CellView } from '@internal/lib/access/editor-model'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 
 type Props = {
   view: CellView
@@ -15,7 +15,11 @@ type Props = {
   onFocus(): void
 }
 
-const STATE_TEXT = { none: 'not granted', allow: 'allowed', deny: 'denied' } as const
+/** A cell's state as a screen reader hears it, in the app's language. */
+const stateText = (state: 'none' | 'allow' | 'deny') =>
+  ({ none: kitMessages().access.cellNone, allow: kitMessages().access.cellAllow, deny: kitMessages().access.cellDeny })[
+    state
+  ]
 
 /**
  * One checkbox-like cell. Allow is a tick, Deny a cross — differing by shape, not colour alone
@@ -28,7 +32,7 @@ export function AccessCell({ view, label, disabled, tabbable, row, col, onActiva
       type="button"
       data-cell={`${row}:${col}`}
       tabIndex={tabbable ? 0 : -1}
-      aria-label={`${label}: ${STATE_TEXT[view.state]}${view.implied ? ' (follows from another setting)' : ''}`}
+      aria-label={`${label}: ${stateText(view.state)}${view.implied ? kitMessages().access.cellImplied : ''}`}
       aria-disabled={inert || undefined}
       onFocus={onFocus}
       onClick={() => !inert && onActivate()}

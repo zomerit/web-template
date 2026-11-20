@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { subscribeWaking } from '../../lib/warmup'
 import { Spinner } from './Spinner'
 import { Text } from './typography/Text'
+import { kitMessages } from '@internal/lib'
 
 const SHOW_DELAY_MS = 800
 const MIN_VISIBLE_MS = 600
@@ -9,12 +10,12 @@ const MIN_VISIBLE_MS = 600
 const STALLED_AFTER_MS = 7_000
 
 const s = {
-  bar: 'pointer-events-none fixed inset-x-0 top-[var(--safe-top)] z-[60] h-0.5 overflow-hidden',
+  bar: 'pointer-events-none fixed inset-x-0 top-[var(--safe-top)] z-blocking h-0.5 overflow-hidden',
   comet:
-    'absolute inset-y-0 w-2/5 bg-primary left-0 will-change-transform motion-safe:animate-[warmup-comet_1.6s_cubic-bezier(0.4,0,0.2,1)_infinite] motion-reduce:w-full motion-reduce:opacity-60',
+    'absolute inset-y-0 w-2/5 bg-primary start-0 will-change-transform motion-safe:animate-[warmup-comet_1.6s_cubic-bezier(0.4,0,0.2,1)_infinite] motion-reduce:w-full motion-reduce:opacity-60',
   status: (stalled: boolean) =>
     stalled
-      ? 'pointer-events-none fixed left-1/2 top-3 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-md animate-in fade-in-0'
+      ? 'pointer-events-none fixed left-1/2 top-3 z-blocking flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 shadow-overlay animate-in fade-in-0'
       : 'sr-only',
 }
 
@@ -57,7 +58,7 @@ export function WarmupIndicator() {
       >
         {stalled && <Spinner size="sm" aria-hidden />}
         <Text role="caption" color="muted">
-          {stalled ? 'Still loading…' : 'Loading…'}
+          {stalled ? kitMessages().common.stillLoading : kitMessages().common.loading}
         </Text>
       </div>
     </>

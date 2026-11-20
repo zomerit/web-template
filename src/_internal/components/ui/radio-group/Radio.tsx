@@ -31,7 +31,7 @@ export function Radio({ label, size = 'md', className, id, ...props }: RadioProp
       <Radix.Item
         id={resolvedId}
         className={cn(
-          'hit-area rounded-full border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
+          'hit-area rounded-full border border-input bg-surface shrink-0 outline-none transition-colors duration-fast cursor-pointer',
           'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
           'data-[state=checked]:border-primary',
           DOT_SIZE[size],

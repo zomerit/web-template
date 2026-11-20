@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Icon, Tooltip } from '../ui'
 import type { NavItem } from './types'
 import { tourAnchor } from '../tour/anchors'
@@ -29,8 +29,10 @@ const s = {
   root: 'flex items-center gap-0.5 shrink-0',
   link: (active: boolean) =>
     cn(
-      'flex items-center gap-1.5 h-9 px-2 md:px-2.5 rounded-md text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
-      active ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10 hover:text-zinc-100'
+      'flex items-center gap-1.5 h-9 px-2 md:px-2.5 rounded-md text-[13px] font-medium transition-colors duration-fast whitespace-nowrap cursor-pointer',
+      active
+        ? 'bg-surface-inverted-active text-surface-inverted-foreground'
+        : 'text-surface-inverted-muted-foreground hover:bg-surface-inverted-hover hover:text-surface-inverted-foreground'
     ),
   label: 'leading-none',
 }
@@ -43,7 +45,7 @@ interface HeaderNavProps {
 
 export function HeaderNav({ navItems, labels = 'active' }: HeaderNavProps) {
   return (
-    <nav className={s.root} aria-label="Sections" data-component="HeaderNav">
+    <nav className={s.root} aria-label={kitMessages().layout.sections} data-component="HeaderNav">
       {navItems.map(({ icon, label, href }) => (
         <NavLink key={href} to={href} aria-label={label} {...tourAnchor.nav(href)}>
           {({ isActive }) =>

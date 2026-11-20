@@ -30,6 +30,7 @@ export type TreeProps<TNode> = {
   onToggle?: (node: TNode, state: TreeNodeState) => void
   /** Replace a row's label. Return `undefined` to keep the plain label for that row. */
   renderLabel?: (node: TNode, state: TreeNodeState) => ReactNode
+  /** Drawn after a node's children. Not drawn once the tree is windowed (more than 200 lines). */
   renderAfterChildren?: (node: TNode, state: TreeNodeState) => ReactNode
   /** Wrap each row — a `ContextMenu`, a tooltip. The row must stay the wrapper's child. */
   wrapRow?: (node: TNode, row: ReactNode, state: TreeNodeState) => ReactNode

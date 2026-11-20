@@ -1,3 +1,4 @@
+import { kitMessages } from '@internal/lib'
 import {
   Accordion,
   AccordionContent,
@@ -24,9 +25,9 @@ export function ResourceGrid({ catalog, roles, mode, disabled, updateRole, allow
   const [selected, setSelected] = useState(editable[0]?.key)
   const [focus, setFocus] = useState({ row: 0, col: 0 })
   const role = editable.find((r) => r.key === selected) ?? editable[0]
-  if (!role) return <Text color="muted">There are no roles to edit yet.</Text>
+  if (!role) return <Text color="muted">{kitMessages().access.noRoles}</Text>
   if (catalog.resources.length === 0) {
-    return <Text color="muted">Your app hasn&apos;t declared any areas yet — ask the agent.</Text>
+    return <Text color="muted">{kitMessages().access.noAreas}</Text>
   }
 
   const locked = disabled || isLocked(role, mode)
@@ -58,7 +59,7 @@ export function ResourceGrid({ catalog, roles, mode, disabled, updateRole, allow
     <Flex direction="column" gap="3">
       <Flex align="center" gap="2" wrap="wrap">
         <Select
-          aria-label="Role"
+          aria-label={kitMessages().access.role}
           items={editable.map((r) => ({ value: r.key, label: r.name }))}
           value={role.key}
           onValueChange={(v) => v && setSelected(v)}
@@ -67,15 +68,13 @@ export function ResourceGrid({ catalog, roles, mode, disabled, updateRole, allow
       </Flex>
       {allowDeny && (
         <Callout.Root color="default" size="1" role="status">
-          <Callout.Text>
-            Click a box to allow, again to deny, again to clear. A deny always wins over an allow.
-          </Callout.Text>
+          <Callout.Text>{kitMessages().access.gridHint}</Callout.Text>
         </Callout.Root>
       )}
-      <Table.Root size="sm" role="grid" aria-label={`${role.name} access`} onKeyDown={onKeyDown}>
+      <Table.Root size="sm" role="grid" aria-label={kitMessages().access.roleAccess(role.name)} onKeyDown={onKeyDown}>
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeaderCell>Resource</Table.ColumnHeaderCell>
+            <Table.ColumnHeaderCell>{kitMessages().access.resource}</Table.ColumnHeaderCell>
             {actions.map((action) => (
               <Table.ColumnHeaderCell key={action.key}>{action.label}</Table.ColumnHeaderCell>
             ))}
@@ -130,7 +129,7 @@ export function ResourceGrid({ catalog, roles, mode, disabled, updateRole, allow
             .filter((resource) => resource.records)
             .map((resource) => (
               <AccordionItem key={resource.key} value={resource.key}>
-                <AccordionTrigger>Specific {resource.label.toLowerCase()}</AccordionTrigger>
+                <AccordionTrigger>{kitMessages().access.specific(resource.label)}</AccordionTrigger>
                 <AccordionContent>
                   <RecordRows
                     resource={resource}

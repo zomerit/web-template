@@ -25,7 +25,7 @@ const s = {
    */
   root: (compact: boolean) =>
     cn(
-      'absolute inset-x-0 top-0 z-10 shrink-0',
+      'absolute inset-x-0 top-0 z-raised shrink-0',
       compact
         ? 'bg-[linear-gradient(to_bottom,var(--color-surface)_var(--safe-top,0px),transparent)]'
         : 'border-b backdrop-blur-xl bg-surface-sunken/70 dark:bg-surface/70',

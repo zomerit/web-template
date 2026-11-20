@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { useRef, useState, type ReactNode } from 'react'
 import { Badge } from '../Badge'
 import {
@@ -60,7 +60,7 @@ const s = {
     cn('flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-surface-sunken p-2', over && 'ring-2 ring-ring ring-inset'),
   card: (dragging: boolean) =>
     cn(
-      'rounded-lg border border-border bg-surface p-3 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      'rounded-lg border border-border bg-surface p-3 shadow-raised outline-none focus-visible:ring-2 focus-visible:ring-ring',
       'cursor-grab touch-none active:cursor-grabbing',
       dragging && 'opacity-50'
     ),
@@ -90,7 +90,7 @@ function ColumnHeader({ column, count }: { column: BoardColumn; count: number })
       <Text role="label">{column.title}</Text>
       <Badge
         color={over ? 'warning' : 'default'}
-        aria-label={over ? `${count} of ${column.limit}, over the limit` : `${count}`}
+        aria-label={over ? kitMessages().board.overLimit(count, column.limit ?? 0) : `${count}`}
       >
         {column.limit !== undefined ? `${count}/${column.limit}` : count}
       </Badge>
@@ -186,10 +186,10 @@ export function Board<T>({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton icon={MoreHoriz} aria-label={`Move ${getItemName(item)}`} />
+          <IconButton icon={MoreHoriz} aria-label={kitMessages().board.move(getItemName(item))} />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Move to…</DropdownMenuLabel>
+          <DropdownMenuLabel>{kitMessages().board.moveTo}</DropdownMenuLabel>
           {columns
             .filter((c) => c.id !== here)
             .map((c) => (

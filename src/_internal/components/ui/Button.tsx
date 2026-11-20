@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import type { AppIcon } from './icons'
 
 const buttonVariants = cva(
-  'inline-flex text-nowrap items-center no-wrap justify-center gap-2 rounded-lg font-medium transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none',
+  'inline-flex text-nowrap items-center no-wrap justify-center gap-2 rounded-lg font-medium transition-colors duration-fast cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none',
   {
     variants: {
       variant: {

@@ -105,6 +105,18 @@
   --color-tooltip:            var(--color-zinc-900);
   --color-tooltip-foreground: var(--color-white);
 
+  /* Inverted surface (RFC 0151 §4.5) — HeaderBar and HeaderNav: near-black app chrome in both
+     themes, so dark.css leaves it be; high contrast lifts its ink. */
+  --color-surface-inverted:                  var(--color-zinc-950);
+  --color-surface-inverted-hover:            var(--color-zinc-900);
+  --color-surface-inverted-active:           var(--color-zinc-800);
+  --color-surface-inverted-foreground:       var(--color-zinc-100);
+  --color-surface-inverted-muted-foreground: var(--color-zinc-400);
+  --color-surface-inverted-border:           var(--color-zinc-800);
+
+  /* The date grid's ring around today. */
+  --color-today-ring: var(--color-orange-600);
+
   /* NavRibbon compact bar — `flat` (edge-to-edge, opaque) or `glass` (floating
      translucent pill). Not a colour: NavRibbon reads it once as a variant. */
   --nav-ribbon-style: flat;
@@ -124,6 +136,39 @@
   --color-chart-5: #e87ba4;
   --color-chart-6: #008300;
   --color-chart-grid: var(--color-zinc-200);
+
+  /* ── Layers (RFC 0151 §4.5) — which surface wins, in order. Equal values within the overlay
+     band are deliberate: there the later element in the DOM wins, which is what a Select opened
+     inside a Dialog, or an AlertDialog opened from one, needs. ── */
+  --z-base: 0;
+  --z-raised: 10; /* lifted inside its own component: a dragged row, the selected segment */
+  --z-float: 20; /* floats over its region: the sidebar toggle, a time grid's now-line */
+  --z-sticky: 30; /* page bars and the Aside's backdrop */
+  --z-screen: 35; /* the compact Sidebar shown as a screen */
+  --z-drawer: 40; /* the Aside, the phone nav bar, the drawer's scrim */
+  --z-ask: 45; /* the Ask panel, over an open Aside */
+  --z-overlay: 50; /* modal scrims and full-screen pages */
+  --z-modal: 50; /* dialogs and sheets */
+  --z-popover: 50; /* menus, selects, popovers, tooltips */
+  --z-toast: 50; /* toasts and the offline banner */
+  --z-blocking: 60; /* covers the app until it can be used: warm-up */
+  --z-tour: 65;
+  --z-tour-pointer: 66;
+  --z-tour-card: 67;
+  --z-marker: 70; /* the Rehearsal marker and the orientation gate: above everything */
+  --z-skip-link: 100;
+
+  /* ── Elevation ── */
+  --shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-modal: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* ── Motion ── */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
 }
 
 /* ─── High contrast (WCAG 2.x AAA, 1.4.6) ─────────────────────────────────────
@@ -169,4 +214,8 @@
 
   --color-input: var(--color-zinc-600);
   --color-ring:  var(--color-brand-800);
+
+  --color-surface-inverted-foreground:       var(--color-white);
+  --color-surface-inverted-muted-foreground: var(--color-zinc-300);
+  --color-today-ring:                        var(--color-orange-700);
 }

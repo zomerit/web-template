@@ -5,7 +5,7 @@ import { DataTableControlBar } from './DataTableControlBar'
 import { type Column, type DataTableProps, type SortState } from './types'
 import { useDataTable } from './use-data-table'
 import { useFilters } from './use-filters'
-import { cn, formatRelativeDate } from '@internal/lib'
+import { cn, formatRelativeDate, useWindowedRows, WINDOW_THRESHOLD, kitMessages } from '@internal/lib'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { ArrowDownward, ArrowUpward, DragIndicator, UnfoldMore } from '@internal/ui/icons'
 import type { DragEndEvent } from '@dnd-kit/core'
@@ -24,7 +24,7 @@ const s = {
   th: (active: boolean, align: string) =>
     cn(
       'py-2.5 px-4 text-sm font-semibold text-foreground select-none whitespace-nowrap',
-      align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left',
+      align === 'right' ? 'text-end' : align === 'center' ? 'text-center' : 'text-start',
       active && 'text-foreground'
     ),
   thSortable: 'cursor-pointer group',
@@ -33,6 +33,7 @@ const s = {
   sortIcon: (active: boolean) =>
     cn(
       'transition-opacity',
+      // eslint-disable-next-line kit/no-hover-only-reveal -- a sort hint inside the header button, not a control of its own
       active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40 group-focus-visible:opacity-40'
     ),
   sortButton: (align: string) =>
@@ -46,12 +47,12 @@ const s = {
       interactive &&
         'cursor-pointer outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
       selected && 'bg-primary-subtle hover:bg-primary-subtle',
-      dragging && 'opacity-60 relative z-10 bg-surface'
+      dragging && 'opacity-60 relative z-raised bg-surface'
     ),
   td: (align: string, overflow: string) =>
     cn(
       'py-3 px-4 text-sm text-foreground',
-      align === 'right' && 'text-right',
+      align === 'right' && 'text-end',
       align === 'center' && 'text-center',
       overflow === 'ellipsis' ? 'truncate' : 'whitespace-normal break-words'
     ),
@@ -62,6 +63,7 @@ const s = {
   dragHandle:
     'hit-area flex items-center justify-center text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
   empty: 'py-12 text-center text-sm text-muted-foreground',
+  pageSelection: 'pb-3 text-xs text-muted-foreground',
   tfoot: 'border-t border-border-strong',
   tfootCell: 'font-semibold',
   loading: 'py-12 text-center text-sm text-muted-foreground',
@@ -95,6 +97,8 @@ type DataTableRowProps<Row> = {
   reorder: boolean
   onSelect: () => void
   onRowClick?: (row: Row) => void
+  /** 1-based, counting the header row — set when the body is windowed. */
+  ariaRowIndex?: number
 }
 
 function DataTableRow<Row>({
@@ -108,6 +112,7 @@ function DataTableRow<Row>({
   reorder,
   onSelect,
   onRowClick,
+  ariaRowIndex,
 }: DataTableRowProps<Row>) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: rowKeyValue,
@@ -129,6 +134,8 @@ function DataTableRow<Row>({
       className={s.tr(selectionMode !== 'none' && selected, isDragging, interactive)}
       tabIndex={interactive ? 0 : undefined}
       aria-selected={selectionMode === 'single' ? selected : undefined}
+      aria-rowindex={ariaRowIndex}
+      data-window-row={ariaRowIndex !== undefined || undefined}
       onClick={activate}
       onKeyDown={
         interactive
@@ -142,14 +149,20 @@ function DataTableRow<Row>({
     >
       {reorder && (
         <td className={s.dragCell} onClick={(e) => e.stopPropagation()}>
-          <button type="button" className={s.dragHandle} aria-label="Drag to reorder" {...attributes} {...listeners}>
+          <button
+            type="button"
+            className={s.dragHandle}
+            aria-label={kitMessages().dataTable.dragToReorder}
+            {...attributes}
+            {...listeners}
+          >
             <Icon icon={DragIndicator} size="sm" />
           </button>
         </td>
       )}
       {selectionMode === 'multi' && (
         <td className={s.checkboxCell} onClick={(e) => e.stopPropagation()}>
-          <Checkbox aria-label="Select row" checked={selected} onCheckedChange={onSelect} />
+          <Checkbox aria-label={kitMessages().dataTable.selectRow} checked={selected} onCheckedChange={onSelect} />
         </td>
       )}
       {visibleColumns.map((column) => {
@@ -242,6 +255,12 @@ export function DataTable<Row>({
   onFiltersChange,
   filterValues,
   defaultSort,
+  sort,
+  onSortChange,
+  total,
+  page,
+  onPageChange,
+  onPageSizeChange,
   pageSize = 50,
   pageSizeOptions = [25, 50, 100],
   paginate = true,
@@ -251,11 +270,11 @@ export function DataTable<Row>({
   selectedKeys,
   onSelectionChange,
   onRowClick,
-  reorder = false,
+  reorder: reorderProp = false,
   onReorder,
   settingsKey,
   loading = false,
-  emptyMessage = 'No results',
+  emptyMessage,
   footer,
   className,
 }: DataTableProps<Row>) {
@@ -270,14 +289,28 @@ export function DataTable<Row>({
 
   // With neither `filterValues` nor `onFiltersChange`, the table owns its filters — so it applies
   // them. Otherwise the app filters `data` (often on the server) and the table only renders it.
-  const ownsFilters = filterValues === undefined && onFiltersChange === undefined
+  // In server mode (`total` set) the table never filters: `data` is the page the server answered.
+  const server = total !== undefined
+  const ownsFilters = !server && filterValues === undefined && onFiltersChange === undefined
   const rows = ownsFilters && filters?.length ? applyFilters(data, filters, filterState) : data
+
+  // Dragging a row inside one page of a sorted server list has no meaning, so it is refused.
+  if (server && reorderProp && import.meta.env.DEV) {
+    console.error('DataTable: `reorder` is not supported in server mode (`total` set); it is turned off.')
+  }
+  const reorder = reorderProp && !server
 
   const t = useDataTable({
     columns,
     data: rows,
     rowKey,
     defaultSort,
+    sort,
+    onSortChange,
+    total,
+    page,
+    onPageChange,
+    onPageSizeChange,
     pageSize,
     pageSizeOptions,
     paginate,
@@ -287,6 +320,19 @@ export function DataTable<Row>({
     onSelectionChange,
     settingsKey,
   })
+
+  // RFC 0151 §4.2 — an unpaged table of a few thousand rows draws only those near the viewport.
+  // Not while reordering: a row dragged past the window would have nowhere to land.
+  const windowed = !t.server && !paginate && !reorder && t.pageRows.length > WINDOW_THRESHOLD
+  const {
+    listRef: bodyRef,
+    start: windowStart,
+    end: windowEnd,
+    padTop,
+    padBottom,
+  } = useWindowedRows<HTMLTableSectionElement>({ count: t.pageRows.length, enabled: windowed })
+  const shownRows = windowed ? t.pageRows.slice(windowStart, windowEnd) : t.pageRows
+  const columnCount = t.visibleColumns.length + (reorder ? 1 : 0) + (selectionMode === 'multi' ? 1 : 0)
 
   // Keyboard too (WCAG 2.1.1): focus the handle, Space to lift, arrows to move, Space to drop.
   const sensors = useSensors(
@@ -309,7 +355,7 @@ export function DataTable<Row>({
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <div className={cn('min-w-0', className)}>
+      <div className={cn('min-w-0', className)} data-component="DataTable">
         <DataTableControlBar
           filters={filters}
           filterValues={filterState}
@@ -329,15 +375,23 @@ export function DataTable<Row>({
           onVisibleChange={t.setVisible}
           onOverflowChange={t.setOverflow}
         />
+        {/* "Select all" in server mode selects the page on screen, not every match: say so. */}
+        {t.server && selectionMode === 'multi' && t.allSelected && (
+          <p className={s.pageSelection} role="status">
+            {kitMessages().dataTable.pageSelected(t.pageRows.length, t.rowCount)}
+          </p>
+        )}
         <div className="w-full overflow-x-auto">
-          <table className={s.table}>
+          <table className={s.table} aria-rowcount={windowed ? t.pageRows.length + 1 : undefined}>
             <thead className={s.thead}>
-              <tr>
+              <tr aria-rowindex={windowed ? 1 : undefined}>
                 {reorder && <th className={s.dragHeader} />}
                 {selectionMode === 'multi' && (
                   <th className={s.checkboxHeader}>
                     <Checkbox
-                      aria-label="Select all rows"
+                      aria-label={
+                        t.server ? kitMessages().dataTable.selectAllOnPage : kitMessages().dataTable.selectAll
+                      }
                       checked={t.allSelected ? true : t.someSelected ? 'indeterminate' : false}
                       onCheckedChange={() => t.toggleAll()}
                     />
@@ -348,22 +402,27 @@ export function DataTable<Row>({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={bodyRef}>
               {loading ? (
                 <tr>
                   <td className={s.loading} colSpan={t.visibleColumns.length + extraCols}>
-                    Loading…
+                    {kitMessages().dataTable.loading}
                   </td>
                 </tr>
               ) : t.pageRows.length === 0 ? (
                 <tr>
                   <td className={s.empty} colSpan={t.visibleColumns.length + extraCols}>
-                    {emptyMessage}
+                    {emptyMessage ?? kitMessages().dataTable.noResults}
                   </td>
                 </tr>
               ) : (
-                <SortableContext items={t.pageRows.map(rowKey)} strategy={verticalListSortingStrategy}>
-                  {t.pageRows.map((row) => {
+                <SortableContext items={shownRows.map(rowKey)} strategy={verticalListSortingStrategy}>
+                  {padTop > 0 && (
+                    <tr aria-hidden>
+                      <td colSpan={columnCount} style={{ height: padTop, padding: 0 }} />
+                    </tr>
+                  )}
+                  {shownRows.map((row, i) => {
                     const key = rowKey(row)
                     return (
                       <DataTableRow
@@ -378,9 +437,15 @@ export function DataTable<Row>({
                         reorder={reorder}
                         onSelect={() => t.toggleRow(key)}
                         onRowClick={onRowClick}
+                        ariaRowIndex={windowed ? windowStart + i + 2 : undefined}
                       />
                     )
                   })}
+                  {padBottom > 0 && (
+                    <tr aria-hidden>
+                      <td colSpan={columnCount} style={{ height: padBottom, padding: 0 }} />
+                    </tr>
+                  )}
                 </SortableContext>
               )}
             </tbody>

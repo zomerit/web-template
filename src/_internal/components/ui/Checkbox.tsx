@@ -6,7 +6,7 @@ import { useId } from 'react'
 
 const checkboxVariants = cva(
   [
-    'hit-area rounded border border-input bg-surface shrink-0 outline-none transition-colors duration-150 cursor-pointer',
+    'hit-area rounded border border-input bg-surface shrink-0 outline-none transition-colors duration-fast cursor-pointer',
     'hover:border-primary focus-visible:ring-2 focus-visible:ring-ring',
     'data-[state=checked]:bg-primary data-[state=checked]:border-primary',
   ],

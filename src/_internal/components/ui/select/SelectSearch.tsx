@@ -1,5 +1,6 @@
 import { InputText } from '../input-text/InputText'
 import { Search } from '@internal/ui/icons'
+import { kitMessages } from '@internal/lib'
 
 const s = {
   root: 'p-1.5 pb-2',
@@ -8,7 +9,7 @@ const s = {
 export function SelectSearch({
   query,
   onQueryChange,
-  placeholder = 'Search…',
+  placeholder,
 }: {
   query: string
   onQueryChange: (value: string) => void
@@ -19,7 +20,7 @@ export function SelectSearch({
       <InputText
         icon={Search}
         size="sm"
-        placeholder={placeholder}
+        placeholder={placeholder ?? kitMessages().select.searchPlaceholder}
         value={query}
         onValueChange={onQueryChange}
         clearable

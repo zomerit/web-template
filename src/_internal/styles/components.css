@@ -506,3 +506,16 @@
     transform: translateX(250%);
   }
 }
+
+/* RFC 0151 §4.1 — code reads left to right in every language, inline or in a block. */
+.markdown pre,
+.markdown code,
+.rich-editor__content pre,
+.rich-editor__content code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.markdown pre,
+.rich-editor__content pre {
+  text-align: left;
+}

@@ -23,7 +23,7 @@ export function Tooltip({ children, content, side, sideOffset = 6, contentClassN
           side={side}
           sideOffset={sideOffset}
           className={cn(
-            'bg-tooltip text-tooltip-foreground text-xs px-2.5 py-1.5 rounded-md shadow-lg select-none z-50',
+            'bg-tooltip text-tooltip-foreground text-xs px-2.5 py-1.5 rounded-md shadow-overlay select-none z-popover',
             contentClassName
           )}
         >

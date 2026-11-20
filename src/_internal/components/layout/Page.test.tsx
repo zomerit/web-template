@@ -140,3 +140,33 @@ describe('Page notifications (RFC 0125)', () => {
     expect(renders.mock.calls.length).toBe(before)
   })
 })
+
+describe('Page printable (RFC 0151 §4.3)', () => {
+  it('adds Print to the actions, which prints', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    renderPage(
+      <Page title="Quote" printable>
+        <div>quote</div>
+      </Page>
+    )
+    // A secondary action: a button at regular width, inside the ⋯ menu at compact width.
+    const button = screen.queryAllByRole('button', { name: 'Print' })[0]
+    if (button) await userEvent.click(button)
+    else {
+      await userEvent.click(screen.getByRole('button', { name: 'More actions' }))
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Print' }))
+    }
+    expect(print).toHaveBeenCalled()
+    print.mockRestore()
+  })
+
+  it('has no Print action unless asked', () => {
+    renderPage(
+      <Page title="Plan">
+        <div>plan</div>
+      </Page>
+    )
+    expect(screen.queryByRole('button', { name: 'Print' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+  })
+})

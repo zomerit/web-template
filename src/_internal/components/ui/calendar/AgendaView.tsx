@@ -1,4 +1,4 @@
-import { zonedDate, zonedDateKey, type ZonedDate } from '@internal/lib'
+import { zonedDate, zonedDateKey, type ZonedDate, kitMessages } from '@internal/lib'
 import { Flex } from '../layout/Flex'
 import { Heading } from '../typography/Heading'
 import { Text } from '../typography/Text'
@@ -6,7 +6,7 @@ import { eventStyle, formatDay, timeOf } from './format'
 import type { CalendarEvent } from './types'
 
 const s = {
-  item: 'w-full rounded-md px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+  item: 'w-full rounded-md px-3 py-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
 }
 
 /** Events listed by day — the calendar's form on a phone, and its own `agenda` view. */
@@ -33,7 +33,7 @@ export function AgendaView({
   if (withEvents.length === 0) {
     return (
       <Text role="body" className="text-muted-foreground" data-part="agenda-empty">
-        Nothing scheduled.
+        {kitMessages().calendar.nothingScheduled}
       </Text>
     )
   }
@@ -55,7 +55,9 @@ export function AgendaView({
             >
               <Text role="label">{event.title}</Text>
               <Text role="caption" className="text-muted-foreground">
-                {event.allDay ? 'All day' : `${timeOf(event.start, timeZone)} – ${timeOf(event.end, timeZone)}`}
+                {event.allDay
+                  ? kitMessages().calendar.allDay
+                  : `${timeOf(event.start, timeZone)} – ${timeOf(event.end, timeZone)}`}
               </Text>
             </button>
           ))}

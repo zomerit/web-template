@@ -23,7 +23,7 @@ const s = {
     },
     content: 'min-w-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm',
   },
-  row: 'flex w-full min-w-0 items-center gap-2 rounded-md px-3 py-2 text-start text-sm text-foreground cursor-pointer outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 data-[state=active]:bg-muted data-[state=active]:font-medium disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
+  row: 'flex w-full min-w-0 items-center gap-2 rounded-md px-3 py-2 text-start text-sm text-foreground cursor-pointer outline-none transition-colors duration-fast hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 data-[state=active]:bg-muted data-[state=active]:font-medium disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
   rowText: 'flex min-w-0 flex-1 flex-col items-start gap-0.5',
   /** A zero-height bold copy of the caption, so the active row's weight doesn't resize the list. */
   sizer: 'invisible -mt-0.5 h-0 overflow-hidden font-medium',

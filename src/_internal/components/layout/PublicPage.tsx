@@ -4,6 +4,7 @@ import { ErrorState } from '../ui/ErrorState'
 import { Flex } from '../ui/layout/Flex'
 import { Heading } from '../ui/typography/Heading'
 import { Text } from '../ui/typography/Text'
+import { kitMessages } from '@internal/lib'
 
 export interface PublicPageProps {
   /** The page's own title: "Your quote", "Book an appointment". */
@@ -24,7 +25,7 @@ const s = {
   // Its own scroll area: the app pins `body` (base.css), so a page taller than the window scrolls here.
   root: 'h-full w-full overflow-y-auto overscroll-contain bg-surface-sunken',
   column: 'mx-auto w-full max-w-2xl px-4 py-8 md:py-14',
-  card: 'rounded-2xl border border-border bg-surface p-5 shadow-sm md:p-8',
+  card: 'rounded-2xl border border-border bg-surface p-5 shadow-raised md:p-8',
 }
 
 /**
@@ -51,7 +52,12 @@ export function PublicPage({ title, brand, logo, error, onRetry, footer, childre
           )}
           <div className={s.card} data-part="body">
             {errorMessage ? (
-              <ErrorState title="This link can't be opened" message={errorMessage} onRetry={onRetry} size="3" />
+              <ErrorState
+                title={kitMessages().layout.publicLinkFailed}
+                message={errorMessage}
+                onRetry={onRetry}
+                size="3"
+              />
             ) : (
               <Flex direction="column" gap="4">
                 <Heading role="title" as="h1">

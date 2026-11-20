@@ -17,11 +17,11 @@ interface AlertDialogContentProps extends ComponentPropsWithoutRef<typeof Radix.
 export function AlertDialogContent({ children, className, onOpenAutoFocus, ...props }: AlertDialogContentProps) {
   return (
     <Radix.Portal>
-      <Radix.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <Radix.Overlay className="fixed inset-0 z-overlay bg-overlay data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <Radix.Content
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2',
-          'w-full max-w-md bg-surface border border-border rounded-xl shadow-xl p-6 outline-none',
+          'fixed left-1/2 top-1/2 z-modal -translate-x-1/2 -translate-y-1/2',
+          'w-full max-w-md bg-surface border border-border rounded-xl shadow-modal p-6 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
           className
         )}
@@ -58,7 +58,7 @@ export function AlertDialogAction({ className, ...props }: ComponentPropsWithout
   return (
     <Radix.Action
       className={cn(
-        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive-hover transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive-hover transition-colors duration-fast outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       // Confirms something irreversible: a tour never clicks it (RFC 0126 §7.3).
@@ -72,7 +72,7 @@ export function AlertDialogCancel({ className, ...props }: ComponentPropsWithout
   return (
     <Radix.Cancel
       className={cn(
-        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg border border-input text-foreground hover:bg-muted transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex items-center justify-center h-9 pointer-coarse:min-h-11 px-4 text-sm font-medium rounded-lg border border-input text-foreground hover:bg-muted transition-colors duration-fast outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className
       )}
       {...props}

@@ -5,6 +5,7 @@ import { CHART_SLOTS, formatCompact, niceTicks, numeric, scaleLinear, seriesColo
 import { ChartFrame, SeriesSwatch } from './ChartFrame'
 import type { ChartBaseProps, ChartRow, ChartSeries } from './types'
 import { useElementWidth } from './use-element-width'
+import { kitMessages } from '@internal/lib'
 
 export type CartesianKind = 'line' | 'area' | 'bar'
 
@@ -23,7 +24,7 @@ const s = {
   root: 'relative outline-none rounded-md focus-visible:ring-2 focus-visible:ring-ring',
   axisText: 'fill-current text-muted-foreground',
   tooltip:
-    'pointer-events-none absolute top-0 z-10 min-w-32 rounded-lg border border-border bg-surface-raised px-3 py-2 shadow-lg',
+    'pointer-events-none absolute top-0 z-raised min-w-32 rounded-lg border border-border bg-surface-raised px-3 py-2 shadow-overlay',
 }
 
 /** A bar's path: rounded at the data end (the top for a positive value), square at the baseline. */
@@ -201,7 +202,7 @@ function Plot({
       className={s.root}
       tabIndex={0}
       role="figure"
-      aria-label={`${summary} Use the arrow keys to read each point.`}
+      aria-label={`${summary} ${kitMessages().chart.readPoints}`}
       onKeyDown={onKeyDown}
       onBlur={() => setActive(null)}
     >

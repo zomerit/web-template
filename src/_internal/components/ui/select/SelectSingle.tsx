@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { ArrowDropDown, Close } from '@internal/ui/icons'
 import * as Radix from '@radix-ui/react-select'
 import { Fragment, useRef, useState, type MouseEvent } from 'react'
@@ -46,7 +46,7 @@ function groupItems(items: SelectItem[]): ItemChunk[] {
 const s = {
   trigger: (tinted: boolean, readOnly: boolean) =>
     cn(
-      'inline-flex items-center justify-between gap-2 w-full border outline-none transition-colors duration-150 cursor-pointer',
+      'inline-flex items-center justify-between gap-2 w-full border outline-none transition-colors duration-fast cursor-pointer',
       tinted
         ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
         : 'bg-surface border-input hover:border-border-strong',
@@ -57,13 +57,13 @@ const s = {
   caret: (tinted: boolean) => cn('shrink-0', tinted ? 'text-primary-foreground' : 'text-primary'),
   clear: (tinted: boolean) =>
     cn(
-      'absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center cursor-pointer rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+      'absolute end-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center cursor-pointer rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
       tinted ? 'text-primary-foreground/70 hover:text-primary-foreground' : 'text-primary/60 hover:text-primary'
     ),
   // Popper mode doesn't bound the height, so cap it at the room Radix measured (or 20rem) and let the Viewport scroll.
   content:
-    'z-50 min-w-[var(--radix-select-trigger-width)] max-h-[min(var(--radix-select-content-available-height),20rem)] bg-surface-raised border border-border rounded-lg shadow-lg p-1 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-  item: 'flex items-center gap-2 rounded-md cursor-pointer select-none outline-none transition-colors duration-100 data-[highlighted]:bg-muted data-[state=checked]:text-primary',
+    'z-popover min-w-[var(--radix-select-trigger-width)] max-h-[min(var(--radix-select-content-available-height),20rem)] bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+  item: 'flex items-center gap-2 rounded-md cursor-pointer select-none outline-none transition-colors duration-fast data-[highlighted]:bg-muted data-[state=checked]:text-primary',
   separator: 'my-1 h-px bg-border',
   groupLabel: 'px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-subtle-foreground',
   empty: 'px-3 py-2 text-sm text-muted-foreground',
@@ -91,6 +91,9 @@ export function SelectSingle(props: SingleSelectProps) {
     value,
     defaultValue,
     onValueChange,
+    onSearch,
+    onLoadMore,
+    selectedOption,
   } = props
 
   // Controlled whenever the parent passes the `value` key — `value={undefined}` means "cleared",
@@ -98,7 +101,7 @@ export function SelectSingle(props: SingleSelectProps) {
   const controlled = 'value' in props
   const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue)
   const current = controlled ? value : internalValue
-  const { query, setQuery, filtered } = useSelectSearch(items)
+  const { query, setQuery, filtered, remote, onListScroll } = useSelectSearch(items, { onSearch, onLoadMore })
 
   // On touch, tapping the trigger of an open select dismisses it on pointerdown and then the
   // trigger's click re-opens it — a close-and-reopen flicker. Swallow the open that follows a
@@ -112,7 +115,10 @@ export function SelectSingle(props: SingleSelectProps) {
   }
 
   const optionCount = items.filter(isSelectOption).length
-  const showSearch = search === true || (search === 'auto' && optionCount > searchThreshold)
+  const showSearch = remote || search === true || (search === 'auto' && optionCount > searchThreshold)
+  // With remote search the chosen option may have left `items`; its label comes from `selectedOption`.
+  const known = items.some((item) => isSelectOption(item) && item.value === current)
+  const keptLabel = !known && current && selectedOption?.value === current ? selectedOption.label : undefined
 
   function handleChange(next: string) {
     // Radix picks by typeahead on a closed, focused trigger — the list never opening isn't enough.
@@ -128,7 +134,9 @@ export function SelectSingle(props: SingleSelectProps) {
     onValueChange?.(undefined)
   }
 
-  const locked = readOnly || disabled || loading
+  // While a remote search runs, the select stays open and usable; the list says it is searching.
+  const busy = loading && !remote
+  const locked = readOnly || disabled || busy
   const showClear = clearable && !!current && !locked
   const tinted = tintWhenSelected && !!current
 
@@ -138,7 +146,7 @@ export function SelectSingle(props: SingleSelectProps) {
       onValueChange={handleChange}
       open={open}
       onOpenChange={handleOpenChange}
-      disabled={disabled || loading}
+      disabled={disabled || busy}
     >
       <div className="relative">
         <Radix.Trigger
@@ -146,9 +154,15 @@ export function SelectSingle(props: SingleSelectProps) {
           id={id}
           aria-describedby={ariaDescribedBy}
           aria-readonly={readOnly || undefined}
-          className={cn(s.trigger(tinted, readOnly), SIZE[size].trigger, RADIUS[radius], className, showClear && 'pr-8')}
+          className={cn(
+            s.trigger(tinted, readOnly),
+            SIZE[size].trigger,
+            RADIUS[radius],
+            className,
+            showClear && 'pe-8'
+          )}
         >
-          <Radix.Value placeholder={placeholder} />
+          <Radix.Value placeholder={placeholder}>{keptLabel}</Radix.Value>
           {!showClear && !readOnly && (
             <Radix.Icon className={s.caret(tinted)}>
               <Icon icon={ArrowDropDown} size={SIZE[size].caret} className="pointer-coarse:size-7" />
@@ -156,7 +170,12 @@ export function SelectSingle(props: SingleSelectProps) {
           )}
         </Radix.Trigger>
         {showClear && (
-          <button type="button" aria-label="Clear" onClick={handleClear} className={s.clear(tinted)}>
+          <button
+            type="button"
+            aria-label={kitMessages().common.clear}
+            onClick={handleClear}
+            className={s.clear(tinted)}
+          >
             <Icon icon={Close} size={SIZE[size].clear} />
           </button>
         )}
@@ -171,8 +190,17 @@ export function SelectSingle(props: SingleSelectProps) {
           }}
         >
           {showSearch && <SelectSearch query={query} onQueryChange={setQuery} placeholder={searchPlaceholder} />}
-          <Radix.Viewport>
-            {filtered.length === 0 && <div className={s.empty}>No results</div>}
+          <Radix.Viewport onScroll={onListScroll}>
+            {remote && loading && <div className={s.empty}>{kitMessages().select.searching}</div>}
+            {filtered.length === 0 && !(remote && loading) && (
+              <div className={s.empty}>{kitMessages().select.noResults}</div>
+            )}
+            {/* Keeps the chosen value a real item, so Radix still marks it chosen. */}
+            {keptLabel !== undefined && current && (
+              <Radix.Item value={current} className="hidden">
+                <Radix.ItemText>{keptLabel}</Radix.ItemText>
+              </Radix.Item>
+            )}
             {/* Radix requires a Label to live inside a Group, so a `groupLabel` opens a
                 group that runs until the next label or separator. Rendering the label on
                 its own throws "`SelectLabel` must be used within `SelectGroup`". */}

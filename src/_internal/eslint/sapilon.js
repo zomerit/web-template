@@ -94,7 +94,46 @@ const noFeatureInternals = {
       if (!match || match[1] === own) return
       context.report({ node: node.source, messageId: 'internals', data: { source, feature: match[1] } })
     }
-    return { ImportDeclaration: check, ExportNamedDeclaration: check, ExportAllDeclaration: check, ImportExpression: check }
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+    }
+  },
+}
+
+// RFC 0151 §4.7 — a page imported statically by `src/app/App.tsx` lands in the first download, so
+// every feature a project adds makes the first screen slower. The first page may stay static (it is
+// the first screen); the rest load with `lazyPage(() => import('@/features/x'), 'XPage')`.
+const APP_ROUTES_FILE = /[/\\]src[/\\]app[/\\]App\.tsx$/
+
+const lazyRoutes = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Load every routed page but the first with lazyPage() in src/app/App.tsx.' },
+    schema: [],
+    messages: {
+      staticPage:
+        "'{{name}}' is imported statically, so it is in the first download. Load it with lazyPage(() => import('{{source}}'), '{{name}}') from '@internal/lib'.",
+    },
+  },
+  create(context) {
+    if (!APP_ROUTES_FILE.test(context.filename ?? '')) return {}
+    let seen = 0
+    return {
+      ImportDeclaration(node) {
+        const source = node.source.value
+        if (node.importKind === 'type' || typeof source !== 'string' || !source.startsWith('@/features/')) return
+        for (const spec of node.specifiers) {
+          if (spec.type !== 'ImportSpecifier' || spec.importKind === 'type') continue
+          const name = spec.imported.type === 'Identifier' ? spec.imported.name : spec.imported.value
+          if (!/Page$/.test(name)) continue
+          seen += 1
+          if (seen > 1) context.report({ node: spec, messageId: 'staticPage', data: { name, source } })
+        }
+      },
+    }
   },
 }
 
@@ -103,5 +142,6 @@ export default {
   rules: {
     'no-root-relative-static-url': noRootRelativeStaticUrl,
     'no-feature-internals': noFeatureInternals,
+    'lazy-routes': lazyRoutes,
   },
 }

@@ -59,6 +59,8 @@ export type {
   FieldOption,
   FieldSize,
   FieldType,
+  FieldUpload,
+  FileFieldValue,
   FormProps,
   ObjectViewerProps,
 } from './form/types'

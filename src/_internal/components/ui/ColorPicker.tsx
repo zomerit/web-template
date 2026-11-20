@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { Check } from '@internal/ui/icons'
 import { Icon } from './Icon'
 import { Popover, PopoverContent, PopoverTrigger } from './Popover'
@@ -405,7 +405,7 @@ const TAILWIND_COLORS: TailwindColor[] = [
 const s = {
   root: (invalid: boolean, disabled: boolean | undefined) =>
     cn(
-      'flex h-9 pointer-coarse:min-h-11 min-w-0 items-center gap-2 rounded-lg border border-input bg-surface px-2 transition-colors duration-150',
+      'flex h-9 pointer-coarse:min-h-11 min-w-0 items-center gap-2 rounded-lg border border-input bg-surface px-2 transition-colors duration-fast',
       'focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
       invalid && 'border-destructive',
       disabled && 'opacity-50 pointer-events-none'
@@ -491,7 +491,9 @@ export function ColorPicker({
             className={s.trigger}
             style={{ backgroundColor: swatchValue }}
             disabled={disabled}
-            aria-label={selectedLabel ? `Selected color ${selectedLabel}` : 'Choose color'}
+            aria-label={
+              selectedLabel ? kitMessages().input.selectedColor(selectedLabel) : kitMessages().input.chooseColor
+            }
           />
         </PopoverTrigger>
         <PopoverContent align="start" className={s.content}>

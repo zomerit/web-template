@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { CalendarToday, Close } from '@internal/ui/icons'
 import { useState } from 'react'
 import { IconButton } from '../IconButton'
@@ -24,7 +24,7 @@ const RADIUS: Record<NonNullable<InputDateProps['radius']>, string> = {
 const s = {
   wrap: (size: NonNullable<InputDateProps['size']>, radius: NonNullable<InputDateProps['radius']>, invalid: boolean) =>
     cn(
-      'flex items-center gap-1.5 border bg-surface border-input transition-colors duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
+      'flex items-center gap-1.5 border bg-surface border-input transition-colors duration-fast focus-within:border-primary focus-within:ring-2 focus-within:ring-ring',
       SIZE[size].field,
       RADIUS[radius],
       invalid && 'border-destructive'
@@ -36,7 +36,7 @@ const s = {
   clear:
     'hit-area shrink-0 flex items-center justify-center w-5 h-5 pointer-coarse:min-w-0 pointer-coarse:min-h-0 rounded-full text-muted-foreground hover:text-foreground transition-colors',
   popoverBody: (withTimePicker: boolean) => cn(withTimePicker && 'flex items-center gap-3 [&>:first-child]:flex-1'),
-  timeSide: 'mt-0 border-t-0 pt-0 border-l pl-3',
+  timeSide: 'mt-0 border-t-0 pt-0 border-s ps-3',
 }
 
 export function InputDate({
@@ -96,7 +96,7 @@ export function InputDate({
           <PopoverTrigger asChild>
             <IconButton
               type="button"
-              aria-label="Choose date"
+              aria-label={kitMessages().date.chooseDate}
               aria-haspopup="dialog"
               aria-expanded={open}
               disabled={disabled}
@@ -123,7 +123,7 @@ export function InputDate({
           {showClear && (
             <IconButton
               type="button"
-              aria-label="Clear date"
+              aria-label={kitMessages().date.clearDate}
               onClick={() => commit(null)}
               className={s.clear}
               icon={Close}

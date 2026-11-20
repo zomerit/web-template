@@ -1,4 +1,4 @@
-import { cn } from '@internal/lib'
+import { cn, kitMessages } from '@internal/lib'
 import { ChevronLeft, ChevronRight } from '@internal/ui/icons'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -9,14 +9,14 @@ const s = {
   // leaves behind to click. Clear of the home indicator on an iPad.
   root: (side: 'hide' | 'show') =>
     cn(
-      'hidden any-pointer-coarse:flex absolute z-20 size-12 items-center justify-center rounded-full cursor-pointer',
+      'hidden any-pointer-coarse:flex absolute z-float size-12 items-center justify-center rounded-full cursor-pointer',
       'bottom-[max(0.75rem,var(--safe-bottom))]',
-      'bg-surface text-foreground border border-border dark:border-border-strong shadow-lg',
-      'hover:bg-muted active:scale-[0.92] transition-[background-color,transform] duration-150',
+      'bg-surface text-foreground border border-border dark:border-border-strong shadow-overlay',
+      'hover:bg-muted active:scale-[0.92] transition-[background-color,transform] duration-fast',
       'outline-none focus-visible:ring-2 focus-visible:ring-ring',
       side === 'hide'
-        ? 'right-3'
-        : 'left-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-200'
+        ? 'end-3'
+        : 'start-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-base'
     ),
 }
 
@@ -36,7 +36,7 @@ export function SidebarToggle({ side, onClick }: SidebarToggleProps) {
     <Button
       type="button"
       unstyled
-      aria-label={side === 'hide' ? 'Hide sidebar' : 'Show sidebar'}
+      aria-label={side === 'hide' ? kitMessages().layout.hideSidebar : kitMessages().layout.showSidebar}
       className={s.root(side)}
       onClick={onClick}
       data-component="SidebarToggle"
