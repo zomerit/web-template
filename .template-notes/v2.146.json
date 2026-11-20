@@ -3,12 +3,36 @@
   "version": "v2.146",
   "released": "2026-11-20",
   "impact": "breaking",
-  "title": "v2.146",
-  "summary": "",
+  "title": "Printing, paged tables, translated kit, React Compiler",
+  "summary": "Pages print cleanly, tables can page through large lists on the server, the kit speaks the app's language (including right-to-left), and the React Compiler now memoizes components automatically. Topic status colours left the kit; projects that use them define their own.",
   "highlights": [
     {
       "kind": "breaking",
       "text": "Topic status colours left the kit; projects that use them define their own"
+    },
+    {
+      "kind": "feature",
+      "text": "Pages print cleanly: navigation, panels and controls stay off paper"
+    },
+    {
+      "kind": "feature",
+      "text": "Tables and selects can page large lists from the server with useServerTable"
+    },
+    {
+      "kind": "feature",
+      "text": "The kit's own words can be translated, and right-to-left languages mirror"
+    },
+    {
+      "kind": "improvement",
+      "text": "React Compiler memoizes components and hooks automatically at build time"
+    },
+    {
+      "kind": "improvement",
+      "text": "Pages load on demand with lazyPage, so the first screen loads faster"
+    },
+    {
+      "kind": "improvement",
+      "text": "New lint warnings flag hover-only controls, missing focus rings and raw HTML"
     }
   ],
   "breaking": [
