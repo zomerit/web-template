@@ -32,6 +32,12 @@ export default defineConfig([
       // The app may be served under a path (RFC 0117): its own static files resolve with `withBase()`,
       // never from `/`. `/api`, `/ws` and `/files` stay absolute.
       'sapilon/no-root-relative-static-url': 'error',
+      // The conventions' "never" rules that a machine can check. Warnings, so Checkup reports them
+      // as findings (like the Sonar rules) and existing code is fixed as it is touched.
+      'kit/no-hover-only-reveal': 'warn',
+      'kit/no-bare-outline-none': 'warn',
+      'kit/no-raw-html': 'warn',
+      'sapilon/no-feature-internals': 'warn',
       // `@typescript-eslint/no-unused-vars` has no fixer, so an unused import can only ever be
       // reported. `unused-imports` splits it in two: a fixable import half that `eslint --fix`
       // (run by lint-staged on pre-commit) deletes on its own, and a var half that keeps the
@@ -50,6 +56,13 @@ export default defineConfig([
       // template lints red out of the box.
       'no-empty': ['error', { allowEmptyCatch: true }],
     },
+  },
+  {
+    // The kit removes the outline on purpose in places a call site should not (a panel that takes
+    // focus programmatically, an input whose wrapper draws the ring), and holds the sanitized uses
+    // of raw HTML.
+    files: ['src/_internal/**'],
+    rules: { 'kit/no-bare-outline-none': 'off', 'kit/no-raw-html': 'off' },
   },
   // SonarSource's bug and security rules, all as warnings (see the file) — Checkup reports
   // them as findings you can fix or waive; they never fail a build or block a commit.
