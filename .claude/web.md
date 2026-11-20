@@ -97,7 +97,7 @@ Build pages and panels from `@internal/ui` primitives, mirroring a sibling featu
 
 **Refactor trigger:** when you touch a page that hand-rolls any of these, replace it with the primitive.
 
-- **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015) · `Table` plain styled table (0022) · `Tree` any hierarchy (files, a schema, nested categories) — controlled, keyboard-navigable, grows into a phone list below `md`
+- **Data:** `DataTable` full grid — sort/filter/paginate/columns/selection (0015); over a list endpoint (api conventions, "List endpoints") spread `useServerTable(fetchPage).tableProps` from `@internal/lib` on it — server mode, one page in the browser, never every row · `Table` plain styled table (0022) · `Tree` any hierarchy (files, a schema, nested categories) — controlled, keyboard-navigable, grows into a phone list below `md`
 - **Charts:** `LineChart` / `AreaChart` / `BarChart` (`stacked`) / `DonutChart` / `Sparkline` — fed plain rows and up to six `series`; colour follows series order (never pick colours), and each ships a legend, a tooltip and a **Show as table** view. Never hand-draw an SVG chart or add a chart library
 - **Boards:** `Board` — columns of cards moved by drag, keyboard or (on a phone) a **Move to…** menu; `onMove({ itemId, toColumn, toIndex })` tells you what moved, your store persists it. Never hand-roll drag-and-drop
 - **Calendars:** `Calendar` — month / week / day / agenda in an explicit `timeZone` (the business's), DST-safe; `onEventChange` gets drags, resizes and Alt + arrow moves snapped to 15 minutes; below `md` it is the agenda. Zoned-date arithmetic is `zonedToInstant` / `zonedParts` / `addDays` from `@internal/lib` — never `Date` setters for another zone
@@ -239,6 +239,8 @@ Two pieces of compact chrome are tokens too — set the token, never restyle the
 
 Token **names** never change — only values; a new name would need registering in the framework's `tokens.css`, so reuse an existing token.
 
+**Layers, shadows and motion are tokens too.** Stack with the named layers — `z-raised` (inside a component), `z-float`, `z-sticky`, `z-drawer`, `z-overlay`, `z-modal`, `z-popover`, `z-toast` — never `z-50` (lint: `kit/no-raw-layer`). Elevation is `shadow-raised` / `shadow-overlay` / `shadow-modal`; transitions take `duration-fast` / `duration-base` / `duration-slow` and `ease-standard` / `ease-emphasized`.
+
 ### `type` vs `interface`
 
 `type` for all feature code. `interface` is reserved for `_internal` (props `extends ComponentPropsWithoutRef<...>`), so it signals a primitive wrapper.
@@ -355,6 +357,10 @@ Consume with a selector — `useInvoiceStore((s) => s.invoices)`; outside React,
 
 Until the app mounts, the boot loader covers the screen with the app's splash logo, and rings grow out of it once a boot runs past five seconds. The logo is `public/splash-logo-light.png` or `splash-logo-dark.png` (216 × 216, one per theme, made on the studio's Icons page), falling back to `android-chrome-512x512.png` when the app has none. It waits for `appInit`. To keep it up for the first screen's data too (loaded in `App`'s mount effect), wrap that load in `holdBootLoader(promise)` from `@internal/lib`, e.g. `holdBootLoader(Promise.all([initProject(), initAccess()]))` in `useAppInit`. That way the logo hands over to a finished screen, not a page of spinners. A hold is capped at 20 s, and a later load never brings the loader back. Hold only what the first screen can't draw without; everything else keeps its own skeleton.
 
+### Printing
+
+The kit prints well by itself: the page flows over as many sheets as it needs, and the navigation, the Aside, header actions, a table's control bar, toasts and the Ask panel stay off paper. A page people print (a quote, an invoice, a report) passes **`<Page printable>`**, which adds **Print** to its actions; a `PublicPage` prints as a clean document. Mark the rest with the **`print-only`** / **`no-print`** utilities — never a `@media print` block of your own. A PDF the app sends (an invoice attached to an email) is made on the server with `saveFile`.
+
 ### Compact is `md:`, not `sm:`
 
 **The shell switches to its phone form below 768px** — `md:` in Tailwind, the one breakpoint that matters here. Below it the nav becomes a bottom bar, the Sidebar becomes a drawer or a screen, the Aside becomes a full-screen page (back button, over the nav bar), and a page's primary actions move to the bottom bar. So a mobile/desktop split writes `md:`; `sm:` (640px) puts the change 128px early and leaves a band where the app is in its phone layout wearing its desktop styling. Write the phone value as the base and let `md:` restore the desktop one (`w-10 h-10 md:w-9 md:h-9`), which is also the order the kit's own primitives use.
@@ -393,7 +399,7 @@ Every region of the app shell has **one name**, used identically by the agent, b
 
 **Tag every chrome component** so the DOM reads the same way: **`data-component="<ComponentName>"`** (PascalCase, matching the export) on the root; **`data-part="<kebab-region>"`** on meaningful wrappers, mirroring the `const s` keys (`s.body` → `data-part="body"`) and unique within the parent, so selectors scope (`[data-component="Layout"] [data-part="content"]`). Keep both in production builds — they make a live session's bug report readable. A component with two presentations (`NavRibbon`'s rail + bottom bar, `Aside`'s panel + page) tags **both** with the same `data-component` and different `data-part`; a primitive standing in as a region root must forward the tags (see `ScrollArea`), or they are silently dropped.
 
-The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)) **and not CSS selectors**: a `[data-component="…"] input { … }` rule in `src/styles/index.css` is styling at a distance, it fights whatever the primitive sets, and it breaks silently the moment the tag moves. Style a component where it is rendered — a `className` on the primitive, or `const s` in its own file. **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
+The tags serve debugging and conversation, **not test selectors** (see [Testing](#testing)) **and not CSS selectors** (the kit's own print stylesheet is the one exception): a `[data-component="…"] input { … }` rule in `src/styles/index.css` is styling at a distance, it fights whatever the primitive sets, and it breaks silently the moment the tag moves. Style a component where it is rendered — a `className` on the primitive, or `const s` in its own file. **Give every landmark an `aria-label`** when more than one of its role can be on screen (`NavRibbon`'s `<nav>`s are `"Primary"` / `"Primary (compact)"`, `NavSidebar`'s is `"Section"`). Use `data-testid` only for a node with no accessible identity at all (a resize handle, a canvas).
 
 ### NavSidebar at compact width
 
@@ -424,7 +430,7 @@ const s = {
 - A `className` on a primitive **tweaks** it (`<Button className="w-full">` keeps variant and size) — but `cn` is tailwind-merge, so a class in a group the primitive already sets (text color, background, padding, radius) **silently replaces** it. Never pass a color class to a primitive that colors itself: `<Button variant="destructive" className="text-destructive">` (or `AlertDialogAction`) renders red-on-red. Retint by prop or token override.
 - For no kit styling at all (icon-only affordances, drag handles, card-shaped options), say so: `<Button unstyled className={s.dragHandle}>`.
 - Predictable variants go **inside** `s` (`s.stat.change(positive)`) — never `cn(s.key, extra)` at the call site. Never a separate `.css` or `styles.ts` file.
-- Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families; fixed domain palettes use the topic primitives in `_internal/styles/primitives.css` (RFC 0010 §4.1) — never ad-hoc inline colors.
+- Variant maps (status colors): typed `Record<Union, string>` in `constants.ts` using `-subtle` token families. A fixed domain palette of the app's own (a status's colour that means something to its users) is a set of `--color-<domain>-*` tokens the project defines in `@theme` in `src/styles/index.css`, below the `project overrides` line — never ad-hoc inline colors.
 
 ## Authentication
 
@@ -438,7 +444,7 @@ const s = {
 - Asked how login works: the Build Server preview shows the test-user page; the real sign-in screen, and signing out and back in through it, first run on the Rehearsal Server, so test that journey there (help page "The servers").
 - **Roles and permissions come from the access plugin** (RFC 0112), not the session. Hide UI the api would refuse with `useAccess().can('edit', 'report/42')` or `<Can action resource>` from `@internal/components` — cosmetic only (nothing shows until access has loaded); the api decides. Never read `session.roles` to authorise, and never add an `is_admin` flag.
 - **Trying a role on the Build Server:** the test-user page shows each user's roles and creates a new test user into a role ("New test user as Finance"); `?dev-as=<email>` signs a tab in as that user, so two roles can be compared side by side.
-- **An app with an admin area** mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail. To list, invite, suspend and give roles to the app's people too, mount `PeoplePanel` beside it with `accessPeopleTransport()`.
+- **People and roles are managed in the Studio** (Explorer → Users: invite, suspend, give roles, edit what a role may do). A request to "set up sign-in and roles" or "build an access screen" is never app code: say so and point there. Only when the user asks in words for that screen **inside their own app**, it mounts `AccessEditor` (`mode="app"`) from `@internal/components` there, fed by `accessApi` from `@internal/lib` (roles, members, per-person statements, `check`). It shows the roles the builder declared as read-only and lets the app's admins add their own; the api enforces every guardrail. To list, invite, suspend and give roles to the app's people too, mount `PeoplePanel` beside it with `accessPeopleTransport()`.
 
 ### Public pages
 
@@ -449,85 +455,23 @@ A page someone opens **without signing in** — a customer accepting a quote, bo
 - Page folders follow the usual rule; the `public` segment names no page (`/public/quotes/:token` → `pages/quote-detail/`).
 - **Nothing signed-in leaks in:** no `useAccess`, no account store, no tour. A public page that needs the user's own data isn't a public page.
 
-## File uploads
+## Services with their own page
 
-Browser uploads to the File service (RFC 0073) go through **`uploadFile` from `@internal/lib`** — never hand-rolled `fetch`/XHR. Pass it the app api calls wrapping the plugin's `createUpload`/`completeUpload`, plus `onProgress`, and mirror the server's `maxSizeMb`/`allowedContentTypes` for instant feedback (the server still enforces both); its JSDoc (`src/_internal/lib/upload-file.ts`) shows the full call.
+Read the page with the docs tool (`read_doc`) before building any of these; each line is the rule that prevents the worst mistake.
 
-**In a rich text field, uploads are opt-in:** `RichTextEditor` (and the app's `RichTextField`) takes `uploads` — `['image']`, `['file']` or both — and offers **nothing** by default. Add a kind only where the requirement asks the field to take a picture or an attachment; a description or notes field is plain rich text. There is deliberately no "image by URL" item.
+- **File uploads** — through `uploadFile` from `@internal/lib`, never hand-rolled `fetch`/XHR; a rich text field offers uploads only where the requirement asks for them. Read `web/uploads` before building this.
+- **Push notifications** — `enablePush` / `disablePush` / `pushSupport` from `@internal/lib`, permission asked from a user action, never a hand-rolled `pushManager.subscribe`. Read `web/push` before building this.
+- **Live updates** — `useLive` from `@internal/lib/live`, refetching on events and on reconnect; never a hand-rolled WebSocket, never polling while Live updates is on. Read `web/live` before building this.
+- **Quick help tours** — one `defineTour` per `src/features/<feature>/<id>.tour.ts`, listed in `src/app/tours.ts`, with desktop and mobile steps; a tour never changes data. Read `web/tours` before building this.
+- **Audio — voice features** — `@internal/lib/audio` (that subpath), the mic started from the click handler itself; never a speech provider called from the browser with a key. Read `web/audio` before building this.
 
-## Push notifications
+## The kit's words (i18n)
 
-The browser half of the Notifications service (RFC 0107) is **`enablePush` / `disablePush` /
-`pushSupport` from `@internal/lib`** — never hand-rolled `pushManager.subscribe` or device
-registration. Ask permission from a user action (`Notification.requestPermission()`), then call
-`enablePush()`; call it again on each start while permission is granted (it refreshes the
-device), and `disablePush()` on sign-out. `pushSupport()` answers `'needs-install'` on iPhone
-Safari outside the Home Screen app: say so instead of offering a switch that can't work.
-`public/sw.js` already shows what arrives — don't add a second push handler. When the project has not
-turned the Notifications service on, `pushSupport()` answers `'unavailable'`: offer no switch.
+The kit draws its own words (`No results`, `Rows per page`, `Show as table`, `Cancel`) from one catalog. **Kit strings come from `setKitMessages`**, called once in `src/app/i18n.ts` before the first render: `setKitMessages(forLocale({ en: {}, nl: kitNl, de: { select: { noResults: 'Keine Ergebnisse' } } }))` (all from `@internal/lib`). A key left out stays English; numbered strings are functions, so each language picks its word order (`dataTable.page: (n) => 'Seite ' + n`). Never pass a translated `emptyMessage`, `placeholder` or `aria-label` to every table, select and dialog to translate the kit — a label prop is for words that differ from the kit's. `forLocale` takes any set of languages as long as `en` is there, and falls back to it.
 
-## Live updates
+### Right-to-left languages
 
-The browser half of Live updates (RFC 0134) is **`useLive` / `subscribe` from `@internal/lib/live`**
-(that subpath, like audio) — never a hand-rolled WebSocket. Refetch on events and on reconnect:
-``useLive(`board/${id}`, refetch, { onReconnect: refetch })`` (`null` listens to nothing; an inline
-callback never resubscribes). `useLive('me', …)` hears the signed-in account's own channel. The hook
-returns `{ status }` (`connecting` | `live` | `offline`); a channel the person may not hear stays
-`offline`, and with the service off nothing connects. Never poll on an interval while Live updates is on.
-
-## Quick help tours
-
-A tour shows people around the app: a card with a caption, and a large pretend pointer that glides
-to a control, "clicks" it, and goes where that control goes. `TourHost` is already mounted in
-`src/app/App.tsx` and remembers, per person and across devices, who has seen which tour.
-
-- **When:** a first-run tour for the app's main places, and a feature tour when a feature is easy
-  to miss. Don't write a tour for a page that explains itself.
-- **One tour per file:** `src/features/<feature>/<id>.tour.ts`, exporting `defineTour({...})` from
-  `@internal/components`. List it in `src/app/tours.ts` (the `TOURS` passed to `<TourHost>`). Pass
-  `userSince` to `TourHost` when the app knows when each person joined.
-- **Always write both versions.** `desktop` and `mobile` are separate step lists, because the way
-  to a place differs on a phone (the menu button first, the bottom bar). `mobile: false` only when
-  the feature isn't on a phone. Reuse the array when they really are the same.
-- **A step:** `target` is an anchor. `after: { navigate: '/tasks' }` is what a link would do (the
-  app's own navigation, never a page load). `after: 'click'` fires a real click, only for controls
-  that open something: a menu, a tab, the drawer. `before` sets up a step that starts somewhere
-  else. Leave `after` out to only point. `optional: true` when the target can legitimately be
-  missing (a role hides it, nothing is there yet): the card then shows its text without a pointer
-  or the development "Step skipped" notice.
-- **A tour never changes data.** No step clicks save, submit, send, delete, publish or pay. The
-  engine refuses forms, submit buttons and destructive kit actions; mark anything else risky with
-  `data-tour-no-click`.
-- **Anchors:** prefer the kit's, drawn on every presentation of the control: `nav:<href>`,
-  `page-action:<name>` (also `sidebar-` / `aside-action:`), `page-actions-more` (the `⋯`),
-  `panel:<id>` (a `PanelSet` tab or section), `tree:<id>`, `nav-drawer` (the phone menu button),
-  `ask`, `user-menu`. An action needs a `name` to get one. Add your own with
-  `data-tour="kebab-name"` — never with a `:`, which is the kit's.
-- **Text:** the `title` is a few words. The `body` is a sentence or two that works without seeing
-  the pointer, naming controls by their visible label ("Open **Tasks** in the menu").
-- **Starting one:** a link with `?tour=<id>` on any route, `startTour(id)`, or the tour's
-  `trigger` — `{ firstRun: { since } }` plays once for people who joined on or after that date;
-  `{ announce: { from, until? } }` offers it in the notification area to people who were already
-  using the app; `'link'` only plays when asked. `useTours()` lists them for a help page.
-- **After a feature's first use:** a `'link'` tour the feature offers itself with
-  `startTour(id, { once: true })` — it plays only if this person has never seen it (finished,
-  skipped or declined) and not under `?tour=none`. Call it once the thing the tour points at is on
-  screen and the person is idle (a request finished, nothing typed), not mid-task.
-- **Tests:** `src/app/tour-anchors.test.ts` fails when an anchor a tour uses is gone. Add an e2e
-  journey, `e2e/<feature>/<id>-tour.spec.ts`, that opens `/?tour=<id>&tour-speed=instant`, presses
-  **Start** and **Next** to the end at 1280×800 and 375×812, and expects no "Step skipped" notice.
-- **`?tour=none`** turns automatic tours off in that tab, for the preview while you work.
-
-## Audio — voice features
-
-Recording and playing speech goes through **`@internal/lib/audio`** (imported from that subpath, not
-`@internal/lib`, so apps without audio don't bundle its worklets): `startMicPcm({ sampleRate: 16000,
-onChunk, onLevel })` gives the microphone as 16 kHz PCM16 chunks and its level, `playAudio({ base64,
-contentType })` plays a clip (`done`, `stop()`), and `createVad()` turns levels into `speech` /
-`silence`. Start the mic from the click handler itself (Safari only starts audio from a gesture),
-and say what to do when it throws `AudioStartError` (`reason: 'denied'` → how to allow the
-microphone). Speech-to-text and text-to-speech come from the api's `ai.speech` (see api conventions);
-never call a speech provider from the browser with a key.
+Arabic, Hebrew, Persian and Urdu read right to left: `setLocale` and the boot set `dir` on `<html>` from the language (`?lang=ar` on any address tries it), and the kit mirrors. Write sides the same way — **logical, never physical**: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `text-start`/`text-end`, and the layout primitives' `ps`/`pe`/`ms`/`me` (lint: `kit/no-physical-side`). `top`/`bottom` don't change. A back/forward arrow passes `mirror` to `Icon` (the kit's chevrons already do); what must not mirror — code, a phone number, a chart's plot — sits in `dir="ltr"`. `useDirection()` from `@internal/lib` answers `'ltr'` or `'rtl'` for code that measures in pixels.
 
 ## Error handling
 
@@ -555,4 +499,4 @@ Tests are keyed to features **by path** (RFC 0039): the Tests page maps each fil
 
 1. Create `src/features/<name>/` — minimum `pages/<page-name>/<PageName>.tsx`, `types.ts`, `index.ts`; add `store.ts`, `lib/`, `i18n/`, `constants.ts`, `components/` as required. Feature types stay here — never `src/types/`.
 2. Export pages and public types/stores from `index.ts`.
-3. Route in `src/app/App.tsx` (barrel imports only), nav item in `NAV_ITEMS` (`src/app/nav-items.ts`), i18n namespace in `src/app/i18n.ts` if it has translations.
+3. Route in `src/app/App.tsx` (barrel imports only), loaded with `lazyPage(() => import('@/features/<name>'), '<Name>Page')` from `@internal/lib` — only the first screen's page is imported statically, so each feature stays out of the first download (lint: `sapilon/lazy-routes`). Nav item in `NAV_ITEMS` (`src/app/nav-items.ts`), i18n namespace in `src/app/i18n.ts` if it has translations.
