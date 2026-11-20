@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "version": "v2.146",
+  "released": "2026-11-20",
+  "impact": "breaking",
+  "title": "v2.146",
+  "summary": "",
+  "highlights": [
+    {
+      "kind": "breaking",
+      "text": "Topic status colours left the kit; projects that use them define their own"
+    }
+  ],
+  "breaking": [
+    "Topic status colours left the kit; projects that use them define their own"
+  ],
+  "migrations": [
+    {
+      "id": "topic-colours",
+      "note": "Topic status colours left the kit; projects that use them define their own",
+      "guide": "The six `--color-topic-*` primitives were removed from `src/_internal/styles/primitives.css`.\nThey were one project's status colours, shipped to every project by mistake (RFC 0151 §4.6).\nNothing else in the kit used them.\n\n**Only act if the project uses them.** Search the project's own code — `src/` outside\n`src/_internal/` (which is the platform's and is replaced wholesale) — for `topic-`:\n\n- Tailwind classes such as `bg-topic-overdue`, `text-topic-planned`, `border-topic-started`\n  (any utility followed by `-topic-<name>`), and\n- CSS such as `var(--color-topic-done)`.\n\nIf nothing matches, change nothing.\n\nIf something matches, add the tokens back as the project's own, in `src/styles/index.css`,\nbelow the `/* project overrides */` line, with exactly these values so nothing changes on screen:\n\n```css\n@theme {\n  --color-topic-overdue: #ff6f58;\n  --color-topic-planned: #22c55e;\n  --color-topic-done: #6b7280;\n  --color-topic-canceled: #6b7280;\n  --color-topic-started: #f59e0b;\n  --color-topic-unplanned: #4aabff;\n}\n```\n\nKeep the class names and `var()` uses as they are; only the definitions move. Then run the\nbuild to confirm every `topic-` utility still resolves."
+    }
+  ]
+}
