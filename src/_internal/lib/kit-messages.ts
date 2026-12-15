@@ -385,6 +385,61 @@ export type KitMessages = {
     signOut: string
     signInFailed: (email: string, detail: string) => string
   }
+  connect: {
+    consentTitle: (client: string, app: string) => string
+    asPerson: (email: string) => string
+    clientFrom: (host: string) => string
+    registeredClient: string
+    sendsBackTo: (host: string) => string
+    localApp: string
+    localWarning: string
+    providerNote: (client: string) => string
+    disconnectNote: string
+    allow: string
+    allowing: string
+    atLeastOne: string
+    framed: string
+    openInTab: string
+    answered: string
+    expired: string
+    loadFailed: (detail: string) => string
+    title: string
+    intro: (app: string) => string
+    address: string
+    copy: string
+    copied: string
+    howToAdd: string
+    howToTitle: string
+    otherClient: string
+    empty: string
+    connectedOn: (date: string) => string
+    usedAgo: (when: string) => string
+    neverUsed: string
+    personalToken: string
+    expiresOn: (date: string) => string
+    disconnect: string
+    revoke: string
+    endTitle: (name: string) => string
+    endMessage: string
+    newToken: string
+    tokenName: string
+    tokenNamePlaceholder: string
+    tokenScopes: string
+    tokenExpiry: string
+    days: (n: number) => string
+    createToken: string
+    tokenCreated: string
+    tokenShownOnce: string
+    listFailed: (detail: string) => string
+    howTo: {
+      claude: (url: string) => string
+      chatgpt: (url: string) => string
+      claudeCode: (url: string) => string
+      cursor: (url: string) => string
+      vscode: (url: string) => string
+      other: (url: string) => string
+    }
+  }
 }
 
 /** Every key optional, at any depth — what an app passes to `setKitMessages`. */
@@ -759,6 +814,61 @@ export const kitEn: KitMessages = {
     switchUser: 'Switch user',
     signOut: 'Sign out',
     signInFailed: (email, detail) => `Couldn't sign in as ${email} — ${detail}`,
+  },
+  connect: {
+    consentTitle: (client, app) => `${client} wants to use your ${app}`,
+    asPerson: (email) => `as ${email}`,
+    clientFrom: (host) => `client published at ${host}`,
+    registeredClient: 'registered itself with this app',
+    sendsBackTo: (host) => `sends you back to ${host}`,
+    localApp: 'an app on this computer',
+    localWarning: 'This connects an app running on this computer. Allow it only if you just started connecting it yourself.',
+    providerNote: (client) => `What ${client} reads goes to ${client}'s provider, under your account there.`,
+    disconnectNote: 'You can disconnect it at any time in Connected apps.',
+    allow: 'Allow',
+    allowing: 'Allowing…',
+    atLeastOne: 'Allow at least one thing, or cancel.',
+    framed: 'For your safety, allow connections only in a tab of their own.',
+    openInTab: 'Open in a new tab',
+    answered: 'This request was already answered. You can close this page.',
+    expired: 'This request has expired. Start connecting again from your AI app.',
+    loadFailed: (detail) => `Couldn't load this request (${detail}).`,
+    title: 'Connected apps',
+    intro: (app) => `Use ${app} from the AI assistant you already have.`,
+    address: 'Address',
+    copy: 'Copy',
+    copied: 'Copied',
+    howToAdd: 'How to add it',
+    howToTitle: 'Add this address to your AI app',
+    otherClient: 'Other',
+    empty: 'No connected apps yet.',
+    connectedOn: (date) => `connected ${date}`,
+    usedAgo: (when) => `used ${when}`,
+    neverUsed: 'not used yet',
+    personalToken: 'personal token',
+    expiresOn: (date) => `expires ${date}`,
+    disconnect: 'Disconnect',
+    revoke: 'Revoke',
+    endTitle: (name) => `End ${name}'s access?`,
+    endMessage: 'It stops working at once. You can connect it again later.',
+    newToken: 'New personal token',
+    tokenName: 'Name',
+    tokenNamePlaceholder: 'For example: laptop',
+    tokenScopes: 'It may',
+    tokenExpiry: 'Expires after',
+    days: (n) => `${n} days`,
+    createToken: 'Create token',
+    tokenCreated: 'Your new token',
+    tokenShownOnce: "Copy it now: it won't be shown again. Send it as a Bearer token from apps that can't sign in.",
+    listFailed: (detail) => `Couldn't load connected apps (${detail}).`,
+    howTo: {
+      claude: (url) => `In Claude, add a custom connector and paste ${url} as its URL. Claude opens this app to sign in and allow.`,
+      chatgpt: (url) => `In ChatGPT, add a connector (an app) with ${url} as its MCP server URL, then sign in and allow.`,
+      claudeCode: (url) => `Run claude mcp add --transport http <name> ${url}, then /mcp to sign in.`,
+      cursor: (url) => `In Cursor's MCP settings, add a server whose url is ${url}. Cursor opens this app to sign in.`,
+      vscode: (url) => `In VS Code, run "MCP: Add Server", choose HTTP and paste ${url}.`,
+      other: (url) => `Any AI app that supports remote MCP servers can add ${url}. One that can't sign in can send a personal token as a Bearer header.`,
+    },
   },
 }
 
