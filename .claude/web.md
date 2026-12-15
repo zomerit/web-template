@@ -463,6 +463,7 @@ Read the page with the docs tool (`read_doc`) before building any of these; each
 - **Push notifications** — `enablePush` / `disablePush` / `pushSupport` from `@internal/lib`, permission asked from a user action, never a hand-rolled `pushManager.subscribe`. Read `web/push` before building this.
 - **Live updates** — `useLive` from `@internal/lib/live`, refetching on events and on reconnect; never a hand-rolled WebSocket, never polling while Live updates is on. Read `web/live` before building this.
 - **Quick help tours** — one `defineTour` per `src/features/<feature>/<id>.tour.ts`, listed in `src/app/tours.ts`, with desktop and mobile steps; a tour never changes data. Read `web/tours` before building this.
+- **AI connectors** — mount `ConnectConsentPage` from `@internal/components` at `/connect/:requestId` in the signed-in routes, outside `Layout` (`<Route path="/connect/:requestId" element={<ConnectConsentPage />} />`), and `ConnectedApps` on the settings page (its `renderDetail` slot adds the app's own detail under a connection). Never build a consent page, a token list or a `/mcp` route of your own. Read `web/ai-connectors` before building this.
 - **Audio — voice features** — `@internal/lib/audio` (that subpath), the mic started from the click handler itself; never a speech provider called from the browser with a key. Read `web/audio` before building this.
 
 ## The kit's words (i18n)
