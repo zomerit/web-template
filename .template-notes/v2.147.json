@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "v2.147",
+  "released": "2026-12-15",
+  "impact": "visible",
+  "title": "AI Connector Support Added",
+  "summary": "Apps built on this template can now connect to AI tools, with built-in consent and settings pages provided out of the box.",
+  "highlights": [
+    {
+      "kind": "feature",
+      "text": "New AI connector support lets your app integrate with external AI tools safely"
+    },
+    {
+      "kind": "fix",
+      "text": "Security vulnerability in the routing library has been patched"
+    }
+  ],
+  "breaking": []
+}
