@@ -12,7 +12,7 @@ mkdir -p "$TARGET"
 
 git -C "$TMPL" ls-files | while IFS= read -r f; do
   case "$f" in
-    bootstrap.sh|.templateignore|.base-version|README.md|.gitignore) continue ;;
+    bootstrap.sh|.templateignore|.base-version|LICENSE|CONTRIBUTING.md|SECURITY.md|CODE_OF_CONDUCT.md|README.md|.gitignore) continue ;;
   esac
   mkdir -p "$TARGET/$(dirname "$f")"
   cp "$TMPL/$f" "$TARGET/$f"

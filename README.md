@@ -18,7 +18,7 @@ Generic React 19 + TypeScript + Vite frontend boilerplate.
 Clone this repo once and keep it as a local template source:
 
 ```bash
-git clone git@github.com:farhadjalali/web-template.git ~/templates/web-template
+git clone https://github.com/zomerit/web-template.git ~/templates/web-template
 ```
 
 Then bootstrap your project's `web/` folder:
@@ -51,7 +51,7 @@ After bootstrapping, update these files for your project:
 
 | File | What to change |
 |---|---|
-| `package.json` | `name` field |
+| `package.json` | `name` and `description` fields |
 | `index.html` | `<title>` |
 | `.env.development.local` | `VITE_DEV_EMAIL` |
 | `src/app/App.tsx` | routes |
@@ -68,3 +68,14 @@ After bootstrapping, update these files for your project:
 - Types: `type` (not `interface`) for all feature code
 - Icons: always via `<Icon icon={...} />` from `@internal/ui` — never direct JSX
 - Imports: `@/` for `src/`, `@internal/` for `src/_internal/` — no deep relative paths
+
+## Contributing
+
+Bug reports and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for how
+these templates are built and merged downstream, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+for how we treat each other, and [SECURITY.md](SECURITY.md) for reporting a vulnerability
+privately.
+
+## License
+
+[MIT](LICENSE) — use it for anything, including commercially. No warranty.
