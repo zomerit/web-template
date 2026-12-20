@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "React 19 + TypeScript + Vite frontend template, bootstrapped into a project and kept in sync with upgrade.sh.",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "vite",
