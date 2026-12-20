@@ -38,7 +38,7 @@ async function load(env: Record<string, string | undefined>) {
 }
 
 const CONFIGURED = {
-  VITE_MONITOR_INGEST_URL: 'https://api.sapilon.com/api/monitor/ingest',
+  VITE_MONITOR_INGEST_URL: 'https://monitor.example.com/api/monitor/ingest',
   VITE_MONITOR_KEY: 'pub_abc123',
   VITE_MONITOR_ENV: 'live',
   VITE_COMMIT_SHA: 'deadbeef',
@@ -90,13 +90,13 @@ describe('monitor reporter — transport', () => {
   it('carries the key in the query string so the request needs no preflight', async () => {
     const { reportBoundaryError: report, sent } = await load(CONFIGURED)
     report(new Error('boom'))
-    expect(sent[0].url).toBe('https://api.sapilon.com/api/monitor/ingest?k=pub_abc123')
+    expect(sent[0].url).toBe('https://monitor.example.com/api/monitor/ingest?k=pub_abc123')
   })
 
   it('appends the key to a URL that already has a query', async () => {
     const { reportBoundaryError: report, sent } = await load({
       ...CONFIGURED,
-      VITE_MONITOR_INGEST_URL: 'https://api.sapilon.com/api/monitor/ingest?v=2',
+      VITE_MONITOR_INGEST_URL: 'https://monitor.example.com/api/monitor/ingest?v=2',
     })
     report(new Error('boom'))
     expect(sent[0].url).toContain('?v=2&k=pub_abc123')
