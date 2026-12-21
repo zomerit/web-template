@@ -44,7 +44,7 @@ export function fixtureTransport(options: { pageSize?: number; people?: PeoplePe
     return next
   }
   const log = (id: string, action: string) =>
-    history.set(id, [{ action, actor: 'Farhad (in Sapilon)' }, ...(history.get(id) ?? [])])
+    history.set(id, [{ action, actor: 'Farhad (in Zomerit)' }, ...(history.get(id) ?? [])])
   const counts = (): PeopleCounts => {
     const result: PeopleCounts = { total: people.length, active: 0, invited: 0, expired: 0, suspended: 0 }
     for (const p of people) result[p.status as PersonStatus] += 1

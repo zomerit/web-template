@@ -215,7 +215,7 @@ export function PersonAside({ personId, onClose, onChanged, transport, roles, ca
             {shown.history.map((h) => (
               <Text key={h.id} role="caption">
                 {h.actor}
-                {h.actorType === 'studio' && !/in Sapilon/.test(h.actor) ? kitMessages().people.inSapilon : ''} ·{' '}
+                {h.actorType === 'studio' && !/in Zomerit/.test(h.actor) ? kitMessages().people.inSapilon : ''} ·{' '}
                 {h.action} · {formatRelativeTime(new Date(h.at).getTime())}
               </Text>
             ))}

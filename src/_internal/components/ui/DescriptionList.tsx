@@ -27,16 +27,23 @@ type DescriptionItem = {
   suffix?: ReactNode
 }
 
+/**
+ * Max columns the list uses when it is wide enough. `1` never pairs items up: every one keeps the
+ * list's full width, for a value too long to read in half of it — an address, a key, a sentence.
+ */
+type DescriptionColumns = 1 | 2 | 3 | 4
+
 type DescriptionListProps = {
   items: DescriptionItem[]
   /** Max columns on wide screens; collapses responsively down to a single column */
-  columns?: 2 | 3 | 4
+  columns?: DescriptionColumns
   className?: string
 }
 
 // Max column count → a grid that steps down with the list's *own* width (container queries),
 // not the window's: beside an open Sidebar and Aside a wide window still leaves a narrow card.
-const COLS: Record<2 | 3 | 4, string> = {
+const COLS: Record<DescriptionColumns, string> = {
+  1: 'grid-cols-1',
   2: 'grid-cols-1 @md:grid-cols-2',
   3: 'grid-cols-1 @md:grid-cols-2 @xl:grid-cols-3',
   4: 'grid-cols-1 @md:grid-cols-2 @3xl:grid-cols-4',
@@ -46,7 +53,7 @@ const s = {
   // overflow-hidden clips the first column's left border (offset into the grid's -ml-5 gutter)
   // and the last row's padding (pulled under the edge by -mb-5)
   root: '@container overflow-hidden',
-  grid: (columns: 2 | 3 | 4) => cn('-ms-5 -mb-5', COLS[columns]),
+  grid: (columns: DescriptionColumns) => cn('-ms-5 -mb-5', COLS[columns]),
   // pb on every cell keeps the left borders touching, so the separators read as one continuous
   // line; which cells end up on the last row depends on the width, so the grid clips it instead
   cell: 'min-w-0 border-s border-border ps-5 pe-5 pb-5',

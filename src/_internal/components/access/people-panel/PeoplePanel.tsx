@@ -51,7 +51,7 @@ const s = {
 /**
  * RFC 0124 §5.2 — the people of an app: search, role and status filters, the table, a person's
  * detail in the Aside and the invite dialog. All data goes through `transport`, so the Studio (a
- * server reached through Sapilon) and an app's own admin screen share one component.
+ * server reached through Zomerit) and an app's own admin screen share one component.
  */
 export function PeoplePanel({
   transport,

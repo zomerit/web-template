@@ -766,7 +766,7 @@ export const kitEn: KitMessages = {
     undo: 'Undo',
     history: 'History',
     nothingYet: 'Nothing yet.',
-    inSapilon: ' (in Sapilon)',
+    inSapilon: ' (in Zomerit)',
     invitation: 'Invitation',
     account: 'Account',
     resendTitle: 'Send invitation again?',
@@ -822,7 +822,8 @@ export const kitEn: KitMessages = {
     registeredClient: 'registered itself with this app',
     sendsBackTo: (host) => `sends you back to ${host}`,
     localApp: 'an app on this computer',
-    localWarning: 'This connects an app running on this computer. Allow it only if you just started connecting it yourself.',
+    localWarning:
+      'This connects an app running on this computer. Allow it only if you just started connecting it yourself.',
     providerNote: (client) => `What ${client} reads goes to ${client}'s provider, under your account there.`,
     disconnectNote: 'You can disconnect it at any time in Connected apps.',
     allow: 'Allow',
@@ -862,12 +863,15 @@ export const kitEn: KitMessages = {
     tokenShownOnce: "Copy it now: it won't be shown again. Send it as a Bearer token from apps that can't sign in.",
     listFailed: (detail) => `Couldn't load connected apps (${detail}).`,
     howTo: {
-      claude: (url) => `In Claude, add a custom connector and paste ${url} as its URL. Claude opens this app to sign in and allow.`,
-      chatgpt: (url) => `In ChatGPT, add a connector (an app) with ${url} as its MCP server URL, then sign in and allow.`,
+      claude: (url) =>
+        `In Claude, add a custom connector and paste ${url} as its URL. Claude opens this app to sign in and allow.`,
+      chatgpt: (url) =>
+        `In ChatGPT, add a connector (an app) with ${url} as its MCP server URL, then sign in and allow.`,
       claudeCode: (url) => `Run claude mcp add --transport http <name> ${url}, then /mcp to sign in.`,
       cursor: (url) => `In Cursor's MCP settings, add a server whose url is ${url}. Cursor opens this app to sign in.`,
       vscode: (url) => `In VS Code, run "MCP: Add Server", choose HTTP and paste ${url}.`,
-      other: (url) => `Any AI app that supports remote MCP servers can add ${url}. One that can't sign in can send a personal token as a Bearer header.`,
+      other: (url) =>
+        `Any AI app that supports remote MCP servers can add ${url}. One that can't sign in can send a personal token as a Bearer header.`,
     },
   },
 }

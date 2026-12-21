@@ -1,5 +1,5 @@
 /**
- * Preview bridge — relays the app's console output and uncaught errors to the Sapilon
+ * Preview bridge — relays the app's console output and uncaught errors to the Zomerit
  * studio while the app runs inside the preview iframe.
  *
  * The studio's preview pane is cross-origin, so the parent cannot read the iframe's
@@ -41,7 +41,7 @@ const BURST_LIMIT = 40
  * agent could change. Anything the user could act on stays an error, where it belongs.
  */
 const DEV_NOISE_PATTERNS: RegExp[] = [
-  // `flushSync` reached during render or commit. No Sapilon project calls `flushSync`; it
+  // `flushSync` reached during render or commit. No Zomerit project calls `flushSync`; it
   // comes from Radix's `dispatchDiscreteCustomEvent`, which a Radix effect can reach while
   // React is still committing. React's own response is to skip the synchronous flush and
   // schedule the update normally, so the app behaves correctly either way.
@@ -121,7 +121,7 @@ function formatArgs(args: ArrayLike<unknown>): string {
 }
 
 /**
- * Whether this document is a Sapilon preview at all.
+ * Whether this document is a Zomerit preview at all.
  *
  * Gated on a preview build on purpose: `postMessage` has to target `'*'` (the app cannot
  * know the studio's origin), so a Live app that some other page framed would otherwise
@@ -143,7 +143,7 @@ function shouldInstall(): boolean {
  *
  * `error` is a crash — the page is not usable. `warning` and `hint` are advisory: the page
  * works, but something about it is worth changing (a request storm on mount, a form with no
- * validation). They share one surface because they share one shape — something Sapilon
+ * validation). They share one surface because they share one shape — something Zomerit
  * noticed about the screen you are looking at, with a one-click hand-off to the agent — and
  * because a user reads them the same way.
  */

@@ -13,7 +13,7 @@ import { notifyNativeSignedOut } from './native-shell'
  * test user.
  *
  * Reads fall back to `localStorage`, and clears remove both: an app whose own `app-init.ts` still
- * writes `localStorage` (a project that hasn't taken the migration, Sapilon's own apps) keeps
+ * writes `localStorage` (a project that hasn't taken the migration, Zomerit's own apps) keeps
  * working with the `_internal` code that goes through here.
  */
 

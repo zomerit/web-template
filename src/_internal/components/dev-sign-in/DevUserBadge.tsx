@@ -17,7 +17,7 @@ const s = {
 function visible(): boolean {
   if (typeof window === 'undefined' || window.parent !== window) return false
   if (typeof navigator !== 'undefined' && navigator.webdriver === true) return false
-  // Only a dev sign-in session: the old bypass (Sapilon's own apps, un-migrated projects) writes neither.
+  // Only a dev sign-in session: the old bypass (Zomerit's own apps, un-migrated projects) writes neither.
   return !!getDevUser() && !!getFrameToken()
 }
 

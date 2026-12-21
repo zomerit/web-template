@@ -325,7 +325,7 @@ export const kitNl: KitMessages = {
     undo: 'Ongedaan maken',
     history: 'Geschiedenis',
     nothingYet: 'Nog niets.',
-    inSapilon: ' (in Sapilon)',
+    inSapilon: ' (in Zomerit)',
     invitation: 'Uitnodiging',
     account: 'Account',
     resendTitle: 'Uitnodiging opnieuw versturen?',
@@ -382,7 +382,8 @@ export const kitNl: KitMessages = {
     registeredClient: 'heeft zich zelf bij deze app aangemeld',
     sendsBackTo: (host) => `stuurt je terug naar ${host}`,
     localApp: 'een app op deze computer',
-    localWarning: 'Dit verbindt een app op deze computer. Sta het alleen toe als je zelf net bent begonnen met verbinden.',
+    localWarning:
+      'Dit verbindt een app op deze computer. Sta het alleen toe als je zelf net bent begonnen met verbinden.',
     providerNote: (client) => `Wat ${client} leest, gaat naar de aanbieder van ${client}, onder je account daar.`,
     disconnectNote: 'Je kunt de verbinding altijd verbreken onder Verbonden apps.',
     allow: 'Toestaan',
@@ -419,15 +420,19 @@ export const kitNl: KitMessages = {
     days: (n) => `${n} dagen`,
     createToken: 'Token maken',
     tokenCreated: 'Je nieuwe token',
-    tokenShownOnce: 'Kopieer hem nu: hij wordt niet meer getoond. Stuur hem als Bearer-token vanuit apps die niet kunnen inloggen.',
+    tokenShownOnce:
+      'Kopieer hem nu: hij wordt niet meer getoond. Stuur hem als Bearer-token vanuit apps die niet kunnen inloggen.',
     listFailed: (detail) => `Kon verbonden apps niet laden (${detail}).`,
     howTo: {
-      claude: (url) => `Voeg in Claude een eigen connector toe en plak ${url} als URL. Claude opent deze app om in te loggen en toe te staan.`,
+      claude: (url) =>
+        `Voeg in Claude een eigen connector toe en plak ${url} als URL. Claude opent deze app om in te loggen en toe te staan.`,
       chatgpt: (url) => `Voeg in ChatGPT een connector (app) toe met ${url} als MCP-server-URL, log in en sta het toe.`,
       claudeCode: (url) => `Voer claude mcp add --transport http <naam> ${url} uit, en daarna /mcp om in te loggen.`,
-      cursor: (url) => `Voeg in de MCP-instellingen van Cursor een server toe met url ${url}. Cursor opent deze app om in te loggen.`,
+      cursor: (url) =>
+        `Voeg in de MCP-instellingen van Cursor een server toe met url ${url}. Cursor opent deze app om in te loggen.`,
       vscode: (url) => `Voer in VS Code "MCP: Add Server" uit, kies HTTP en plak ${url}.`,
-      other: (url) => `Elke AI-app met ondersteuning voor externe MCP-servers kan ${url} toevoegen. Een app die niet kan inloggen, kan een persoonlijke token als Bearer-header sturen.`,
+      other: (url) =>
+        `Elke AI-app met ondersteuning voor externe MCP-servers kan ${url} toevoegen. Een app die niet kan inloggen, kan een persoonlijke token als Bearer-header sturen.`,
     },
   },
 }

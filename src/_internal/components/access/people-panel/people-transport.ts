@@ -2,7 +2,7 @@ import { accessApi } from '@internal/lib/access/access-api'
 import type { AccessCatalog, AccessExplanation, EditorRole, EditorStatement } from '@internal/lib/access/types'
 
 // RFC 0124 §8 — the shapes of the access plugin's people operations, and the seam `PeoplePanel`
-// talks through. The Studio's transport goes through Sapilon's api to a server; an app that mounts
+// talks through. The Studio's transport goes through Zomerit's api to a server; an app that mounts
 // the panel itself uses {@link accessPeopleTransport}.
 
 export type PersonStatus = 'active' | 'invited' | 'expired' | 'suspended'

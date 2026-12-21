@@ -57,7 +57,7 @@ const internalNames = new Set<string>()
 const appNames = new Set<string>()
 
 for (const file of walk(SRC, [])) {
-  // The kit registry serves the kit *and* the Sapilon-only `_shared` tier, which imports its icons
+  // The kit registry serves the kit *and* the Zomerit-only `_shared` tier, which imports its icons
   // from '@internal/ui/icons' (it can't use '@/icons': each app owns its own). A fork without a
   // `_shared` folder is unaffected.
   const isInternal = file.startsWith(path.join(SRC, '_internal')) || file.startsWith(path.join(SRC, '_shared'))
@@ -148,7 +148,9 @@ if (missing.length) {
 // A Material Symbols name that is also a JS global (`Error`) keeps its name: renaming it would
 // break every project's `import { Error } from '@/icons'`.
 const shadowsGlobal = (name: string) =>
-  name in globalThis ? `// eslint-disable-next-line sonarjs/no-globals-shadowing -- the icon's Material Symbols name\n` : ''
+  name in globalThis
+    ? `// eslint-disable-next-line sonarjs/no-globals-shadowing -- the icon's Material Symbols name\n`
+    : ''
 
 const constLine = (name: string) =>
   shadowsGlobal(name) +

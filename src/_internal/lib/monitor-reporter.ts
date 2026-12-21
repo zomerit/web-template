@@ -2,7 +2,7 @@
  * Runtime error reporter (RFC 0060 §4.1 / EDD 0060 Task 6).
  *
  * When a deployed app crashes, its owner — non-technical by construction — otherwise finds
- * out when a customer calls. This posts the shape of the failure to Sapilon's monitor ingest,
+ * out when a customer calls. This posts the shape of the failure to Zomerit's monitor ingest,
  * where it dedupes into an incident, notifies, and gets AI-triaged.
  *
  * Deliberately not a third-party SDK: it has to survive template upgrades (`_internal` is
@@ -41,8 +41,8 @@ let sent = 0
 let installed = false
 
 /**
- * Reporting is off unless the build was given an ingest URL and key. Sapilon's own apps and
- * any local dev build therefore stay silent, which is what RFC 0060 §3 asks for ("not Sapilon
+ * Reporting is off unless the build was given an ingest URL and key. Zomerit's own apps and
+ * any local dev build therefore stay silent, which is what RFC 0060 §3 asks for ("not Zomerit
  * self-monitoring") and keeps a developer's console noise out of the owner's incident list.
  */
 function readConfig(): Config | null {
