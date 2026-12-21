@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "v2.149",
+  "released": "2026-12-21",
+  "impact": "internal",
+  "title": "Security and tooling updates",
+  "summary": "This release applies routine security patches and internal tooling updates with no visible changes to your app.",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "Resolved a known security advisory in the development server"
+    }
+  ],
+  "breaking": []
+}
