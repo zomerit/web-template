@@ -318,10 +318,14 @@ export function TourHost({ tours, userSince, paused = false, onUnknownTour, repl
     startKnown(id, { once: true })
   }, [records])
 
-  // A route change the tour didn't make ends it (browser Back, a link in a toast).
+  // A route change the tour didn't make ends it (browser Back, a link in a toast). The first route is
+  // not a change, and neither is the same one again (StrictMode repeats the effect): a tour that was
+  // asked for before this host mounted is already open by then.
   const onRoute = useEffectEvent((next: string) => {
+    const previous = routeRef.current
     routeRef.current = next
     lastRouteChange.current = Date.now()
+    if (!previous || previous === next) return
     if (runnerRef.current && Date.now() - lastTourAction.current > OWN_ROUTE_MS) runnerRef.current.interrupt()
   })
   useEffect(() => onRoute(route), [route])
