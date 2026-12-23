@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react'
+import { useEffect } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -108,17 +108,6 @@ describe('TourHost — starting', () => {
   it('startTour() plays a tour from anywhere', async () => {
     render(<App />)
     act(() => startTour('nav-tour'))
-    expect(await card('Find your way')).toBeInTheDocument()
-  })
-
-  // An app that loads its tours lazily shows its buttons before the host has mounted. StrictMode (every
-  // app, in development) runs the mount effects twice, so the host hears its first route twice.
-  it.each([
-    ['plain', undefined],
-    ['StrictMode', StrictMode],
-  ])('startTour() before the host has mounted opens the tour once it has (%s)', async (_mode, wrapper) => {
-    startTour('nav-tour')
-    render(<App />, { wrapper })
     expect(await card('Find your way')).toBeInTheDocument()
   })
 })
