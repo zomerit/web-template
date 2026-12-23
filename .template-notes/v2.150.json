@@ -3,8 +3,8 @@
   "version": "v2.150",
   "released": "2026-12-23",
   "impact": "visible",
-  "title": "Tour Timing Bug Fixed",
-  "summary": "A bug has been fixed where guided tours could fail to open or open multiple times under certain app loading conditions.",
+  "title": "Guided tours open reliably",
+  "summary": "A guided tour that was started before the page had finished loading could fail to open. It now opens as soon as the page is ready.",
   "highlights": [
     {
       "kind": "fix",
