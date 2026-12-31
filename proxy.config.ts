@@ -10,7 +10,7 @@ export const DEFAULT_API_TARGET = 'http://localhost:3400'
  * The target is passed in rather than read here, because it belongs to the app's own
  * `.env.development.local` — one project, one api, one port. A shared default is what made
  * every project's dev server proxy into whichever api happened to hold 3400, which on a
- * machine running Sapilon is Sapilon's, where none of this project's routes exist.
+ * machine running Zomerit is Zomerit's, where none of this project's routes exist.
  */
 export function createProxyConfig(apiTarget: string): Record<string, string | ProxyOptions> {
   return {

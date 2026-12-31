@@ -32,7 +32,7 @@ export async function appInit(): Promise<boolean | void> {
     if (import.meta.env.VITE_MOCK !== 'true') throw new Error(devSignInUnreachableMessage())
   }
 
-  // Preview mode (VITE_MOCK=true) — the Sapilon platform builds with this flag so
+  // Preview mode (VITE_MOCK=true) — the Zomerit platform builds with this flag so
   // the app renders inside its preview iframe without a live backend or Cognito.
   if (import.meta.env.VITE_MOCK === 'true') {
     setToken('mock-token')

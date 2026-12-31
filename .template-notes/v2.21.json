@@ -4,7 +4,7 @@
   "released": "2026-09-10",
   "impact": "breaking",
   "title": "Per-project dev server ports",
-  "summary": "Each project's development server now runs on its own dedicated port and connects only to its own backend, preventing conflicts when multiple projects or the Sapilon platform run at the same time.",
+  "summary": "Each project's development server now runs on its own dedicated port and connects only to its own backend, preventing conflicts when multiple projects or the Zomerit platform run at the same time.",
   "highlights": [
     {
       "kind": "fix",
