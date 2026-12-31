@@ -3,8 +3,8 @@
   "version": "v2.151",
   "released": "2026-12-31",
   "impact": "visible",
-  "title": "v2.151",
-  "summary": "",
+  "title": "Menus that fit on phones",
+  "summary": "Menus inside menus now open in place on a phone, and the account menu is in the side menu. Inviting someone asks for a first and a last name.",
   "highlights": [
     {
       "kind": "fix",
