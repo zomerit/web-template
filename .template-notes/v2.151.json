@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "v2.151",
+  "released": "2026-12-31",
+  "impact": "visible",
+  "title": "v2.151",
+  "summary": "",
+  "highlights": [
+    {
+      "kind": "fix",
+      "text": "On a phone, a menu inside a menu opens in place instead of off screen."
+    },
+    {
+      "kind": "fix",
+      "text": "In the iPhone app, menus stay clear of the clock and the home bar."
+    },
+    {
+      "kind": "improvement",
+      "text": "On a phone, apps with a side menu show the account menu in it."
+    },
+    {
+      "kind": "improvement",
+      "text": "Inviting someone asks for a first and a last name."
+    }
+  ],
+  "breaking": []
+}
