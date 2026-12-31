@@ -10,12 +10,16 @@ const STILL_FRAMES = 3
 const REVEAL_SETTLE_MS = 150
 const REVEAL_CAP_MS = 1200
 
+const HIDDEN = '[hidden],[inert],[aria-hidden="true"]'
+/** Without what only an open modal hides: its library marks that with `data-aria-hidden`. */
+const HIDDEN_BY_THE_PAGE = '[hidden],[inert],[aria-hidden="true"]:not([data-aria-hidden])'
+
 type VisibilityCheck = (opts: { checkOpacity: boolean; checkVisibilityCSS: boolean }) => boolean
 
 /** Connected, a non-empty box, and not hidden by display, visibility, `hidden`, `inert` or `aria-hidden`. */
-export function isShown(el: Element): boolean {
+export function isShown(el: Element, hidden = HIDDEN): boolean {
   if (!el.isConnected) return false
-  if (el.closest('[hidden],[inert],[aria-hidden="true"]')) return false
+  if (el.closest(hidden)) return false
   const rect = el.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return false
 
@@ -37,7 +41,12 @@ function selectorFor(anchor: TourAnchor): string {
 
 /** The first shown element carrying `data-tour="<anchor>"`. */
 export function queryAnchor(anchor: TourAnchor, root: ParentNode = document): Element | null {
-  return Array.from(root.querySelectorAll(selectorFor(anchor))).find(isShown) ?? null
+  return Array.from(root.querySelectorAll(selectorFor(anchor))).find((el) => isShown(el)) ?? null
+}
+
+/** Whether the anchor is on the page an open modal covers, so that closing the modal shows it. */
+export function isBehindModal(anchor: TourAnchor): boolean {
+  return Array.from(document.querySelectorAll(selectorFor(anchor))).some((el) => isShown(el, HIDDEN_BY_THE_PAGE))
 }
 
 /** Resolves with the anchor's element as soon as it is shown, or `null` on timeout or abort. */

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isShown, queryAnchor, revealElement, waitForAnchor } from './find-anchor'
+import { isBehindModal, isShown, queryAnchor, revealElement, waitForAnchor } from './find-anchor'
 
 // jsdom lays nothing out: every box is 0×0. Give elements a box, and let display/hidden decide.
 const originalRect = Element.prototype.getBoundingClientRect
@@ -53,6 +53,28 @@ describe('isShown / queryAnchor', () => {
     expect(queryAnchor('a')).toBeNull()
     expect(queryAnchor('b')).toBeNull()
     expect(queryAnchor('c')).toBeNull()
+  })
+
+  it('tells what an open modal hides from what the page itself hides', () => {
+    render(
+      <>
+        {/* As the modal library leaves everything beside an open modal. */}
+        <div aria-hidden="true" data-aria-hidden="true">
+          <button data-tour="on-the-page">on the page</button>
+          <div style={{ display: 'none' }}>
+            <button data-tour="rail">rail</button>
+          </div>
+        </div>
+        <div aria-hidden="true">
+          <button data-tour="decoration">decoration</button>
+        </div>
+      </>
+    )
+    expect(queryAnchor('on-the-page')).toBeNull()
+    expect(isBehindModal('on-the-page')).toBe(true)
+    expect(isBehindModal('rail')).toBe(false)
+    expect(isBehindModal('decoration')).toBe(false)
+    expect(isBehindModal('nowhere')).toBe(false)
   })
 
   it('treats an empty box as not shown', () => {

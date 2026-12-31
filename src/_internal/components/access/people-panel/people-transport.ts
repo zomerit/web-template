@@ -33,6 +33,14 @@ export type PersonHistoryEntry = {
   detail: Record<string, unknown> | null
 }
 
+export type InvitePersonBody = {
+  email: string
+  firstName?: string
+  lastName?: string
+  name?: string
+  roleKey?: string
+}
+
 export type PersonDetail = { person: PeoplePerson; statements: EditorStatement[]; history: PersonHistoryEntry[] }
 
 export type PeopleTransport = {
@@ -47,7 +55,8 @@ export type PeopleTransport = {
   restore(id: string): Promise<PeoplePerson>
   /** Removes the account, its roles and sign-in; refused while the app's own records point at it. */
   deletePerson(id: string): Promise<void>
-  invite(body: { email: string; name?: string; roleKey?: string }): Promise<PeoplePerson>
+  /** `name` is the two names as one, for a server that reads only that (RFC 0156). */
+  invite(body: InvitePersonBody): Promise<PeoplePerson>
   resendInvitation(id: string): Promise<PeoplePerson>
   revokeInvitation(id: string): Promise<void>
   check(id: string, query: { action: string; resource: string }): Promise<AccessExplanation>

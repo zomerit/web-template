@@ -107,6 +107,27 @@ describe('PeoplePanel', () => {
     expect((await transport.list({})).people.some((p) => p.email === 'fresh@example.test')).toBe(true)
   })
 
+  it('asks for a first and a last name, and sends the full name too (RFC 0156)', async () => {
+    const transport = fixtureTransport()
+    const invite = vi.spyOn(transport, 'invite')
+    setup({}, transport)
+    await row('Sam Rivera')
+    await userEvent.click(screen.getByRole('button', { name: 'Invite people' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('First name'), 'Jan Willem')
+    await userEvent.type(within(dialog).getByLabelText('Last name'), ' de Vries ')
+    await userEvent.type(within(dialog).getByLabelText('Email'), 'jw@example.test')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+    expect(await screen.findByRole('row', { name: 'Jan Willem de Vries', hidden: true })).toBeInTheDocument()
+    expect(invite).toHaveBeenCalledWith({
+      email: 'jw@example.test',
+      firstName: 'Jan Willem',
+      lastName: 'de Vries',
+      name: 'Jan Willem de Vries',
+      roleKey: 'user',
+    })
+  })
+
   it('leaves Invite to the page when the dialog is opened from outside', async () => {
     const onInviteOpenChange = vi.fn()
     setup({ inviteOpen: true, onInviteOpenChange })

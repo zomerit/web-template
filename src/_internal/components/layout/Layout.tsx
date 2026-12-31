@@ -1,6 +1,6 @@
 import { cn, kitMessages } from '@internal/lib'
 import { ArrowBackIosNew, Menu } from '@internal/ui/icons'
-import { type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -112,6 +112,8 @@ export interface LayoutProps {
   navMode?: NavMode
   sidebarTabs?: SidebarTab[]
   hideSidebar?: boolean
+  /** The account menu, and any row the app keeps beside it (notifications). At the foot of the nav;
+   *  on a phone, the last cell of the bottom bar (ribbon) or the foot of the nav drawer (sidebar). */
   userSlot?: ReactNode | ((ctx: { overflowItems: NavItem[] }) => ReactNode)
   /**
    * The app's Ask entry (its AI assistant): the first nav item on a desktop, a round floating
@@ -172,6 +174,13 @@ function LayoutShell({
   // userSlot with an empty overflow list so its account menu renders as today.
   const panelUserSlot = typeof userSlot === 'function' ? userSlot({ overflowItems: [] }) : userSlot
 
+  // A sidebar shell's account rows are mounted in one place at a time: the foot of the NavPanel or,
+  // on a phone, the foot of the drawer while that is on screen. Two copies would run whatever the
+  // app put there twice (load its notifications, badge the tab title), and the panel's has to stay
+  // for that to go on while the drawer is closed. So the drawer's foot arrives empty, and the rows
+  // enter it in the same commit that takes them out of the hidden panel.
+  const [drawerBottom, setDrawerBottom] = useState<HTMLElement | null>(null)
+
   // At compact width, the contextual sidebar moves into the NavDrawer so it doesn't
   // take a column beside Main. NavSidebar rendered here becomes the drawer's content
   // (it sets the portal target that <Sidebar> portals into).
@@ -211,7 +220,7 @@ function LayoutShell({
         {isNavPanel && (
           <NavPanel
             navItems={navItems}
-            userSlot={panelUserSlot}
+            userSlot={drawerBottom ? undefined : panelUserSlot}
             bottomSlot={navBottomSlot}
             brandSlot={brandSlot}
             ask={askEntry}
@@ -223,6 +232,8 @@ function LayoutShell({
           <NavDrawer
             items={drawerNavItems}
             sidebarContent={sidebarInDrawer ? <NavSidebar tabs={sidebarTabs} fluid /> : undefined}
+            bottomRef={isNavPanel && panelUserSlot ? setDrawerBottom : undefined}
+            userSlot={drawerBottom ? panelUserSlot : undefined}
             open={isNavDrawerOpen}
             onOpenChange={setNavDrawerOpen}
           />
@@ -309,8 +320,11 @@ function LayoutShell({
 export function Layout(props: LayoutProps) {
   const navMode = props.navMode ?? 'ribbon'
   const { primaryNavCount } = useLayoutCapabilities()
-  // Mirrors LayoutShell's drawerNavItems: ribbon shells keep nav in the bottom bar.
-  const hasDrawerNavItems = navMode !== 'ribbon' && partitionNav(props.navItems, primaryNavCount).all.length > 0
+  // Mirrors what LayoutShell puts in the drawer: ribbon shells keep nav in the bottom bar, and only
+  // sidebar shells have their account rows there.
+  const hasDrawerNavItems =
+    (navMode !== 'ribbon' && partitionNav(props.navItems, primaryNavCount).all.length > 0) ||
+    (navMode === 'sidebar' && !!props.userSlot)
   return (
     <TooltipProvider delayDuration={300}>
       <LayoutProvider navMode={navMode} hasDrawerNavItems={hasDrawerNavItems} hasHeaderSlot={!!props.headerSlot}>

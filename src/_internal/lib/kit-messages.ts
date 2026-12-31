@@ -300,7 +300,12 @@ export type KitMessages = {
     inviteOnlyHint: string
     inviteHint: string
     name: string
+    /** Not shown any more: the dialog asks for two names (RFC 0156). Kept so an app's own translation of it still compiles. */
     nameOptional: string
+    firstName: string
+    firstNameOptional: string
+    lastName: string
+    lastNameOptional: string
     email: string
     role: string
     sendInvitation: string
@@ -729,6 +734,10 @@ export const kitEn: KitMessages = {
     inviteHint: 'They join in the role you choose, which signing up on their own can’t do.',
     name: 'Name',
     nameOptional: 'Name (optional)',
+    firstName: 'First name',
+    firstNameOptional: 'First name (optional)',
+    lastName: 'Last name',
+    lastNameOptional: 'Last name (optional)',
     email: 'Email',
     role: 'Role',
     sendInvitation: 'Send invitation',

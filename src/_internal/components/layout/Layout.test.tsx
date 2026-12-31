@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui'
 import { Storage } from '../ui/icons'
 import { Layout } from './Layout'
 import { useLayout } from './LayoutContext'
@@ -475,5 +476,172 @@ describe('Sidebar toggle at regular width', () => {
     renderArrival('/list', <ListPage openOnCompact={false} />)
     expect(await screen.findByRole('button', { name: 'Open navigation' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hide sidebar' })).not.toBeInTheDocument()
+  })
+})
+
+// A sidebar shell keeps its account rows at the foot of the NavPanel, which a phone doesn't show:
+// there they are at the foot of the drawer.
+describe('account rows of a sidebar shell at compact width', () => {
+  beforeEach(() => localStorage.clear())
+
+  /** What the rows did, in order: `in` when a copy mounts, `out` when one goes. */
+  let log: string[] = []
+
+  /** An app's own slot, as web-home has it: it reads the rail's state, and runs an effect. */
+  function AccountRows() {
+    const { isNavPanelCollapsed } = useLayout()
+    const [profileOpen, setProfileOpen] = useState(false)
+    useEffect(() => {
+      log.push('in')
+      return () => void log.push('out')
+    }, [])
+    return (
+      <>
+        <Popover>
+          <PopoverTrigger>Notifications</PopoverTrigger>
+          <PopoverContent side="right">You're all caught up.</PopoverContent>
+        </Popover>
+        <Link to="/requests">All requests</Link>
+        <button onClick={() => setProfileOpen(true)}>Edit profile</button>
+        {profileOpen && <p>Profile form</p>}
+        <UserMenu
+          identity={{ name: 'Ada Lovelace', fallback: 'AL' }}
+          showName={!isNavPanelCollapsed}
+          items={[
+            { label: 'Account', href: '/account' },
+            { label: 'Report a bug', href: '/requests?type=Bug' },
+            { label: 'Log off', onSelect: () => log.push('logged off'), destructive: true },
+          ]}
+        />
+      </>
+    )
+  }
+
+  /** A page that tidies its own address once its data is in. */
+  function Requests() {
+    const navigate = useNavigate()
+    return <button onClick={() => navigate('/requests?tab=open', { replace: true })}>Data arrives</button>
+  }
+
+  function Address() {
+    const { pathname, search } = useLocation()
+    return <output aria-label="address">{pathname + search}</output>
+  }
+
+  function renderSidebarShell(props: Partial<Parameters<typeof Layout>[0]> = {}) {
+    log = []
+    render(
+      <MemoryRouter initialEntries={['/requests']}>
+        <Layout navMode="sidebar" navItems={NAV_ITEMS} userSlot={<AccountRows />} {...props}>
+          <DrawerState />
+          <Address />
+          <Routes>
+            <Route path="/requests" element={<Requests />} />
+            <Route path="*" element={null} />
+          </Routes>
+        </Layout>
+      </MemoryRouter>
+    )
+  }
+
+  async function openDrawer() {
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    return screen.findByRole('dialog', { name: 'Navigation' })
+  }
+
+  // The keyboard's way in, as a press would start vaul's drag (see the note at the top).
+  async function pickFromMenu(drawer: HTMLElement, item: string) {
+    fireEvent.keyDown(within(drawer).getByRole('button', { name: /Ada Lovelace/ }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: item }))
+  }
+
+  const drawerState = () => screen.getByLabelText('drawer')
+
+  it('puts them at the foot of the drawer, outside the nav list that scrolls', async () => {
+    renderSidebarShell()
+    const drawer = await openDrawer()
+    const nav = within(drawer).getByRole('navigation')
+    const account = within(drawer).getByRole('button', { name: /Ada Lovelace/ })
+
+    expect(within(nav).getByRole('link', { name: 'Todo' })).toBeInTheDocument()
+    expect(nav).not.toContainElement(account)
+    expect(nav.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    await pickFromMenu(drawer, 'Log off')
+    expect(log).toContain('logged off')
+  })
+
+  it('keeps their labels when the panel is collapsed to a rail on a computer', async () => {
+    localStorage.setItem('layout:nav-panel-collapsed', 'true')
+    renderSidebarShell()
+    expect(within(await openDrawer()).getByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
+  })
+
+  it('mounts them once: they leave the hidden panel for the drawer, and go back when it closes', async () => {
+    renderSidebarShell()
+    expect(log).toEqual(['in'])
+
+    const drawer = await openDrawer()
+    // `out` before `in`: what the old copy undoes as it goes must not undo what the new one did.
+    expect(log).toEqual(['in', 'out', 'in'])
+    expect(screen.getAllByText('Notifications')).toHaveLength(1)
+    expect(drawer).toContainElement(screen.getByText('Notifications'))
+
+    fireEvent.click(within(drawer).getByRole('link', { name: 'Todo' }))
+    await waitFor(() => expect(drawer).toHaveAttribute('data-state', 'closed'))
+    // Still in the drawer while it slides away. jsdom runs no animations, so end this one by hand.
+    expect(drawer).toContainElement(screen.getByText('Notifications'))
+    act(() => void drawer.dispatchEvent(Object.assign(new Event('animationend'), { animationName: 'slideToLeft' })))
+
+    expect(drawer).not.toBeInTheDocument()
+    expect(log).toEqual(['in', 'out', 'in', 'out', 'in'])
+    expect(document.querySelector('[data-component="NavPanel"]')).toContainElement(screen.getByText('Notifications'))
+  })
+
+  it.each([
+    ['another page', 'Account', '/account'],
+    ['the page already open', 'Report a bug', '/requests?type=Bug'],
+  ])('closes the drawer when a menu item leads to %s', async (_, item, address) => {
+    renderSidebarShell()
+    await pickFromMenu(await openDrawer(), item)
+    await waitFor(() => expect(drawerState()).toHaveTextContent('closed'))
+    expect(screen.getByLabelText('address')).toHaveTextContent(address)
+  })
+
+  it('closes for a link to the address already open, as the nav list does', async () => {
+    renderSidebarShell()
+    fireEvent.click(within(await openDrawer()).getByRole('link', { name: 'All requests' }))
+    await waitFor(() => expect(drawerState()).toHaveTextContent('closed'))
+  })
+
+  it('stays open for a dialog a row opens, and for a page tidying its own address', async () => {
+    renderSidebarShell()
+    const drawer = await openDrawer()
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Edit profile' }))
+    expect(within(drawer).getByText('Profile form')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('Data arrives'))
+    expect(screen.getByLabelText('address')).toHaveTextContent('/requests?tab=open')
+    expect(drawerState()).toHaveTextContent('open')
+    expect(within(drawer).getByText('Profile form')).toBeInTheDocument()
+  })
+
+  it('opens a menu above its row when it asks for the side, where a phone has no room', async () => {
+    renderSidebarShell()
+    fireEvent.click(within(await openDrawer()).getByRole('button', { name: 'Notifications' }))
+    const panel = await screen.findByText("You're all caught up.")
+    await waitFor(() => expect(panel).toHaveAttribute('data-side', 'top'))
+  })
+
+  it('offers the drawer for them alone, in an app with no nav items', async () => {
+    renderSidebarShell({ navItems: [] })
+    expect(within(await openDrawer()).getByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
+  })
+
+  it('leaves them in the bottom bar of a ribbon shell', async () => {
+    renderShell()
+    const drawer = await screen.findByRole('dialog', { name: 'Navigation' })
+    expect(within(drawer).getByText('Alpha')).toBeInTheDocument()
+    expect(within(drawer).queryByRole('button', { name: 'Account' })).not.toBeInTheDocument()
   })
 })

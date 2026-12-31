@@ -50,6 +50,11 @@ function displayName(account: DevAccount): string {
   return name || account.email
 }
 
+/** The names a new account is made with: an invited person has no account yet, so theirs come from the invitation. */
+function invitedNames({ status, firstName, lastName }: DevAccount) {
+  return status === 'invited' ? { firstName: firstName ?? undefined, lastName: lastName ?? undefined } : undefined
+}
+
 /**
  * The Build Server's stand-in for the sign-in screen (RFC 0101 §6.1): pick yourself or a test user,
  * or make a new one. It picks an account — nothing on it asks for a secret.
@@ -169,7 +174,7 @@ export function DevSignInPage({
                     type="button"
                     className={s.row}
                     disabled={busy !== null}
-                    onClick={() => void signIn(account.email)}
+                    onClick={() => void signIn(account.email, invitedNames(account))}
                   >
                     <Icon icon={AccountCircle} size="md" className={s.avatar} />
                     <span className={s.rowText}>

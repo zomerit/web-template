@@ -1,8 +1,13 @@
-import type { ReactNode, ComponentPropsWithoutRef } from 'react'
+import { useContext, type ReactNode, type ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-dropdown-menu'
-import { cn } from '@internal/lib'
+import { cn, useLayoutClass } from '@internal/lib'
 import { Icon } from './Icon'
 import { ChevronRight } from './icons'
+import { InlineSubmenu, InlineSubmenuContent } from './inline-submenu/InlineSubmenu'
+import { InlineSubmenuContext } from './inline-submenu/InlineSubmenuContext'
+import { useInlineSubmenuRow } from './inline-submenu/use-inline-submenu-row'
+import { usePopperSide } from './popper-side'
+import { useSafeAreaPadding } from './safe-area-padding'
 import { tourNoClickIf } from '../tour/anchors'
 
 // One row geometry for every item kind. 32px under a mouse, 44px under a finger (WCAG 2.5.5
@@ -23,11 +28,19 @@ interface DropdownMenuContentProps extends ComponentPropsWithoutRef<typeof Radix
   children: ReactNode
 }
 
-export function DropdownMenuContent({ children, className, collisionPadding = 8, ...props }: DropdownMenuContentProps) {
+export function DropdownMenuContent({
+  children,
+  className,
+  side,
+  collisionPadding = 8,
+  ...props
+}: DropdownMenuContentProps) {
+  const safePadding = useSafeAreaPadding(collisionPadding)
   return (
     <Radix.Portal>
       <Radix.Content
-        collisionPadding={collisionPadding}
+        side={usePopperSide(side)}
+        collisionPadding={safePadding}
         className={cn(
           // Never wider or taller than the screen leaves room for: a long menu scrolls.
           'z-popover min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none',
@@ -114,8 +127,10 @@ export function DropdownMenuRadioItem({ children, indicator, className, ...props
   )
 }
 
+/** A menu inside a menu: beside it, or on a phone in place, under the row that opens it. */
 export function DropdownMenuSub(props: ComponentPropsWithoutRef<typeof Radix.Sub>) {
-  return <Radix.Sub {...props} />
+  const compact = useLayoutClass().widthClass === 'compact'
+  return compact ? <InlineSubmenu {...props} /> : <Radix.Sub {...props} />
 }
 
 /** The row that opens a submenu — a regular item with a chevron at the end. */
@@ -124,6 +139,22 @@ export function DropdownMenuSubTrigger({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof Radix.SubTrigger> & { children: ReactNode }) {
+  const inline = useInlineSubmenuRow(props)
+  if (inline) {
+    return (
+      <Radix.Item className={cn(ITEM, 'text-foreground data-[highlighted]:bg-muted', className)} {...inline.rowProps}>
+        {children}
+        <Icon
+          icon={ChevronRight}
+          size="sm"
+          className={cn(
+            'ms-auto text-subtle-foreground transition-transform duration-fast',
+            inline.open && 'rotate-90 rtl:-rotate-90'
+          )}
+        />
+      </Radix.Item>
+    )
+  }
   return (
     <Radix.SubTrigger
       className={cn(ITEM, 'text-foreground data-[highlighted]:bg-muted data-[state=open]:bg-muted', className)}
@@ -141,10 +172,19 @@ export function DropdownMenuSubContent({
   collisionPadding = 8,
   ...props
 }: ComponentPropsWithoutRef<typeof Radix.SubContent> & { children: ReactNode }) {
+  const safePadding = useSafeAreaPadding(collisionPadding)
+  const inline = useContext(InlineSubmenuContext)
+  if (inline) {
+    return (
+      <InlineSubmenuContent submenu={inline} className={className} {...props}>
+        {children}
+      </InlineSubmenuContent>
+    )
+  }
   return (
     <Radix.Portal>
       <Radix.SubContent
-        collisionPadding={collisionPadding}
+        collisionPadding={safePadding}
         className={cn(
           'z-popover min-w-[160px] max-w-[calc(100vw-16px)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none',
           className

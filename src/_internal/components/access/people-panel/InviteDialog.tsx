@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   Flex,
+  Grid,
   InputText,
   Select,
   Text,
@@ -29,9 +30,10 @@ type Props = {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : kitMessages().people.inviteFailed)
 
-/** RFC 0124 §5.4 — name, email and role; a refusal (already in, already invited) is shown inline. */
+/** RFC 0124 §5.4 — first and last name, email and role; a refusal (already in, already invited) is shown inline. */
 export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole, inviteOnly, onInvited }: Props) {
-  const [name, setName] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [roleKey, setRoleKey] = useState(defaultRole)
   const [busy, setBusy] = useState(false)
@@ -41,8 +43,18 @@ export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole
     setBusy(true)
     setError(null)
     try {
-      await transport.invite({ email: email.trim(), name: name.trim() || undefined, roleKey })
-      setName('')
+      const first = firstName.trim()
+      const last = lastName.trim()
+      await transport.invite({
+        email: email.trim(),
+        firstName: first || undefined,
+        lastName: last || undefined,
+        // The full name as well: all a server on an older platform reads (RFC 0156).
+        name: [first, last].filter(Boolean).join(' ') || undefined,
+        roleKey,
+      })
+      setFirstName('')
+      setLastName('')
       setEmail('')
       setRoleKey(defaultRole)
       onOpenChange(false)
@@ -69,12 +81,20 @@ export function InviteDialog({ open, onOpenChange, transport, roles, defaultRole
           </DialogDescription>
         </DialogHeader>
         <Flex direction="column" gap="3">
-          <InputText
-            aria-label={kitMessages().people.name}
-            placeholder={kitMessages().people.nameOptional}
-            value={name}
-            onValueChange={setName}
-          />
+          <Grid columns={{ initial: '1', sm: '2' }} gap="3">
+            <InputText
+              aria-label={kitMessages().people.firstName}
+              placeholder={kitMessages().people.firstNameOptional}
+              value={firstName}
+              onValueChange={setFirstName}
+            />
+            <InputText
+              aria-label={kitMessages().people.lastName}
+              placeholder={kitMessages().people.lastNameOptional}
+              value={lastName}
+              onValueChange={setLastName}
+            />
+          </Grid>
           <InputText
             aria-label={kitMessages().people.email}
             type="email"

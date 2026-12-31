@@ -4,8 +4,9 @@ import { Icon, Text } from '../ui'
 import { cn, kitMessages, useDirection } from '@internal/lib'
 import { groupNavItems } from './lib'
 import type { NavItem } from './types'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode, RefCallback } from 'react'
 import { tourAnchor } from '../tour/anchors'
+import { NoRoomBesideContext } from '../ui/popper-side'
 
 const s = {
   content:
@@ -24,21 +25,42 @@ const s = {
       'flex flex-col gap-0.5 p-2 min-h-0 overflow-y-auto overscroll-contain',
       withSidebar ? 'shrink-0 max-h-[50%]' : 'flex-1'
     ),
+  // The account rows keep their place under the scrolling nav list; the drawer's own bottom inset
+  // holds them clear of the home indicator. The variables give a `navPanelItemClass` row the
+  // spacing of `link` above.
+  bottom: cn(
+    'mt-auto shrink-0 flex flex-col gap-0.5 px-2 py-2 border-t border-border',
+    '[--nav-row-gap:0.75rem] [--nav-row-px:1rem] [--nav-row-py:0.75rem]'
+  ),
 }
 
 export function NavDrawer({
   items,
   sidebarContent,
+  bottomRef,
+  userSlot,
   open,
   onOpenChange,
 }: {
   items: NavItem[]
   sidebarContent?: ReactNode
+  /** Sidebar-mode apps only: gives the drawer a foot for the account rows, and is called with it
+   *  while it is on screen. `Layout` moves the rows into the drawer then. */
+  bottomRef?: RefCallback<HTMLDivElement>
+  /** The account rows, once they have moved in. */
+  userSlot?: ReactNode
   open: boolean
   onOpenChange: (o: boolean) => void
 }) {
   // The drawer comes in from the start side: the right in a right-to-left language.
   const rtl = useDirection() === 'rtl'
+
+  // A link here closes the drawer as the nav list's own do, also when it leads to the page already
+  // open. Not a button: that may open a menu, or a dialog that lives in the slot and would go with it.
+  const closeOnLink = (e: MouseEvent) => {
+    if (e.target instanceof Element && e.target.closest('a[href]')) onOpenChange(false)
+  }
+
   return (
     <Drawer.Root direction={rtl ? 'right' : 'left'} open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
@@ -87,6 +109,14 @@ export function NavDrawer({
             <div className={`min-h-0 flex-1 overflow-hidden ${items.length > 0 ? 'border-t border-border' : ''}`}>
               {sidebarContent}
             </div>
+          )}
+          {/* Account menu and notifications: a phone doesn't show the NavPanel they belong to */}
+          {bottomRef && (
+            <NoRoomBesideContext value={true}>
+              <div ref={bottomRef} className={s.bottom} data-part="bottom" onClick={closeOnLink}>
+                {userSlot}
+              </div>
+            </NoRoomBesideContext>
           )}
         </Drawer.Content>
       </Drawer.Portal>

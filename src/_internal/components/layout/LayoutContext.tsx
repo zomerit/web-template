@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { readBarStyle, readSidebarCompact, type BarStyle, type SidebarCompact } from './lib'
 import type { HeaderAction, NavMode } from './types'
 import { useLayoutCapabilities } from './use-layout-capabilities'
@@ -105,7 +105,8 @@ interface LayoutContextValue {
   setHideSidebar: (hidden: boolean) => void
 
   // Nav panel (navMode="sidebar") — collapsed to an icon rail. Lives here rather than inside
-  // NavPanel so app-provided slots can render their icon-only form in step with it.
+  // NavPanel so app-provided slots can render their icon-only form in step with it. Always false
+  // at compact width: there is no rail there, and the slots are in the drawer with their labels.
   isNavPanelCollapsed: boolean
   toggleNavPanel: () => void
 
@@ -175,7 +176,8 @@ type LayoutProviderProps = {
   children: ReactNode
   /** The shell's nav mode — decides whether the compact drawer can host the contextual sidebar. */
   navMode?: NavMode
-  /** Whether the compact drawer lists the app nav (non-ribbon shells with nav items). */
+  /** Whether the compact drawer has the shell's own rows to show: the app nav (non-ribbon shells
+   *  with nav items), or the account rows of a sidebar shell. */
   hasDrawerNavItems?: boolean
   /** Whether the shell renders an app-level HeaderBar. */
   hasHeaderSlot?: boolean
@@ -187,7 +189,8 @@ export function LayoutProvider({
   hasDrawerNavItems = false,
   hasHeaderSlot = false,
 }: LayoutProviderProps) {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key: locationKey } = useLocation()
+  const navigationType = useNavigationType()
   const navigate = useNavigate()
   const { navLeadingDrawer } = useLayoutCapabilities()
 
@@ -197,7 +200,8 @@ export function LayoutProvider({
   const [sidebarContent, setSidebarContent] = useState<ReactNode | null>(null)
   const [sidebarPortalTarget, setSidebarPortalTarget] = useState<HTMLElement | null>(null)
   const [hideSidebar, setHideSidebar] = useState(true)
-  const [isNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
+  const [prefersNavPanelCollapsed, setNavPanelCollapsed] = useState(readNavPanelCollapsed)
+  const isNavPanelCollapsed = prefersNavPanelCollapsed && !navLeadingDrawer
   const [isNavDrawerOpen, setNavDrawerOpenRaw] = useState(false)
   const [sidebarCompactOverride, setSidebarCompactOverride] = useState<SidebarCompact | null>(null)
   // Theme tokens — read once, before first paint (both change layout, not just paint).
@@ -249,6 +253,16 @@ export function LayoutProvider({
     setNavDrawerOpenRaw(false)
     setAutoOpenSuppressedFor(navDrawerPickPending ? pathname : null)
     setNavDrawerPickPending(false)
+  }
+
+  // A sidebar shell's drawer also holds the account rows, and those can lead to the page that is
+  // already open (`/requests?type=Bug` from `/requests`), so there every push closes it. Not a
+  // replace: that is a page tidying its own address, not the user going somewhere. And not in the
+  // other shells, where pushing `#sidebar` is how screen mode opens.
+  const [lastDrawerEntry, setLastDrawerEntry] = useState(locationKey)
+  if (locationKey !== lastDrawerEntry) {
+    setLastDrawerEntry(locationKey)
+    if (navMode === 'sidebar' && navigationType === 'PUSH') setNavDrawerOpenRaw(false)
   }
 
   const sidebarCanUseDrawer = navMode !== 'sidebar'

@@ -1,9 +1,10 @@
-import { StrictMode, useEffect } from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { StrictMode, useEffect, useState } from 'react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { memoryTourProgress, type TourProgress } from '@internal/lib'
+import { Layout } from '../layout/Layout'
 import { shellNotifications } from '../layout/notifications/shell-notifications'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu'
 import { TourHost, type TourHostProps } from './TourHost'
@@ -388,6 +389,73 @@ describe('TourHost — leaving a menu the tour opened', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next', hidden: true }))
     expect(await card('Back on the page')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Export', hidden: true })).toBeNull())
+    expect(screen.queryByText(/Target not found/)).toBeNull()
+  })
+})
+
+// On a phone a sidebar app's account menu, and the "Take the tour" in it, is in the menu drawer: the
+// tour starts with that drawer open over the page.
+describe('TourHost — started from the phone menu drawer', () => {
+  beforeEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
+  function LateRow() {
+    const [loaded, setLoaded] = useState(false)
+    useEffect(() => {
+      const timer = setTimeout(() => setLoaded(true), 50)
+      return () => clearTimeout(timer)
+    }, [])
+    return loaded ? <span data-tour="late-row">Late row</span> : null
+  }
+
+  async function startFromDrawer(target: string) {
+    const tour: Tour = {
+      id: 'from-drawer',
+      title: 'From the drawer',
+      trigger: 'link',
+      desktop: [],
+      mobile: [{ id: 'only', title: 'The only step', target }],
+    }
+    render(
+      <MemoryRouter>
+        <Layout
+          navMode="sidebar"
+          navItems={[]}
+          userSlot={
+            <>
+              <button onClick={() => startTour('from-drawer')}>Take the tour</button>
+              <LateRow />
+            </>
+          }
+        >
+          <button data-tour="new-project">New project</button>
+        </Layout>
+        <TourHost tours={[tour]} progress={memoryTourProgress()} />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Navigation' })
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Take the tour' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Start', hidden: true }))
+    return drawer
+  }
+
+  it('closes the drawer when the step is about the page behind it', async () => {
+    const drawer = await startFromDrawer('new-project')
+    await waitFor(() => expect(drawer).toHaveAttribute('data-state', 'closed'))
+    // jsdom runs no animations: end the drawer's slide by hand.
+    act(() => void drawer.dispatchEvent(Object.assign(new Event('animationend'), { animationName: 'slideToLeft' })))
+
+    expect(await screen.findByRole('button', { name: 'Done' })).toBeInTheDocument()
+    expect(screen.queryByText(/Target not found/)).toBeNull()
+  })
+
+  it('leaves the drawer open for a target still loading inside it', async () => {
+    const drawer = await startFromDrawer('late-row')
+    expect(await within(drawer).findByText('Late row')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Done', hidden: true })).toBeInTheDocument()
+    expect(drawer).toHaveAttribute('data-state', 'open')
     expect(screen.queryByText(/Target not found/)).toBeNull()
   })
 })

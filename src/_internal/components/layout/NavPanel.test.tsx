@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { Storage } from '../ui/icons'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { LayoutProvider } from './LayoutContext'
 import { NavPanel } from './NavPanel'
 import type { NavItem } from './types'
@@ -26,6 +26,18 @@ function renderPanel() {
     </MemoryRouter>
   )
 }
+
+// The panel is a regular-width surface: test-setup's matchMedia matches nothing, which is a phone.
+const realMatchMedia = window.matchMedia
+beforeEach(() => {
+  window.matchMedia = ((query: string) => ({
+    ...realMatchMedia(query),
+    matches: query.includes('min-width: 768px'),
+  })) as typeof window.matchMedia
+})
+afterEach(() => {
+  window.matchMedia = realMatchMedia
+})
 
 describe('NavPanel', () => {
   beforeEach(() => localStorage.clear())

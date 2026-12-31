@@ -5,6 +5,8 @@ export type DevAccount = {
   lastName?: string | null
   /** Names of the roles the account is in (RFC 0112); absent from an api without the access model. */
   roles?: string[]
+  /** Absent for an ordinary account. An invited person has none yet: signing in makes it. */
+  status?: 'suspended' | 'invited'
 }
 
 /** A role a new test user can be created into. */

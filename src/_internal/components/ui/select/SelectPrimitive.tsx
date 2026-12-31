@@ -1,6 +1,8 @@
 import type { ReactNode, ComponentPropsWithoutRef } from 'react'
 import * as Radix from '@radix-ui/react-select'
 import { cn } from '@internal/lib'
+import { useSafeAreaPadding } from '../safe-area-padding'
+import { EDGE_GAP } from './style'
 
 export function Select(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
@@ -28,12 +30,13 @@ interface SelectContentProps extends ComponentPropsWithoutRef<typeof Radix.Conte
   children: ReactNode
 }
 
-export function SelectContent({ children, className, ...props }: SelectContentProps) {
+export function SelectContent({ children, className, collisionPadding = EDGE_GAP, ...props }: SelectContentProps) {
   return (
     <Radix.Portal>
       <Radix.Content
         position="popper"
         sideOffset={4}
+        collisionPadding={useSafeAreaPadding(collisionPadding)}
         className={cn(
           'z-popover min-w-[var(--radix-select-trigger-width)] max-h-[min(var(--radix-select-content-available-height),20rem)] bg-surface-raised border border-border rounded-lg shadow-overlay p-1 outline-none',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',

@@ -1,6 +1,8 @@
 import type { ReactNode, ComponentPropsWithoutRef, ComponentPropsWithRef } from 'react'
 import * as Radix from '@radix-ui/react-popover'
 import { cn } from '@internal/lib'
+import { usePopperSide } from './popper-side'
+import { useSafeAreaPadding } from './safe-area-padding'
 
 export function Popover(props: ComponentPropsWithoutRef<typeof Radix.Root>) {
   return <Radix.Root {...props} />
@@ -38,6 +40,7 @@ function stopScrollLockBubbling(node: HTMLDivElement) {
 export function PopoverContent({
   children,
   className,
+  side,
   sideOffset = 6,
   collisionPadding = 8,
   ref,
@@ -59,8 +62,9 @@ export function PopoverContent({
     <Radix.Portal>
       <Radix.Content
         ref={setRef}
+        side={usePopperSide(side)}
         sideOffset={sideOffset}
-        collisionPadding={collisionPadding}
+        collisionPadding={useSafeAreaPadding(collisionPadding)}
         className={cn(
           // Never past the screen edge, and a tall one scrolls (WCAG 1.4.10 reflow).
           'z-popover w-72 max-w-[calc(100vw-16px)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto bg-surface border border-border rounded-lg shadow-overlay p-4 outline-none',

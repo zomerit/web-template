@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { apiTourProgress, useLayoutClass, whenBootLoaderGone, type TourProgressStore } from '@internal/lib'
 import { useNotification } from '../layout/notifications/use-notification'
 import { chooseDock } from './dock'
-import { queryAnchor, revealElement, waitForAnchor } from './find-anchor'
+import { isBehindModal, queryAnchor, revealElement, waitForAnchor } from './find-anchor'
 import { createClickSound } from './click-sound'
 import { prefersReducedMotion, type Point } from './glide'
 import { hasVersionFor, pickAutomaticTour } from './pick-tour'
@@ -86,24 +86,34 @@ function abortableWait(ms: number, signal: AbortSignal): Promise<void> {
 
 /** Open menus and popovers (Radix poppers) — not the tour's own card. */
 const OPEN_LAYER = '[data-radix-popper-content-wrapper] > [data-state="open"]'
+/** The phone's menu drawer. */
+const OPEN_DRAWER = '[data-component="NavDrawer"][data-state="open"]'
 
 /** Set while the tour closes a menu itself, so its own Escape handling lets the key through. */
 let dismissing = false
 
+function pressEscape(layer: Element) {
+  dismissing = true
+  try {
+    layer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+  } finally {
+    dismissing = false
+  }
+}
+
 /**
  * A menu the tour opened hides the rest of the page from assistive tech (`aria-hidden`) and from
  * the pointer, so a step whose target is outside it must close it first — as a person would.
+ *
+ * So does the phone's menu drawer, which is open when a tour is started from the account menu in it.
+ * That one closes only for a target that is on the page behind it: one that is nowhere yet may still
+ * be loading in the drawer itself.
  */
 function dismissLayersHiding(anchor: string) {
   if (queryAnchor(anchor)) return
-  for (const layer of Array.from(document.querySelectorAll<HTMLElement>(OPEN_LAYER))) {
-    dismissing = true
-    try {
-      layer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
-    } finally {
-      dismissing = false
-    }
-  }
+  document.querySelectorAll(OPEN_LAYER).forEach(pressEscape)
+  const drawer = document.querySelector(OPEN_DRAWER)
+  if (drawer && isBehindModal(anchor)) pressEscape(drawer)
 }
 
 type Run = {

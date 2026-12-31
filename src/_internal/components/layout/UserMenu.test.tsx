@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -65,6 +65,29 @@ describe('UserMenu trigger name', () => {
     )
     expect(screen.getByRole('button', { name: /Ada/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Account' })).toBeNull()
+  })
+})
+
+// The test setup's `matchMedia` matches nothing, which is a phone.
+describe('UserMenu theme on a phone', () => {
+  afterEach(() => {
+    localStorage.clear()
+    document.documentElement.className = ''
+  })
+
+  it('shows its choices inside the menu, where a phone has room for them', async () => {
+    renderMenu()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Account' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Theme' }))
+
+    const theme = within(screen.getByRole('menu', { name: 'Account' })).getByRole('menu', { name: 'Theme' })
+    const choices = [...within(theme).getAllByRole('menuitemradio'), within(theme).getByRole('menuitemcheckbox')]
+    expect(choices.map((el) => el.textContent?.replace('✓', ''))).toEqual(['Light', 'Dark', 'System', 'High contrast'])
+
+    await user.click(within(theme).getByRole('menuitemradio', { name: 'Dark' }))
+    expect(document.documentElement).toHaveClass('dark')
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 })
 

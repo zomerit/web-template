@@ -3,8 +3,9 @@ import { ArrowDropDown, Close } from '@internal/ui/icons'
 import * as Radix from '@radix-ui/react-select'
 import { Fragment, useRef, useState, type MouseEvent } from 'react'
 import { Icon } from '../Icon'
+import { useSafeAreaPadding } from '../safe-area-padding'
 import { SelectSearch } from './SelectSearch'
-import { RADIUS, SIZE, TRIGGER_STATE } from './style'
+import { EDGE_GAP, RADIUS, SIZE, TRIGGER_STATE } from './style'
 import { isSelectOption, type SelectItem, type SelectOption, type SingleSelectProps } from './types'
 import { useSelectSearch } from './use-select-search'
 
@@ -184,6 +185,7 @@ export function SelectSingle(props: SingleSelectProps) {
         <Radix.Content
           position="popper"
           sideOffset={4}
+          collisionPadding={useSafeAreaPadding(EDGE_GAP)}
           className={s.content}
           onPointerDownOutside={(e) => {
             if (e.target instanceof Element && e.target.closest('[role="combobox"]')) tapClosedAt.current = Date.now()

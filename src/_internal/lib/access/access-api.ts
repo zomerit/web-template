@@ -91,7 +91,7 @@ export const accessApi = {
   suspendPerson: (id: string) => call<PeoplePerson>(`/access/people/${id}/suspend`, { method: 'POST' }),
   restorePerson: (id: string) => call<PeoplePerson>(`/access/people/${id}/restore`, { method: 'POST' }),
   deletePerson: (id: string) => call<void>(`/access/people/${id}`, { method: 'DELETE' }),
-  invite: (body: { email: string; name?: string; roleKey?: string }) =>
+  invite: (body: { email: string; firstName?: string; lastName?: string; name?: string; roleKey?: string }) =>
     call<PeoplePerson>('/access/invitations', { method: 'POST', body }),
   resendInvitation: (id: string) => call<PeoplePerson>(`/access/invitations/${id}/resend`, { method: 'POST' }),
   revokeInvitation: (id: string) => call<void>(`/access/invitations/${id}`, { method: 'DELETE' }),

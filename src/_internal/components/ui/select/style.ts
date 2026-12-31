@@ -44,3 +44,6 @@ export const RADIUS: Record<SelectRadius, string> = {
   large: 'rounded-xl',
   full: 'rounded-full',
 }
+
+/** The gap a list keeps from the edge of the screen: what Radix's own select keeps. */
+export const EDGE_GAP = 10

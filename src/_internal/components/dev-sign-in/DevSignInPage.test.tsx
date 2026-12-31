@@ -85,6 +85,24 @@ describe('DevSignInPage', () => {
     )
   })
 
+  it('names an invited person’s account from the invitation, and no one else’s (RFC 0156)', async () => {
+    const client = api(async () => ({ error: { status: 401, message: 'stay on the page' } }))
+    const people = [
+      account(1, { firstName: 'Jan', lastName: 'de Vries', status: 'invited' }),
+      account(2, { firstName: 'Alice' }),
+    ]
+    render(<DevSignInPage api={client} accounts={people} onSignedIn={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: /Jan de Vries/ }))
+    await screen.findByRole('alert')
+    expect(client.signIn).toHaveBeenLastCalledWith({
+      email: 'user1@example.test',
+      firstName: 'Jan',
+      lastName: 'de Vries',
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Alice/ }))
+    await waitFor(() => expect(client.signIn).toHaveBeenLastCalledWith({ email: 'user2@example.test' }))
+  })
+
   it('lists each test user’s roles (RFC 0112 §11)', () => {
     render(<DevSignInPage api={api()} accounts={[account(1, { roles: ['Finance', 'User'] })]} onSignedIn={() => {}} />)
     expect(screen.getByRole('button', { name: /user1@example.test/ })).toHaveTextContent('Finance, User')
